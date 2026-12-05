@@ -5,61 +5,71 @@
       "id": "r1",
       "title": "Auto-renewal term ≤ 12 months",
       "text": "Auto-renewal terms may not exceed 12 months.",
-      "tag": "Required"
+      "tag": "Required",
+      "standardFix": "Each renewal term will not exceed twelve (12) months."
     },
     {
       "id": "r2",
       "title": "Non-renewal notice ≤ 60 days",
       "text": "We must be able to cancel with 60 days’ notice or less.",
-      "tag": "Preferred"
+      "tag": "Preferred",
+      "standardFix": "Either party may end this agreement at the close of the current term by notifying the other party in writing at least sixty (60) days before that term ends."
     },
     {
       "id": "r3",
       "title": "Mutual liability cap",
       "text": "Each party’s liability is capped at no less than 12 months of fees.",
-      "tag": "Required"
+      "tag": "Required",
+      "standardFix": "Neither party’s aggregate liability under this agreement will exceed the total fees Customer paid or owed in the twelve (12) months preceding the first event giving rise to liability."
     },
     {
       "id": "r4",
       "title": "Renewal price increase ≤ 7%",
       "text": "Fee increases at renewal are capped at 7%.",
-      "tag": "Preferred"
+      "tag": "Preferred",
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%)."
     },
     {
       "id": "r5",
       "title": "Data deleted within 30 days",
       "text": "Customer data is deleted within 30 days of termination.",
-      "tag": "Required"
+      "tag": "Required",
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request."
     },
     {
       "id": "r6",
       "title": "No one-sided amendments",
       "text": "Changes to the terms need written agreement from both parties.",
-      "tag": "Required"
+      "tag": "Required",
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties."
     },
     {
       "id": "r7",
       "title": "Notice of new subprocessors",
       "text": "We are told before the vendor adds a new subprocessor.",
-      "tag": "Preferred"
+      "tag": "Preferred",
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data."
     },
     {
       "id": "r8",
       "title": "Payment terms Net 30 or longer",
       "text": "Invoices are due no sooner than 30 days after issue.",
-      "tag": "Preferred"
+      "tag": "Preferred",
+      "standardFix": "Each invoice is due thirty (30) days after the date it is issued."
     },
     {
       "id": "r9",
       "title": "Governing law: NY or DE",
       "text": "The contract is governed by New York or Delaware law.",
-      "tag": "Required"
+      "tag": "Required",
+      "standardFix": "This agreement and any dispute arising from it are governed by the laws of the State of New York, excluding its choice-of-law principles."
     },
     {
       "id": "r10",
       "title": "Uptime SLA with service credits",
       "text": "The vendor commits to an uptime level backed by service credits.",
-      "tag": "Preferred"
+      "tag": "Preferred",
+      "standardFix": "Vendor will keep the service available at least 99.9% of each calendar month, and for any month it misses that level, Customer will receive a credit of ten percent (10%) of that month’s fees."
     }
   ]
 }
