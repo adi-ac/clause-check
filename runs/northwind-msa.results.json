@@ -1,0 +1,334 @@
+{
+  "ranAt": "2026-12-05T21:36:55.385Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "data/playbook.json",
+  "documents": [
+    "Northwind_MSA_2026.pdf"
+  ],
+  "missingDocuments": [
+    {
+      "name": "Exhibit B",
+      "mentionedIn": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "6.1"
+        }
+      ]
+    },
+    {
+      "name": "Exhibit C",
+      "mentionedIn": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "8.1"
+        }
+      ]
+    },
+    {
+      "name": "Order Form",
+      "mentionedIn": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "4.1"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "3.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "automatically renew for successive twenty-four (24) month periods"
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "§3.2 states the renewal length explicitly. Nothing in the uploaded text suggests another document changes it."
+      },
+      "reason": "The agreement auto-renews for 24-month periods. Your playbook allows auto-renewal terms of no more than 12 months.",
+      "explain": "After the 12-month Initial Term (§3.1), each renewal locks you in for two years at a time. Together with the 90-day notice window in §3.2 and the uncapped fee increases in §4.3, a missed deadline commits you to a long term at a price you didn't agree.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Each renewal term will not exceed twelve (12) months.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "High confidence, verified quote and a standard fix: the playbook's fix can go to the vendor."
+      ]
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "3.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "at least ninety (90) days before the end of the then-current term"
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "The notice period is stated directly in §3.2."
+      },
+      "reason": "You must give notice of non-renewal at least 90 days before the term ends. Your playbook prefers a notice period of 60 days or less.",
+      "explain": "A 90-day window means you must decide whether to renew three months ahead. If you miss it, §3.2 renews the agreement for another 24 months.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Either party may end this agreement at the close of the current term by notifying the other party in writing at least sixty (60) days before that term ends.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "High confidence, verified quote and a standard fix: the playbook's fix can go to the vendor."
+      ]
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "No liability cap appears in any uploaded clause. The clause numbering skips sections (for example §10), so the excerpt may be incomplete, but none of the listed missing documents is described as covering liability."
+      },
+      "reason": "The uploaded agreement has no clause limiting either party's liability. Your playbook requires a mutual cap of at least 12 months of fees.",
+      "explain": "Without a limitation-of-liability clause, the contract sets no agreed ceiling on either side's exposure. The only liability-related term is the Provider's IP indemnity in §9.1, which doesn't address a cap.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Neither party’s aggregate liability under this agreement will exceed the total fees Customer paid or owed in the twelve (12) months preceding the first event giving rise to liability.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule.",
+        "Confidence is Medium, below High."
+      ]
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "4.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider may increase the Fees for any Renewal Term"
+        }
+      ],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "§4.3 contains no cap. Fees are set in the Order Form (§4.1), which wasn't uploaded and could contain pricing limits."
+      },
+      "reason": "The Provider can raise fees for any renewal with 30 days' notice, and the agreement sets no limit on the increase. Your playbook caps renewal increases at 7%.",
+      "explain": "The Provider only has to give notice 30 days before a renewal, but your non-renewal deadline under §3.2 is 90 days. So you could be committed to a 24-month renewal before you learn the new price.",
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%).",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Confidence is Medium, below High.",
+        "Depends on Order Form, which wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "8.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "may thereafter retain Customer Data for a commercially reasonable period before deletion"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "§8.3 directly addresses deletion timing. Exhibit C covers security safeguards and is unlikely to change the deletion period."
+      },
+      "reason": "After termination your data stays available for export for 30 days. The Provider may then keep it for a 'commercially reasonable period' before deleting it. Your playbook requires deletion within 30 days of termination.",
+      "explain": "§8.3 sets no firm deletion deadline, so your data could stay with the Provider for an open-ended time after the contract ends. The 30-day period in the clause covers export, not deletion.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "High confidence, verified quote and a standard fix: the playbook's fix can go to the vendor."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "12.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider may modify these Terms from time to time by posting the updated Terms on its website"
+        }
+      ],
+      "confidence": {
+        "score": 96,
+        "band": "High",
+        "basis": "§12.4 is explicit about one-sided amendment."
+      },
+      "reason": "The Provider can change the terms by posting them online, and your continued use counts as acceptance. Your playbook requires written agreement from both parties for any change.",
+      "explain": "Under §12.4, any clause in this agreement, including fees, renewal or data terms, could change without your signature. Your only way to reject a change would be to stop using the Services.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "High confidence, verified quote and a standard fix: the playbook's fix can go to the vendor."
+      ]
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "8.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "A current list of Subprocessors is available at northwind.example/subprocessors."
+        }
+      ],
+      "confidence": {
+        "score": 90,
+        "band": "High",
+        "basis": "§8.4 addresses subprocessors directly and contains no notice obligation."
+      },
+      "reason": "The Provider may use subprocessors and only publishes a current list on its website. It doesn't commit to telling you before adding a new one, which your playbook prefers.",
+      "explain": "Without advance notice, you would have to check the website yourself to learn who else is handling your Customer Data. §8.4 gives you no notice right and no way to object.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "High confidence, verified quote and a standard fix: the playbook's fix can go to the vendor."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "4.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "Invoices are due and payable within thirty (30) days of the invoice date."
+        }
+      ],
+      "confidence": {
+        "score": 90,
+        "band": "High",
+        "basis": "The payment terms are stated plainly in §4.2. An Order Form could set different terms, but nothing indicates it does."
+      },
+      "reason": "Invoices are due 30 days after the invoice date, which meets your playbook's Net 30 standard.",
+      "explain": "Thirty days is the shortest payment period your playbook accepts, and §4.2 matches it.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "13.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "governed by the laws of the State of New York"
+        }
+      ],
+      "confidence": {
+        "score": 97,
+        "band": "High",
+        "basis": "§13.1 states the governing law explicitly."
+      },
+      "reason": "The agreement is governed by New York law, which is one of the two options your playbook allows.",
+      "explain": "§13.1 sets New York law for the whole agreement, which meets your playbook's requirement.",
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider will make the Services available 99.9% of the time each calendar month. If Provider fails to do so, Customer will receive the service credits described in Exhibit B."
+        }
+      ],
+      "confidence": {
+        "score": 78,
+        "band": "Medium",
+        "basis": "§6.1 states both the uptime commitment and the credit right. Exhibit B wasn't uploaded, so the credit details couldn't be checked."
+      },
+      "reason": "The Provider commits to 99.9% monthly availability, with service credits if it misses that level. This meets your playbook's preference.",
+      "explain": "The uptime level and the right to credits are in §6.1, but the actual credit amounts are set out in Exhibit B. How much protection the credits give depends on that exhibit.",
+      "dependsOnMissing": [
+        "Exhibit B"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    }
+  ]
+}

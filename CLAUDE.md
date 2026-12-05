@@ -6,7 +6,14 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Status
 
-No app code yet. Product thinking is done and `BRIEF.md` is written. Next: the pipeline as a command-line script on Northwind, compared with the answer key (due Dec 8). No UI until the pipeline passes on three public agreements.
+`BRIEF.md` is written. The pipeline runs on Northwind from the command line (no UI). Next: compare it with the answer key until the differences are understood, then three public agreements (Dec 15). No UI until the pipeline passes on them.
+
+## Pipeline
+
+- `lib/analyzers/analyzer.ts` is the one seam for a model: contract set and rules in, unchecked findings out. `lib/analyzers/claude.ts` is the only implementation.
+- `lib/pipeline/run.ts` does everything after the model in plain code: coverage (every rule gets a state, or the run fails), the quote check, confidence bands, routing.
+- `npm run analyze` writes `runs/northwind-msa.results.json`; `npm run compare` lists every difference from the answer key (`-- --prose` to read the wording side by side); `npm test` covers the quote check, missing documents and routing.
+- In cloud sessions, Node's fetch needs `NODE_USE_ENV_PROXY=1` to reach the API through the proxy.
 
 ## Product
 
