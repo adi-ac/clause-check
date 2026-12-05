@@ -51,16 +51,17 @@ Explain isn't a decision; it's always available.
 
 ## Routing (the suggested decision)
 
-By how much judgment the fix takes, not by the rule's Required/Preferred tag. Suggest **counsel** when the flag is:
+By how much judgment the fix takes, not by the rule's Required/Preferred tag, and only on structured facts the pipeline reports. The confidence percentage never decides the route. Suggest **counsel** when the flag is:
 
 - not found
-- below High confidence
-- dependent on a document that wasn't uploaded
+- dependent on a document that wasn't uploaded. Each rule carries subjects (Term and renewal, Fees, Customer Data…). Subjects are playbook data, set once alongside the standard fixes. The model names, once per missing document, which subjects the contract says it covers, quoting the clause that says so; code matches subjects to rules, so rules that share a subject can't split within a run
 - a broken rule with no standard fix
 - a quote that failed the check (it becomes "Needs your judgment")
 - a conflict between two documents (shown as both quotes plus the order-of-precedence clause; the model never decides which document wins)
 
-Everything else is suggested as **I'll handle it**. On Northwind: r3, r5 and r7 to counsel; r1, r2, r4 and r6 to Dana.
+Everything else is suggested as **I'll handle it**. A passed rule that depends on a missing document doesn't go to counsel: it shows as "Passed, depends on Exhibit B (not uploaded)", so the reviewer knows to request the document.
+
+On Northwind: r3, r4, r5 and r7 to counsel; r1, r2 and r6 to Dana. r4 depends on the Order Form (§4.1 sets fees there), and r5 and r7 on Exhibit C (§8.1 says it describes how Customer Data is protected).
 
 ## The handoff to counsel
 
@@ -70,7 +71,7 @@ Everything else is suggested as **I'll handle it**. On Northwind: r3, r5 and r7 
 
 ## Confidence
 
-Bands: High 85+, Medium 65–84, Low under 65 ("Needs your judgment"). The basis is what carries the value: it says what the confidence rests on and what was missing. **Open:** whether the percentage earns its place next to the band and the basis. It's the model's estimate of itself, not a measurement.
+Bands: High 85+, Medium 65–84, Low under 65. The band and its basis are shown on every rule; they don't decide the route. The basis is what carries the value: it says what the confidence rests on and what was missing. Routing moved off the percentage because it's the model's estimate of itself, not a measurement: on Northwind, the first run and the answer key landed on opposite sides of the 85 line on four rules (r3, r4, r5, r7), with the same states. **Open:** whether the percentage earns its place next to the band and the basis.
 
 ## Uploads
 

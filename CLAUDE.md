@@ -6,7 +6,15 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Status
 
-No app code yet. Product thinking is done and `BRIEF.md` is written. Next: the pipeline as a command-line script on Northwind, compared with the answer key (due Dec 8). No UI until the pipeline passes on three public agreements.
+`BRIEF.md` is written. The pipeline passes on Northwind: three runs in a row agree with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label (saved run: `runs/northwind-msa.results.json`). Next: the three public agreements (Dec 15). No UI until the pipeline passes on them.
+
+## Pipeline
+
+- `lib/analyzers/analyzer.ts` is the one seam for a model, in two steps: once per missing document, which playbook subjects it could cover (quoted); then one finding per rule. `lib/analyzers/claude.ts` is the only implementation. Code matches subjects to rules.
+- `lib/pipeline/run.ts` does everything after the model in plain code: coverage (every rule gets a state and a check of every missing document, or the run fails), the quote check, confidence bands, routing.
+- Routing uses only structured facts (state, missing-document checks, failed quotes, standard fix, conflicts). The confidence percentage is shown, never routed on.
+- `npm run analyze` writes `runs/northwind-msa.results.json`; `npm run compare -- <run.json …>` lists every difference from the answer key and, given several runs, whether each rule's state and route is stable (`-- --prose` to read the wording side by side); `npm test` covers the quote check, missing documents and routing.
+- In cloud sessions, Node's fetch needs `NODE_USE_ENV_PROXY=1` to reach the API through the proxy.
 
 ## Product
 
@@ -16,7 +24,7 @@ No app code yet. Product thinking is done and `BRIEF.md` is written. Next: the p
 
 ## Data
 
-- `data/playbook.json`: the 10 playbook rules (Required or Preferred).
+- `data/playbook.json`: the 10 playbook rules (Required or Preferred), each with a `standardFix` and `subjects`.
 - `data/northwind-msa.json`: the sample contract, 15 clauses.
 - `data/northwind-expected.json`: the prototype's results for the sample (7 flags, 3 passed rules). Use it to check the real analysis, never as the app's output.
 

@@ -1,0 +1,241 @@
+import { strict as assert } from "node:assert";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadPlaybook } from "../lib/pipeline/load.ts";
+import { test } from "node:test";
+import { findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
+import { findQuote } from "../lib/pipeline/quote-check.ts";
+import { confidenceBand, suggestRoute } from "../lib/pipeline/routing.ts";
+import type { Analyzer } from "../lib/analyzers/analyzer.ts";
+import { CoverageError, runPipeline } from "../lib/pipeline/run.ts";
+import type { ContractDocument, MissingDocumentScope, ModelFinding, Playbook, RuleResult } from "../lib/pipeline/types.ts";
+
+const northwind = JSON.parse(readFileSync("data/northwind-msa.json", "utf8")) as ContractDocument;
+const clause = (id: string) => northwind.clauses.find((c) => c.id === id)!.text;
+
+test("an exact quote verifies and returns the contract's own text", () => {
+  const m = findQuote(clause("3.2"), "automatically renew for successive twenty-four (24) month periods");
+  assert.deepEqual(m, { found: true, original: "automatically renew for successive twenty-four (24) month periods" });
+});
+
+test("straight quotes match curly ones, and the curly original is shown", () => {
+  const m = findQuote(clause("3.2"), `(each a "Renewal Term")`);
+  assert.deepEqual(m, { found: true, original: "(each a “Renewal Term”)" });
+});
+
+test("whitespace, line breaks and line-end hyphenation are ignored", () => {
+  const source = "Provider may modify these Terms from time to time by post-\n   ing the updated   Terms.";
+  const m = findQuote(source, "time by posting the updated Terms");
+  assert.deepEqual(m, { found: true, original: "time by post-\n   ing the updated   Terms" });
+});
+
+test("a changed word, number or dropped bracket fails", () => {
+  assert.equal(findQuote(clause("3.2"), "successive twenty-four month periods").found, false);
+  assert.equal(findQuote(clause("3.2"), "successive twelve (12) month periods").found, false);
+  assert.equal(findQuote(clause("4.2"), "within thirty days of the invoice date").found, false);
+  assert.equal(findQuote(clause("4.2"), "").found, false);
+});
+
+test("case and ordinary hyphens still count", () => {
+  assert.equal(findQuote(clause("3.2"), "Automatically renew").found, false);
+  assert.equal(findQuote(clause("3.2"), "twentyfour (24)").found, false);
+});
+
+test("Northwind: Exhibits B and C and the Order Form are referenced, not uploaded", () => {
+  const missing = findMissingDocuments({ documents: [northwind] });
+  assert.deepEqual(missing.map((m) => m.name), ["Exhibit B", "Exhibit C", "Order Form"]);
+  assert.deepEqual(missing[0].mentionedIn, [{ file: "Northwind_MSA_2026.pdf", clauseId: "6.1" }]);
+});
+
+test("an uploaded exhibit is not listed as missing", () => {
+  const exhibitB: ContractDocument = { file: "Exhibit_B_SLA.pdf", title: "Exhibit B Service Levels", clauses: [{ id: "1", heading: "Credits", text: "Credits apply." }] };
+  const missing = findMissingDocuments({ documents: [northwind, exhibitB] });
+  assert.deepEqual(missing.map((m) => m.name), ["Exhibit C", "Order Form"]);
+});
+
+test("confidence bands: High 85+, Medium 65–84, Low under 65", () => {
+  assert.equal(confidenceBand(85), "High");
+  assert.equal(confidenceBand(84), "Medium");
+  assert.equal(confidenceBand(65), "Medium");
+  assert.equal(confidenceBand(64), "Low");
+});
+
+const base = { dependsOnMissing: [], hasStandardFix: true, quoteFailed: false, conflict: false };
+
+test("routing: a flag with a verified quote, no missing dependency and a fix goes to the reviewer", () => {
+  assert.equal(suggestRoute({ ...base, state: "flagged" }).route, "handle");
+});
+
+test("routing: each counsel condition sends the flag to counsel", () => {
+  assert.equal(suggestRoute({ ...base, state: "not_found" }).route, "counsel");
+  assert.equal(suggestRoute({ ...base, state: "flagged", dependsOnMissing: ["Exhibit C"] }).route, "counsel");
+  assert.equal(suggestRoute({ ...base, state: "flagged", hasStandardFix: false }).route, "counsel");
+  assert.equal(suggestRoute({ ...base, state: "flagged", quoteFailed: true }).route, "counsel");
+  assert.equal(suggestRoute({ ...base, state: "flagged", conflict: true }).route, "counsel");
+});
+
+test("routing: the confidence percentage isn't an input", () => {
+  // RoutingInput has no score or band, so a 40% flag and a 99% flag route alike.
+  // @ts-expect-error band is not a routing input
+  assert.equal(suggestRoute({ ...base, state: "flagged", band: "Low" }).route, "handle");
+});
+
+test("routing: a passed rule needs no decision unless its quote failed or documents conflict", () => {
+  assert.equal(suggestRoute({ ...base, state: "passed" }).route, null);
+  assert.equal(suggestRoute({ ...base, state: "passed", dependsOnMissing: ["Exhibit B"] }).route, null);
+  assert.equal(suggestRoute({ ...base, state: "passed", quoteFailed: true }).route, "counsel");
+  assert.equal(suggestRoute({ ...base, state: "passed", conflict: true }).route, "counsel");
+});
+
+// ---- The pipeline end to end, with a stub in place of the model ----
+
+const playbook = JSON.parse(readFileSync("data/playbook.json", "utf8")) as Playbook;
+const FILE = "Northwind_MSA_2026.pdf";
+
+function scope(document: string, clauseId: string, quote: string, subjects: string[]): MissingDocumentScope {
+  return {
+    document,
+    covers: `What §${clauseId} says ${document} holds.`,
+    subjects: subjects.map((subject) => ({ subject, file: FILE, clauseId, quote })),
+  };
+}
+const SCOPES = [
+  scope("Exhibit B", "6.1", "the service credits described in Exhibit B", ["Service levels"]),
+  scope("Exhibit C", "8.1", "safeguards designed to protect Customer Data, as described in Exhibit C", ["Customer Data"]),
+  scope("Order Form", "4.1", "the fees set out in each Order Form", ["Fees"]),
+];
+
+function finding(ruleId: string, overrides: Partial<ModelFinding> = {}): ModelFinding {
+  return {
+    ruleId,
+    state: "flagged",
+    quotes: [{ file: FILE, clauseId: "3.2", quote: "twenty-four (24) month periods", role: "primary" }],
+    confidence: 90,
+    basis: "Stated plainly.",
+    reason: "It breaks the rule.",
+    explain: "It matters.",
+    conflict: false,
+    ...overrides,
+  };
+}
+
+type Stub = Analyzer & { asked: string[][]; scopeCalls: number };
+
+/** Answers each call from queues, recording which rules each findings call was asked for. */
+function stubAnalyzer(
+  responses: ((ruleIds: string[]) => ModelFinding[])[],
+  scopeResponses: MissingDocumentScope[][] = [SCOPES],
+): Stub {
+  const stub: Stub = {
+    id: "stub",
+    asked: [],
+    scopeCalls: 0,
+    async scopeMissingDocuments() {
+      return { scopes: scopeResponses[stub.scopeCalls++], servedBy: "stub" };
+    },
+    async analyze(req) {
+      const ids = req.rules.map((r) => r.id);
+      stub.asked.push(ids);
+      return { findings: responses[stub.asked.length - 1](ids), servedBy: "stub" };
+    },
+  };
+  return stub;
+}
+
+const allFlagged = (ids: string[]) => ids.map((id) => finding(id));
+const result = (out: { results: RuleResult[] }, id: string) => out.results.find((r) => r.ruleId === id)!;
+
+test("pipeline: one scope per document is applied to every rule it names, whatever the confidence", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([
+    (ids) => ids.map((id) => finding(id, { confidence: id === "r7" ? 97 : 40 })),
+  ]));
+  for (const id of ["r5", "r7"]) {
+    assert.deepEqual(result(out, id).dependsOnMissing, ["Exhibit C"]);
+    assert.equal(result(out, id).suggestedRoute, "counsel");
+  }
+  const r1 = result(out, "r1");
+  assert.equal(r1.confidence.band, "Low");
+  assert.equal(r1.suggestedRoute, "handle");
+  assert.deepEqual(r1.missingDocumentChecks.map((c) => c.couldChange), [false, false, false]);
+  assert.equal(out.documentScopes[1].subjects[0].quote.check, "verified");
+});
+
+test("pipeline: a passed rule that depends on a missing document says so and doesn't go to counsel", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([
+    (ids) => ids.map((id) =>
+      ["r8", "r9", "r10"].includes(id)
+        ? finding(id, { state: "passed", quotes: [{ file: FILE, clauseId: "6.1", quote: "99.9% of the time", role: "primary" }] })
+        : finding(id),
+    ),
+  ]));
+  const r10 = result(out, "r10");
+  assert.equal(r10.label, "Passed, depends on Exhibit B (not uploaded)");
+  assert.equal(r10.suggestedRoute, null);
+  assert.equal(r10.standardFix, null);
+  assert.equal(result(out, "r9").label, "Passed");
+});
+
+test("pipeline: scopes that skip a document, misquote, cite a clause that doesn't name it or invent a subject are asked for again", async () => {
+  const withSign = [scope("Exhibit B", "§6.1", "the service credits described in Exhibit B", ["Service levels"]), SCOPES[1], SCOPES[2]];
+  const signed = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged], [withSign]));
+  assert.equal(signed.documentScopes[0].subjects[0].quote.clauseId, "6.1");
+
+  const misquoted = [SCOPES[0], scope("Exhibit C", "8.1", "safeguards to protect Customer Data", ["Customer Data"]), SCOPES[2]];
+  const offClause = [SCOPES[0], scope("Exhibit C", "8.3", "available for export for thirty (30) days", ["Customer Data"]), SCOPES[2]];
+  const invented = [SCOPES[0], scope("Exhibit C", "8.1", "protect Customer Data", ["Security"]), SCOPES[2]];
+  for (const bad of [SCOPES.slice(0, 2), misquoted, offClause, invented]) {
+    const stub = stubAnalyzer([allFlagged], [bad, SCOPES]);
+    const out = await runPipeline({ documents: [northwind] }, playbook, stub);
+    assert.equal(stub.scopeCalls, 2);
+    assert.deepEqual(result(out, "r7").dependsOnMissing, ["Exhibit C"]);
+  }
+  await assert.rejects(
+    runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged], [misquoted, misquoted])),
+    CoverageError,
+  );
+});
+
+test("pipeline: a subject touches every rule that has it, and only those", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged]));
+  const dependents = (doc: string) => out.results.filter((r) => r.dependsOnMissing.includes(doc)).map((r) => r.ruleId);
+  assert.deepEqual(dependents("Exhibit C"), ["r5", "r7"]);
+  assert.deepEqual(dependents("Order Form"), ["r4"]);
+  assert.deepEqual(dependents("Exhibit B"), ["r10"]);
+  assert.match(result(out, "r5").missingDocumentChecks[1].reason, /Customer Data: §8\.1/);
+});
+
+test("playbook: every rule needs a subject", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "playbook-"));
+  const path = join(dir, "playbook.json");
+  writeFileSync(path, JSON.stringify({ name: "x", rules: [{ id: "r1", title: "t", text: "x", tag: "Required", subjects: [] }] }));
+  await assert.rejects(loadPlaybook(path), /needs at least one subject/);
+});
+
+test("pipeline: with nothing missing, the scope step is skipped", async () => {
+  const selfContained: ContractDocument = { ...northwind, clauses: northwind.clauses.filter((c) => !["4.1", "6.1", "8.1"].includes(c.id)) };
+  const stub = stubAnalyzer([allFlagged], []);
+  const out = await runPipeline({ documents: [selfContained] }, playbook, stub);
+  assert.equal(stub.scopeCalls, 0);
+  assert.equal(result(out, "r5").suggestedRoute, "handle");
+});
+
+test("pipeline: a rule still without a valid finding after the retry fails the run", async () => {
+  const stub = stubAnalyzer([(ids) => ids.filter((id) => id !== "r9").map((id) => finding(id)), () => []]);
+  await assert.rejects(runPipeline({ documents: [northwind] }, playbook, stub), CoverageError);
+  assert.deepEqual(stub.asked[1], ["r9"]);
+});
+
+test("pipeline: a quote that isn't word for word becomes Needs your judgment and goes to counsel", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([
+    (ids) => ids.map((id) =>
+      id === "r2"
+        ? finding(id, { quotes: [{ file: FILE, clauseId: "3.2", quote: "at least 90 days before", role: "primary" }] })
+        : finding(id),
+    ),
+  ]));
+  const r2 = result(out, "r2");
+  assert.equal(r2.label, "Needs your judgment");
+  assert.equal(r2.quotes[0].check, "unverified");
+  assert.equal(r2.suggestedRoute, "counsel");
+});

@@ -1,0 +1,585 @@
+{
+  "ranAt": "2026-12-05T22:09:25.768Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "data/playbook.json",
+  "documents": [
+    "Northwind_MSA_2026.pdf"
+  ],
+  "missingDocuments": [
+    {
+      "name": "Exhibit B",
+      "mentionedIn": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "6.1"
+        }
+      ]
+    },
+    {
+      "name": "Exhibit C",
+      "mentionedIn": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "8.1"
+        }
+      ]
+    },
+    {
+      "name": "Order Form",
+      "mentionedIn": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "4.1"
+        }
+      ]
+    }
+  ],
+  "documentScopes": [
+    {
+      "document": "Exhibit B",
+      "covers": "The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month.",
+      "subjects": [
+        {
+          "subject": "Service levels",
+          "quote": {
+            "file": "Northwind_MSA_2026.pdf",
+            "clauseId": "6.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "If Provider fails to do so, Customer will receive the service credits described in Exhibit B."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r10",
+          "reason": "Exhibit B could cover Service levels: §6.1 “If Provider fails to do so, Customer will receive the service credits described in Exhibit B.”."
+        }
+      ]
+    },
+    {
+      "document": "Exhibit C",
+      "covers": "The administrative, physical and technical safeguards Provider maintains to protect Customer Data.",
+      "subjects": [
+        {
+          "subject": "Customer Data",
+          "quote": {
+            "file": "Northwind_MSA_2026.pdf",
+            "clauseId": "8.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Provider will maintain administrative, physical and technical safeguards designed to protect Customer Data, as described in Exhibit C."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r5",
+          "reason": "Exhibit C could cover Customer Data: §8.1 “Provider will maintain administrative, physical and technical safeguards designed to protect Customer Data, as described in Exhibit C.”."
+        },
+        {
+          "ruleId": "r7",
+          "reason": "Exhibit C could cover Customer Data: §8.1 “Provider will maintain administrative, physical and technical safeguards designed to protect Customer Data, as described in Exhibit C.”."
+        }
+      ]
+    },
+    {
+      "document": "Order Form",
+      "covers": "The fees Customer must pay.",
+      "subjects": [
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Northwind_MSA_2026.pdf",
+            "clauseId": "4.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Customer shall pay the fees set out in each Order Form."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r4",
+          "reason": "Order Form could cover Fees: §4.1 “Customer shall pay the fees set out in each Order Form.”."
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "3.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "automatically renew for successive twenty-four (24) month periods"
+        }
+      ],
+      "confidence": {
+        "score": 96,
+        "band": "High",
+        "basis": "§3.2 states the renewal length explicitly, and no missing document is listed as affecting this rule."
+      },
+      "reason": "The agreement renews automatically for 24-month periods. Your playbook allows renewal terms of no more than 12 months.",
+      "explain": "After the 12-month Initial Term in §3.1, each renewal would lock you in for two years at a time. Combined with the 90-day notice window in the same clause, missing the deadline once commits you for a long period.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Each renewal term will not exceed twelve (12) months.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "3.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "at least ninety (90) days before the end of the then-current term"
+        }
+      ],
+      "confidence": {
+        "score": 96,
+        "band": "High",
+        "basis": "§3.2 states the 90-day notice period explicitly, and no missing document is listed as affecting this rule."
+      },
+      "reason": "You must give non-renewal notice at least 90 days before the term ends. Your playbook wants a notice period of 60 days or less.",
+      "explain": "A longer notice window means you have to decide about cancelling earlier, or the 24-month renewal in §3.2 kicks in. This is a preferred rule, so it is a point to weigh rather than a hard requirement.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Either party may end this agreement at the close of the current term by notifying the other party in writing at least sixty (60) days before that term ends.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "No clause in the MSA addresses limitation of liability, and none of the missing documents is listed as able to change this rule."
+      },
+      "reason": "None of the uploaded clauses caps either party's liability. Your playbook requires a mutual cap of at least 12 months of fees.",
+      "explain": "Without a liability clause, the contract sets no agreed limit on what either side can recover. The only related clause is the Provider indemnity in §9.1, which covers IP claims but sets no cap.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Neither party’s aggregate liability under this agreement will exceed the total fees Customer paid or owed in the twelve (12) months preceding the first event giving rise to liability.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule."
+      ]
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "4.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider may increase the Fees for any Renewal Term by giving Customer written notice"
+        }
+      ],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "§4.3 has no cap. The Order Form, which sets the fees under §4.1, was not uploaded and could change this rule."
+      },
+      "reason": "The Provider can raise fees at renewal by giving only 30 days' written notice, with no limit on the size of the increase. Your playbook caps renewal increases at 7%.",
+      "explain": "Because §3.2 renews automatically and requires 90 days' notice to cancel, the Provider's 30-day notice of a price rise in §4.3 can arrive after your cancellation deadline has passed. Nothing in the MSA limits the amount.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Fees: §4.1 “Customer shall pay the fees set out in each Order Form.”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%).",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "8.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "may thereafter retain Customer Data for a commercially reasonable period before deletion"
+        }
+      ],
+      "confidence": {
+        "score": 82,
+        "band": "Medium",
+        "basis": "§8.3 is clear on its face. Exhibit C (security safeguards) was not uploaded and could change this rule."
+      },
+      "reason": "After a 30-day export window, the Provider may keep your data for an undefined \"commercially reasonable period\" before deleting it. Your playbook requires deletion within 30 days of termination.",
+      "explain": "§8.3 sets no firm deletion deadline, so your data could stay with the Provider indefinitely after the contract ends. The security safeguards in §8.1 refer to Exhibit C, which might address retention.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": true,
+          "reason": "Exhibit C could cover Customer Data: §8.1 “Provider will maintain administrative, physical and technical safeguards designed to protect Customer Data, as described in Exhibit C.”."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [
+        "Exhibit C"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Exhibit C could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "12.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider may modify these Terms from time to time by posting the updated Terms on its website."
+        }
+      ],
+      "confidence": {
+        "score": 96,
+        "band": "High",
+        "basis": "§12.4 is explicit, and no missing document is listed as affecting this rule."
+      },
+      "reason": "The Provider can change the terms on its own by posting them online, and your continued use counts as acceptance. Your playbook requires written agreement from both parties for any change.",
+      "explain": "Under §12.4, any clause in the agreement, including the renewal, fee and data terms, could be changed without your signature. This could undo protections you negotiate elsewhere in the contract.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "8.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider may engage Subprocessors to process Customer Data."
+        }
+      ],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "§8.4 has no notice commitment. Exhibit C (security safeguards) was not uploaded and could change this rule."
+      },
+      "reason": "The Provider may use subprocessors and points to a list on its website, but it doesn't promise to tell you before adding a new one. Your playbook wants advance notice.",
+      "explain": "Under §8.4, you would have to check the website yourself to learn of changes. You would get no advance warning about new parties handling your Customer Data.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": true,
+          "reason": "Exhibit C could cover Customer Data: §8.1 “Provider will maintain administrative, physical and technical safeguards designed to protect Customer Data, as described in Exhibit C.”."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [
+        "Exhibit C"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Exhibit C could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "4.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "Invoices are due and payable within thirty (30) days of the invoice date."
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "§4.2 is explicit, and no missing document is listed as affecting this rule."
+      },
+      "reason": "Invoices are due within 30 days of the invoice date. That meets your playbook's Net 30 standard.",
+      "explain": "§4.2 gives you the full 30-day payment window your playbook asks for. No other uploaded clause shortens it.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "13.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "governed by the laws of the State of New York"
+        }
+      ],
+      "confidence": {
+        "score": 97,
+        "band": "High",
+        "basis": "§13.1 is explicit, and no missing document is listed as affecting this rule."
+      },
+      "reason": "The agreement is governed by New York law. That is one of the two options your playbook allows.",
+      "explain": "§13.1 matches your playbook's requirement directly. No other uploaded clause points to a different governing law.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed, depends on Exhibit B (not uploaded)",
+      "quotes": [
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "available 99.9% of the time each calendar month"
+        },
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Customer will receive the service credits described in Exhibit B"
+        }
+      ],
+      "confidence": {
+        "score": 75,
+        "band": "Medium",
+        "basis": "§6.1 meets the rule as written, but the credit amounts are in Exhibit B, which was not uploaded and could change this rule."
+      },
+      "reason": "The Provider commits to 99.9% monthly availability and says you will receive service credits if it falls short. That meets your playbook's rule on its face.",
+      "explain": "§6.1 sets the uptime level and ties it to service credits. The size of those credits is set in Exhibit B, so you can't yet see how much protection they actually give.",
+      "missingDocumentChecks": [
+        {
+          "document": "Exhibit B",
+          "couldChange": true,
+          "reason": "Exhibit B could cover Service levels: §6.1 “If Provider fails to do so, Customer will receive the service credits described in Exhibit B.”."
+        },
+        {
+          "document": "Exhibit C",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider maintains to protect Customer Data."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The fees Customer must pay."
+        }
+      ],
+      "dependsOnMissing": [
+        "Exhibit B"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    }
+  ]
+}
