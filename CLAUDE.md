@@ -1,16 +1,17 @@
 # ClauseCheck
 
-ClauseCheck reviews a contract against a playbook. You upload a SaaS vendor contract, it checks every clause against your rules, and it flags the ones that break them. Each flag shows the rule, the reason, the exact clause quoted, and a confidence level with what it's based on. You accept a flag, dismiss it with a reason, or ask it to explain more.
+ClauseCheck is the first pass before counsel. A non-lawyer uploads a SaaS vendor contract set, ClauseCheck checks it against the playbook rule by rule, and every rule ends flagged, passed or not found, with the contract's exact words. Each flag comes with a suggested decision (Send to counsel, I'll handle it, or Dismiss with a reason) that the reviewer can override, and the result is a handoff to counsel that records who decided what.
 
 This is a portfolio project for B2B SaaS product design roles.
 
 ## Status
 
-No app code yet. The next step is product thinking: work through the product questions, then Adi writes `BRIEF.md` himself. Ask him questions; never fill in `BRIEF.md` for him.
+No app code yet. Product thinking is done and `BRIEF.md` is written. Next: the pipeline as a command-line script on Northwind, compared with the answer key (due Dec 8). No UI until the pipeline passes on three public agreements.
 
 ## Product
 
-- Read `BRIEF.md` before any product, scope or design decision.
+- Read `BRIEF.md` before any product, scope or design decision. Don't edit it unless Adi asks.
+- The model never writes legal wording. Suggested wording comes from each rule's `standardFix` in the playbook, and Explain says only what the contract or the playbook supports.
 - Out of scope unless `BRIEF.md` says otherwise: editing the contract, comparing several contracts, chat, dashboards, legal advice.
 
 ## Data
