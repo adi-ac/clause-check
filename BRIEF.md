@@ -51,16 +51,15 @@ Explain isn't a decision; it's always available.
 
 ## Routing (the suggested decision)
 
-By how much judgment the fix takes, not by the rule's Required/Preferred tag. Suggest **counsel** when the flag is:
+By how much judgment the fix takes, not by the rule's Required/Preferred tag, and only on structured facts the pipeline reports. The confidence percentage never decides the route. Suggest **counsel** when the flag is:
 
 - not found
-- below High confidence
-- dependent on a document that wasn't uploaded
+- dependent on a document that wasn't uploaded: for every rule, the model checks each referenced-but-missing document and says whether it could change the answer, with a one-line reason; any yes goes to counsel
 - a broken rule with no standard fix
 - a quote that failed the check (it becomes "Needs your judgment")
 - a conflict between two documents (shown as both quotes plus the order-of-precedence clause; the model never decides which document wins)
 
-Everything else is suggested as **I'll handle it**. On Northwind: r3, r5 and r7 to counsel; r1, r2, r4 and r6 to Dana.
+Everything else is suggested as **I'll handle it**. On Northwind: r3, r4 and r7 to counsel (r4 because §4.1 points at the Order Form, which wasn't uploaded); r1, r2, r5 and r6 to Dana.
 
 ## The handoff to counsel
 
@@ -70,7 +69,7 @@ Everything else is suggested as **I'll handle it**. On Northwind: r3, r5 and r7 
 
 ## Confidence
 
-Bands: High 85+, Medium 65–84, Low under 65 ("Needs your judgment"). The basis is what carries the value: it says what the confidence rests on and what was missing. **Open:** whether the percentage earns its place next to the band and the basis. It's the model's estimate of itself, not a measurement.
+Bands: High 85+, Medium 65–84, Low under 65. The band and its basis are shown on every rule; they don't decide the route. The basis is what carries the value: it says what the confidence rests on and what was missing. Routing moved off the percentage because it's the model's estimate of itself, not a measurement: on Northwind, the first run and the answer key landed on opposite sides of the 85 line on four rules (r3, r4, r5, r7), with the same states. **Open:** whether the percentage earns its place next to the band and the basis.
 
 ## Uploads
 

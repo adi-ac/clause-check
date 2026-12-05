@@ -1,25 +1,27 @@
-// Compare a pipeline run with the answer key and list every difference.
-//   node scripts/compare.ts [results.json] [expected.json] [--prose]
-// Structural fields are compared. Prose (reason, explain, basis wording) isn't
-// scored; --prose prints it side by side for reading.
+// Compare pipeline runs with the answer key and list every difference.
+//   node scripts/compare.ts [run.json ...] [--key data/northwind-expected.json] [--prose]
+// With several runs, it also says whether each rule's state and route are stable.
+// ✗ marks a decisive difference (state, route, clause, quote words, failed check);
+// · marks a minor one (quote span, confidence, which documents are named when the route agrees).
+// Prose (reason, explain, basis wording) isn't compared; --prose prints it side by side.
 
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { normalize, findQuote } from "../lib/pipeline/quote-check.ts";
+import { findQuote, normalize } from "../lib/pipeline/quote-check.ts";
 import { confidenceBand, suggestRoute } from "../lib/pipeline/routing.ts";
-import type { ContractDocument, PipelineOutput, RuleResult, RuleState } from "../lib/pipeline/types.ts";
+import type { ContractDocument, PipelineOutput, Route, RuleResult, RuleState } from "../lib/pipeline/types.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    prose: { type: "boolean", default: false },
+    key: { type: "string", default: "data/northwind-expected.json" },
     contract: { type: "string", default: "data/northwind-msa.json" },
+    prose: { type: "boolean", default: false },
   },
 });
-const resultsPath = positionals[0] ?? "runs/northwind-msa.results.json";
-const expectedPath = positionals[1] ?? "data/northwind-expected.json";
+const runPaths = positionals.length ? positionals : ["runs/northwind-msa.results.json"];
 
-interface ExpectedItem {
+interface KeyItem {
   rule: string;
   status: "flag" | "pass";
   clause: string | null;
@@ -30,150 +32,146 @@ interface ExpectedItem {
   explain?: string;
 }
 
-const run = JSON.parse(await readFile(resultsPath, "utf8")) as PipelineOutput;
-const key = JSON.parse(await readFile(expectedPath, "utf8")) as { flags: ExpectedItem[]; passed: ExpectedItem[] };
+const answerKey = JSON.parse(await readFile(values.key, "utf8")) as { flags: KeyItem[]; passed: KeyItem[] };
 const contract = JSON.parse(await readFile(values.contract, "utf8")) as ContractDocument;
+const runs = await Promise.all(runPaths.map(async (p) => JSON.parse(await readFile(p, "utf8")) as PipelineOutput));
 
-const expectedByRule = new Map<string, ExpectedItem>();
-for (const item of [...key.flags, ...key.passed]) expectedByRule.set(item.rule, item);
-const actualByRule = new Map<string, RuleResult>(run.results.map((r) => [r.ruleId, r]));
+const keyByRule = new Map(([...answerKey.flags, ...answerKey.passed]).map((k) => [k.rule, k]));
+const ruleIds = [...new Set([...keyByRule.keys(), ...runs.flatMap((r) => r.results.map((x) => x.ruleId))])].sort(
+  (a, b) => Number(a.slice(1)) - Number(b.slice(1)),
+);
 
-function expectedState(e: ExpectedItem): RuleState {
-  if (e.status === "pass") return "passed";
-  return e.clause === null ? "not_found" : "flagged";
-}
-
-// Names of documents mentioned in a piece of text: "Exhibits B and C" -> Exhibit B, Exhibit C.
+// Missing documents a piece of text names: "Exhibits B and C" -> Exhibit B, Exhibit C.
 function documentsNamed(text: string): string[] {
   const names = new Set<string>();
-  for (const m of text.matchAll(/\b(Exhibit|Schedule|Appendix|Annex)s?\s+([A-Z0-9]{1,2})(?:\s*(?:,|and|&)\s*([A-Z0-9]{1,2}))*/g)) {
-    const kind = m[1];
+  for (const m of text.matchAll(/\b(Exhibit|Schedule|Appendix|Annex)s?\s+[A-Z0-9]{1,2}(?:\s*(?:,|and|&)\s*[A-Z0-9]{1,2})*/g)) {
     for (const id of m[0].replace(/^\S+\s+/, "").split(/\s*(?:,|and|&)\s*/)) {
-      if (/^[A-Z0-9]{1,2}$/.test(id)) names.add(`${kind} ${id}`);
+      if (/^[A-Z0-9]{1,2}$/.test(id)) names.add(`${m[1]} ${id}`);
     }
   }
   if (/\bOrder Form/.test(text)) names.add("Order Form");
   return [...names].sort();
 }
 
-function compareQuote(expected: string | null, actual: string | null): string | null {
+// The key has no state, dependency or route fields. Read them off its data the way the pipeline would:
+// clause null means not found; every missing document its basis names is one the answer depends on.
+interface KeyView { state: RuleState; dependsOn: string[]; route: Route | null; item: KeyItem }
+function keyView(k: KeyItem): KeyView {
+  const state: RuleState = k.status === "pass" ? "passed" : k.clause === null ? "not_found" : "flagged";
+  const dependsOn = documentsNamed(k.basis);
+  const route = suggestRoute({ state, dependsOnMissing: dependsOn, hasStandardFix: true, quoteFailed: false, conflict: false }).route;
+  return { state, dependsOn, route, item: k };
+}
+
+function compareQuote(expected: string | null, actual: string | null): { detail: string; minor: boolean } | null {
   if (expected === null && actual === null) return null;
-  if (expected === null) return `answer key has no quote; run quotes “${actual}”`;
-  if (actual === null) return `answer key quotes “${expected}”; run has no quote`;
+  if (expected === null) return { detail: `key has no quote; run quotes “${actual}”`, minor: false };
+  if (actual === null) return { detail: `key quotes “${expected}”; run has no quote`, minor: false };
   const e = normalize(expected).text;
   const a = normalize(actual).text;
   if (e === a) return null;
-  if (a.includes(e)) return `run quotes a wider span. Key: “${expected}” · Run: “${actual}”`;
-  if (e.includes(a)) return `run quotes a narrower span. Key: “${expected}” · Run: “${actual}”`;
-  return `different words. Key: “${expected}” · Run: “${actual}”`;
+  if (a.includes(e)) return { detail: `run quotes a wider span. Key: “${expected}” · Run: “${actual}”`, minor: true };
+  if (e.includes(a)) return { detail: `run quotes a narrower span. Key: “${expected}” · Run: “${actual}”`, minor: true };
+  return { detail: `different words. Key: “${expected}” · Run: “${actual}”`, minor: false };
 }
 
-type Diff = { field: string; detail: string; minor?: boolean };
+type Diff = { field: string; detail: string; minor: boolean };
 
-const ruleIds = [...new Set([...expectedByRule.keys(), ...actualByRule.keys()])].sort(
-  (a, b) => Number(a.slice(1)) - Number(b.slice(1)),
-);
-
-let matching = 0;
-let differing = 0;
-let minorOnly = 0;
-const lines: string[] = [];
-
-lines.push(`Run:        ${resultsPath} (${run.analyzer}, ${run.ranAt})`);
-lines.push(`Answer key: ${expectedPath}`);
-lines.push(`Missing documents found before analysis: ${run.missingDocuments.map((m) => m.name).join(", ") || "none"}`);
-
-// The answer key's own quotes should pass the same check the pipeline applies.
-for (const e of expectedByRule.values()) {
-  if (!e.quote || !e.clause) continue;
-  const clause = contract.clauses.find((c) => c.id === e.clause);
-  if (!clause || !findQuote(clause.text, e.quote).found) {
-    lines.push(`Warning: the answer key's quote for ${e.rule} doesn't pass the word-for-word check against §${e.clause}.`);
-  }
-}
-lines.push("");
-
-for (const id of ruleIds) {
-  const e = expectedByRule.get(id);
-  const a = actualByRule.get(id);
+function diffRule(k: KeyView | undefined, a: RuleResult | undefined): Diff[] {
+  if (!k) return [{ field: "rule", detail: "in the run but not in the key", minor: false }];
+  if (!a) return [{ field: "rule", detail: "in the key but missing from the run (no state: blocker)", minor: false }];
   const diffs: Diff[] = [];
+  const e = k.item;
 
-  if (!e) diffs.push({ field: "rule", detail: "in the run but not in the answer key" });
-  if (!a) diffs.push({ field: "rule", detail: "in the answer key but missing from the run (no state: blocker)" });
-
-  if (e && a) {
-    const eState = expectedState(e);
-    if (eState !== a.state) diffs.push({ field: "state", detail: `key ${eState}, run ${a.state}` });
-
-    if (a.label === "Needs your judgment") {
-      const failures = a.quotes.filter((q) => q.check === "unverified").map((q) => q.failure ?? "unverified");
-      diffs.push({ field: "quote check", detail: `run quote failed the check: ${failures.join(" ") || "no quote given"}` });
-    }
-
-    const primary = a.quotes.find((q) => q.role === "primary") ?? a.quotes[0];
-    const aClause = primary?.clauseId ?? null;
-    if (e.clause !== aClause) diffs.push({ field: "clause", detail: `key §${e.clause ?? "none"}, run §${aClause ?? "none"}` });
-
-    const quoteDiff = compareQuote(e.quote, primary?.text ?? null);
-    if (quoteDiff) diffs.push({ field: "quote", detail: quoteDiff, minor: quoteDiff.startsWith("run quotes a wider") || quoteDiff.startsWith("run quotes a narrower") });
-    if (a.quotes.length > 1) diffs.push({ field: "quotes", detail: `run gives ${a.quotes.length} quotes; key gives 1` });
-
-    const eBand = confidenceBand(e.confidence);
-    if (eBand !== a.confidence.band) {
-      diffs.push({ field: "confidence band", detail: `key ${eBand} (${e.confidence}), run ${a.confidence.band} (${a.confidence.score})` });
-    } else if (e.confidence !== a.confidence.score) {
-      diffs.push({ field: "confidence score", detail: `key ${e.confidence}, run ${a.confidence.score} (same band)`, minor: true });
-    }
-
-    // The key has no route field; derive it with the same routing rules (matches BRIEF.md's Northwind key).
-    const eRoute = suggestRoute({
-      state: eState,
-      band: eBand,
-      dependsOnMissing: [],
-      hasStandardFix: true,
-      quoteFailed: false,
-      conflict: false,
-    }).route;
-    if (eRoute !== a.suggestedRoute) {
-      diffs.push({
-        field: "route",
-        detail: `key ${eRoute ?? "none"}, run ${a.suggestedRoute ?? "none"}${a.suggestedRoute === "counsel" ? ` (${a.routeReasons.join(" ")})` : ""}`,
-      });
-    }
-
-    // The key has no dependency field; every missing document its basis names is one it leans on.
-    // The run's side is its structured dependsOnMissing, not its prose, which also names documents to rule them out.
-    const eDocs = documentsNamed(e.basis);
-    const aDocs = [...a.dependsOnMissing].sort();
-    if (eDocs.join() !== aDocs.join()) {
-      diffs.push({
-        field: "depends on missing documents",
-        detail: `key ${eDocs.join(", ") || "none"}, run ${aDocs.join(", ") || "none"}`,
-      });
-    }
+  if (k.state !== a.state) diffs.push({ field: "state", detail: `key ${k.state}, run ${a.state}`, minor: false });
+  if (k.route !== a.suggestedRoute) {
+    const why = a.suggestedRoute === "counsel" ? ` (${a.routeReasons.join(" ")})` : "";
+    diffs.push({ field: "route", detail: `key ${k.route ?? "none"}, run ${a.suggestedRoute ?? "none"}${why}`, minor: false });
+  }
+  if (a.label === "Needs your judgment") {
+    const failures = a.quotes.filter((q) => q.check === "unverified").map((q) => q.failure ?? "unverified");
+    diffs.push({ field: "quote check", detail: `failed: ${failures.join(" ") || "no quote given"}`, minor: false });
   }
 
-  const major = diffs.filter((d) => !d.minor);
-  if (diffs.length === 0) matching++;
-  else if (major.length === 0) minorOnly++;
-  else differing++;
+  const primary = a.quotes.find((q) => q.role === "primary") ?? a.quotes[0];
+  const aClause = primary?.clauseId ?? null;
+  if (e.clause !== aClause) diffs.push({ field: "clause", detail: `key §${e.clause ?? "none"}, run §${aClause ?? "none"}`, minor: false });
+  const q = compareQuote(e.quote, primary?.text ?? null);
+  if (q) diffs.push({ field: "quote", ...q });
+  if (a.quotes.length > 1) diffs.push({ field: "quotes", detail: `run gives ${a.quotes.length} quotes; key gives 1`, minor: true });
 
-  const title = a?.ruleTitle ?? id;
-  const status = diffs.length === 0 ? "matches" : major.length === 0 ? "matches, minor differences" : `${major.length} difference(s)`;
-  lines.push(`${id.padEnd(4)} ${title} — ${status}`);
-  for (const d of diffs) lines.push(`     ${d.minor ? "·" : "✗"} ${d.field}: ${d.detail}`);
+  const aDeps = [...a.dependsOnMissing].sort();
+  if (k.dependsOn.join() !== aDeps.join()) {
+    diffs.push({ field: "depends on missing documents", detail: `key ${k.dependsOn.join(", ") || "none"}, run ${aDeps.join(", ") || "none"}`, minor: true });
+  }
+  const eBand = confidenceBand(e.confidence);
+  if (eBand !== a.confidence.band) {
+    diffs.push({ field: "confidence", detail: `key ${eBand} (${e.confidence}), run ${a.confidence.band} (${a.confidence.score})`, minor: true });
+  } else if (e.confidence !== a.confidence.score) {
+    diffs.push({ field: "confidence", detail: `key ${e.confidence}, run ${a.confidence.score} (same band)`, minor: true });
+  }
+  return diffs;
+}
 
-  if (values.prose && e && a) {
-    lines.push(`     key reason:  ${e.reason}`);
-    lines.push(`     run reason:  ${a.reason}`);
-    lines.push(`     key basis:   ${e.basis}`);
-    lines.push(`     run basis:   ${a.confidence.basis}`);
-    if (e.explain) lines.push(`     key explain: ${e.explain}`);
-    lines.push(`     run explain: ${a.explain}`);
+const out: string[] = [];
+out.push(`Answer key: ${values.key}`);
+for (const k of keyByRule.values()) {
+  if (!k.quote || !k.clause) continue;
+  const clause = contract.clauses.find((c) => c.id === k.clause);
+  if (!clause || !findQuote(clause.text, k.quote).found) {
+    out.push(`Warning: the key's quote for ${k.rule} fails the word-for-word check against §${k.clause}.`);
   }
 }
 
-lines.push("");
-lines.push(`${ruleIds.length} rules: ${matching} match, ${minorOnly} match with minor differences (· quote span or score within the same band), ${differing} differ (✗).`);
-lines.push("Not compared: wording of reason, explain and basis (use --prose to read them side by side).");
-console.log(lines.join("\n"));
+runs.forEach((run, i) => {
+  out.push("");
+  out.push(`=== Run ${i + 1}: ${runPaths[i]} (${run.analyzer}, ${run.ranAt})`);
+  out.push(`Missing documents found before analysis: ${run.missingDocuments.map((m) => m.name).join(", ") || "none"}`);
+  let match = 0, minorOnly = 0, decisive = 0;
+  for (const id of ruleIds) {
+    const k = keyByRule.get(id);
+    const a = run.results.find((r) => r.ruleId === id);
+    const diffs = diffRule(k && keyView(k), a);
+    const major = diffs.filter((d) => !d.minor).length;
+    if (!diffs.length) match++; else if (!major) minorOnly++; else decisive++;
+    const status = !diffs.length ? "matches" : !major ? "matches, minor differences" : `${major} decisive difference(s)`;
+    out.push(`${id.padEnd(4)} ${a?.ruleTitle ?? id} — ${status}`);
+    for (const d of diffs) out.push(`     ${d.minor ? "·" : "✗"} ${d.field}: ${d.detail}`);
+    if (values.prose && k && a) {
+      out.push(`     key reason:  ${k.reason}`);
+      out.push(`     run reason:  ${a.reason}`);
+      out.push(`     key basis:   ${k.basis}`);
+      out.push(`     run basis:   ${a.confidence.basis}`);
+      for (const c of a.missingDocumentChecks ?? []) out.push(`     run check:   ${c.document}: ${c.couldChange ? "could change" : "no"}. ${c.reason}`);
+      if (k.explain) out.push(`     key explain: ${k.explain}`);
+      out.push(`     run explain: ${a.explain}`);
+    }
+  }
+  out.push(`${ruleIds.length} rules: ${match} match, ${minorOnly} match with minor differences, ${decisive} with decisive differences.`);
+});
+
+if (runs.length > 1) {
+  out.push("");
+  out.push(`=== State and route across ${runs.length} runs`);
+  const fmt = (state?: string, route?: string | null) => `${state ?? "—"}${route ? ` → ${route}` : ""}`;
+  out.push(["rule", "key", ...runs.map((_, i) => `run ${i + 1}`), "stable", "matches key"].join(" | "));
+  let stableAll = true, matchAll = true;
+  for (const id of ruleIds) {
+    const k = keyByRule.get(id);
+    const kv = k && keyView(k);
+    const cells = runs.map((r) => {
+      const a = r.results.find((x) => x.ruleId === id);
+      return fmt(a?.state, a?.suggestedRoute);
+    });
+    const stable = cells.every((c) => c === cells[0]);
+    const matches = Boolean(kv) && cells.every((c) => c === fmt(kv!.state, kv!.route));
+    stableAll &&= stable;
+    matchAll &&= matches;
+    out.push([id, kv ? fmt(kv.state, kv.route) : "—", ...cells, stable ? "yes" : "NO", matches ? "yes" : "NO"].join(" | "));
+  }
+  out.push(`Every rule's state and route stable across runs: ${stableAll ? "yes" : "no"}. All match the key: ${matchAll ? "yes" : "no"}.`);
+}
+
+out.push("");
+out.push("Not compared: wording of reason, explain and basis (--prose shows them side by side).");
+console.log(out.join("\n"));

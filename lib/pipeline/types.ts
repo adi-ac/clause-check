@@ -57,6 +57,16 @@ export interface ModelQuote {
   role: "primary" | "conflicting" | "precedence";
 }
 
+/** The model's answer, for one rule, about one missing document. */
+export interface MissingDocumentCheck {
+  /** Name exactly as on the missing-documents list, e.g. "Exhibit C". */
+  document: string;
+  /** Could this document, once uploaded, change the rule's state? */
+  couldChange: boolean;
+  /** One line on why. */
+  reason: string;
+}
+
 export interface ModelFinding {
   ruleId: string;
   state: RuleState;
@@ -65,8 +75,8 @@ export interface ModelFinding {
   basis: string;
   reason: string;
   explain: string;
-  /** Names from the missing-documents list that could change this verdict. */
-  dependsOnMissing: string[];
+  /** One entry per document on the missing-documents list, no more and no fewer. */
+  missingDocumentChecks: MissingDocumentCheck[];
   /** True when two uploaded documents disagree on this rule. */
   conflict: boolean;
 }
@@ -97,9 +107,13 @@ export interface RuleResult {
   /** Shown instead of the state when a quote failed the check. */
   label: "Flagged" | "Passed" | "Not found" | "Needs your judgment";
   quotes: CheckedQuote[];
+  /** Shown with its basis. It doesn't decide the route. */
   confidence: { score: number; band: ConfidenceBand; basis: string };
   reason: string;
   explain: string;
+  /** Every missing document, with whether it could change this rule's answer and why. */
+  missingDocumentChecks: MissingDocumentCheck[];
+  /** The missing documents whose check said yes. Any entry routes to counsel. */
   dependsOnMissing: string[];
   conflict: boolean;
   /** From the playbook, for flags only. Never written by the model. */

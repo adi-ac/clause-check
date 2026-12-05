@@ -15,10 +15,15 @@ Quotes
 - Cite the clause the quote comes from by its id (for example "3.2") and the document's file name.
 - Use role "primary". Use "conflicting" and "precedence" only when two uploaded documents disagree on the rule: quote both, plus the order-of-precedence clause if there is one, and set conflict to true. Never decide which document wins.
 
+Missing documents
+- For every document on the missing-documents list, add one entry to missingDocumentChecks: its name exactly as listed, couldChange (true or false), and a one-line reason.
+- couldChange is true when that document, once uploaded, could plausibly change this rule's state: the uploaded contract points to it for this rule's subject, or what the contract says the document contains overlaps the rule. It is false when nothing in the contract connects the document to the rule's subject.
+- That a missing document could in principle say anything is not a reason. If it were, every document would change every rule.
+- If the list says "None.", return no entries.
+
 Confidence and basis
 - confidence: your estimate, 0 to 100, that the state is right.
-- basis: one or two sentences on what the confidence rests on and what was missing, such as a referenced document that wasn't uploaded.
-- dependsOnMissing: names from the missing-documents list that could change this rule's state if they were uploaded, spelled exactly as listed. Leave it empty when none could plausibly change the state; being mentioned somewhere in the contract isn't enough.
+- basis: one or two sentences on what the confidence rests on and what was missing. Name every missing document you marked couldChange.
 
 Reason and explain
 - reason: one or two plain sentences for the reviewer: what the contract says and how it compares with the rule. Address the reviewer as "you" and say "your playbook".

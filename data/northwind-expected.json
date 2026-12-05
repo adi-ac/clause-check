@@ -45,7 +45,7 @@
       "clause": "4.3",
       "quote": "may increase the Fees for any Renewal Term by giving Customer written notice",
       "confidence": 91,
-      "basis": "The clause allows increases and states no limit. No other clause adds one.",
+      "basis": "The clause allows increases and states no limit, and no other uploaded clause adds one. §4.1 sets the fees in each Order Form, which wasn’t uploaded and could cap increases.",
       "reason": "Fees can go up by any amount at renewal, with 30 days’ notice. Your playbook caps increases at 7%.",
       "explain": "The 30-day notice falls after your 90-day cancellation deadline in §3.2. By the time you hear about a price increase, it’s too late to cancel.",
       "redline": "…may increase the Fees for any Renewal Term by no more than seven percent (7%) over the prior term’s Fees, by giving Customer written notice…"

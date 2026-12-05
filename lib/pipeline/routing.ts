@@ -1,15 +1,15 @@
 import type { ConfidenceBand, Route } from "./types.ts";
 
-/** High 85+, Medium 65–84, Low under 65 (BRIEF.md). */
+/** High 85+, Medium 65–84, Low under 65 (BRIEF.md). For display only: the band doesn't route. */
 export function confidenceBand(score: number): ConfidenceBand {
   if (score >= 85) return "High";
   if (score >= 65) return "Medium";
   return "Low";
 }
 
+/** Only structured facts the pipeline reports. The confidence percentage is deliberately absent. */
 export interface RoutingInput {
   state: "flagged" | "passed" | "not_found";
-  band: ConfidenceBand;
   dependsOnMissing: string[];
   hasStandardFix: boolean;
   quoteFailed: boolean;
@@ -31,15 +31,14 @@ export function suggestRoute(r: RoutingInput): { route: Route | null; reasons: s
     return reasons.length ? { route: "counsel", reasons } : { route: null, reasons: [] };
   }
 
-  if (r.band !== "High") reasons.push(`Confidence is ${r.band}, below High.`);
   if (r.dependsOnMissing.length) {
-    reasons.push(`Depends on ${r.dependsOnMissing.join(" and ")}, which wasn't uploaded.`);
+    reasons.push(`${r.dependsOnMissing.join(" and ")} could change this answer and ${r.dependsOnMissing.length > 1 ? "weren't" : "wasn't"} uploaded.`);
   }
   if (r.state === "flagged" && !r.hasStandardFix) reasons.push("The playbook has no standard fix for this rule.");
 
   if (reasons.length) return { route: "counsel", reasons };
   return {
     route: "handle",
-    reasons: ["High confidence, verified quote and a standard fix: the playbook's fix can go to the vendor."],
+    reasons: ["Verified quote, no missing document that could change it, and a standard fix the reviewer can send."],
   };
 }

@@ -13,7 +13,8 @@ export interface ClaudeAnalyzerOptions {
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
 }
 
-function findingsSchema(ruleIds: [string, ...string[]]) {
+function findingsSchema(ruleIds: [string, ...string[]], missingNames: string[]) {
+  const documentName = missingNames.length ? z.enum(missingNames as [string, ...string[]]) : z.string();
   // Field order is generation order: evidence first, verdict and confidence last.
   const Finding = z.object({
     ruleId: z.enum(ruleIds),
@@ -28,7 +29,9 @@ function findingsSchema(ruleIds: [string, ...string[]]) {
     state: z.enum(["flagged", "passed", "not_found"]),
     reason: z.string(),
     explain: z.string(),
-    dependsOnMissing: z.array(z.string()),
+    missingDocumentChecks: z.array(
+      z.object({ document: documentName, couldChange: z.boolean(), reason: z.string() }),
+    ),
     conflict: z.boolean(),
     basis: z.string(),
     confidence: z.number().int(),
@@ -52,7 +55,10 @@ export function createClaudeAnalyzer(options: ClaudeAnalyzerOptions = {}): Analy
     async analyze(req: AnalysisRequest): Promise<AnalyzerOutput> {
       const ids = req.rules.map((r) => r.id);
       if (ids.length === 0) return { findings: [], servedBy: model };
-      const Schema = findingsSchema(ids as [string, ...string[]]);
+      const Schema = findingsSchema(
+        ids as [string, ...string[]],
+        req.missingDocuments.map((m) => m.name),
+      );
 
       const stream = client.beta.messages.stream({
         model,

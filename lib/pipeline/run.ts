@@ -36,6 +36,7 @@ export async function runPipeline(
   const log = options.log ?? (() => {});
   const retries = options.retries ?? 1;
   const missingDocuments = findMissingDocuments(contractSet);
+  const missingNames = missingDocuments.map((m) => m.name);
 
   const accepted = new Map<string, ModelFinding>();
   const servedBy = new Set<string>();
@@ -59,7 +60,7 @@ export async function runPipeline(
         continue;
       }
       seen.add(f.ruleId);
-      const problem = invalidFinding(f);
+      const problem = invalidFinding(f, missingNames);
       if (problem) {
         log(`${f.ruleId}: ${problem}; asking again.`);
         continue;
@@ -74,10 +75,7 @@ export async function runPipeline(
     throw new CoverageError(`No valid state for ${pending.map((r) => r.id).join(", ")} after ${retries + 1} attempt(s).`);
   }
 
-  const missingNames = new Set(missingDocuments.map((m) => m.name));
-  const results = playbook.rules.map((rule) =>
-    buildResult(rule, accepted.get(rule.id)!, contractSet, missingNames, log),
-  );
+  const results = playbook.rules.map((rule) => buildResult(rule, accepted.get(rule.id)!, contractSet, missingNames, log));
 
   return {
     ranAt: new Date().toISOString(),
@@ -91,12 +89,20 @@ export async function runPipeline(
 }
 
 /** A finding the pipeline can't use at all. Quote problems are not here: those are shown as unverified. */
-function invalidFinding(f: ModelFinding): string | null {
+export function invalidFinding(f: ModelFinding, missingNames: string[]): string | null {
   if (!f.basis.trim()) return "no basis for the confidence";
   if (!f.reason.trim()) return "no reason";
   if (!Number.isInteger(f.confidence) || f.confidence < 0 || f.confidence > 100) {
     return `confidence ${f.confidence} is outside 0–100`;
   }
+  // Every missing document checked exactly once, nothing else, each with a reason.
+  const checked = f.missingDocumentChecks.map((c) => c.document);
+  const unknown = checked.filter((d) => !missingNames.includes(d));
+  if (unknown.length) return `checked documents that aren't missing: ${unknown.join(", ")}`;
+  const unchecked = missingNames.filter((d) => !checked.includes(d));
+  if (unchecked.length) return `didn't check ${unchecked.join(", ")}`;
+  if (new Set(checked).size !== checked.length) return "checked a missing document twice";
+  if (f.missingDocumentChecks.some((c) => !c.reason.trim())) return "a missing-document check has no reason";
   return null;
 }
 
@@ -127,7 +133,7 @@ function buildResult(
   rule: PlaybookRule,
   f: ModelFinding,
   set: ContractSet,
-  missingNames: Set<string>,
+  missingNames: string[],
   log: (line: string) => void,
 ): RuleResult {
   let quotes = f.quotes.map((q) => checkQuote(q, set));
@@ -141,16 +147,17 @@ function buildResult(
   if (noQuote) notes.push("The model gave no quote for this state.");
   const quoteFailed = noQuote || quotes.some((q) => q.check === "unverified");
 
-  const dependsOnMissing = f.dependsOnMissing.filter((name) => {
-    if (missingNames.has(name)) return true;
-    log(`${rule.id}: dropped dependency on "${name}", which isn't on the missing-documents list.`);
-    return false;
+  // Listed in the missing-documents order, so results are stable across runs.
+  const missingDocumentChecks = missingNames.map((name) => {
+    const c = f.missingDocumentChecks.find((x) => x.document === name)!;
+    return { document: name, couldChange: c.couldChange, reason: c.reason.trim() };
   });
+  const dependsOnMissing = missingDocumentChecks.filter((c) => c.couldChange).map((c) => c.document);
 
   const band = confidenceBand(f.confidence);
   const hasStandardFix = Boolean(rule.standardFix?.trim());
   const conflict = f.conflict && quotes.length >= 2;
-  const routing = suggestRoute({ state: f.state, band, dependsOnMissing, hasStandardFix, quoteFailed, conflict });
+  const routing = suggestRoute({ state: f.state, dependsOnMissing, hasStandardFix, quoteFailed, conflict });
 
   const label: RuleResult["label"] = quoteFailed
     ? "Needs your judgment"
@@ -166,6 +173,7 @@ function buildResult(
     confidence: { score: f.confidence, band, basis: [f.basis.trim(), ...notes].join(" ") },
     reason: f.reason.trim(),
     explain: f.explain.trim(),
+    missingDocumentChecks,
     dependsOnMissing,
     conflict,
     standardFix: f.state === "passed" ? null : (rule.standardFix ?? null),

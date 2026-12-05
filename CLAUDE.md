@@ -11,8 +11,9 @@ This is a portfolio project for B2B SaaS product design roles.
 ## Pipeline
 
 - `lib/analyzers/analyzer.ts` is the one seam for a model: contract set and rules in, unchecked findings out. `lib/analyzers/claude.ts` is the only implementation.
-- `lib/pipeline/run.ts` does everything after the model in plain code: coverage (every rule gets a state, or the run fails), the quote check, confidence bands, routing.
-- `npm run analyze` writes `runs/northwind-msa.results.json`; `npm run compare` lists every difference from the answer key (`-- --prose` to read the wording side by side); `npm test` covers the quote check, missing documents and routing.
+- `lib/pipeline/run.ts` does everything after the model in plain code: coverage (every rule gets a state and a check of every missing document, or the run fails), the quote check, confidence bands, routing.
+- Routing uses only structured facts (state, missing-document checks, failed quotes, standard fix, conflicts). The confidence percentage is shown, never routed on.
+- `npm run analyze` writes `runs/northwind-msa.results.json`; `npm run compare -- <run.json …>` lists every difference from the answer key and, given several runs, whether each rule's state and route is stable (`-- --prose` to read the wording side by side); `npm test` covers the quote check, missing documents and routing.
 - In cloud sessions, Node's fetch needs `NODE_USE_ENV_PROXY=1` to reach the API through the proxy.
 
 ## Product
