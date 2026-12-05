@@ -1,8 +1,8 @@
 // Compare pipeline runs with the answer key and list every difference.
 //   node scripts/compare.ts [run.json ...] [--key data/northwind-expected.json] [--prose]
 // With several runs, it also says whether each rule's state and route are stable.
-// ✗ marks a decisive difference (state, route, clause, quote words, failed check);
-// · marks a minor one (quote span, confidence, which documents are named when the route agrees).
+// ✗ marks a decisive difference (state, route, passed-dependency label, clause, failed quote check);
+// · marks a minor one (other words from the key's clause, confidence, documents named when the route agrees).
 // Prose (reason, explain, basis wording) isn't compared; --prose prints it side by side.
 
 import { readFile } from "node:fs/promises";
@@ -97,8 +97,11 @@ function diffRule(k: KeyView | undefined, a: RuleResult | undefined): Diff[] {
   const primary = a.quotes.find((q) => q.role === "primary") ?? a.quotes[0];
   const aClause = primary?.clauseId ?? null;
   if (e.clause !== aClause) diffs.push({ field: "clause", detail: `key §${e.clause ?? "none"}, run §${aClause ?? "none"}`, minor: false });
+  // A verified quote from the key's clause matches; different words there are a minor difference.
+  // A different clause or a failed check stays decisive (both reported above).
   const q = compareQuote(e.quote, primary?.text ?? null);
-  if (q) diffs.push({ field: "quote", ...q });
+  const sameClauseVerified = primary !== undefined && primary.check === "verified" && primary.clauseId === e.clause;
+  if (q) diffs.push({ field: "quote", detail: q.detail, minor: q.minor || sameClauseVerified });
   if (a.quotes.length > 1) diffs.push({ field: "quotes", detail: `run gives ${a.quotes.length} quotes; key gives 1`, minor: true });
 
   const aDeps = [...a.dependsOnMissing].sort();
@@ -134,7 +137,8 @@ runs.forEach((run, i) => {
   out.push(`=== Run ${i + 1}: ${runPaths[i]} (${run.analyzer}, ${run.ranAt})`);
   out.push(`Missing documents found before analysis: ${run.missingDocuments.map((m) => m.name).join(", ") || "none"}`);
   for (const s of run.documentScopes ?? []) {
-    out.push(`  ${s.document} (${s.restsOn.map((q) => `§${q.clauseId}`).join(", ")}): ${s.covers} → could change ${s.affects.map((a) => a.ruleId).join(", ") || "no rule"}`);
+    const subjects = (s.subjects ?? []).map((x) => `${x.subject} (§${x.quote.clauseId})`).join(", ") || "no subject";
+    out.push(`  ${s.document}: ${subjects} → could change ${s.affects.map((a) => a.ruleId).join(", ") || "no rule"}`);
   }
   let match = 0, minorOnly = 0, decisive = 0;
   for (const id of ruleIds) {

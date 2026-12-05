@@ -38,7 +38,8 @@ await writeFile(values.out, JSON.stringify(output, null, 2) + "\n");
 
 console.log(describeMissing(output.missingDocuments));
 for (const s of output.documentScopes) {
-  console.log(`  ${s.document} (${s.restsOn.map((q) => `§${q.clauseId}`).join(", ")}): ${s.covers}`);
+  console.log(`  ${s.document}: ${s.covers}`);
+  for (const x of s.subjects) console.log(`    ${x.subject} (§${x.quote.clauseId} “${x.quote.text}”)`);
   console.log(`    could change: ${s.affects.map((a) => a.ruleId).join(", ") || "no rule"}`);
 }
 console.log("");

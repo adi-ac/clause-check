@@ -1,5 +1,8 @@
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadPlaybook } from "../lib/pipeline/load.ts";
 import { test } from "node:test";
 import { findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
 import { findQuote } from "../lib/pipeline/quote-check.ts";
@@ -90,18 +93,17 @@ test("routing: a passed rule needs no decision unless its quote failed or docume
 const playbook = JSON.parse(readFileSync("data/playbook.json", "utf8")) as Playbook;
 const FILE = "Northwind_MSA_2026.pdf";
 
-function scope(document: string, clauseId: string, quote: string, affects: string[]): MissingDocumentScope {
+function scope(document: string, clauseId: string, quote: string, subjects: string[]): MissingDocumentScope {
   return {
     document,
     covers: `What §${clauseId} says ${document} holds.`,
-    restsOn: [{ file: FILE, clauseId, quote }],
-    affects: affects.map((ruleId) => ({ ruleId, reason: `${document} could set this.` })),
+    subjects: subjects.map((subject) => ({ subject, file: FILE, clauseId, quote })),
   };
 }
 const SCOPES = [
-  scope("Exhibit B", "6.1", "the service credits described in Exhibit B", ["r10"]),
-  scope("Exhibit C", "8.1", "safeguards designed to protect Customer Data, as described in Exhibit C", ["r5", "r7"]),
-  scope("Order Form", "4.1", "the fees set out in each Order Form", ["r4"]),
+  scope("Exhibit B", "6.1", "the service credits described in Exhibit B", ["Service levels"]),
+  scope("Exhibit C", "8.1", "safeguards designed to protect Customer Data, as described in Exhibit C", ["Customer Data"]),
+  scope("Order Form", "4.1", "the fees set out in each Order Form", ["Fees"]),
 ];
 
 function finding(ruleId: string, overrides: Partial<ModelFinding> = {}): ModelFinding {
@@ -156,7 +158,7 @@ test("pipeline: one scope per document is applied to every rule it names, whatev
   assert.equal(r1.confidence.band, "Low");
   assert.equal(r1.suggestedRoute, "handle");
   assert.deepEqual(r1.missingDocumentChecks.map((c) => c.couldChange), [false, false, false]);
-  assert.equal(out.documentScopes[1].restsOn[0].check, "verified");
+  assert.equal(out.documentScopes[1].subjects[0].quote.check, "verified");
 });
 
 test("pipeline: a passed rule that depends on a missing document says so and doesn't go to counsel", async () => {
@@ -174,13 +176,15 @@ test("pipeline: a passed rule that depends on a missing document says so and doe
   assert.equal(result(out, "r9").label, "Passed");
 });
 
-test("pipeline: scopes that skip a document, misquote or cite a clause that doesn't name it are asked for again", async () => {
-  const misquoted = [SCOPES[0], scope("Exhibit C", "8.1", "safeguards to protect Customer Data", ["r5"]), SCOPES[2]];
-  const withSign = [scope("Exhibit B", "§6.1", "the service credits described in Exhibit B", ["r10"]), SCOPES[1], SCOPES[2]];
+test("pipeline: scopes that skip a document, misquote, cite a clause that doesn't name it or invent a subject are asked for again", async () => {
+  const withSign = [scope("Exhibit B", "§6.1", "the service credits described in Exhibit B", ["Service levels"]), SCOPES[1], SCOPES[2]];
   const signed = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged], [withSign]));
-  assert.equal(signed.documentScopes[0].restsOn[0].clauseId, "6.1");
-  const offClause = [SCOPES[0], scope("Exhibit C", "8.3", "available for export for thirty (30) days", ["r5"]), SCOPES[2]];
-  for (const bad of [SCOPES.slice(0, 2), misquoted, offClause]) {
+  assert.equal(signed.documentScopes[0].subjects[0].quote.clauseId, "6.1");
+
+  const misquoted = [SCOPES[0], scope("Exhibit C", "8.1", "safeguards to protect Customer Data", ["Customer Data"]), SCOPES[2]];
+  const offClause = [SCOPES[0], scope("Exhibit C", "8.3", "available for export for thirty (30) days", ["Customer Data"]), SCOPES[2]];
+  const invented = [SCOPES[0], scope("Exhibit C", "8.1", "protect Customer Data", ["Security"]), SCOPES[2]];
+  for (const bad of [SCOPES.slice(0, 2), misquoted, offClause, invented]) {
     const stub = stubAnalyzer([allFlagged], [bad, SCOPES]);
     const out = await runPipeline({ documents: [northwind] }, playbook, stub);
     assert.equal(stub.scopeCalls, 2);
@@ -190,6 +194,22 @@ test("pipeline: scopes that skip a document, misquote or cite a clause that does
     runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged], [misquoted, misquoted])),
     CoverageError,
   );
+});
+
+test("pipeline: a subject touches every rule that has it, and only those", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged]));
+  const dependents = (doc: string) => out.results.filter((r) => r.dependsOnMissing.includes(doc)).map((r) => r.ruleId);
+  assert.deepEqual(dependents("Exhibit C"), ["r5", "r7"]);
+  assert.deepEqual(dependents("Order Form"), ["r4"]);
+  assert.deepEqual(dependents("Exhibit B"), ["r10"]);
+  assert.match(result(out, "r5").missingDocumentChecks[1].reason, /Customer Data: §8\.1/);
+});
+
+test("playbook: every rule needs a subject", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "playbook-"));
+  const path = join(dir, "playbook.json");
+  writeFileSync(path, JSON.stringify({ name: "x", rules: [{ id: "r1", title: "t", text: "x", tag: "Required", subjects: [] }] }));
+  await assert.rejects(loadPlaybook(path), /needs at least one subject/);
 });
 
 test("pipeline: with nothing missing, the scope step is skipped", async () => {

@@ -54,7 +54,7 @@ Explain isn't a decision; it's always available.
 By how much judgment the fix takes, not by the rule's Required/Preferred tag, and only on structured facts the pipeline reports. The confidence percentage never decides the route. Suggest **counsel** when the flag is:
 
 - not found
-- dependent on a document that wasn't uploaded. The model decides once per missing document what the contract says it could cover (one answer per document, resting on a quoted clause) and which rules that touches; the pipeline applies it to every rule, so rules can't contradict each other within a run
+- dependent on a document that wasn't uploaded. Each rule carries subjects (Term and renewal, Fees, Customer Data…). Subjects are playbook data, set once alongside the standard fixes. The model names, once per missing document, which subjects the contract says it covers, quoting the clause that says so; code matches subjects to rules, so rules that share a subject can't split within a run
 - a broken rule with no standard fix
 - a quote that failed the check (it becomes "Needs your judgment")
 - a conflict between two documents (shown as both quotes plus the order-of-precedence clause; the model never decides which document wins)

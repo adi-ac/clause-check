@@ -18,14 +18,15 @@ export interface ClaudeAnalyzerOptions {
 
 const nonEmpty = <T extends string>(values: T[]) => values as [T, ...T[]];
 
-function scopeSchema(documents: string[], ruleIds: string[]) {
+function scopeSchema(documents: string[], subjects: string[]) {
   return z.object({
     scopes: z.array(
       z.object({
         document: z.enum(nonEmpty(documents)),
         covers: z.string(),
-        restsOn: z.array(z.object({ file: z.string(), clauseId: z.string(), quote: z.string() })),
-        affects: z.array(z.object({ ruleId: z.enum(nonEmpty(ruleIds)), reason: z.string() })),
+        subjects: z.array(
+          z.object({ subject: z.enum(nonEmpty(subjects)), file: z.string(), clauseId: z.string(), quote: z.string() }),
+        ),
       }),
     ),
   });
@@ -99,7 +100,8 @@ export function createClaudeAnalyzer(options: ClaudeAnalyzerOptions = {}): Analy
     id: `anthropic:${model}`,
 
     async scopeMissingDocuments(req: ScopeRequest) {
-      const schema = scopeSchema(req.missingDocuments.map((m) => m.name), req.rules.map((r) => r.id));
+      const subjects = [...new Set(req.rules.flatMap((r) => r.subjects))];
+      const schema = scopeSchema(req.missingDocuments.map((m) => m.name), subjects);
       const { data, servedBy } = await call("document scopes", schema, SCOPE_SYSTEM_PROMPT, buildScopeMessage(req));
       return { scopes: data.scopes as MissingDocumentScope[], servedBy };
     },

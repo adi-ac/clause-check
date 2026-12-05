@@ -5,17 +5,16 @@ import type { ContractSet, MissingDocument, PlaybookRule } from "../pipeline/typ
 
 // ---- Step 1: once per missing document ----
 
-export const SCOPE_SYSTEM_PROMPT = `You read a SaaS vendor contract set for a reviewer who isn't a lawyer. Some documents the contract refers to weren't uploaded. For each one, you decide once, for the whole contract, what it could cover and which playbook rules that touches. Every rule is then judged against your answer, so it has to hold for all of them at once.
+export const SCOPE_SYSTEM_PROMPT = `You read a SaaS vendor contract set for a reviewer who isn't a lawyer. Some documents the contract refers to weren't uploaded. For each one, you decide once, for the whole contract, which subjects from the playbook's subject list it could cover. Code then applies your answer to every rule with that subject.
 
 For each document on the missing-documents list, return one entry:
 - covers: one line on what the uploaded contract says the document contains or governs, in the contract's own terms.
-- restsOn: the clause or clauses that say so, by document file and clause id (the bare id, for example "8.1"), each with an exact quote of the words that say it. Copy quotes character for character; code checks them word for word.
-- affects: every playbook rule whose state the document could change if it were uploaded, each with a one-line reason.
+- subjects: each subject from the list that the document could cover, spelled exactly as listed. For each, cite the clause that says so (document file and the bare clause id, for example "8.1") and quote the words that say it, character for character; code checks every quote word for word. Return no subjects if the contract connects the document to none.
 
-Deciding affects
-- A rule belongs in affects when its subject falls within what the contract says the document covers. Read that description at the breadth the contract gives it: a document described in general terms could hold anything within that subject.
-- A rule doesn't belong when nothing the contract says about the document reaches the rule's subject.
-- That a missing document could in principle say anything is not a reason. If it were, every document would affect every rule.
+Deciding subjects
+- A subject belongs when what the contract says the document contains falls within it. Read that description at the breadth the contract gives it: a document described in general terms could hold anything within that subject.
+- A subject doesn't belong when nothing the contract says about the document reaches it.
+- That a missing document could in principle say anything is not a reason. If it were, every document would cover every subject.
 - Judge only what the contract says about the document. Don't use what such documents usually contain in other contracts.`;
 
 // ---- Step 2: one finding per rule ----
@@ -67,8 +66,16 @@ function mentioned(m: MissingDocument): string {
 }
 
 export function buildScopeMessage(req: ScopeRequest): string {
+  const subjects = [...new Set(req.rules.flatMap((r) => r.subjects))]
+    .map((subject) => {
+      const rules = req.rules.filter((r) => r.subjects.includes(subject)).map((r) => r.title);
+      return `- ${subject} (playbook rules: ${rules.join("; ")})`;
+    })
+    .join("\n");
   const missing = req.missingDocuments.map((m) => `- ${m.name} (mentioned in ${mentioned(m)})`).join("\n");
-  return `${playbookBlock(req.rules)}
+  return `<subjects>
+${subjects}
+</subjects>
 
 <missing_documents>
 ${missing}
@@ -85,7 +92,8 @@ export function buildUserMessage(req: AnalysisRequest): string {
     ? req.documentScopes
         .map((s) => {
           const rules = s.affects.filter((a) => ruleIds.has(a.ruleId)).map((a) => a.ruleId);
-          return `- ${s.document}: ${s.covers} (${s.restsOn.map((q) => `§${q.clauseId}`).join(", ")}). Could change: ${rules.join(", ") || "none of these rules"}.`;
+          const clauses = [...new Set(s.subjects.map((x) => `§${x.quote.clauseId}`))];
+          return `- ${s.document}: ${s.covers}${clauses.length ? ` (${clauses.join(", ")})` : ""}. Could change: ${rules.join(", ") || "none of these rules"}.`;
         })
         .join("\n")
     : "None.";

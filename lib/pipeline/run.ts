@@ -112,9 +112,9 @@ export async function runPipeline(
 }
 
 /**
- * Check the scopes: exactly one per missing document, each resting on a quote
- * that passes the word-for-word check in a clause that names the document,
- * and affecting only real rules, once each, with a reason.
+ * Check the scopes: exactly one per missing document; each subject on the
+ * playbook's list, once, resting on a quote that passes the word-for-word check
+ * in a clause that names the document. Then match subjects to rules in code.
  * Returns the problem as a string, or the checked scopes in missing-documents order.
  */
 export function checkScopes(
@@ -131,33 +131,33 @@ export function checkScopes(
   if (unscoped.length) return `no scope for ${unscoped.join(", ")}`;
   if (new Set(given).size !== given.length) return "a document was scoped twice";
 
-  const ruleIds = new Set(rules.map((r) => r.id));
+  const playbookSubjects = new Set(rules.flatMap((r) => r.subjects));
   const checked: CheckedDocumentScope[] = [];
   for (const m of missing) {
     const s = scopes.find((x) => x.document === m.name)!;
     if (!s.covers.trim()) return `${m.name}: no description of what it covers`;
-    if (s.restsOn.length === 0) return `${m.name}: rests on no clause`;
+    const named = s.subjects.map((x) => x.subject);
+    const stray = named.find((x) => !playbookSubjects.has(x));
+    if (stray) return `${m.name}: "${stray}" isn't a playbook subject`;
+    if (new Set(named).size !== named.length) return `${m.name}: names a subject twice`;
 
-    const restsOn = s.restsOn.map((q) => checkQuote({ ...q, role: "primary" }, set));
-    const failed = restsOn.find((q) => q.check === "unverified");
-    if (failed) return `${m.name}: quote from §${failed.clauseId} failed the check (${failed.failure})`;
-    const offClause = restsOn.find((q) => !m.mentionedIn.some((x) => x.file === q.file && x.clauseId === q.clauseId));
-    if (offClause) return `${m.name}: rests on §${offClause.clauseId}, which doesn't mention it`;
+    const subjects = s.subjects.map((x) => ({
+      subject: x.subject,
+      quote: checkQuote({ file: x.file, clauseId: x.clauseId, quote: x.quote, role: "primary" }, set),
+    }));
+    for (const x of subjects) {
+      if (x.quote.check === "unverified") return `${m.name}: quote for ${x.subject} failed the check (${x.quote.failure})`;
+      if (!m.mentionedIn.some((c) => c.file === x.quote.file && c.clauseId === x.quote.clauseId)) {
+        return `${m.name}: ${x.subject} rests on §${x.quote.clauseId}, which doesn't name it`;
+      }
+    }
 
-    const affected = s.affects.map((a) => a.ruleId);
-    if (affected.some((id) => !ruleIds.has(id))) return `${m.name}: affects a rule that isn't in the playbook`;
-    if (new Set(affected).size !== affected.length) return `${m.name}: lists a rule twice`;
-    if (s.affects.some((a) => !a.reason.trim())) return `${m.name}: an affected rule has no reason`;
-
-    checked.push({
-      document: m.name,
-      covers: s.covers.trim(),
-      restsOn,
-      affects: rules.filter((r) => affected.includes(r.id)).map((r) => ({
-        ruleId: r.id,
-        reason: s.affects.find((a) => a.ruleId === r.id)!.reason.trim(),
-      })),
+    // Code, not the model, decides which rules a subject touches.
+    const affects = rules.flatMap((r) => {
+      const hit = subjects.find((x) => r.subjects.includes(x.subject));
+      return hit ? [{ ruleId: r.id, reason: `${m.name} could cover ${hit.subject}: §${hit.quote.clauseId} “${hit.quote.text}”.` }] : [];
     });
+    checked.push({ document: m.name, covers: s.covers.trim(), subjects, affects });
   }
   return checked;
 }

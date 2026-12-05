@@ -10,6 +10,11 @@ export interface PlaybookRule {
   tag: RuleTag;
   /** Counsel's clause for this rule. The only legal wording ClauseCheck ever shows. */
   standardFix?: string;
+  /**
+   * What the rule is about, e.g. ["Customer Data"]. Playbook data, set once with the
+   * standard fixes. A missing document covering a subject touches every rule that has it.
+   */
+  subjects: string[];
 }
 
 export interface Playbook {
@@ -58,25 +63,24 @@ export interface ModelQuote {
 }
 
 /**
- * The model's one answer about one missing document, made once per run:
- * what the contract says it could cover, the clause that says so, and the
- * rules that falls on. The pipeline applies it to every rule.
+ * The model's one answer about one missing document, made once per run: which
+ * playbook subjects the contract says it covers, each with the words that say so.
+ * Code matches subjects to rules.
  */
 export interface MissingDocumentScope {
   /** Name exactly as on the missing-documents list, e.g. "Exhibit C". */
   document: string;
-  /** One line, in the contract's terms, on what the document could cover. */
+  /** One line, in the contract's terms, on what the contract says the document holds. */
   covers: string;
-  /** The clause(s) that say so, quoted. Checked word for word like any quote. */
-  restsOn: { file: string; clauseId: string; quote: string }[];
-  /** Rules whose state the document could change, each with a one-line reason. */
-  affects: { ruleId: string; reason: string }[];
+  /** Subjects from the playbook's list, each quoted from a clause that names the document. */
+  subjects: { subject: string; file: string; clauseId: string; quote: string }[];
 }
 
 export interface CheckedDocumentScope {
   document: string;
   covers: string;
-  restsOn: CheckedQuote[];
+  subjects: { subject: string; quote: CheckedQuote }[];
+  /** Derived in code: every rule with one of those subjects. */
   affects: { ruleId: string; reason: string }[];
 }
 

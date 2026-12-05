@@ -10,6 +10,9 @@ export async function loadPlaybook(path: string): Promise<Playbook> {
   for (const r of playbook.rules) {
     if (!r.id || !r.title || !r.text) throw new Error(`${path}: a rule is missing its id, title or text.`);
     if (ids.has(r.id)) throw new Error(`${path}: rule id ${r.id} appears twice.`);
+    if (!Array.isArray(r.subjects) || r.subjects.length === 0 || r.subjects.some((x) => !x.trim())) {
+      throw new Error(`${path}: rule ${r.id} needs at least one subject.`);
+    }
     ids.add(r.id);
   }
   return playbook;
