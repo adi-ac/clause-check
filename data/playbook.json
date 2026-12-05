@@ -1,0 +1,65 @@
+{
+  "name": "SaaS vendor playbook",
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Auto-renewal term ≤ 12 months",
+      "text": "Auto-renewal terms may not exceed 12 months.",
+      "tag": "Required"
+    },
+    {
+      "id": "r2",
+      "title": "Non-renewal notice ≤ 60 days",
+      "text": "We must be able to cancel with 60 days’ notice or less.",
+      "tag": "Preferred"
+    },
+    {
+      "id": "r3",
+      "title": "Mutual liability cap",
+      "text": "Each party’s liability is capped at no less than 12 months of fees.",
+      "tag": "Required"
+    },
+    {
+      "id": "r4",
+      "title": "Renewal price increase ≤ 7%",
+      "text": "Fee increases at renewal are capped at 7%.",
+      "tag": "Preferred"
+    },
+    {
+      "id": "r5",
+      "title": "Data deleted within 30 days",
+      "text": "Customer data is deleted within 30 days of termination.",
+      "tag": "Required"
+    },
+    {
+      "id": "r6",
+      "title": "No one-sided amendments",
+      "text": "Changes to the terms need written agreement from both parties.",
+      "tag": "Required"
+    },
+    {
+      "id": "r7",
+      "title": "Notice of new subprocessors",
+      "text": "We are told before the vendor adds a new subprocessor.",
+      "tag": "Preferred"
+    },
+    {
+      "id": "r8",
+      "title": "Payment terms Net 30 or longer",
+      "text": "Invoices are due no sooner than 30 days after issue.",
+      "tag": "Preferred"
+    },
+    {
+      "id": "r9",
+      "title": "Governing law: NY or DE",
+      "text": "The contract is governed by New York or Delaware law.",
+      "tag": "Required"
+    },
+    {
+      "id": "r10",
+      "title": "Uptime SLA with service credits",
+      "text": "The vendor commits to an uptime level backed by service credits.",
+      "tag": "Preferred"
+    }
+  ]
+}

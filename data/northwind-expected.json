@@ -1,0 +1,127 @@
+{
+  "contract": "Northwind_MSA_2026.pdf",
+  "note": "Reference results from the prototype. Use them to check the real analysis, not as the app's output.",
+  "flags": [
+    {
+      "id": "f1",
+      "rule": "r1",
+      "status": "flag",
+      "clause": "3.2",
+      "quote": "automatically renew for successive twenty-four (24) month periods",
+      "confidence": 96,
+      "basis": "The renewal length is stated in plain numbers, and no other clause changes it.",
+      "reason": "Each renewal locks you in for 24 months. Your playbook allows 12 at most.",
+      "explain": "Because renewal is automatic, missing the notice window commits you to two more years of fees. Together with §4.3, which lets fees rise by any amount, a renewal could also arrive at a higher price you can’t leave.",
+      "redline": "…shall automatically renew for successive twelve (12) month periods…"
+    },
+    {
+      "id": "f2",
+      "rule": "r2",
+      "status": "flag",
+      "clause": "3.2",
+      "quote": "at least ninety (90) days before the end of the then-current term",
+      "confidence": 94,
+      "basis": "The notice period is stated directly in the renewal clause.",
+      "reason": "You’d have to cancel 90 days before the term ends. Your playbook allows a notice window of 60 days or less.",
+      "explain": "A 90-day window means deciding on renewal a full quarter early, often before usage reviews or budget planning are done. Vendors usually accept 30 to 60 days.",
+      "redline": "…at least thirty (30) days before the end of the then-current term."
+    },
+    {
+      "id": "f3",
+      "rule": "r3",
+      "status": "flag",
+      "clause": null,
+      "quote": null,
+      "confidence": 88,
+      "basis": "No clause in the contract limits liability. Not higher because Exhibits B and C weren’t uploaded, and a cap is occasionally placed in an exhibit.",
+      "reason": "There’s no limitation of liability section, so neither party’s damages are capped. Your playbook requires a mutual cap of at least 12 months of fees.",
+      "explain": "Without a cap, exposure is open-ended in both directions. Vendors usually propose a cap themselves, so its absence may be a drafting gap. Ask Northwind before assuming it’s intentional, and check the exhibits.",
+      "redline": "Add §9.2: Except for indemnification obligations and breaches of confidentiality, each party’s total liability under this Agreement will not exceed the fees paid or payable in the twelve (12) months before the claim."
+    },
+    {
+      "id": "f4",
+      "rule": "r4",
+      "status": "flag",
+      "clause": "4.3",
+      "quote": "may increase the Fees for any Renewal Term by giving Customer written notice",
+      "confidence": 91,
+      "basis": "The clause allows increases and states no limit. No other clause adds one.",
+      "reason": "Fees can go up by any amount at renewal, with 30 days’ notice. Your playbook caps increases at 7%.",
+      "explain": "The 30-day notice falls after your 90-day cancellation deadline in §3.2. By the time you hear about a price increase, it’s too late to cancel.",
+      "redline": "…may increase the Fees for any Renewal Term by no more than seven percent (7%) over the prior term’s Fees, by giving Customer written notice…"
+    },
+    {
+      "id": "f5",
+      "rule": "r5",
+      "status": "flag",
+      "clause": "8.3",
+      "quote": "may thereafter retain Customer Data for a commercially reasonable period before deletion",
+      "confidence": 71,
+      "basis": "“Commercially reasonable” has no fixed length. It could be read as compliant, but the clause sets no deadline.",
+      "reason": "There’s a 30-day export window, but no deadline for deletion after it. Your playbook requires deletion within 30 days of termination.",
+      "explain": "Open-ended retention keeps your data in Northwind’s systems, backups included, for an unknown time. Ask for a fixed deadline and written confirmation once deletion is done.",
+      "redline": "…and will delete all Customer Data within thirty (30) days after the export period ends, and confirm deletion in writing on request."
+    },
+    {
+      "id": "f6",
+      "rule": "r6",
+      "status": "flag",
+      "clause": "12.4",
+      "quote": "may modify these Terms from time to time by posting the updated Terms on its website",
+      "confidence": 97,
+      "basis": "The clause directly gives Provider the right to change the terms alone.",
+      "reason": "Northwind can change the contract by updating its website, and continued use counts as acceptance. Your playbook requires both parties to agree in writing.",
+      "explain": "Any term you negotiate here, including fixes to the other flags, could later be changed by a website update. This one is worth resolving first.",
+      "redline": "This Agreement may be amended only by a written agreement signed by both parties."
+    },
+    {
+      "id": "f7",
+      "rule": "r7",
+      "status": "flag",
+      "clause": "8.4",
+      "quote": "A current list of Subprocessors is available at northwind.example/subprocessors",
+      "confidence": 54,
+      "basis": "The clause gives a list but doesn’t say whether you’re told when it changes. Exhibit C may cover this, and it wasn’t uploaded.",
+      "reason": "You can see the current subprocessors, but nothing says you’ll be told before new ones are added.",
+      "explain": "If Exhibit C (Security) promises notice of changes, this flag can be dismissed. If not, ask for advance notice and a right to object.",
+      "redline": "Provider will notify Customer at least thirty (30) days before engaging a new Subprocessor, and Customer may object on reasonable data protection grounds."
+    }
+  ],
+  "passed": [
+    {
+      "id": "p1",
+      "rule": "r8",
+      "status": "pass",
+      "clause": "4.2",
+      "quote": "within thirty (30) days of the invoice date",
+      "confidence": 98,
+      "basis": "The payment term is stated directly.",
+      "reason": "Invoices are due in 30 days, which meets the rule."
+    },
+    {
+      "id": "p2",
+      "rule": "r9",
+      "status": "pass",
+      "clause": "13.1",
+      "quote": "governed by the laws of the State of New York",
+      "confidence": 99,
+      "basis": "Governing law is named directly.",
+      "reason": "New York law is one of the two your playbook allows."
+    },
+    {
+      "id": "p3",
+      "rule": "r10",
+      "status": "pass",
+      "clause": "6.1",
+      "quote": "available 99.9% of the time each calendar month",
+      "confidence": 86,
+      "basis": "The uptime level is stated, but the credit amounts are in Exhibit B, which wasn’t uploaded.",
+      "reason": "A 99.9% monthly uptime commitment with service credits meets the rule."
+    }
+  ],
+  "dismissReasons": [
+    "Acceptable for this vendor",
+    "AI misread the clause",
+    "Covered elsewhere in the contract"
+  ]
+}

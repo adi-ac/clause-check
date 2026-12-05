@@ -1,0 +1,83 @@
+{
+  "file": "Northwind_MSA_2026.pdf",
+  "title": "Master Subscription Agreement",
+  "parties": "Northwind Cloud, Inc. (“Provider”) and Halvorsen & Co. (“Customer”)",
+  "effective": "2026-03-01",
+  "clauses": [
+    {
+      "id": "1.1",
+      "heading": "Definitions",
+      "text": "“Customer Data” means all data that Customer or its Users submit to the Services. “Subscription Term” means the Initial Term together with any Renewal Term."
+    },
+    {
+      "id": "2.1",
+      "heading": "Access to the Services",
+      "text": "Subject to this Agreement, Provider grants Customer a non-exclusive, non-transferable right to access and use the Services during the Subscription Term."
+    },
+    {
+      "id": "3.1",
+      "heading": "Initial Term",
+      "text": "The initial term begins on the Effective Date and continues for twelve (12) months (the “Initial Term”)."
+    },
+    {
+      "id": "3.2",
+      "heading": "Renewal",
+      "text": "Thereafter, this Agreement shall automatically renew for successive twenty-four (24) month periods (each a “Renewal Term”) unless either party gives written notice of non-renewal at least ninety (90) days before the end of the then-current term."
+    },
+    {
+      "id": "4.1",
+      "heading": "Fees",
+      "text": "Customer shall pay the fees set out in each Order Form. Fees are stated in US dollars and exclude taxes."
+    },
+    {
+      "id": "4.2",
+      "heading": "Payment",
+      "text": "Invoices are due and payable within thirty (30) days of the invoice date."
+    },
+    {
+      "id": "4.3",
+      "heading": "Fee Changes",
+      "text": "Provider may increase the Fees for any Renewal Term by giving Customer written notice at least thirty (30) days before the Renewal Term begins."
+    },
+    {
+      "id": "6.1",
+      "heading": "Service Levels",
+      "text": "Provider will make the Services available 99.9% of the time each calendar month. If Provider fails to do so, Customer will receive the service credits described in Exhibit B."
+    },
+    {
+      "id": "8.1",
+      "heading": "Security",
+      "text": "Provider will maintain administrative, physical and technical safeguards designed to protect Customer Data, as described in Exhibit C."
+    },
+    {
+      "id": "8.3",
+      "heading": "Return and Deletion",
+      "text": "Following termination, Provider will make Customer Data available for export for thirty (30) days, and may thereafter retain Customer Data for a commercially reasonable period before deletion."
+    },
+    {
+      "id": "8.4",
+      "heading": "Subprocessors",
+      "text": "Provider may engage Subprocessors to process Customer Data. A current list of Subprocessors is available at northwind.example/subprocessors."
+    },
+    {
+      "id": "9.1",
+      "heading": "Indemnification by Provider",
+      "text": "Provider will defend Customer against any third-party claim alleging that the Services infringe that party’s intellectual property rights, and will pay any resulting damages finally awarded."
+    },
+    {
+      "id": "11.2",
+      "heading": "Termination for Cause",
+      "text": "Either party may terminate this Agreement if the other party materially breaches it and fails to cure the breach within thirty (30) days of written notice."
+    },
+    {
+      "id": "12.4",
+      "heading": "Amendments",
+      "text": "Provider may modify these Terms from time to time by posting the updated Terms on its website. Continued use of the Services after posting constitutes acceptance."
+    },
+    {
+      "id": "13.1",
+      "heading": "Governing Law",
+      "text": "This Agreement is governed by the laws of the State of New York, without regard to its conflict-of-laws rules."
+    }
+  ]
+}
