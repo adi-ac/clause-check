@@ -57,13 +57,33 @@ export interface ModelQuote {
   role: "primary" | "conflicting" | "precedence";
 }
 
-/** The model's answer, for one rule, about one missing document. */
-export interface MissingDocumentCheck {
+/**
+ * The model's one answer about one missing document, made once per run:
+ * what the contract says it could cover, the clause that says so, and the
+ * rules that falls on. The pipeline applies it to every rule.
+ */
+export interface MissingDocumentScope {
   /** Name exactly as on the missing-documents list, e.g. "Exhibit C". */
   document: string;
-  /** Could this document, once uploaded, change the rule's state? */
+  /** One line, in the contract's terms, on what the document could cover. */
+  covers: string;
+  /** The clause(s) that say so, quoted. Checked word for word like any quote. */
+  restsOn: { file: string; clauseId: string; quote: string }[];
+  /** Rules whose state the document could change, each with a one-line reason. */
+  affects: { ruleId: string; reason: string }[];
+}
+
+export interface CheckedDocumentScope {
+  document: string;
+  covers: string;
+  restsOn: CheckedQuote[];
+  affects: { ruleId: string; reason: string }[];
+}
+
+/** One rule's view of one missing document, derived from its scope. */
+export interface MissingDocumentCheck {
+  document: string;
   couldChange: boolean;
-  /** One line on why. */
   reason: string;
 }
 
@@ -75,8 +95,6 @@ export interface ModelFinding {
   basis: string;
   reason: string;
   explain: string;
-  /** One entry per document on the missing-documents list, no more and no fewer. */
-  missingDocumentChecks: MissingDocumentCheck[];
   /** True when two uploaded documents disagree on this rule. */
   conflict: boolean;
 }
@@ -104,16 +122,19 @@ export interface RuleResult {
   ruleTitle: string;
   tag: RuleTag;
   state: RuleState;
-  /** Shown instead of the state when a quote failed the check. */
-  label: "Flagged" | "Passed" | "Not found" | "Needs your judgment";
+  /**
+   * What the reviewer sees: "Flagged", "Not found", "Passed", "Needs your judgment"
+   * (a quote failed the check), or "Passed, depends on Exhibit B (not uploaded)".
+   */
+  label: string;
   quotes: CheckedQuote[];
   /** Shown with its basis. It doesn't decide the route. */
   confidence: { score: number; band: ConfidenceBand; basis: string };
   reason: string;
   explain: string;
-  /** Every missing document, with whether it could change this rule's answer and why. */
+  /** Every missing document, with whether it could change this rule's answer and why (from its scope). */
   missingDocumentChecks: MissingDocumentCheck[];
-  /** The missing documents whose check said yes. Any entry routes to counsel. */
+  /** The missing documents whose scope covers this rule. On a flag, any entry routes to counsel. */
   dependsOnMissing: string[];
   conflict: boolean;
   /** From the playbook, for flags only. Never written by the model. */
@@ -132,5 +153,7 @@ export interface PipelineOutput {
   playbook: string;
   documents: string[];
   missingDocuments: MissingDocument[];
+  /** One decision per missing document, applied to every rule. */
+  documentScopes: CheckedDocumentScope[];
   results: RuleResult[];
 }

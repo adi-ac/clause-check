@@ -37,6 +37,10 @@ await mkdir(dirname(values.out), { recursive: true });
 await writeFile(values.out, JSON.stringify(output, null, 2) + "\n");
 
 console.log(describeMissing(output.missingDocuments));
+for (const s of output.documentScopes) {
+  console.log(`  ${s.document} (${s.restsOn.map((q) => `§${q.clauseId}`).join(", ")}): ${s.covers}`);
+  console.log(`    could change: ${s.affects.map((a) => a.ruleId).join(", ") || "no rule"}`);
+}
 console.log("");
 for (const r of output.results) {
   const quote = r.quotes.map((q) => `§${q.clauseId} ${q.check === "verified" ? "✓" : "✗"} “${q.text}”`).join(" | ") || "—";

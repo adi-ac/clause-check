@@ -54,12 +54,14 @@ Explain isn't a decision; it's always available.
 By how much judgment the fix takes, not by the rule's Required/Preferred tag, and only on structured facts the pipeline reports. The confidence percentage never decides the route. Suggest **counsel** when the flag is:
 
 - not found
-- dependent on a document that wasn't uploaded: for every rule, the model checks each referenced-but-missing document and says whether it could change the answer, with a one-line reason; any yes goes to counsel
+- dependent on a document that wasn't uploaded. The model decides once per missing document what the contract says it could cover (one answer per document, resting on a quoted clause) and which rules that touches; the pipeline applies it to every rule, so rules can't contradict each other within a run
 - a broken rule with no standard fix
 - a quote that failed the check (it becomes "Needs your judgment")
 - a conflict between two documents (shown as both quotes plus the order-of-precedence clause; the model never decides which document wins)
 
-Everything else is suggested as **I'll handle it**. On Northwind: r3, r4 and r7 to counsel (r4 because §4.1 points at the Order Form, which wasn't uploaded); r1, r2, r5 and r6 to Dana.
+Everything else is suggested as **I'll handle it**. A passed rule that depends on a missing document doesn't go to counsel: it shows as "Passed, depends on Exhibit B (not uploaded)", so the reviewer knows to request the document.
+
+On Northwind: r3, r4, r5 and r7 to counsel; r1, r2 and r6 to Dana. r4 depends on the Order Form (§4.1 sets fees there), and r5 and r7 on Exhibit C (§8.1 says it describes how Customer Data is protected).
 
 ## The handoff to counsel
 

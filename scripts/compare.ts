@@ -55,12 +55,13 @@ function documentsNamed(text: string): string[] {
 
 // The key has no state, dependency or route fields. Read them off its data the way the pipeline would:
 // clause null means not found; every missing document its basis names is one the answer depends on.
-interface KeyView { state: RuleState; dependsOn: string[]; route: Route | null; item: KeyItem }
+interface KeyView { state: RuleState; dependsOn: string[]; route: Route | null; label: string; item: KeyItem }
 function keyView(k: KeyItem): KeyView {
   const state: RuleState = k.status === "pass" ? "passed" : k.clause === null ? "not_found" : "flagged";
   const dependsOn = documentsNamed(k.basis);
   const route = suggestRoute({ state, dependsOnMissing: dependsOn, hasStandardFix: true, quoteFailed: false, conflict: false }).route;
-  return { state, dependsOn, route, item: k };
+  const label = state === "passed" && dependsOn.length ? `Passed, depends on ${dependsOn.join(" and ")} (not uploaded)` : "";
+  return { state, dependsOn, route, label, item: k };
 }
 
 function compareQuote(expected: string | null, actual: string | null): { detail: string; minor: boolean } | null {
@@ -102,7 +103,12 @@ function diffRule(k: KeyView | undefined, a: RuleResult | undefined): Diff[] {
 
   const aDeps = [...a.dependsOnMissing].sort();
   if (k.dependsOn.join() !== aDeps.join()) {
-    diffs.push({ field: "depends on missing documents", detail: `key ${k.dependsOn.join(", ") || "none"}, run ${aDeps.join(", ") || "none"}`, minor: true });
+    // On a passed rule this changes the label the reviewer sees ("Passed, depends on …"), so it counts.
+    diffs.push({
+      field: "depends on missing documents",
+      detail: `key ${k.dependsOn.join(", ") || "none"}, run ${aDeps.join(", ") || "none"}${k.state === "passed" ? " (changes the passed label)" : k.route === a.suggestedRoute ? " (route agrees)" : ""}`,
+      minor: k.state !== "passed" && k.route === a.suggestedRoute,
+    });
   }
   const eBand = confidenceBand(e.confidence);
   if (eBand !== a.confidence.band) {
@@ -127,6 +133,9 @@ runs.forEach((run, i) => {
   out.push("");
   out.push(`=== Run ${i + 1}: ${runPaths[i]} (${run.analyzer}, ${run.ranAt})`);
   out.push(`Missing documents found before analysis: ${run.missingDocuments.map((m) => m.name).join(", ") || "none"}`);
+  for (const s of run.documentScopes ?? []) {
+    out.push(`  ${s.document} (${s.restsOn.map((q) => `§${q.clauseId}`).join(", ")}): ${s.covers} → could change ${s.affects.map((a) => a.ruleId).join(", ") || "no rule"}`);
+  }
   let match = 0, minorOnly = 0, decisive = 0;
   for (const id of ruleIds) {
     const k = keyByRule.get(id);
@@ -153,7 +162,8 @@ runs.forEach((run, i) => {
 if (runs.length > 1) {
   out.push("");
   out.push(`=== State and route across ${runs.length} runs`);
-  const fmt = (state?: string, route?: string | null) => `${state ?? "—"}${route ? ` → ${route}` : ""}`;
+  const fmt = (state?: string, route?: string | null, deps: string[] = []) =>
+    `${state ?? "—"}${route ? ` → ${route}` : ""}${state === "passed" && deps.length ? ` (depends on ${deps.join(", ")})` : ""}`;
   out.push(["rule", "key", ...runs.map((_, i) => `run ${i + 1}`), "stable", "matches key"].join(" | "));
   let stableAll = true, matchAll = true;
   for (const id of ruleIds) {
@@ -161,13 +171,13 @@ if (runs.length > 1) {
     const kv = k && keyView(k);
     const cells = runs.map((r) => {
       const a = r.results.find((x) => x.ruleId === id);
-      return fmt(a?.state, a?.suggestedRoute);
+      return fmt(a?.state, a?.suggestedRoute, a ? [...a.dependsOnMissing].sort() : []);
     });
     const stable = cells.every((c) => c === cells[0]);
-    const matches = Boolean(kv) && cells.every((c) => c === fmt(kv!.state, kv!.route));
+    const matches = Boolean(kv) && cells.every((c) => c === fmt(kv!.state, kv!.route, kv!.dependsOn));
     stableAll &&= stable;
     matchAll &&= matches;
-    out.push([id, kv ? fmt(kv.state, kv.route) : "—", ...cells, stable ? "yes" : "NO", matches ? "yes" : "NO"].join(" | "));
+    out.push([id, kv ? fmt(kv.state, kv.route, kv.dependsOn) : "—", ...cells, stable ? "yes" : "NO", matches ? "yes" : "NO"].join(" | "));
   }
   out.push(`Every rule's state and route stable across runs: ${stableAll ? "yes" : "no"}. All match the key: ${matchAll ? "yes" : "no"}.`);
 }

@@ -57,7 +57,7 @@
       "clause": "8.3",
       "quote": "may thereafter retain Customer Data for a commercially reasonable period before deletion",
       "confidence": 71,
-      "basis": "“Commercially reasonable” has no fixed length. It could be read as compliant, but the clause sets no deadline.",
+      "basis": "“Commercially reasonable” has no fixed length. It could be read as compliant, but the clause sets no deadline. §8.1 says Exhibit C describes how Customer Data is protected, and it wasn’t uploaded; it could set a deletion deadline.",
       "reason": "There’s a 30-day export window, but no deadline for deletion after it. Your playbook requires deletion within 30 days of termination.",
       "explain": "Open-ended retention keeps your data in Northwind’s systems, backups included, for an unknown time. Ask for a fixed deadline and written confirmation once deletion is done.",
       "redline": "…and will delete all Customer Data within thirty (30) days after the export period ends, and confirm deletion in writing on request."

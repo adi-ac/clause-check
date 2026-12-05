@@ -6,7 +6,7 @@ import { findQuote } from "../lib/pipeline/quote-check.ts";
 import { confidenceBand, suggestRoute } from "../lib/pipeline/routing.ts";
 import type { Analyzer } from "../lib/analyzers/analyzer.ts";
 import { CoverageError, runPipeline } from "../lib/pipeline/run.ts";
-import type { ContractDocument, ModelFinding, Playbook } from "../lib/pipeline/types.ts";
+import type { ContractDocument, MissingDocumentScope, ModelFinding, Playbook, RuleResult } from "../lib/pipeline/types.ts";
 
 const northwind = JSON.parse(readFileSync("data/northwind-msa.json", "utf8")) as ContractDocument;
 const clause = (id: string) => northwind.clauses.find((c) => c.id === id)!.text;
@@ -88,83 +88,133 @@ test("routing: a passed rule needs no decision unless its quote failed or docume
 // ---- The pipeline end to end, with a stub in place of the model ----
 
 const playbook = JSON.parse(readFileSync("data/playbook.json", "utf8")) as Playbook;
-const MISSING = ["Exhibit B", "Exhibit C", "Order Form"];
-const no = (document: string) => ({ document, couldChange: false, reason: "Nothing connects it to this rule." });
+const FILE = "Northwind_MSA_2026.pdf";
+
+function scope(document: string, clauseId: string, quote: string, affects: string[]): MissingDocumentScope {
+  return {
+    document,
+    covers: `What §${clauseId} says ${document} holds.`,
+    restsOn: [{ file: FILE, clauseId, quote }],
+    affects: affects.map((ruleId) => ({ ruleId, reason: `${document} could set this.` })),
+  };
+}
+const SCOPES = [
+  scope("Exhibit B", "6.1", "the service credits described in Exhibit B", ["r10"]),
+  scope("Exhibit C", "8.1", "safeguards designed to protect Customer Data, as described in Exhibit C", ["r5", "r7"]),
+  scope("Order Form", "4.1", "the fees set out in each Order Form", ["r4"]),
+];
 
 function finding(ruleId: string, overrides: Partial<ModelFinding> = {}): ModelFinding {
   return {
     ruleId,
     state: "flagged",
-    quotes: [{ file: "Northwind_MSA_2026.pdf", clauseId: "3.2", quote: "twenty-four (24) month periods", role: "primary" }],
+    quotes: [{ file: FILE, clauseId: "3.2", quote: "twenty-four (24) month periods", role: "primary" }],
     confidence: 90,
     basis: "Stated plainly.",
     reason: "It breaks the rule.",
     explain: "It matters.",
-    missingDocumentChecks: MISSING.map(no),
     conflict: false,
     ...overrides,
   };
 }
 
-/** Answers each call from a queue of finding lists, recording which rules it was asked for. */
-function stubAnalyzer(responses: ((ruleIds: string[]) => ModelFinding[])[]): Analyzer & { asked: string[][] } {
-  const asked: string[][] = [];
-  return {
+type Stub = Analyzer & { asked: string[][]; scopeCalls: number };
+
+/** Answers each call from queues, recording which rules each findings call was asked for. */
+function stubAnalyzer(
+  responses: ((ruleIds: string[]) => ModelFinding[])[],
+  scopeResponses: MissingDocumentScope[][] = [SCOPES],
+): Stub {
+  const stub: Stub = {
     id: "stub",
-    asked,
+    asked: [],
+    scopeCalls: 0,
+    async scopeMissingDocuments() {
+      return { scopes: scopeResponses[stub.scopeCalls++], servedBy: "stub" };
+    },
     async analyze(req) {
       const ids = req.rules.map((r) => r.id);
-      asked.push(ids);
-      return { findings: responses[asked.length - 1](ids), servedBy: "stub" };
+      stub.asked.push(ids);
+      return { findings: responses[stub.asked.length - 1](ids), servedBy: "stub" };
     },
   };
+  return stub;
 }
 
-test("pipeline: a yes from a missing-document check sends the flag to counsel, whatever the confidence", async () => {
-  const analyzer = stubAnalyzer([
-    (ids) => ids.map((id) =>
-      id === "r7"
-        ? finding(id, { confidence: 97, missingDocumentChecks: [no("Exhibit B"), { document: "Exhibit C", couldChange: true, reason: "§8.1 puts data protection terms there." }, no("Order Form")] })
-        : finding(id, { confidence: 40 }),
-    ),
-  ]);
-  const out = await runPipeline({ documents: [northwind] }, playbook, analyzer);
-  const r7 = out.results.find((r) => r.ruleId === "r7")!;
-  assert.deepEqual(r7.dependsOnMissing, ["Exhibit C"]);
-  assert.equal(r7.suggestedRoute, "counsel");
-  const r1 = out.results.find((r) => r.ruleId === "r1")!;
+const allFlagged = (ids: string[]) => ids.map((id) => finding(id));
+const result = (out: { results: RuleResult[] }, id: string) => out.results.find((r) => r.ruleId === id)!;
+
+test("pipeline: one scope per document is applied to every rule it names, whatever the confidence", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([
+    (ids) => ids.map((id) => finding(id, { confidence: id === "r7" ? 97 : 40 })),
+  ]));
+  for (const id of ["r5", "r7"]) {
+    assert.deepEqual(result(out, id).dependsOnMissing, ["Exhibit C"]);
+    assert.equal(result(out, id).suggestedRoute, "counsel");
+  }
+  const r1 = result(out, "r1");
   assert.equal(r1.confidence.band, "Low");
   assert.equal(r1.suggestedRoute, "handle");
+  assert.deepEqual(r1.missingDocumentChecks.map((c) => c.couldChange), [false, false, false]);
+  assert.equal(out.documentScopes[1].restsOn[0].check, "verified");
 });
 
-test("pipeline: a finding that skips a missing document is asked again", async () => {
-  const analyzer = stubAnalyzer([
-    (ids) => ids.map((id) => (id === "r5" ? finding(id, { missingDocumentChecks: [no("Exhibit B"), no("Order Form")] }) : finding(id))),
-    (ids) => ids.map((id) => finding(id)),
-  ]);
-  const out = await runPipeline({ documents: [northwind] }, playbook, analyzer);
-  assert.deepEqual(analyzer.asked[1], ["r5"]);
-  assert.equal(out.results.length, 10);
+test("pipeline: a passed rule that depends on a missing document says so and doesn't go to counsel", async () => {
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([
+    (ids) => ids.map((id) =>
+      ["r8", "r9", "r10"].includes(id)
+        ? finding(id, { state: "passed", quotes: [{ file: FILE, clauseId: "6.1", quote: "99.9% of the time", role: "primary" }] })
+        : finding(id),
+    ),
+  ]));
+  const r10 = result(out, "r10");
+  assert.equal(r10.label, "Passed, depends on Exhibit B (not uploaded)");
+  assert.equal(r10.suggestedRoute, null);
+  assert.equal(r10.standardFix, null);
+  assert.equal(result(out, "r9").label, "Passed");
+});
+
+test("pipeline: scopes that skip a document, misquote or cite a clause that doesn't name it are asked for again", async () => {
+  const misquoted = [SCOPES[0], scope("Exhibit C", "8.1", "safeguards to protect Customer Data", ["r5"]), SCOPES[2]];
+  const withSign = [scope("Exhibit B", "§6.1", "the service credits described in Exhibit B", ["r10"]), SCOPES[1], SCOPES[2]];
+  const signed = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged], [withSign]));
+  assert.equal(signed.documentScopes[0].restsOn[0].clauseId, "6.1");
+  const offClause = [SCOPES[0], scope("Exhibit C", "8.3", "available for export for thirty (30) days", ["r5"]), SCOPES[2]];
+  for (const bad of [SCOPES.slice(0, 2), misquoted, offClause]) {
+    const stub = stubAnalyzer([allFlagged], [bad, SCOPES]);
+    const out = await runPipeline({ documents: [northwind] }, playbook, stub);
+    assert.equal(stub.scopeCalls, 2);
+    assert.deepEqual(result(out, "r7").dependsOnMissing, ["Exhibit C"]);
+  }
+  await assert.rejects(
+    runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([allFlagged], [misquoted, misquoted])),
+    CoverageError,
+  );
+});
+
+test("pipeline: with nothing missing, the scope step is skipped", async () => {
+  const selfContained: ContractDocument = { ...northwind, clauses: northwind.clauses.filter((c) => !["4.1", "6.1", "8.1"].includes(c.id)) };
+  const stub = stubAnalyzer([allFlagged], []);
+  const out = await runPipeline({ documents: [selfContained] }, playbook, stub);
+  assert.equal(stub.scopeCalls, 0);
+  assert.equal(result(out, "r5").suggestedRoute, "handle");
 });
 
 test("pipeline: a rule still without a valid finding after the retry fails the run", async () => {
-  const analyzer = stubAnalyzer([
-    (ids) => ids.filter((id) => id !== "r9").map((id) => finding(id)),
-    () => [],
-  ]);
-  await assert.rejects(runPipeline({ documents: [northwind] }, playbook, analyzer), CoverageError);
+  const stub = stubAnalyzer([(ids) => ids.filter((id) => id !== "r9").map((id) => finding(id)), () => []]);
+  await assert.rejects(runPipeline({ documents: [northwind] }, playbook, stub), CoverageError);
+  assert.deepEqual(stub.asked[1], ["r9"]);
 });
 
 test("pipeline: a quote that isn't word for word becomes Needs your judgment and goes to counsel", async () => {
-  const analyzer = stubAnalyzer([
+  const out = await runPipeline({ documents: [northwind] }, playbook, stubAnalyzer([
     (ids) => ids.map((id) =>
       id === "r2"
-        ? finding(id, { quotes: [{ file: "Northwind_MSA_2026.pdf", clauseId: "3.2", quote: "at least 90 days before", role: "primary" }] })
+        ? finding(id, { quotes: [{ file: FILE, clauseId: "3.2", quote: "at least 90 days before", role: "primary" }] })
         : finding(id),
     ),
-  ]);
-  const out = await runPipeline({ documents: [northwind] }, playbook, analyzer);
-  const r2 = out.results.find((r) => r.ruleId === "r2")!;
+  ]));
+  const r2 = result(out, "r2");
   assert.equal(r2.label, "Needs your judgment");
   assert.equal(r2.quotes[0].check, "unverified");
   assert.equal(r2.suggestedRoute, "counsel");

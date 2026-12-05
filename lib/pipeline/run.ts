@@ -3,8 +3,11 @@ import { findMissingDocuments } from "./missing-documents.ts";
 import { findQuote } from "./quote-check.ts";
 import { confidenceBand, suggestRoute } from "./routing.ts";
 import type {
+  CheckedDocumentScope,
   CheckedQuote,
   ContractSet,
+  MissingDocument,
+  MissingDocumentScope,
   ModelFinding,
   ModelQuote,
   PipelineOutput,
@@ -13,12 +16,12 @@ import type {
   RuleResult,
 } from "./types.ts";
 
-/** A rule ended without a state. BRIEF.md calls this a blocker. */
+/** A rule ended without a state, or a missing document without a scope. BRIEF.md calls this a blocker. */
 export class CoverageError extends Error {}
 
 export interface RunOptions {
   playbookName?: string;
-  /** Extra model calls for rules that came back missing or invalid. */
+  /** Extra model calls for answers that came back missing or invalid. */
   retries?: number;
   log?: (line: string) => void;
 }
@@ -36,15 +39,34 @@ export async function runPipeline(
   const log = options.log ?? (() => {});
   const retries = options.retries ?? 1;
   const missingDocuments = findMissingDocuments(contractSet);
-  const missingNames = missingDocuments.map((m) => m.name);
-
-  const accepted = new Map<string, ModelFinding>();
   const servedBy = new Set<string>();
-  let pending: PlaybookRule[] = playbook.rules;
 
+  // Step 1: one scope per missing document, decided once for the whole run.
+  let documentScopes: CheckedDocumentScope[] = [];
+  if (missingDocuments.length > 0) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      if (attempt > 0) log("Asking for the document scopes again.");
+      const out = await analyzer.scopeMissingDocuments({ contractSet, rules: playbook.rules, missingDocuments });
+      servedBy.add(out.servedBy);
+      const checked = checkScopes(out.scopes, missingDocuments, playbook.rules, contractSet);
+      if (typeof checked === "string") {
+        log(`Document scopes: ${checked}.`);
+        continue;
+      }
+      documentScopes = checked;
+      break;
+    }
+    if (documentScopes.length === 0) {
+      throw new CoverageError(`No valid scope for the missing documents after ${retries + 1} attempt(s).`);
+    }
+  }
+
+  // Step 2: one finding per rule, with the scopes as settled facts.
+  const accepted = new Map<string, ModelFinding>();
+  let pending: PlaybookRule[] = playbook.rules;
   for (let attempt = 0; attempt <= retries && pending.length > 0; attempt++) {
     if (attempt > 0) log(`Retrying ${pending.length} rule(s): ${pending.map((r) => r.id).join(", ")}`);
-    const out = await analyzer.analyze({ contractSet, rules: pending, missingDocuments });
+    const out = await analyzer.analyze({ contractSet, rules: pending, missingDocuments, documentScopes });
     servedBy.add(out.servedBy);
 
     const wanted = new Set(pending.map((r) => r.id));
@@ -60,22 +82,22 @@ export async function runPipeline(
         continue;
       }
       seen.add(f.ruleId);
-      const problem = invalidFinding(f, missingNames);
+      const problem = invalidFinding(f);
       if (problem) {
         log(`${f.ruleId}: ${problem}; asking again.`);
         continue;
       }
       accepted.set(f.ruleId, f);
     }
-    // Duplicates were deleted above; anything not accepted goes round again.
     pending = pending.filter((r) => !accepted.has(r.id));
   }
-
   if (pending.length > 0) {
     throw new CoverageError(`No valid state for ${pending.map((r) => r.id).join(", ")} after ${retries + 1} attempt(s).`);
   }
 
-  const results = playbook.rules.map((rule) => buildResult(rule, accepted.get(rule.id)!, contractSet, missingNames, log));
+  const results = playbook.rules.map((rule) =>
+    buildResult(rule, accepted.get(rule.id)!, contractSet, documentScopes, log),
+  );
 
   return {
     ranAt: new Date().toISOString(),
@@ -84,36 +106,85 @@ export async function runPipeline(
     playbook: options.playbookName ?? playbook.name,
     documents: contractSet.documents.map((d) => d.file),
     missingDocuments,
+    documentScopes,
     results,
   };
 }
 
+/**
+ * Check the scopes: exactly one per missing document, each resting on a quote
+ * that passes the word-for-word check in a clause that names the document,
+ * and affecting only real rules, once each, with a reason.
+ * Returns the problem as a string, or the checked scopes in missing-documents order.
+ */
+export function checkScopes(
+  scopes: MissingDocumentScope[],
+  missing: MissingDocument[],
+  rules: PlaybookRule[],
+  set: ContractSet,
+): CheckedDocumentScope[] | string {
+  const names = missing.map((m) => m.name);
+  const given = scopes.map((s) => s.document);
+  const unknown = given.filter((d) => !names.includes(d));
+  if (unknown.length) return `scoped documents that aren't missing: ${unknown.join(", ")}`;
+  const unscoped = names.filter((d) => !given.includes(d));
+  if (unscoped.length) return `no scope for ${unscoped.join(", ")}`;
+  if (new Set(given).size !== given.length) return "a document was scoped twice";
+
+  const ruleIds = new Set(rules.map((r) => r.id));
+  const checked: CheckedDocumentScope[] = [];
+  for (const m of missing) {
+    const s = scopes.find((x) => x.document === m.name)!;
+    if (!s.covers.trim()) return `${m.name}: no description of what it covers`;
+    if (s.restsOn.length === 0) return `${m.name}: rests on no clause`;
+
+    const restsOn = s.restsOn.map((q) => checkQuote({ ...q, role: "primary" }, set));
+    const failed = restsOn.find((q) => q.check === "unverified");
+    if (failed) return `${m.name}: quote from §${failed.clauseId} failed the check (${failed.failure})`;
+    const offClause = restsOn.find((q) => !m.mentionedIn.some((x) => x.file === q.file && x.clauseId === q.clauseId));
+    if (offClause) return `${m.name}: rests on §${offClause.clauseId}, which doesn't mention it`;
+
+    const affected = s.affects.map((a) => a.ruleId);
+    if (affected.some((id) => !ruleIds.has(id))) return `${m.name}: affects a rule that isn't in the playbook`;
+    if (new Set(affected).size !== affected.length) return `${m.name}: lists a rule twice`;
+    if (s.affects.some((a) => !a.reason.trim())) return `${m.name}: an affected rule has no reason`;
+
+    checked.push({
+      document: m.name,
+      covers: s.covers.trim(),
+      restsOn,
+      affects: rules.filter((r) => affected.includes(r.id)).map((r) => ({
+        ruleId: r.id,
+        reason: s.affects.find((a) => a.ruleId === r.id)!.reason.trim(),
+      })),
+    });
+  }
+  return checked;
+}
+
 /** A finding the pipeline can't use at all. Quote problems are not here: those are shown as unverified. */
-export function invalidFinding(f: ModelFinding, missingNames: string[]): string | null {
+export function invalidFinding(f: ModelFinding): string | null {
   if (!f.basis.trim()) return "no basis for the confidence";
   if (!f.reason.trim()) return "no reason";
   if (!Number.isInteger(f.confidence) || f.confidence < 0 || f.confidence > 100) {
     return `confidence ${f.confidence} is outside 0–100`;
   }
-  // Every missing document checked exactly once, nothing else, each with a reason.
-  const checked = f.missingDocumentChecks.map((c) => c.document);
-  const unknown = checked.filter((d) => !missingNames.includes(d));
-  if (unknown.length) return `checked documents that aren't missing: ${unknown.join(", ")}`;
-  const unchecked = missingNames.filter((d) => !checked.includes(d));
-  if (unchecked.length) return `didn't check ${unchecked.join(", ")}`;
-  if (new Set(checked).size !== checked.length) return "checked a missing document twice";
-  if (f.missingDocumentChecks.some((c) => !c.reason.trim())) return "a missing-document check has no reason";
   return null;
 }
 
+/** "§ 8.1" -> "8.1". A clause reference, not quoted text, so this doesn't loosen the quote check. */
+function clauseRef(id: string): string {
+  return id.trim().replace(/^(?:§+|section)\s*/i, "");
+}
+
 function checkQuote(q: ModelQuote, set: ContractSet): CheckedQuote {
-  const base = { file: q.file, clauseId: q.clauseId, role: q.role };
+  const base = { file: q.file, clauseId: clauseRef(q.clauseId), role: q.role };
   const fail = (failure: string): CheckedQuote => ({ ...base, check: "unverified", text: q.quote, failure });
 
   const doc = set.documents.find((d) => d.file === q.file);
   if (!doc) return fail(`${q.file} isn't in the contract set.`);
-  const clause = doc.clauses.find((c) => c.id === q.clauseId);
-  if (!clause) return fail(`§${q.clauseId} isn't in ${q.file}.`);
+  const clause = doc.clauses.find((c) => c.id === base.clauseId);
+  if (!clause) return fail(`§${base.clauseId} isn't in ${q.file}.`);
 
   const match = findQuote(clause.text, q.quote);
   if (match.found) return { ...base, check: "verified", text: match.original };
@@ -124,7 +195,7 @@ function checkQuote(q: ModelQuote, set: ContractSet): CheckedQuote {
   );
   return fail(
     elsewhere.length
-      ? `Not in §${q.clauseId}; the words appear in ${elsewhere.join(", ")}.`
+      ? `Not in §${base.clauseId}; the words appear in ${elsewhere.join(", ")}.`
       : `Not found word for word anywhere in the contract set.`,
   );
 }
@@ -133,7 +204,7 @@ function buildResult(
   rule: PlaybookRule,
   f: ModelFinding,
   set: ContractSet,
-  missingNames: string[],
+  scopes: CheckedDocumentScope[],
   log: (line: string) => void,
 ): RuleResult {
   let quotes = f.quotes.map((q) => checkQuote(q, set));
@@ -147,10 +218,12 @@ function buildResult(
   if (noQuote) notes.push("The model gave no quote for this state.");
   const quoteFailed = noQuote || quotes.some((q) => q.check === "unverified");
 
-  // Listed in the missing-documents order, so results are stable across runs.
-  const missingDocumentChecks = missingNames.map((name) => {
-    const c = f.missingDocumentChecks.find((x) => x.document === name)!;
-    return { document: name, couldChange: c.couldChange, reason: c.reason.trim() };
+  // The run's one decision per missing document, applied to this rule.
+  const missingDocumentChecks = scopes.map((s) => {
+    const hit = s.affects.find((a) => a.ruleId === rule.id);
+    return hit
+      ? { document: s.document, couldChange: true, reason: hit.reason }
+      : { document: s.document, couldChange: false, reason: `Outside what it could cover: ${s.covers}` };
   });
   const dependsOnMissing = missingDocumentChecks.filter((c) => c.couldChange).map((c) => c.document);
 
@@ -159,9 +232,12 @@ function buildResult(
   const conflict = f.conflict && quotes.length >= 2;
   const routing = suggestRoute({ state: f.state, dependsOnMissing, hasStandardFix, quoteFailed, conflict });
 
-  const label: RuleResult["label"] = quoteFailed
-    ? "Needs your judgment"
-    : f.state === "flagged" ? "Flagged" : f.state === "passed" ? "Passed" : "Not found";
+  let label: string;
+  if (quoteFailed) label = "Needs your judgment";
+  else if (f.state === "flagged") label = "Flagged";
+  else if (f.state === "not_found") label = "Not found";
+  else if (dependsOnMissing.length) label = `Passed, depends on ${dependsOnMissing.join(" and ")} (not uploaded)`;
+  else label = "Passed";
 
   return {
     ruleId: rule.id,
