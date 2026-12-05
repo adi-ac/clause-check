@@ -1,0 +1,142 @@
+{
+  "contract": "Polytomic_MSA_2025-11-11.html",
+  "status": "draft",
+  "note": "Draft answer key written by hand from the published text, for Adi to check. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty.",
+  "flags": [
+    {
+      "id": "f1",
+      "rule": "r1",
+      "status": "flag",
+      "clause": "5.1",
+      "quote": "shall be automatically renewed for additional periods of the same duration as the Initial Service Term",
+      "confidence": 80,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "Renewal is automatic and each renewal is as long as the Initial Service Term, which the Order Form sets. The Order Form wasn't uploaded.",
+      "reason": "Each renewal runs as long as the first term. If the Order Form sets a first term over 12 months, renewals break your playbook.",
+      "explain": "Clause 5.1 ties every renewal to the length of the Initial Service Term. A two-year first term would renew two years at a time.",
+      "redline": null
+    },
+    {
+      "id": "f2",
+      "rule": "r3",
+      "status": "flag",
+      "clause": "7",
+      "quote": "EXCEED THE FEES PAID BY CUSTOMER TO COMPANY FOR THE SERVICES UNDER THIS AGREEMENT IN THE 12 MONTHS PRIOR TO THE ACT THAT GAVE RISE TO THE LIABILITY",
+      "confidence": 88,
+      "dependsOn": [],
+      "basis": "Section 7 caps the Company's liability only. No clause caps the Customer's.",
+      "reason": "The cap protects the vendor only. Your playbook requires a cap that covers both parties.",
+      "explain": "The 12-month amount meets the playbook, but section 7 names only the Company and its suppliers, so your liability has no cap.",
+      "redline": null
+    },
+    {
+      "id": "f3",
+      "rule": "r4",
+      "status": "flag",
+      "clause": "4.1",
+      "quote": "Company reserves the right to change the Fees or applicable charges and to institute new charges and Fees at the end of the Initial Service Term or then-current renewal term",
+      "confidence": 82,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "The clause sets no limit on fee changes at renewal. The Order Form could set renewal pricing, and it wasn't uploaded.",
+      "reason": "The vendor can change fees by any amount at each renewal with 30 days' notice. Your playbook caps increases at 7%.",
+      "explain": "With automatic renewal in 5.1, a new price can arrive 30 days before a term ends, the same deadline you have to stop renewal.",
+      "redline": null
+    },
+    {
+      "id": "f4",
+      "rule": "r5",
+      "status": "flag",
+      "clause": null,
+      "quote": null,
+      "confidence": 85,
+      "dependsOn": [],
+      "basis": "No clause says when Customer Data is deleted after the agreement ends, and no other document is referenced that could cover it.",
+      "reason": "The contract never says your data will be deleted, or when.",
+      "explain": "The contract never says your data will be deleted, or when.",
+      "redline": null
+    },
+    {
+      "id": "f5",
+      "rule": "r7",
+      "status": "flag",
+      "clause": null,
+      "quote": null,
+      "confidence": 85,
+      "dependsOn": [],
+      "basis": "No clause mentions subprocessors, and no data processing agreement is referenced.",
+      "reason": "There's no promise to tell you before a new subprocessor gets your data.",
+      "explain": "There's no promise to tell you before a new subprocessor gets your data.",
+      "redline": null
+    },
+    {
+      "id": "f6",
+      "rule": "r9",
+      "status": "flag",
+      "clause": "8",
+      "quote": "This Agreement will be governed by the laws of the State of California",
+      "confidence": 97,
+      "dependsOn": [],
+      "basis": "Governing law is stated directly.",
+      "reason": "California law governs. Your playbook requires New York or Delaware.",
+      "explain": "California law governs. Your playbook requires New York or Delaware.",
+      "redline": null
+    },
+    {
+      "id": "f7",
+      "rule": "r10",
+      "status": "flag",
+      "clause": "6",
+      "quote": "COMPANY DOES NOT WARRANT THAT THE SERVICES WILL BE UNINTERRUPTED OR ERROR FREE",
+      "confidence": 85,
+      "dependsOn": [],
+      "basis": "Section 6 promises reasonable efforts only, names no uptime level and offers no service credits. No SLA is referenced.",
+      "reason": "There's no uptime commitment and no credit when the service is down.",
+      "explain": "There's no uptime commitment and no credit when the service is down.",
+      "redline": null
+    }
+  ],
+  "passed": [
+    {
+      "id": "p1",
+      "rule": "r2",
+      "status": "pass",
+      "clause": "5.1",
+      "quote": "unless either party requests termination at least thirty (30) days prior to the end of the then-current term",
+      "confidence": 92,
+      "dependsOn": [],
+      "basis": "The notice period is stated in the clause itself.",
+      "reason": "You can stop renewal with 30 days' notice, inside the 60 your playbook allows."
+    },
+    {
+      "id": "p2",
+      "rule": "r6",
+      "status": "pass",
+      "clause": "8",
+      "quote": "all waivers and modifications must be in a writing signed by both parties",
+      "confidence": 75,
+      "dependsOn": [],
+      "basis": "Changes need a writing signed by both parties. The clause allows exceptions provided elsewhere; the only one found is the fee change right in 4.1, which r4 covers.",
+      "reason": "Changes to the terms need both parties' signatures."
+    },
+    {
+      "id": "p3",
+      "rule": "r8",
+      "status": "pass",
+      "clause": "4.2",
+      "quote": "full payment for invoices issued in any given month must be received by Company thirty (30) days after the mailing date of the invoice",
+      "confidence": 90,
+      "dependsOn": [],
+      "basis": "The payment term is stated directly.",
+      "reason": "Invoices are due 30 days after mailing, which meets Net 30."
+    }
+  ],
+  "dismissReasons": [
+    "Acceptable for this vendor",
+    "AI misread the clause",
+    "Covered elsewhere in the contract"
+  ]
+}

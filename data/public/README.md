@@ -1,0 +1,40 @@
+# Public agreements
+
+Three published SaaS agreements, used to test the pipeline on contracts it wasn't built around. Each one has three files:
+
+- `source/<name>.txt`: the agreement as published, captured on December 5, 2026. The SHA-256 in the contract file was checked against the live page.
+- `<name>.json`: the same text split into clauses, in the shape of `data/northwind-msa.json`. Every paragraph is verbatim from the source file.
+- `<name>-expected.json`: a **draft** answer key, in the shape of `data/northwind-expected.json`, for Adi to check before it's used.
+
+| Agreement | Source | Last updated | Clauses |
+|---|---|---|---|
+| Polytomic Master Subscription Agreement | [polytomic.com/terms](https://www.polytomic.com/terms) | Nov 11, 2025 | 17 |
+| Schematic Cloud Service Agreement (Common Paper style) | [schematichq.com/legal/terms](https://schematichq.com/legal/terms) | Oct 21, 2026 | 83 |
+| 1Password SaaS Manager (Trelica) Master Subscription Agreement v2.0.0 | [1password.com/legal/saas-manager/master-subscription-agreement](https://1password.com/legal/saas-manager/master-subscription-agreement) | May 11, 2023 | 82 |
+
+Only the agreement itself was captured. Every document it references (Order Forms, DPAs, SLAs, policies) counts as not uploaded, which is the point: these test how the pipeline handles missing documents.
+
+## The keys
+
+Each key entry lists `dependsOn`: the referenced documents that weren't uploaded and could change the answer. `compare` uses that list instead of reading document names out of the basis, because the names here (DPA, SLA, Data Processing Agreement) aren't ones it can parse.
+
+`node scripts/check-key.ts --key <expected.json> --contract <contract.json>` checks a key: one entry per rule, every clause exists, every quote is in its clause word for word. It prints the route each entry implies.
+
+| Rule | Polytomic | Schematic | 1Password SaaS Manager |
+|---|---|---|---|
+| r1 Renewal ≤ 12 months | Flagged, Order Form → counsel | Flagged, Order Form → counsel | Flagged, Order Form → counsel |
+| r2 Notice ≤ 60 days | Passed (30 days) | Flagged, Order Form → counsel | Not found, Order Form → counsel |
+| r3 Mutual cap | Flagged, vendor only → handle | Passed | Passed |
+| r4 Increase ≤ 7% | Flagged, Order Form → counsel | Not found, Order Form → counsel | Not found, Order Form → counsel |
+| r5 Deletion ≤ 30 days | Not found → counsel | Flagged (60 days, on request), DPA → counsel | Flagged (no deadline), DPA → counsel |
+| r6 No one-sided changes | Passed | Flagged (SLA, Security Policy) → handle | Flagged (vendor may modify) → handle |
+| r7 Subprocessor notice | Not found → counsel | Not found, DPA → counsel | Not found, DPA → counsel |
+| r8 Net 30 | Passed | Flagged, Order Form → counsel | Flagged, Order Form → counsel |
+| r9 NY or DE law | Flagged (California) → handle | Passed | Flagged (England and Wales) → handle |
+| r10 Uptime SLA | Flagged (no SLA) → handle | Flagged, SLA → counsel | Passed, depends on SLA |
+
+## Known pipeline gaps these will show
+
+- `findMissingDocuments` finds only the Order Form on Schematic. It misses the DPA, SLA, Security Policy and Cover Page.
+- On 1Password it misses the Service Level Agreement and reports Schedules 1 and 2 as missing, though both are in the text.
+- Subjects can over-attach: an Order Form that sets the Polytomic term would also be tied to r2, whose 30-day notice is in the MSA itself.

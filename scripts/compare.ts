@@ -30,6 +30,8 @@ interface KeyItem {
   basis: string;
   reason: string;
   explain?: string;
+  /** Missing documents that could change the answer. Keys that list them win over reading the basis. */
+  dependsOn?: string[];
 }
 
 const answerKey = JSON.parse(await readFile(values.key, "utf8")) as { flags: KeyItem[]; passed: KeyItem[] };
@@ -53,12 +55,13 @@ function documentsNamed(text: string): string[] {
   return [...names].sort();
 }
 
-// The key has no state, dependency or route fields. Read them off its data the way the pipeline would:
-// clause null means not found; every missing document its basis names is one the answer depends on.
+// The key has no state or route fields. Read them off its data the way the pipeline would:
+// clause null means not found. Dependencies come from the key's dependsOn when it lists them
+// (the public agreements' keys do); otherwise every missing document its basis names counts.
 interface KeyView { state: RuleState; dependsOn: string[]; route: Route | null; label: string; item: KeyItem }
 function keyView(k: KeyItem): KeyView {
   const state: RuleState = k.status === "pass" ? "passed" : k.clause === null ? "not_found" : "flagged";
-  const dependsOn = documentsNamed(k.basis);
+  const dependsOn = k.dependsOn ? [...k.dependsOn].sort() : documentsNamed(k.basis);
   const route = suggestRoute({ state, dependsOnMissing: dependsOn, hasStandardFix: true, quoteFailed: false, conflict: false }).route;
   const label = state === "passed" && dependsOn.length ? `Passed, depends on ${dependsOn.join(" and ")} (not uploaded)` : "";
   return { state, dependsOn, route, label, item: k };

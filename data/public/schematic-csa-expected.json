@@ -1,0 +1,154 @@
+{
+  "contract": "Schematic_CSA_2026-10-21.html",
+  "status": "draft",
+  "note": "Draft answer key written by hand from the published text, for Adi to check. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty.",
+  "flags": [
+    {
+      "id": "f1",
+      "rule": "r1",
+      "status": "flag",
+      "clause": "6.1",
+      "quote": "automatically renew for additional Subscription Periods unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date",
+      "confidence": 78,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "Renewal is automatic and each renewal lasts one Subscription Period, which the Order Form sets. The Order Form wasn't uploaded.",
+      "reason": "Renewals last as long as the Subscription Period on the Order Form, which you can't check here.",
+      "explain": "Renewals last as long as the Subscription Period on the Order Form, which you can't check here.",
+      "redline": null
+    },
+    {
+      "id": "f2",
+      "rule": "r2",
+      "status": "flag",
+      "clause": "6.1",
+      "quote": "before the Non-Renewal Notice Date",
+      "confidence": 78,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "The deadline to stop renewal is the Non-Renewal Notice Date, which the Order Form sets. The Order Form wasn't uploaded.",
+      "reason": "The deadline to cancel is on the Order Form, so 60 days or less can't be confirmed.",
+      "explain": "The deadline to cancel is on the Order Form, so 60 days or less can't be confirmed.",
+      "redline": null
+    },
+    {
+      "id": "f3",
+      "rule": "r4",
+      "status": "flag",
+      "clause": null,
+      "quote": null,
+      "confidence": 70,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "The standard terms say nothing about fee changes at renewal. Fees are set on the Order Form, which wasn't uploaded.",
+      "reason": "Nothing in these terms limits how much fees can rise at renewal.",
+      "explain": "Nothing in these terms limits how much fees can rise at renewal.",
+      "redline": null
+    },
+    {
+      "id": "f4",
+      "rule": "r5",
+      "status": "flag",
+      "clause": "6.4",
+      "quote": "Upon Customer’s request, Provider will delete Customer Content within 60 days.",
+      "confidence": 85,
+      "dependsOn": [
+        "DPA"
+      ],
+      "basis": "The deletion term is stated directly. The DPA, which controls for Personal Data under 4.1, wasn't uploaded and could set its own deletion terms.",
+      "reason": "Deletion happens only if you ask, and can take 60 days. Your playbook requires deletion within 30 days.",
+      "explain": "Deletion happens only if you ask, and can take 60 days. Your playbook requires deletion within 30 days.",
+      "redline": null
+    },
+    {
+      "id": "f5",
+      "rule": "r6",
+      "status": "flag",
+      "clause": "13.2",
+      "quote": "However, Provider may update Technical Support, the SLA, or the Security Policy by giving Customer 30 days prior notice.",
+      "confidence": 80,
+      "dependsOn": [],
+      "basis": "Changes need both parties' agreement, except that the vendor may change three referenced documents alone, with notice. The exception is stated directly.",
+      "reason": "The vendor can change the SLA, the Security Policy and support terms on its own with 30 days' notice.",
+      "explain": "13.2 lets you terminate during the notice period only if the change is a material reduction the vendor can't reasonably reverse.",
+      "redline": null
+    },
+    {
+      "id": "f6",
+      "rule": "r7",
+      "status": "flag",
+      "clause": null,
+      "quote": null,
+      "confidence": 75,
+      "dependsOn": [
+        "DPA"
+      ],
+      "basis": "The standard terms don't mention subprocessors. The DPA incorporated by 4.1 may cover them, and it wasn't uploaded.",
+      "reason": "Nothing in these terms promises notice before a new subprocessor gets your data.",
+      "explain": "Nothing in these terms promises notice before a new subprocessor gets your data.",
+      "redline": null
+    },
+    {
+      "id": "f7",
+      "rule": "r8",
+      "status": "flag",
+      "clause": "5.2",
+      "quote": "Customer will pay Provider the fees and taxes in each invoice in U.S. Dollars within the Payment Period.",
+      "confidence": 75,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "Payment is due within the Payment Period, which the Order Form sets. The Order Form wasn't uploaded.",
+      "reason": "The payment window is on the Order Form, so Net 30 or longer can't be confirmed.",
+      "explain": "The payment window is on the Order Form, so Net 30 or longer can't be confirmed.",
+      "redline": null
+    },
+    {
+      "id": "f8",
+      "rule": "r10",
+      "status": "flag",
+      "clause": "1.2",
+      "quote": "Provider will use commercially reasonable efforts to maintain the SLA.",
+      "confidence": 72,
+      "dependsOn": [
+        "SLA"
+      ],
+      "basis": "The vendor commits only to efforts toward the SLA. The SLA, which would state any uptime level and credits, wasn't uploaded.",
+      "reason": "The contract promises only reasonable efforts. Any uptime level and credits are in the SLA, which isn't here.",
+      "explain": "The contract promises only reasonable efforts. Any uptime level and credits are in the SLA, which isn't here.",
+      "redline": null
+    }
+  ],
+  "passed": [
+    {
+      "id": "p1",
+      "rule": "r3",
+      "status": "pass",
+      "clause": "9.1",
+      "quote": "Each party’s total cumulative liability for all claims arising out of or relating to this Agreement will not be more than the fees paid by Customer to Provider in the 12 month period immediately before the claim.",
+      "confidence": 92,
+      "dependsOn": [],
+      "basis": "The cap is stated directly and applies to each party.",
+      "reason": "Both parties' liability is capped at 12 months of fees."
+    },
+    {
+      "id": "p2",
+      "rule": "r9",
+      "status": "pass",
+      "clause": "13.3",
+      "quote": "The laws of the State of Delaware will govern all interpretations and disputes about this Agreement",
+      "confidence": 98,
+      "dependsOn": [],
+      "basis": "Governing law is stated directly.",
+      "reason": "Delaware law governs, which meets the rule."
+    }
+  ],
+  "dismissReasons": [
+    "Acceptable for this vendor",
+    "AI misread the clause",
+    "Covered elsewhere in the contract"
+  ]
+}

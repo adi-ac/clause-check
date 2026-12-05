@@ -9,7 +9,8 @@
     "analyze": "node scripts/analyze.ts",
     "compare": "node scripts/compare.ts",
     "test": "node --test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check-key": "node scripts/check-key.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
