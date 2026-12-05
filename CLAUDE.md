@@ -26,6 +26,11 @@ No app code yet. Product thinking is done and `BRIEF.md` is written. Next: the p
 - A rule with no matching clause is a "Not found" flag with `clause: null`, not a missing flag.
 - Every confidence level comes with its basis: what it rests on, and what was missing (for example, an exhibit that wasn't uploaded).
 
+## Claude API key
+
+- In cloud sessions the key is in the `CLAUSECHECK_ANTHROPIC_KEY` environment variable (the ClauseCheck environment). Claude Code ignores `ANTHROPIC_API_KEY` there. The deployed app will use its own key in Vercel.
+- Pass the key to the SDK explicitly and pin `baseURL` to `https://api.anthropic.com`, so an ambient `ANTHROPIC_BASE_URL` can't send it elsewhere. Never log the key; only the variable's name appears in messages.
+
 ## References
 
 - `references/prototype.dc.html` is the clickable prototype (a Claude design canvas file, not runnable on its own). It sets the scope and the dense review direction: three panes, J/K/A/D/E shortcuts, Allo. Treat it as a reference, not code to copy.
