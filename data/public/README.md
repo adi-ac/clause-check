@@ -42,4 +42,6 @@ Fixed on December 6, with a test for each:
 - Subjects over-attached: an Order Form that sets the Polytomic term also tied r2, whose 30-day notice is in the MSA. r1 and r2 now have separate subjects.
 - On 1Password, the scope step failed the run when the model named a subject twice. One passing quote per subject is now enough.
 
-Still open after three runs: see the Status in `CLAUDE.md`.
+- The scope step tied a missing Cover Page or Order Form to subjects the agreement settles in its own clauses: the Schematic Cover Page to Liability, Amendments and Governing law through §14.17 ("not defined in the Standard Terms"), and the 1Password Order Form to Amendments through the version note. The scope prompt now says that a document the contract limits to what it doesn't settle itself, or names only to rank above or vary it, doesn't cover a subject a clause in the upload already settles. A test checks that the rule is there and that no prompt names a document or party from these contracts.
+
+Still open after three runs on the revised keys: 1Password r1 and r8. The model says not found; the key flags the clause that leaves the matter to the Order Form (S1-1.1, §8.1). Both go to counsel either way.

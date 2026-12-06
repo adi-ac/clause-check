@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadPlaybook } from "../lib/pipeline/load.ts";
+import { SCOPE_SYSTEM_PROMPT, SYSTEM_PROMPT } from "../lib/analyzers/prompt.ts";
 import { test } from "node:test";
 import { findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
 import { findQuote } from "../lib/pipeline/quote-check.ts";
@@ -333,4 +334,24 @@ test("subjects: an Order Form that sets the renewal term doesn't touch the notic
   const out = await runPipeline({ documents: [polytomic] }, playbook, stub);
   assert.deepEqual(out.results.filter((r) => r.dependsOnMissing.length).map((r) => r.ruleId), ["r1"]);
   assert.notDeepEqual(playbook.rules.find((r) => r.id === "r1")!.subjects, playbook.rules.find((r) => r.id === "r2")!.subjects);
+});
+
+test("prompts: the scope rule for limited documents is there, and no prompt names a contract's documents or parties", () => {
+  assert.match(SCOPE_SYSTEM_PROMPT, /doesn't cover a subject that a clause in the uploaded documents already settles/);
+  const contracts = [northwind, ...["polytomic-msa", "schematic-csa", "1password-saas-manager-msa"].map(publicContract)];
+  const names = new Set<string>();
+  for (const c of contracts) {
+    for (const m of findMissingDocuments({ documents: [c] })) names.add(m.name);
+    // "Trelica Limited, a 1Password company (“Trelica”), and …" -> Trelica, 1Password
+    for (const party of (c.parties ?? "").split(/\band\b/)) {
+      const first = party.trim().split(/[\s,]/)[0];
+      if (first && first !== "the") names.add(first);
+    }
+    names.add(c.file.split("_")[0]);
+  }
+  for (const prompt of [SCOPE_SYSTEM_PROMPT, SYSTEM_PROMPT]) {
+    for (const name of names) assert.ok(!prompt.includes(name), `a prompt names "${name}" from a contract in data/`);
+    // Section numbers only as format examples ("8.1", "3.2", §4.3), never with a document's words.
+    assert.doesNotMatch(prompt, /§\s?\d+(?:\.\d+)*\s+(?:of|in)\s+[A-Z]/);
+  }
 });

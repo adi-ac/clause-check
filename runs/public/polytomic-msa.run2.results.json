@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-06T09:07:03.010Z",
+  "ranAt": "2026-12-06T09:23:58.997Z",
   "analyzer": "anthropic:claude-opus-5-5",
   "servedBy": [
     "claude-opus-5-5"
@@ -26,7 +26,7 @@
   "documentScopes": [
     {
       "document": "Order Form",
-      "covers": "Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period.",
+      "covers": "Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal).",
       "subjects": [
         {
           "subject": "Fees",
@@ -35,7 +35,7 @@
             "clauseId": "4.1",
             "role": "primary",
             "check": "verified",
-            "text": "Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services"
+            "text": "Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein"
           }
         },
         {
@@ -66,7 +66,7 @@
         },
         {
           "ruleId": "r4",
-          "reason": "Order Form could cover Fees: §4.1 “Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services”."
+          "reason": "Order Form could cover Fees: §4.1 “Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein”."
         },
         {
           "ruleId": "r8",
@@ -92,12 +92,12 @@
         }
       ],
       "confidence": {
-        "score": 55,
-        "band": "Low",
-        "basis": "§5.1 links renewal length to the Initial Service Term without a 12-month cap. The Order Form was not uploaded and could set a term of 12 months or less."
+        "score": 65,
+        "band": "Medium",
+        "basis": "§5.1 ties renewal length to the Initial Service Term, which the Order Form sets. The Order Form was not uploaded and could show a term of 12 months or less."
       },
-      "reason": "Each renewal lasts as long as the Initial Service Term, which the Order Form sets. Nothing in the agreement limits renewals to 12 months, as your playbook requires.",
-      "explain": "If the Order Form sets an initial term longer than 12 months, every automatic renewal will be just as long. §5.1 ties renewal length to that term and does not cap it.",
+      "reason": "The agreement renews automatically for periods as long as the Initial Service Term. It does not limit renewals to 12 months, as your playbook requires.",
+      "explain": "Under §5.1, each renewal copies the length of the Initial Service Term, which is set in the Order Form. If that term is longer than 12 months, every renewal will be too. Nothing in the agreement itself stops that.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
@@ -131,17 +131,17 @@
         }
       ],
       "confidence": {
-        "score": 92,
+        "score": 90,
         "band": "High",
-        "basis": "§5.1 clearly sets a 30-day non-renewal notice. No missing document is listed as affecting this rule."
+        "basis": "§5.1 states the 30-day notice period clearly, and no missing document is listed as able to change this rule."
       },
-      "reason": "You can stop renewal by asking to terminate at least 30 days before the current term ends. That is within your playbook's 60-day limit.",
-      "explain": "A 30-day notice window gives you a short lead time to avoid an automatic renewal under §5.1. Missing it still renews the agreement for another full period.",
+      "reason": "You can stop the renewal by asking for termination at least 30 days before the current term ends. That is within the 60 days your playbook allows.",
+      "explain": "A 30-day window gives you room to decide before each automatic renewal under §5.1 takes effect. Missing the window locks you into another full term.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
@@ -175,15 +175,15 @@
       "confidence": {
         "score": 88,
         "band": "High",
-        "basis": "§7 names only the Company and its related parties as protected, and no other clause caps Customer liability. No missing document is listed as affecting this rule."
+        "basis": "§7 names only the Company and its affiliates as protected, and no other clause caps Customer liability. No missing document is listed for this rule."
       },
-      "reason": "The liability cap of 12 months of fees protects only the vendor and its suppliers. Your own liability has no cap, so the cap is not mutual as your playbook requires.",
-      "explain": "§7 limits only what the Company can owe you. The agreement contains no matching limit on what you could owe the Company. The cap amount meets the 12-month figure, but only one side benefits from it.",
+      "reason": "The vendor's liability is capped at 12 months of fees, but the cap protects only the vendor. Your liability has no cap, so the mutual cap your playbook requires is missing.",
+      "explain": "§7 limits only the Company's liability, so your exposure under the agreement is unlimited. §8 also lets the prevailing party recover attorneys' fees, which adds to what you could owe.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
@@ -206,21 +206,21 @@
           "clauseId": "4.1",
           "role": "primary",
           "check": "verified",
-          "text": "Company reserves the right to change the Fees or applicable charges and to institute new charges and Fees at the end of the Initial Service Term or then-current renewal term"
+          "text": "Company reserves the right to change the Fees or applicable charges and to institute new charges and Fees at the end of the Initial Service Term or then-current renewal term, upon thirty (30) days prior notice to Customer"
         }
       ],
       "confidence": {
         "score": 70,
         "band": "Medium",
-        "basis": "§4.1 allows uncapped fee changes at renewal. The Order Form was not uploaded and could set a price cap."
+        "basis": "§4.1 allows uncapped changes. The Order Form was not uploaded and could contain a price cap."
       },
-      "reason": "The vendor can change fees and add new charges at each renewal with 30 days' notice. There is no limit on the size of the increase, while your playbook caps it at 7%.",
-      "explain": "§4.1 lets the vendor reprice at the end of each term with only 30 days' email notice. §5.1 requires your non-renewal notice 30 days before term end, so a price notice may arrive close to your cancellation deadline.",
+      "reason": "The vendor can change fees or add new charges at each renewal with 30 days' notice. There is no limit on the size of the increase, while your playbook caps it at 7%.",
+      "explain": "Because renewal is automatic under §5.1 and the notice period for fee changes is also 30 days, you could get a price increase notice at the same point as your cancellation deadline. There is no percentage ceiling anywhere in the agreement.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": true,
-          "reason": "Order Form could cover Fees: §4.1 “Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services”."
+          "reason": "Order Form could cover Fees: §4.1 “Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein”."
         }
       ],
       "dependsOnMissing": [
@@ -241,17 +241,17 @@
       "label": "Not found",
       "quotes": [],
       "confidence": {
-        "score": 88,
+        "score": 85,
         "band": "High",
-        "basis": "Searched all clauses and found no data deletion or return terms. No missing document is listed as affecting this rule."
+        "basis": "No clause in the uploaded agreement addresses data deletion or return, and no missing document is listed for this rule."
       },
-      "reason": "No clause in the agreement says what happens to your data after termination or when it will be deleted. Your playbook requires deletion within 30 days.",
-      "explain": "§3.2 says you own your Customer Data, and §3.1 protects it as confidential information. Neither sets a deletion deadline after termination.",
+      "reason": "Nothing in the agreement says when, or whether, your data is deleted after termination. Your playbook requires deletion within 30 days.",
+      "explain": "§3.2 says you own Customer Data and §3.1 protects it as confidential, but neither sets a deletion deadline. §3.1's confidentiality duty also ends five years after disclosure.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
@@ -287,15 +287,15 @@
       "confidence": {
         "score": 60,
         "band": "Low",
-        "basis": "§8 has the both-parties requirement but carves out exceptions, and §4.1 gives the vendor a one-sided right to change fees. Whether a fee change counts as an amendment is a judgment call. No missing document is listed as affecting this rule."
+        "basis": "§8 sets a mutual-writing rule, but its stated exception and the unilateral fee right in §4.1 mean it does not fully meet the rule. Whether fee changes count as amendments is open to reading."
       },
-      "reason": "Changes generally need a writing signed by both parties, but that requirement has an exception for anything \"otherwise provided herein.\" §4.1 lets the vendor change fees and add charges on its own, which falls short of your playbook's both-parties rule.",
-      "explain": "The signed-writing rule in §8 does not cover changes the agreement itself allows. §4.1 is one such change: the vendor can alter fees and add new charges by notice alone.",
+      "reason": "Changes generally need a writing signed by both parties, but that rule has an exception for anything \"otherwise provided herein.\" §4.1 lets the vendor change fees and add charges on its own, which falls short of your playbook.",
+      "explain": "The carve-out in §8 means any clause that gives the vendor a unilateral right overrides the both-parties rule. §4.1 is one such right, covering fees and new charges with only email notice.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
@@ -316,15 +316,15 @@
       "confidence": {
         "score": 85,
         "band": "High",
-        "basis": "No clause addresses subprocessors. No missing document is listed as affecting this rule."
+        "basis": "No clause addresses subprocessors or advance notice of new ones, and no missing document is listed for this rule."
       },
-      "reason": "The agreement does not mention subprocessors or any notice before the vendor adds one. Your playbook asks to be told in advance.",
-      "explain": "§6 refers to third-party providers only in the context of maintenance downtime. No clause requires the vendor to tell you who handles your data or about changes to those providers.",
+      "reason": "The agreement does not mention subprocessors or tell you when the vendor adds one. Your playbook wants advance notice.",
+      "explain": "§6 mentions third-party providers in connection with maintenance, but nothing requires the vendor to tell you who handles your data. Without a notice clause, you would not know when a new party starts processing Customer Data.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
@@ -353,10 +353,10 @@
       "confidence": {
         "score": 72,
         "band": "Medium",
-        "basis": "§4.2 sets Net 30. The Order Form was not uploaded and could set shorter payment terms."
+        "basis": "§4.2 states 30 days. §4.1 says fees are paid under the Order Form's terms, and the Order Form was not uploaded, so it could set shorter payment terms."
       },
-      "reason": "Invoices are due 30 days after they are mailed. That meets your playbook's Net 30 standard.",
-      "explain": "Late payment carries a 1.5% monthly finance charge and may lead to immediate termination under §4.2. §5.2 allows termination without notice for nonpayment. §4.1 also says fees are paid under the Order Form's terms, which could set a different timeline.",
+      "reason": "Invoices are due 30 days after they are mailed. That meets the Net 30 your playbook requires.",
+      "explain": "Late payment brings a 1.5% monthly finance charge, collection costs and possible immediate termination under §4.2. §5.2 also allows termination without notice for nonpayment.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
@@ -390,15 +390,15 @@
       "confidence": {
         "score": 95,
         "band": "High",
-        "basis": "§8 clearly selects California law. No missing document is listed as affecting this rule."
+        "basis": "§8 names California clearly, and no missing document is listed for this rule."
       },
-      "reason": "The agreement is governed by California law. Your playbook requires New York or Delaware.",
-      "explain": "California law would apply to any dispute under the agreement. §8 also lets the winning party in a dispute recover attorneys' fees.",
+      "reason": "The agreement is governed by California law. Your playbook requires New York or Delaware law.",
+      "explain": "Governing law decides how every clause in the agreement is read, including the liability limits in §7 and the attorneys' fees provision in §8.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
@@ -421,7 +421,7 @@
           "clauseId": "6",
           "role": "primary",
           "check": "verified",
-          "text": "Company shall use reasonable efforts consistent with prevailing industry standards to maintain the Services"
+          "text": "shall use reasonable efforts consistent with prevailing industry standards to maintain the Services in a manner which minimizes errors and interruptions"
         },
         {
           "file": "Polytomic_MSA_2025-11-11.html",
@@ -432,17 +432,17 @@
         }
       ],
       "confidence": {
-        "score": 88,
+        "score": 85,
         "band": "High",
-        "basis": "§6 and §7 show no uptime commitment or credits. No missing document is listed as affecting this rule."
+        "basis": "§6 addresses availability without a commitment or credits, and no missing document is listed for this rule."
       },
-      "reason": "The vendor promises only \"reasonable efforts\" to keep the service running. It sets no uptime level and offers no service credits, as your playbook prefers.",
-      "explain": "§6 disclaims any promise of uninterrupted service, and §7(A) excludes vendor liability for errors or interruption of use. This leaves you no defined remedy for downtime.",
+      "reason": "The vendor promises only reasonable efforts to keep downtime low and says the service may be interrupted. There is no uptime percentage and no service credits, which your playbook prefers.",
+      "explain": "Without a measurable uptime level, you have no clear standard for an outage. §7(A) also excludes vendor liability for error or interruption of use, so you have no remedy for downtime either.",
       "missingDocumentChecks": [
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: Names the Customer and sets out the applicable fees, the Service Capacity, the payment terms for those fees, and the Initial Service Term, whose length also sets each automatic renewal period."
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable fees and Service Capacity and the terms for paying them, and specifies the Initial Service Term (which also sets the length of each automatic renewal)."
         }
       ],
       "dependsOnMissing": [],
