@@ -28,6 +28,9 @@
 }
 
 html {
+  -webkit-tap-highlight-color: transparent; /* every control has its own :active instead */
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none; /* the app scrolls in its own panes; no pull-to-refresh or page bounce */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -45,6 +48,37 @@ body {
   outline-offset: 2px;
 }
 
+body {
+  overscroll-behavior: none;
+}
+
+/* The space the prototype picker takes at the bottom on phones and touch screens (picker.css sets it). */
+:root {
+  --picker-space: 0px;
+}
+
+button,
+a,
+select,
+[role="button"] {
+  touch-action: manipulation; /* no double-tap-zoom wait */
+}
+
+button,
+[role="button"] {
+  user-select: none; /* long-press on a control doesn't select its label */
+  -webkit-user-select: none;
+}
+
 kbd {
   font-family: var(--font-sans);
+}
+
+/* Key hints only where there's a precise pointer (mouse or trackpad), a stand-in for "has a keyboard".
+   A phone or a bare tablet never shows them; an iPad with a trackpad keyboard does. */
+@media not (any-pointer: fine) {
+  kbd,
+  [data-keyhints] {
+    display: none !important;
+  }
 }
