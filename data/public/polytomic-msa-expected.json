@@ -1,7 +1,7 @@
 {
   "contract": "Polytomic_MSA_2025-11-11.html",
   "status": "approved",
-  "note": "Answer key written by hand from the published text; Adi approved its calls on December 6, 2026. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty.",
+  "note": "Answer key written by hand from the published text; Adi approved its calls on December 6, 2026. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty. Revised December 6 after the first runs: Polytomic r6 and r8, 1Password r10.",
   "flags": [
     {
       "id": "f1",
@@ -61,6 +61,19 @@
     },
     {
       "id": "f5",
+      "rule": "r6",
+      "status": "flag",
+      "clause": "8",
+      "quote": "except as otherwise provided herein",
+      "confidence": 80,
+      "dependsOn": [],
+      "basis": "Section 8 requires both parties to sign changes except as otherwise provided, and 4.1 provides one: the vendor may change the Fees on its own with notice.",
+      "reason": "The vendor can change fees and charges on its own with notice. Your playbook requires both parties to agree to changes.",
+      "explain": "Section 8's carve-out lets other clauses allow one-sided changes, and 4.1 uses it for fees. The fee increase itself is r4.",
+      "redline": null
+    },
+    {
+      "id": "f6",
       "rule": "r7",
       "status": "flag",
       "clause": null,
@@ -73,7 +86,7 @@
       "redline": null
     },
     {
-      "id": "f6",
+      "id": "f7",
       "rule": "r9",
       "status": "flag",
       "clause": "8",
@@ -86,7 +99,7 @@
       "redline": null
     },
     {
-      "id": "f7",
+      "id": "f8",
       "rule": "r10",
       "status": "flag",
       "clause": "6",
@@ -113,24 +126,15 @@
     },
     {
       "id": "p2",
-      "rule": "r6",
-      "status": "pass",
-      "clause": "8",
-      "quote": "all waivers and modifications must be in a writing signed by both parties",
-      "confidence": 75,
-      "dependsOn": [],
-      "basis": "Changes need a writing signed by both parties. The clause allows exceptions provided elsewhere; the only one found is the fee change right in 4.1, which r4 covers.",
-      "reason": "Changes to the terms need both parties' signatures."
-    },
-    {
-      "id": "p3",
       "rule": "r8",
       "status": "pass",
       "clause": "4.2",
       "quote": "full payment for invoices issued in any given month must be received by Company thirty (30) days after the mailing date of the invoice",
-      "confidence": 90,
-      "dependsOn": [],
-      "basis": "The payment term is stated directly.",
+      "confidence": 82,
+      "dependsOn": [
+        "Order Form"
+      ],
+      "basis": "The payment term is stated directly, but 4.1 says fees are paid under the terms of the Order Form, which wasn't uploaded and could set different payment days.",
       "reason": "Invoices are due 30 days after mailing, which meets Net 30."
     }
   ],

@@ -27,11 +27,11 @@ Each key entry lists `dependsOn`: the referenced documents that weren't uploaded
 | r3 Mutual cap | Flagged, vendor only → handle | Passed | Passed |
 | r4 Increase ≤ 7% | Flagged, Order Form → counsel | Not found, Order Form → counsel | Not found, Order Form → counsel |
 | r5 Deletion ≤ 30 days | Not found → counsel | Flagged (60 days, on request), DPA → counsel | Flagged (no deadline), DPA → counsel |
-| r6 No one-sided changes | Passed | Flagged (SLA, Security Policy) → handle | Flagged (vendor may modify) → handle |
+| r6 No one-sided changes | Flagged (fee changes by notice) → handle | Flagged (SLA, Security Policy) → handle | Flagged (vendor may modify) → handle |
 | r7 Subprocessor notice | Not found → counsel | Not found, DPA → counsel | Not found, DPA → counsel |
-| r8 Net 30 | Passed | Flagged, Order Form → counsel | Flagged, Order Form → counsel |
+| r8 Net 30 | Passed, depends on Order Form | Flagged, Order Form → counsel | Flagged, Order Form → counsel |
 | r9 NY or DE law | Flagged (California) → handle | Passed | Flagged (England and Wales) → handle |
-| r10 Uptime SLA | Flagged (no SLA) → handle | Flagged, SLA → counsel | Passed, depends on SLA |
+| r10 Uptime SLA | Flagged (no SLA) → handle | Flagged, SLA → counsel | Flagged, SLA → counsel |
 
 ## Pipeline gaps these showed
 
