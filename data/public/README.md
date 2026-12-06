@@ -4,7 +4,7 @@ Three published SaaS agreements, used to test the pipeline on contracts it wasn'
 
 - `source/<name>.txt`: the agreement as published, captured on December 5, 2026. The SHA-256 in the contract file was checked against the live page.
 - `<name>.json`: the same text split into clauses, in the shape of `data/northwind-msa.json`. Every paragraph is verbatim from the source file.
-- `<name>-expected.json`: a **draft** answer key, in the shape of `data/northwind-expected.json`, for Adi to check before it's used.
+- `<name>-expected.json`: the answer key, in the shape of `data/northwind-expected.json`. Adi approved the calls on December 6, 2026.
 
 | Agreement | Source | Last updated | Clauses |
 |---|---|---|---|

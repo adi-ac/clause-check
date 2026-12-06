@@ -6,7 +6,7 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Status
 
-`BRIEF.md` is written. The pipeline passes on Northwind: three runs in a row agree with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label (saved run: `runs/northwind-msa.results.json`). The three public agreements and their draft answer keys are in `data/public/` (see its README). Next: Adi checks the keys, then run the pipeline on them and fix the gaps they show (Dec 15). No UI until the pipeline passes on them.
+`BRIEF.md` is written. The pipeline passes on Northwind: three runs in a row agree with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label (saved run: `runs/northwind-msa.results.json`). The three public agreements and their answer keys (approved Dec 6) are in `data/public/` (see its README). Next: run the pipeline on them and fix the gaps they show (Dec 15). No UI until the pipeline passes on them.
 
 ## Pipeline
 
@@ -27,7 +27,7 @@ This is a portfolio project for B2B SaaS product design roles.
 - `data/playbook.json`: the 10 playbook rules (Required or Preferred), each with a `standardFix` and `subjects`.
 - `data/northwind-msa.json`: the sample contract, 15 clauses.
 - `data/northwind-expected.json`: the prototype's results for the sample (7 flags, 3 passed rules). Use it to check the real analysis, never as the app's output.
-- `data/public/`: three published agreements (Polytomic, Schematic, 1Password SaaS Manager), each as source text, clauses and a draft answer key. Don't treat a key as final until Adi has checked it. `npm run check-key -- --key … --contract …` verifies a key's quotes.
+- `data/public/`: three published agreements (Polytomic, Schematic, 1Password SaaS Manager), each as source text, clauses and an answer key (approved by Adi Dec 6). `npm run check-key -- --key … --contract …` verifies a key's quotes.
 
 ## Grounding
 
