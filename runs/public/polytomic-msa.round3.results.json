@@ -1,0 +1,457 @@
+{
+  "ranAt": "2026-12-06T09:39:02.990Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "data/playbook.json",
+  "documents": [
+    "Polytomic_MSA_2025-11-11.html"
+  ],
+  "missingDocuments": [
+    {
+      "name": "Order Form",
+      "mentionedIn": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "4.1"
+        },
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "5.1"
+        }
+      ]
+    }
+  ],
+  "documentScopes": [
+    {
+      "document": "Order Form",
+      "covers": "Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term.",
+      "subjects": [
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Polytomic_MSA_2025-11-11.html",
+            "clauseId": "4.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein (the \"Fees\")"
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Polytomic_MSA_2025-11-11.html",
+            "clauseId": "4.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein"
+          }
+        },
+        {
+          "subject": "Renewal term",
+          "quote": {
+            "file": "Polytomic_MSA_2025-11-11.html",
+            "clauseId": "5.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "this Agreement is for the Initial Service Term as specified in the Order Form or monthly period, and shall be automatically renewed for additional periods of the same duration as the Initial Service Term"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r1",
+          "reason": "Order Form could cover Renewal term: §5.1 “this Agreement is for the Initial Service Term as specified in the Order Form or monthly period, and shall be automatically renewed for additional periods of the same duration as the Initial Service Term”."
+        },
+        {
+          "ruleId": "r4",
+          "reason": "Order Form could cover Fees: §4.1 “Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein (the \"Fees\")”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "Order Form could cover Payment terms: §4.1 “fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein”."
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "5.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "shall be automatically renewed for additional periods of the same duration as the Initial Service Term"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "§5.1 ties the renewal length to the Initial Service Term, which is set in the Order Form. The Order Form was not uploaded."
+      },
+      "reason": "The agreement renews automatically for periods equal to the Initial Service Term. That length is set in the Order Form, so the uploaded documents can't show the renewal is 12 months or less, as your playbook requires.",
+      "explain": "Under §5.1, each renewal copies the length of the first term. If the Order Form sets a multi-year initial term, every renewal would run that long too. Without the Order Form you can't confirm the renewal length.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Renewal term: §5.1 “this Agreement is for the Initial Service Term as specified in the Order Form or monthly period, and shall be automatically renewed for additional periods of the same duration as the Initial Service Term”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Each renewal term will not exceed twelve (12) months.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "5.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "unless either party requests termination at least thirty (30) days prior to the end of the then-current term"
+        }
+      ],
+      "confidence": {
+        "score": 92,
+        "band": "High",
+        "basis": "§5.1 states the 30-day notice period directly. No missing document is listed as able to change this rule."
+      },
+      "reason": "You can stop the renewal by asking to terminate at least 30 days before the current term ends. That is within the 60 days your playbook allows.",
+      "explain": "A 30-day notice window gives you room to decide before §5.1's automatic renewal takes effect. Either party can use the same window, so the vendor can also choose not to renew on 30 days' notice.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "7",
+          "role": "primary",
+          "check": "verified",
+          "text": "COMPANY AND ITS SUPPLIERS"
+        },
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "7",
+          "role": "primary",
+          "check": "verified",
+          "text": "EXCEED THE FEES PAID BY CUSTOMER TO COMPANY FOR THE SERVICES UNDER THIS AGREEMENT IN THE 12 MONTHS PRIOR TO THE ACT THAT GAVE RISE TO THE LIABILITY"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "§7 names only the Company as protected, and no other clause caps Customer liability. No missing document is listed as able to change this rule."
+      },
+      "reason": "The cap is 12 months of fees, but it protects only the vendor and its suppliers. Your liability has no cap, and your playbook requires the cap to apply to each party.",
+      "explain": "§7 limits only what the vendor owes. Nothing in the agreement limits what you might owe the vendor. The cap level meets your playbook, but the one-sided coverage does not.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Neither party’s aggregate liability under this agreement will exceed the total fees Customer paid or owed in the twelve (12) months preceding the first event giving rise to liability.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "4.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Company reserves the right to change the Fees or applicable charges and to institute new charges and Fees at the end of the Initial Service Term or then-current renewal term, upon thirty (30) days prior notice to Customer"
+        }
+      ],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "§4.1 allows changes with no cap. The Order Form, which was not uploaded, sets the Fees and is listed as able to affect this rule."
+      },
+      "reason": "The vendor can change fees, or add new charges, at each renewal with 30 days' notice. Nothing limits how large the increase can be, while your playbook caps renewal increases at 7%.",
+      "explain": "Under §4.1, the only protection is the 30-day notice. Because the §5.1 notice window is also 30 days, you might get a price change notice with little or no time left to cancel before renewal.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Fees: §4.1 “Customer will pay Company the then applicable fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein (the \"Fees\")”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%).",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "I found no clause on data deletion or return in the MSA. No missing document is listed as able to change this rule."
+      },
+      "reason": "No clause in the uploaded agreement says when your data is deleted after the contract ends. Your playbook requires deletion within 30 days.",
+      "explain": "§3.1 and §3.2 cover the confidentiality and ownership of Customer Data. They don't require return or deletion at termination, so the agreement sets no deadline.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "8",
+          "role": "primary",
+          "check": "verified",
+          "text": "all waivers and modifications must be in a writing signed by both parties, except as otherwise provided herein"
+        },
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "4.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Company reserves the right to change the Fees or applicable charges and to institute new charges and Fees"
+        }
+      ],
+      "confidence": {
+        "score": 70,
+        "band": "Medium",
+        "basis": "I read §8's carve-out together with §4.1's unilateral fee-change right. Whether a fee change counts as a change to the terms is a judgment call."
+      },
+      "reason": "Changes generally need a writing signed by both parties, but that is subject to \"except as otherwise provided herein.\" §4.1 lets the vendor change fees and add new charges on its own. Your playbook requires agreement from both parties for changes.",
+      "explain": "The carve-out in §8 means any clause that gives the vendor a one-sided right overrides the signed-writing requirement. §4.1 is one such right, covering pricing at each renewal.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "I found no subprocessor clause in the MSA. No missing document is listed as able to change this rule."
+      },
+      "reason": "No clause in the uploaded agreement requires the vendor to tell you before adding a subprocessor. Your playbook asks for that notice.",
+      "explain": "§6 mentions third-party providers only in connection with maintenance downtime. Nothing in the agreement deals with who processes your data or tells you about changes to that.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed, depends on Order Form (not uploaded)",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "4.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "full payment for invoices issued in any given month must be received by Company thirty (30) days after the mailing date of the invoice"
+        }
+      ],
+      "confidence": {
+        "score": 78,
+        "band": "Medium",
+        "basis": "§4.2 states Net 30 directly. The Order Form, which was not uploaded, is listed as able to change this rule."
+      },
+      "reason": "Invoices are due 30 days after they are mailed. That meets your playbook's Net 30 minimum.",
+      "explain": "§4.2 sets the 30-day deadline and adds a 1.5% monthly finance charge on late amounts. §4.1 also says fees are paid \"in accordance with the terms therein,\" so the Order Form could set different payment terms.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Payment terms: §4.1 “fees described in the Order Form or monthly invoice for the Services and Implementation Services in accordance with the terms therein”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "8",
+          "role": "primary",
+          "check": "verified",
+          "text": "This Agreement will be governed by the laws of the State of California"
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "§8 states the governing law directly. No missing document is listed as able to change this rule."
+      },
+      "reason": "The agreement is governed by California law. Your playbook requires New York or Delaware law.",
+      "explain": "§8 picks California law for the whole agreement, so that law would apply to any dispute, including disputes over the liability cap in §7.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "This agreement and any dispute arising from it are governed by the laws of the State of New York, excluding its choice-of-law principles.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "6",
+          "role": "primary",
+          "check": "verified",
+          "text": "Company shall use reasonable efforts consistent with prevailing industry standards to maintain the Services in a manner which minimizes errors and interruptions in the Services"
+        },
+        {
+          "file": "Polytomic_MSA_2025-11-11.html",
+          "clauseId": "6",
+          "role": "primary",
+          "check": "verified",
+          "text": "COMPANY DOES NOT WARRANT THAT THE SERVICES WILL BE UNINTERRUPTED OR ERROR FREE"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "§6 addresses availability but sets no uptime level or credits. No missing document is listed as able to change this rule."
+      },
+      "reason": "The vendor promises only \"reasonable efforts\" to minimize interruptions, with no uptime percentage and no service credits. Your playbook asks for a stated uptime level backed by credits.",
+      "explain": "§6 also says the service may be unavailable for maintenance and other causes, and disclaims uninterrupted service. §7(A) excludes liability for interruption of use, so you would have no set remedy for downtime.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Names the Customer, describes the applicable Fees and Service Capacity for the Services and Implementation Services, and specifies the Initial Service Term."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will keep the service available at least 99.9% of each calendar month, and for any month it misses that level, Customer will receive a credit of ten percent (10%) of that month’s fees.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    }
+  ]
+}

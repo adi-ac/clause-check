@@ -23,7 +23,7 @@ Each key entry lists `dependsOn`: the referenced documents that weren't uploaded
 | Rule | Polytomic | Schematic | 1Password SaaS Manager |
 |---|---|---|---|
 | r1 Renewal ≤ 12 months | Flagged, Order Form → counsel | Flagged, Order Form → counsel | Flagged, Order Form → counsel |
-| r2 Notice ≤ 60 days | Passed (30 days) | Flagged, Order Form → counsel | Not found, Order Form → counsel |
+| r2 Notice ≤ 60 days | Passed (30 days) | Flagged, Order Form → counsel | Flagged, Order Form → counsel |
 | r3 Mutual cap | Flagged, vendor only → handle | Passed | Passed |
 | r4 Increase ≤ 7% | Flagged, Order Form → counsel | Not found, Order Form → counsel | Not found, Order Form → counsel |
 | r5 Deletion ≤ 30 days | Not found → counsel | Flagged (60 days, on request), DPA → counsel | Flagged (no deadline), DPA → counsel |

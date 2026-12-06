@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-06T09:23:46.979Z",
+  "ranAt": "2026-12-06T09:38:50.419Z",
   "analyzer": "anthropic:claude-opus-5-5",
   "servedBy": [
     "claude-opus-5-5"
@@ -40,7 +40,7 @@
   "documentScopes": [
     {
       "document": "Exhibit B",
-      "covers": "The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month.",
+      "covers": "Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month.",
       "subjects": [
         {
           "subject": "Service levels",
@@ -62,7 +62,7 @@
     },
     {
       "document": "Exhibit C",
-      "covers": "The administrative, physical and technical safeguards Provider will maintain to protect Customer Data.",
+      "covers": "Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data.",
       "subjects": [
         {
           "subject": "Customer Data",
@@ -88,7 +88,7 @@
     },
     {
       "document": "Order Form",
-      "covers": "The fees Customer shall pay.",
+      "covers": "Sets out the fees Customer must pay.",
       "subjects": [
         {
           "subject": "Fees",
@@ -126,27 +126,27 @@
         }
       ],
       "confidence": {
-        "score": 95,
+        "score": 96,
         "band": "High",
-        "basis": "The renewal length is stated plainly in §3.2, and no missing document is listed as affecting this rule."
+        "basis": "§3.2 states the renewal length directly, and no missing document is listed as affecting this rule."
       },
-      "reason": "Your contract renews automatically for 24-month periods, while your playbook allows auto-renewal terms of no more than 12 months.",
-      "explain": "After the 12-month Initial Term (§3.1), each renewal would commit you for two years at a time. Combined with the 90-day notice window in §3.2, missing the deadline once would lock you in for a long period.",
+      "reason": "The contract renews automatically for 24-month periods. Your playbook allows auto-renewal terms of no more than 12 months.",
+      "explain": "After the 12-month Initial Term (§3.1), each automatic renewal commits you for two years at a time. Combined with the 90-day notice window in §3.2, missing that window locks you in for another 24 months.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [],
@@ -175,25 +175,25 @@
       "confidence": {
         "score": 95,
         "band": "High",
-        "basis": "The notice period is stated clearly in §3.2, and no missing document is listed as affecting this rule."
+        "basis": "§3.2 states the 90-day notice period directly, and no missing document is listed as affecting this rule."
       },
-      "reason": "Your contract requires 90 days' written notice of non-renewal, which is longer than the 60 days or less your playbook prefers.",
-      "explain": "A longer notice window means you must decide earlier whether to keep the service, or it renews for another 24-month term under §3.2. Fee increases under §4.3 can be announced only 30 days before renewal, which is after your 90-day cancellation deadline has passed.",
+      "reason": "You must give non-renewal notice at least 90 days before the term ends. Your playbook prefers 60 days or less.",
+      "explain": "A longer notice window means you have to decide on renewal earlier. If you miss it, §3.2 renews the agreement for a further 24 months.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [],
@@ -214,25 +214,25 @@
       "confidence": {
         "score": 85,
         "band": "High",
-        "basis": "I reviewed all clauses in the MSA and found no limitation-of-liability provision. No missing document is listed as able to change this rule."
+        "basis": "No liability clause appears in the uploaded MSA, and no missing document is listed as covering this rule."
       },
-      "reason": "No clause in your uploaded contract limits either party's liability, so the mutual cap of at least 12 months of fees that your playbook requires is not addressed.",
-      "explain": "Without a liability clause, the contract does not set how much either side could owe the other if something goes wrong. Your playbook treats a mutual cap as required, so this gap needs attention.",
+      "reason": "None of the uploaded clauses sets a limit on either party's liability. Your playbook requires each party's liability to be capped at no less than 12 months of fees.",
+      "explain": "Without a liability clause, the contract does not say how much either side can recover from the other. §9.1 makes Provider pay infringement damages, but nothing sets a cap for either party.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [],
@@ -259,22 +259,22 @@
         }
       ],
       "confidence": {
-        "score": 75,
-        "band": "Medium",
-        "basis": "§4.3 contains no cap on increases. The Order Form, which was not uploaded, sets the fees and could contain a cap that changes this result."
+        "score": 85,
+        "band": "High",
+        "basis": "§4.3 grants an uncapped increase right. The Order Form (not uploaded) sets the fees and is listed as able to change this rule, but setting a price does not by itself cap increases."
       },
-      "reason": "Your contract lets the Provider raise fees at each renewal with 30 days' notice and sets no limit on the increase, while your playbook caps renewal increases at 7%.",
-      "explain": "Under §4.3 the Provider only has to give notice 30 days before a Renewal Term begins. Your non-renewal deadline under §3.2 is 90 days, so you could learn of an uncapped increase after it is too late to cancel.",
+      "reason": "Provider can raise fees for any renewal term with 30 days' written notice, and no limit on the size of the increase is stated. Your playbook caps renewal increases at 7%.",
+      "explain": "§4.3 lets Provider set any increase as long as it gives notice. Because the 30-day notice in §4.3 comes after your 90-day non-renewal deadline in §3.2, you could learn of an increase only after it is too late to decline renewal.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
@@ -308,17 +308,17 @@
         }
       ],
       "confidence": {
-        "score": 75,
+        "score": 82,
         "band": "Medium",
-        "basis": "§8.3 clearly allows open-ended retention. Exhibit C, which was not uploaded, could address data handling and change this result."
+        "basis": "§8.3 sets no deletion deadline. Exhibit C (security safeguards, not uploaded) is listed as able to change this rule."
       },
-      "reason": "Your contract makes your data available for export for 30 days after termination, but then lets the Provider keep it for an undefined \"commercially reasonable period\" before deletion. Your playbook requires deletion within 30 days.",
-      "explain": "§8.3 sets no firm deletion deadline, so your data could remain with the Provider for an unspecified time after the contract ends. The security safeguards in §8.1 point to Exhibit C, which may or may not address deletion timing.",
+      "reason": "After a 30-day export window, Provider may keep your data for an unspecified \"commercially reasonable period\" before deleting it. Your playbook requires deletion within 30 days of termination.",
+      "explain": "§8.3 gives no firm deletion deadline, so your data could be held well past the 30-day export period. How long that is depends on Provider's judgement rather than a fixed date.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
@@ -328,7 +328,7 @@
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [
@@ -354,30 +354,37 @@
           "role": "primary",
           "check": "verified",
           "text": "Provider may modify these Terms from time to time by posting the updated Terms on its website"
+        },
+        {
+          "file": "Northwind_MSA_2026.pdf",
+          "clauseId": "12.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "Continued use of the Services after posting constitutes acceptance."
         }
       ],
       "confidence": {
         "score": 95,
         "band": "High",
-        "basis": "§12.4 states the one-sided amendment right plainly, and no missing document is listed as affecting this rule."
+        "basis": "§12.4 states the unilateral amendment right directly, and no missing document is listed as affecting this rule."
       },
-      "reason": "Your contract lets the Provider change the terms on its own by posting them online, and your continued use counts as acceptance. Your playbook requires written agreement from both parties for any change.",
-      "explain": "Under §12.4 any term in the agreement, including renewal, fees or data handling, could be changed without your signature. Because continued use counts as acceptance, you would have to stop using the service to avoid new terms.",
+      "reason": "Provider can change the terms just by posting them online, and your continued use counts as acceptance. Your playbook requires written agreement from both parties for any change.",
+      "explain": "Under §12.4 any clause, including renewal, fees or data handling, could be changed without your signature. Because continued use counts as acceptance, you could be bound without actively agreeing.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [],
@@ -400,21 +407,21 @@
           "clauseId": "8.4",
           "role": "primary",
           "check": "verified",
-          "text": "Provider may engage Subprocessors to process Customer Data."
+          "text": "A current list of Subprocessors is available at northwind.example/subprocessors."
         }
       ],
       "confidence": {
-        "score": 75,
+        "score": 80,
         "band": "Medium",
-        "basis": "§8.4 contains no advance-notice obligation. Exhibit C, which was not uploaded, could add a notice requirement and change this result."
+        "basis": "§8.4 contains no advance-notice obligation. Exhibit C (not uploaded) is listed as able to change this rule."
       },
-      "reason": "Your contract lets the Provider use subprocessors and points to a list on its website, but does not require the Provider to tell you before adding a new one, as your playbook prefers.",
-      "explain": "Under §8.4 you would have to check the website yourself to learn about new subprocessors handling your Customer Data. With no advance notice, you may not learn of a change until after it has happened.",
+      "reason": "Provider may use subprocessors and only publishes a list on its website, with no commitment to tell you before adding a new one. Your playbook prefers advance notice.",
+      "explain": "With only a web list under §8.4, you would have to check the site yourself to learn that a new party is handling your Customer Data. There is no notice step that lets you know beforehand.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
@@ -424,7 +431,7 @@
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [
@@ -453,27 +460,27 @@
         }
       ],
       "confidence": {
-        "score": 92,
+        "score": 95,
         "band": "High",
-        "basis": "The payment term is stated clearly in §4.2, and no missing document is listed as affecting this rule."
+        "basis": "§4.2 states the payment term directly, and no missing document is listed as affecting this rule."
       },
-      "reason": "Your contract makes invoices due within 30 days of the invoice date, which meets your playbook's Net 30 standard.",
-      "explain": "Thirty days from the invoice date is the minimum your playbook accepts, so §4.2 meets it exactly. This gives you the full payment window your playbook expects.",
+      "reason": "Invoices are due within 30 days of the invoice date. That meets your playbook's Net 30 standard.",
+      "explain": "§4.2 gives you the full 30 days to pay each invoice. That timing then feeds into the 30-day cure period for breach in §11.2.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [],
@@ -494,31 +501,31 @@
           "clauseId": "13.1",
           "role": "primary",
           "check": "verified",
-          "text": "This Agreement is governed by the laws of the State of New York"
+          "text": "governed by the laws of the State of New York"
         }
       ],
       "confidence": {
         "score": 97,
         "band": "High",
-        "basis": "The governing law is stated clearly in §13.1, and no missing document is listed as affecting this rule."
+        "basis": "§13.1 states the governing law directly, and no missing document is listed as affecting this rule."
       },
-      "reason": "Your contract is governed by New York law, which is one of the two options your playbook allows.",
-      "explain": "§13.1 selects New York law, so this rule is met. No other clause in the uploaded contract points to a different governing law.",
+      "reason": "The agreement is governed by New York law. That is one of the two options your playbook allows.",
+      "explain": "§13.1 sets which state's law is used to interpret the whole agreement. New York matches your playbook's requirement.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
           "couldChange": false,
-          "reason": "Outside what it could cover: The service credits Customer will receive if Provider fails to make the Services available 99.9% of the time each calendar month."
+          "reason": "Outside what it could cover: Describes the service credits Customer receives if Provider fails to make the Services available 99.9% of the time each calendar month."
         },
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [],
@@ -539,23 +546,23 @@
           "clauseId": "6.1",
           "role": "primary",
           "check": "verified",
-          "text": "Provider will make the Services available 99.9% of the time each calendar month."
+          "text": "Provider will make the Services available 99.9% of the time each calendar month"
         },
         {
           "file": "Northwind_MSA_2026.pdf",
           "clauseId": "6.1",
           "role": "primary",
           "check": "verified",
-          "text": "Customer will receive the service credits described in Exhibit B."
+          "text": "Customer will receive the service credits described in Exhibit B"
         }
       ],
       "confidence": {
-        "score": 75,
-        "band": "Medium",
-        "basis": "§6.1 clearly sets an uptime level tied to service credits. Exhibit B, which was not uploaded, defines the credits and could affect whether they are meaningful."
+        "score": 85,
+        "band": "High",
+        "basis": "§6.1 states the uptime level and commits to credits. The credit amounts are in Exhibit B, which was not uploaded and is listed as able to change this rule."
       },
-      "reason": "Your contract commits the Provider to 99.9% monthly availability and says you will receive service credits if it falls short, which meets your playbook's preference.",
-      "explain": "§6.1 sets both an uptime level and a service-credit remedy. The amount and mechanics of the credits are set out in Exhibit B, so how much the commitment is worth depends on that exhibit.",
+      "reason": "Provider commits to 99.9% monthly availability and to giving you service credits if it falls short. That meets your playbook's preference for an uptime level backed by credits.",
+      "explain": "§6.1 itself sets the uptime level and the obligation to give credits. The size of those credits is left to Exhibit B, so how much they are worth can't be checked from the uploaded documents.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
@@ -565,12 +572,12 @@
         {
           "document": "Exhibit C",
           "couldChange": false,
-          "reason": "Outside what it could cover: The administrative, physical and technical safeguards Provider will maintain to protect Customer Data."
+          "reason": "Outside what it could cover: Describes the administrative, physical and technical safeguards Provider maintains to protect Customer Data."
         },
         {
           "document": "Order Form",
           "couldChange": false,
-          "reason": "Outside what it could cover: The fees Customer shall pay."
+          "reason": "Outside what it could cover: Sets out the fees Customer must pay."
         }
       ],
       "dependsOnMissing": [

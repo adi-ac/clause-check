@@ -9,7 +9,7 @@ import { findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
 import { findQuote } from "../lib/pipeline/quote-check.ts";
 import { confidenceBand, suggestRoute } from "../lib/pipeline/routing.ts";
 import type { Analyzer } from "../lib/analyzers/analyzer.ts";
-import { CoverageError, runPipeline } from "../lib/pipeline/run.ts";
+import { CoverageError, parentIds, runPipeline } from "../lib/pipeline/run.ts";
 import type { ContractDocument, MissingDocumentScope, ModelFinding, Playbook, RuleResult } from "../lib/pipeline/types.ts";
 
 const northwind = JSON.parse(readFileSync("data/northwind-msa.json", "utf8")) as ContractDocument;
@@ -336,8 +336,19 @@ test("subjects: an Order Form that sets the renewal term doesn't touch the notic
   assert.notDeepEqual(playbook.rules.find((r) => r.id === "r1")!.subjects, playbook.rules.find((r) => r.id === "r2")!.subjects);
 });
 
-test("prompts: the scope rule for limited documents is there, and no prompt names a contract's documents or parties", () => {
+test("prompts: the scope and hand-over rules are there, and no prompt names a contract's documents or parties", () => {
   assert.match(SCOPE_SYSTEM_PROMPT, /doesn't cover a subject that a clause in the uploaded documents already settles/);
+  // A clause that hands the rule's terms to a missing document is flagged; a rule no clause mentions stays not found.
+  assert.match(SYSTEM_PROMPT, /explicitly leaves the very thing the rule puts a limit on to a document that wasn't uploaded/);
+  assert.match(SYSTEM_PROMPT, /Mark it flagged/);
+  assert.match(SYSTEM_PROMPT, /A rule that no clause mentions at all stays not_found\./);
+  // Handing over a related thing doesn't count, and a clause that meets the rule itself stays passed.
+  assert.match(SYSTEM_PROMPT, /very thing the rule puts a limit on/);
+  assert.match(SYSTEM_PROMPT, /A clause that leaves a different thing to the document doesn't count/);
+  // Passed only when the clause itself states what the rule requires; if that is left to a missing document, flagged.
+  assert.match(SYSTEM_PROMPT, /meets the rule in its own words only when it states what the rule requires/);
+  assert.match(SYSTEM_PROMPT, /stays passed when it leaves only other details/);
+  assert.match(SYSTEM_PROMPT, /When the clause leaves what the rule requires to that document, the rule is flagged, naming the document, not passed\./);
   const contracts = [northwind, ...["polytomic-msa", "schematic-csa", "1password-saas-manager-msa"].map(publicContract)];
   const names = new Set<string>();
   for (const c of contracts) {
@@ -354,4 +365,46 @@ test("prompts: the scope rule for limited documents is there, and no prompt name
     // Section numbers only as format examples ("8.1", "3.2", §4.3), never with a document's words.
     assert.doesNotMatch(prompt, /§\s?\d+(?:\.\d+)*\s+(?:of|in)\s+[A-Z]/);
   }
+});
+
+test("clause ids: a sub-paragraph id climbs to its parent clauses, nearest first", () => {
+  assert.deepEqual(parentIds("12.3.3"), ["12.3", "12"]);
+  assert.deepEqual(parentIds("8.2(a)(ii)"), ["8.2(a)", "8.2", "8"]);
+  assert.deepEqual(parentIds("S1-1.1.2"), ["S1-1.1", "S1-1"]);
+  assert.deepEqual(parentIds("7"), []);
+});
+
+test("quotes: a quote cited to a sub-paragraph is checked word for word in its parent clause", async () => {
+  const onePassword = publicContract("1password-saas-manager-msa");
+  const F = onePassword.file;
+  const cap = "shall be limited to the Subscription Fees paid or payable for the Services performed in such Year";
+  const stub = (quote: string, clauseId: string): Analyzer => ({
+    id: "stub",
+    async scopeMissingDocuments(req) {
+      return { scopes: req.missingDocuments.map((m) => ({ document: m.name, covers: "Nothing the rules need.", subjects: [] })), servedBy: "stub" };
+    },
+    async analyze(req) {
+      return {
+        findings: req.rules.map((r) =>
+          finding(r.id, r.id === "r3" ? { state: "passed", quotes: [{ file: F, clauseId, quote, role: "primary" }] } : { state: "not_found", quotes: [] }),
+        ),
+        servedBy: "stub",
+      };
+    },
+  });
+
+  const r3 = result(await runPipeline({ documents: [onePassword] }, playbook, stub(cap, "12.3.3")), "r3");
+  assert.equal(r3.quotes[0].check, "verified");
+  assert.equal(r3.quotes[0].clauseId, "12.3");
+  assert.equal(r3.label, "Passed");
+
+  // The parent clause is checked exactly as any clause: a changed word still fails.
+  const changed = result(await runPipeline({ documents: [onePassword] }, playbook, stub(cap.replace("such Year", "any Year"), "12.3.3")), "r3");
+  assert.equal(changed.quotes[0].check, "unverified");
+  assert.equal(changed.label, "Needs your judgment");
+
+  // Words from another clause don't move there: only the nearest parent that exists is tried.
+  const elsewhere = result(await runPipeline({ documents: [onePassword] }, playbook, stub("Trelica may modify the MSA from time to time", "12.3.3")), "r3");
+  assert.equal(elsewhere.quotes[0].check, "unverified");
+  assert.match(elsewhere.quotes[0].failure ?? "", /§12\.3\.3 isn't in/);
 });
