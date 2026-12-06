@@ -239,3 +239,98 @@ test("pipeline: a quote that isn't word for word becomes Needs your judgment and
   assert.equal(r2.quotes[0].check, "unverified");
   assert.equal(r2.suggestedRoute, "counsel");
 });
+
+// ---- The public agreements: missing documents and scopes ----
+
+const publicContract = (name: string) => JSON.parse(readFileSync(`data/public/${name}.json`, "utf8")) as ContractDocument;
+const one = (file: string, clauses: [string, string, string][]): ContractDocument => ({
+  file,
+  title: "Master Agreement",
+  clauses: clauses.map(([id, heading, text]) => ({ id, heading, text })),
+});
+
+test("missing documents: named documents and their abbreviations count, under the contract's own name", () => {
+  const missing = findMissingDocuments({ documents: [publicContract("schematic-csa")] });
+  assert.deepEqual(missing.map((m) => m.name), ["Cover Page", "DPA", "Order Form", "Security Policy", "SLA"]);
+  assert.deepEqual(missing.find((m) => m.name === "SLA")!.mentionedIn.map((x) => x.clauseId), ["1.2", "13.2"]);
+
+  const onePassword = findMissingDocuments({ documents: [publicContract("1password-saas-manager-msa")] });
+  assert.ok(onePassword.some((m) => m.name === "Service Level Agreement"));
+  assert.ok(onePassword.some((m) => m.name === "Data Processing Agreement"));
+});
+
+test("missing documents: two spellings of one document are one entry, named as the contract mostly writes it", () => {
+  const msa = one("MSA.pdf", [
+    ["1", "Data", "Vendor will sign a Data Processing Addendum (the “DPA”)."],
+    ["2", "Data", "The DPA controls. Deletion follows the DPA."],
+    ["3", "Uptime", "Credits are set out in the SLAs."],
+  ]);
+  const missing = findMissingDocuments({ documents: [msa] });
+  assert.deepEqual(missing.map((m) => m.name), ["DPA", "SLA"]);
+  assert.deepEqual(missing[0].mentionedIn.map((x) => x.clauseId), ["1", "2"]);
+
+  const dpa: ContractDocument = { file: "Acme_Data_Processing_Addendum.pdf", title: "Data Processing Addendum", clauses: [] };
+  assert.deepEqual(findMissingDocuments({ documents: [msa, dpa] }).map((m) => m.name), ["SLA"]);
+});
+
+test("missing documents: policies are named by their capitalised name, without the word before it", () => {
+  const msa = one("MSA.pdf", [
+    ["1", "Security", "Vendor will follow its Security Policy and The Acceptable Use Policy."],
+    ["2", "General", "The Policy and any policy of the Customer are unaffected."],
+  ]);
+  assert.deepEqual(findMissingDocuments({ documents: [msa] }).map((m) => m.name), ["Acceptable Use Policy", "Security Policy"]);
+});
+
+test("missing documents: a schedule whose text is in the upload isn't missing, and lists name each one", () => {
+  const onePassword = findMissingDocuments({ documents: [publicContract("1password-saas-manager-msa")] });
+  assert.ok(!onePassword.some((m) => m.name.startsWith("Schedule")), onePassword.map((m) => m.name).join(", "));
+
+  const msa = one("MSA.pdf", [
+    ["1", "Scope", "Schedules 1, 2 and 12 apply, and Exhibits B and C."],
+    ["S12-1", "Schedule 12: Support", "Support hours."],
+    ["S1-1", "Schedule 1 – Definitions", "Words."],
+  ]);
+  assert.deepEqual(findMissingDocuments({ documents: [msa] }).map((m) => m.name), ["Exhibit B", "Exhibit C", "Schedule 2"]);
+});
+
+test("scopes: a subject given twice passes if one of its quotes does", async () => {
+  const twice: MissingDocumentScope = {
+    ...SCOPES[1],
+    subjects: [
+      { subject: "Customer Data", file: FILE, clauseId: "8.1", quote: "words that aren't there" },
+      { subject: "Customer Data", file: FILE, clauseId: "8.1", quote: "safeguards designed to protect Customer Data, as described in Exhibit C" },
+    ],
+  };
+  const stub = stubAnalyzer([allFlagged], [[SCOPES[0], twice, SCOPES[2]]]);
+  const out = await runPipeline({ documents: [northwind] }, playbook, stub);
+  assert.equal(stub.scopeCalls, 1);
+  assert.equal(out.documentScopes[1].subjects.length, 1);
+  assert.deepEqual(result(out, "r7").dependsOnMissing, ["Exhibit C"]);
+
+  const bothBad = { ...twice, subjects: [twice.subjects[0], { ...twice.subjects[0], quote: "nor these" }] };
+  const retried = stubAnalyzer([allFlagged], [[SCOPES[0], bothBad, SCOPES[2]], SCOPES]);
+  await runPipeline({ documents: [northwind] }, playbook, retried);
+  assert.equal(retried.scopeCalls, 2);
+});
+
+test("subjects: an Order Form that sets the renewal term doesn't touch the notice rule", async () => {
+  const polytomic = publicContract("polytomic-msa");
+  const term = "this Agreement is for the Initial Service Term as specified in the Order Form";
+  const orderForm: MissingDocumentScope = {
+    document: "Order Form",
+    covers: "The Initial Service Term.",
+    subjects: [{ subject: "Renewal term", file: polytomic.file, clauseId: "5.1", quote: term }],
+  };
+  const stub: Analyzer = {
+    id: "stub",
+    async scopeMissingDocuments() {
+      return { scopes: [orderForm], servedBy: "stub" };
+    },
+    async analyze(req) {
+      return { findings: req.rules.map((r) => finding(r.id, { state: "not_found", quotes: [] })), servedBy: "stub" };
+    },
+  };
+  const out = await runPipeline({ documents: [polytomic] }, playbook, stub);
+  assert.deepEqual(out.results.filter((r) => r.dependsOnMissing.length).map((r) => r.ruleId), ["r1"]);
+  assert.notDeepEqual(playbook.rules.find((r) => r.id === "r1")!.subjects, playbook.rules.find((r) => r.id === "r2")!.subjects);
+});

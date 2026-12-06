@@ -6,7 +6,7 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Status
 
-`BRIEF.md` is written. The pipeline passes on Northwind: three runs in a row agree with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label (saved run: `runs/northwind-msa.results.json`). The three public agreements and their answer keys (approved Dec 6) are in `data/public/` (see its README). Next: run the pipeline on them and fix the gaps they show (Dec 15). No UI until the pipeline passes on them.
+`BRIEF.md` is written. Northwind passes: three runs in a row agreed with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label, and a fourth run after the Dec 6 fixes still has no decisive difference (saved run: `runs/northwind-msa.results.json`). The three public agreements (answer keys approved Dec 6, in `data/public/`) ran three times each after the Dec 6 fixes (`runs/public/<name>.run{1,2,3}.results.json`; the first runs before the fixes are `*.before-fixes.results.json`). Fixed in code: missing-document detection now finds named documents and their abbreviations (DPA, SLA, Cover Page, `… Policy`), and doesn't list a schedule whose clauses are in the upload; a subject the model names twice no longer fails the scope; r1 and r2 have their own subjects (Renewal term, Non-renewal notice). Decisive differences left per run: Polytomic 2 (r6, r8; stable), Schematic 1–3 (r3, r6, r9: the model ties the missing Cover Page to Liability, Amendments and Governing law although §9.1, §13.2 and §13.3 settle them; r6 and r9 unstable), 1Password 3–4 (r1 and r8 not found where the key flags them, r10 flagged where the key passes it, r6 unstable through the Order Form). Next: Adi decides the differences where the key may be wrong (r6 and r8 on Polytomic, r6 and r10 on 1Password); then a general scope-prompt rule for documents the contract limits to what it doesn't settle itself, and three runs to check it (about $2.30). No UI until the pipeline passes on them.
 
 ## Pipeline
 
@@ -24,7 +24,7 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Data
 
-- `data/playbook.json`: the 10 playbook rules (Required or Preferred), each with a `standardFix` and `subjects`.
+- `data/playbook.json`: the 10 playbook rules (Required or Preferred), each with a `standardFix` and `subjects`. Rules share a subject only when one missing document should move them together (r5 and r7 share Customer Data); r1 and r2 were split on Dec 6.
 - `data/northwind-msa.json`: the sample contract, 15 clauses.
 - `data/northwind-expected.json`: the prototype's results for the sample (7 flags, 3 passed rules). Use it to check the real analysis, never as the app's output.
 - `data/public/`: three published agreements (Polytomic, Schematic, 1Password SaaS Manager), each as source text, clauses and an answer key (approved by Adi Dec 6). `npm run check-key -- --key … --contract …` verifies a key's quotes.

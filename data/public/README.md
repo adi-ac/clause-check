@@ -33,8 +33,13 @@ Each key entry lists `dependsOn`: the referenced documents that weren't uploaded
 | r9 NY or DE law | Flagged (California) → handle | Passed | Flagged (England and Wales) → handle |
 | r10 Uptime SLA | Flagged (no SLA) → handle | Flagged, SLA → counsel | Passed, depends on SLA |
 
-## Known pipeline gaps these will show
+## Pipeline gaps these showed
 
-- `findMissingDocuments` finds only the Order Form on Schematic. It misses the DPA, SLA, Security Policy and Cover Page.
-- On 1Password it misses the Service Level Agreement and reports Schedules 1 and 2 as missing, though both are in the text.
-- Subjects can over-attach: an Order Form that sets the Polytomic term would also be tied to r2, whose 30-day notice is in the MSA itself.
+Fixed on December 6, with a test for each:
+
+- `findMissingDocuments` found only the Order Form on Schematic. It now also finds the DPA, SLA, Security Policy and Cover Page: named contract documents and their abbreviations, and capitalised `… Policy` names.
+- On 1Password it missed the Service Level Agreement and reported Schedules 1 and 2 as missing. Clauses headed "Schedule 1: …" now count as that schedule being uploaded. It also finds the Acceptable Use, Backup and Privacy Policies.
+- Subjects over-attached: an Order Form that sets the Polytomic term also tied r2, whose 30-day notice is in the MSA. r1 and r2 now have separate subjects.
+- On 1Password, the scope step failed the run when the model named a subject twice. One passing quote per subject is now enough.
+
+Still open after three runs: see the Status in `CLAUDE.md`.
