@@ -183,6 +183,18 @@ function clauseRef(id: string): string {
   return id.trim().replace(/^(?:§+|section)\s*/i, "");
 }
 
+/** "12.3.3" -> ["12.3", "12"]; "8.2(a)(ii)" -> ["8.2(a)", "8.2", "8"]; "S1-1.1.2" -> ["S1-1.1", "S1-1"]. Nearest first. */
+export function parentIds(id: string): string[] {
+  const parents: string[] = [];
+  let rest = id;
+  for (;;) {
+    const shorter = rest.replace(/(?:\([^()]*\)|\.[^.()]+)$/, "");
+    if (shorter === rest || !shorter) return parents;
+    parents.push(shorter);
+    rest = shorter;
+  }
+}
+
 function checkQuote(q: ModelQuote, set: ContractSet): CheckedQuote {
   const base = { file: q.file, clauseId: clauseRef(q.clauseId), role: q.role };
   const fail = (failure: string): CheckedQuote => ({ ...base, check: "unverified", text: q.quote, failure });
@@ -190,7 +202,18 @@ function checkQuote(q: ModelQuote, set: ContractSet): CheckedQuote {
   const doc = set.documents.find((d) => d.file === q.file);
   if (!doc) return fail(`${q.file} isn't in the contract set.`);
   const clause = doc.clauses.find((c) => c.id === base.clauseId);
-  if (!clause) return fail(`§${base.clauseId} isn't in ${q.file}.`);
+  if (!clause) {
+    // A sub-paragraph inside a clause ("12.3.3" within §12.3) isn't a clause of its own.
+    // Cite the nearest parent clause, but only if the quote is in it word for word.
+    for (const id of parentIds(base.clauseId)) {
+      const parent = doc.clauses.find((c) => c.id === id);
+      if (!parent) continue;
+      const inParent = findQuote(parent.text, q.quote);
+      if (inParent.found) return { ...base, clauseId: parent.id, check: "verified", text: inParent.original };
+      break;
+    }
+    return fail(`§${base.clauseId} isn't in ${q.file}.`);
+  }
 
   const match = findQuote(clause.text, q.quote);
   if (match.found) return { ...base, check: "verified", text: match.original };
