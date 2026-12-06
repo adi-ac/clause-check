@@ -28,6 +28,8 @@ For each playbook rule, return exactly one finding, in one of three states:
 - not_found: no clause in the uploaded documents addresses the rule. Return no quotes.
 Judge the state on the uploaded documents as written.
 
+A clause that explicitly leaves what the rule is about to a document that wasn't uploaded (for example, "the period set out in the [document]") addresses the rule. Mark it flagged, because the uploaded documents can't show the rule is met, quote the words that hand it over, and name that document in the basis. It counts only when the clause hands over the very matter the rule limits; a clause that leaves a neighbouring matter to the document doesn't. A rule that no clause mentions at all stays not_found.
+
 Quotes
 - Copy each quote exactly from one clause's text, character for character: punctuation, numbers in brackets and curly quotes included. Don't paraphrase, shorten with ellipses, fix typos or join text from two clauses. Code checks every quote word for word and rejects any that doesn't match.
 - Quote the shortest run of consecutive words that shows the point: usually a phrase, not the whole clause.

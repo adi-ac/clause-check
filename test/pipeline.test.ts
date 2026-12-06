@@ -336,8 +336,12 @@ test("subjects: an Order Form that sets the renewal term doesn't touch the notic
   assert.notDeepEqual(playbook.rules.find((r) => r.id === "r1")!.subjects, playbook.rules.find((r) => r.id === "r2")!.subjects);
 });
 
-test("prompts: the scope rule for limited documents is there, and no prompt names a contract's documents or parties", () => {
+test("prompts: the scope and hand-over rules are there, and no prompt names a contract's documents or parties", () => {
   assert.match(SCOPE_SYSTEM_PROMPT, /doesn't cover a subject that a clause in the uploaded documents already settles/);
+  // A clause that hands the rule's terms to a missing document is flagged; a rule no clause mentions stays not found.
+  assert.match(SYSTEM_PROMPT, /explicitly leaves what the rule is about to a document that wasn't uploaded/);
+  assert.match(SYSTEM_PROMPT, /Mark it flagged/);
+  assert.match(SYSTEM_PROMPT, /A rule that no clause mentions at all stays not_found\./);
   const contracts = [northwind, ...["polytomic-msa", "schematic-csa", "1password-saas-manager-msa"].map(publicContract)];
   const names = new Set<string>();
   for (const c of contracts) {
