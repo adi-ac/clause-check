@@ -345,7 +345,10 @@ test("prompts: the scope and hand-over rules are there, and no prompt names a co
   // Handing over a related thing doesn't count, and a clause that meets the rule itself stays passed.
   assert.match(SYSTEM_PROMPT, /very thing the rule puts a limit on/);
   assert.match(SYSTEM_PROMPT, /A clause that leaves a different thing to the document doesn't count/);
-  assert.match(SYSTEM_PROMPT, /meets the rule in its own words stays passed when it leaves only details/);
+  // Passed only when the clause itself states what the rule requires; if that is left to a missing document, flagged.
+  assert.match(SYSTEM_PROMPT, /meets the rule in its own words only when it states what the rule requires/);
+  assert.match(SYSTEM_PROMPT, /stays passed when it leaves only other details/);
+  assert.match(SYSTEM_PROMPT, /When the clause leaves what the rule requires to that document, the rule is flagged, naming the document, not passed\./);
   const contracts = [northwind, ...["polytomic-msa", "schematic-csa", "1password-saas-manager-msa"].map(publicContract)];
   const names = new Set<string>();
   for (const c of contracts) {
