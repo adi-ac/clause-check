@@ -139,17 +139,23 @@ export function checkScopes(
     const named = s.subjects.map((x) => x.subject);
     const stray = named.find((x) => !playbookSubjects.has(x));
     if (stray) return `${m.name}: "${stray}" isn't a playbook subject`;
-    if (new Set(named).size !== named.length) return `${m.name}: names a subject twice`;
 
-    const subjects = s.subjects.map((x) => ({
-      subject: x.subject,
-      quote: checkQuote({ file: x.file, clauseId: x.clauseId, quote: x.quote, role: "primary" }, set),
-    }));
-    for (const x of subjects) {
-      if (x.quote.check === "unverified") return `${m.name}: quote for ${x.subject} failed the check (${x.quote.failure})`;
-      if (!m.mentionedIn.some((c) => c.file === x.quote.file && c.clauseId === x.quote.clauseId)) {
-        return `${m.name}: ${x.subject} rests on §${x.quote.clauseId}, which doesn't name it`;
+    // A subject can come back more than once, each time with a different clause that says so.
+    // One that passes is enough; the subject fails only when none of its quotes pass.
+    const subjects: CheckedDocumentScope["subjects"] = [];
+    for (const subject of [...new Set(named)]) {
+      const problems: string[] = [];
+      for (const x of s.subjects.filter((y) => y.subject === subject)) {
+        const quote = checkQuote({ file: x.file, clauseId: x.clauseId, quote: x.quote, role: "primary" }, set);
+        if (quote.check === "unverified") problems.push(`quote for ${subject} failed the check (${quote.failure})`);
+        else if (!m.mentionedIn.some((c) => c.file === quote.file && c.clauseId === quote.clauseId)) {
+          problems.push(`${subject} rests on §${quote.clauseId}, which doesn't name it`);
+        } else {
+          subjects.push({ subject, quote });
+          break;
+        }
       }
+      if (!subjects.some((x) => x.subject === subject)) return `${m.name}: ${problems[0]}`;
     }
 
     // Code, not the model, decides which rules a subject touches.

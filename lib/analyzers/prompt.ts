@@ -14,6 +14,7 @@ For each document on the missing-documents list, return one entry:
 Deciding subjects
 - A subject belongs when what the contract says the document contains falls within it. Read that description at the breadth the contract gives it: a document described in general terms could hold anything within that subject.
 - A subject doesn't belong when nothing the contract says about the document reaches it.
+- Some contracts limit a document to what they don't settle themselves (for example, details "not defined in" these terms), or name it only to say it ranks above the contract or may vary it. Such a document doesn't cover a subject that a clause in the uploaded documents already settles. It covers that subject only where the contract says the document itself sets that subject's terms.
 - That a missing document could in principle say anything is not a reason. If it were, every document would cover every subject.
 - Judge only what the contract says about the document. Don't use what such documents usually contain in other contracts.`;
 

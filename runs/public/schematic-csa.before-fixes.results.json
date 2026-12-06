@@ -1,0 +1,491 @@
+{
+  "ranAt": "2026-12-06T09:00:23.982Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "data/playbook.json",
+  "documents": [
+    "Schematic_CSA_2026-10-21.html"
+  ],
+  "missingDocuments": [
+    {
+      "name": "Order Form",
+      "mentionedIn": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "Preamble"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.1"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.3"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.4"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "7.4"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "10.4"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.2"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.5"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.7"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.18"
+        }
+      ]
+    }
+  ],
+  "documentScopes": [
+    {
+      "document": "Order Form",
+      "covers": "The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as the level of access to the Cloud Service, Professional Services, the extent of Technical Support, or other details about the Product; each Order Form has its own Subscription Period and renews automatically.",
+      "subjects": [
+        {
+          "subject": "Term and renewal",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "6.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date."
+          }
+        },
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.18",
+            "role": "primary",
+            "check": "verified",
+            "text": "the key business details and definitions for this Agreement that are not defined in the Standard Terms"
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.18",
+            "role": "primary",
+            "check": "verified",
+            "text": "the key business details and definitions for this Agreement that are not defined in the Standard Terms"
+          }
+        },
+        {
+          "subject": "Service levels",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.18",
+            "role": "primary",
+            "check": "verified",
+            "text": "extent of Technical Support, or other details about the Product"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r1",
+          "reason": "Order Form could cover Term and renewal: §6.1 “Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date.”."
+        },
+        {
+          "ruleId": "r2",
+          "reason": "Order Form could cover Term and renewal: §6.1 “Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date.”."
+        },
+        {
+          "ruleId": "r4",
+          "reason": "Order Form could cover Fees: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "Order Form could cover Payment terms: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        },
+        {
+          "ruleId": "r10",
+          "reason": "Order Form could cover Service levels: §14.18 “extent of Technical Support, or other details about the Product”."
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "automatically renew for additional Subscription Periods"
+        }
+      ],
+      "confidence": {
+        "score": 60,
+        "band": "Low",
+        "basis": "§6.1 clearly provides auto-renewal, but the length of the Subscription Period isn't in the uploaded documents. The missing Order Form could set it and change this result."
+      },
+      "reason": "Each Order Form renews automatically for another Subscription Period. The uploaded terms never say how long that period is, so you can't confirm it is 12 months or less, as your playbook requires.",
+      "explain": "The renewal term equals the Subscription Period, and that length is set outside the Standard Terms. Until it's known, the contract as uploaded doesn't show that renewals are limited to 12 months. §6.2 also keeps the Agreement running until all Subscription Periods end.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Term and renewal: §6.1 “Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date.”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Each renewal term will not exceed twelve (12) months.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date"
+        }
+      ],
+      "confidence": {
+        "score": 60,
+        "band": "Low",
+        "basis": "The non-renewal mechanism is clear, but the notice date isn't defined in the uploaded CSA. The missing Order Form could set it and change this result."
+      },
+      "reason": "You can stop a renewal only by giving notice before the \"Non-Renewal Notice Date\". The uploaded terms don't define that date, so you can't confirm the notice period is 60 days or less, as your playbook prefers.",
+      "explain": "If you miss the Non-Renewal Notice Date, the Order Form renews automatically under §6.1. Without knowing that date, you can't tell how far ahead you must act to cancel.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Term and renewal: §6.1 “Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date.”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Either party may end this agreement at the close of the current term by notifying the other party in writing at least sixty (60) days before that term ends.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "9.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Each party’s total cumulative liability for all claims arising out of or relating to this Agreement will not be more than the fees paid by Customer to Provider in the 12 month period immediately before the claim."
+        }
+      ],
+      "confidence": {
+        "score": 90,
+        "band": "High",
+        "basis": "§9.1 states the mutual 12-month cap directly. No missing document is listed as able to change this rule."
+      },
+      "reason": "Both parties' liability is capped at the fees paid in the 12 months before the claim. That meets your playbook's mutual cap of at least 12 months of fees.",
+      "explain": "The cap applies equally to each party. §9.3 lifts the cap for fraud, willful misconduct or gross negligence. §9.2 separately excludes lost profits and indirect damages for both sides.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as the level of access to the Cloud Service, Professional Services, the extent of Technical Support, or other details about the Product; each Order Form has its own Subscription Period and renews automatically."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 75,
+        "band": "Medium",
+        "basis": "No clause in the CSA addresses renewal price increases. The missing Order Form, which holds the business details, could address this."
+      },
+      "reason": "The uploaded agreement says nothing about whether, or by how much, fees can rise at renewal. Your playbook prefers a 7% cap.",
+      "explain": "§6.1 renews Order Forms automatically, and §5.1 covers invoicing but not pricing changes. With no stated limit, the uploaded documents give you no protection on renewal pricing.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Fees: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%).",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule.",
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "Upon Customer’s request, Provider will delete Customer Content within 60 days."
+        }
+      ],
+      "confidence": {
+        "score": 90,
+        "band": "High",
+        "basis": "§6.4(b) states the 60-day period plainly. No missing document is listed as able to change this rule."
+      },
+      "reason": "After termination, the provider deletes your data within 60 days, and only if you ask. Your playbook requires deletion within 30 days.",
+      "explain": "The 60-day window is twice your playbook's limit, and deletion depends on your request rather than happening automatically. §6.5(b) also lets each party keep Confidential Information under backup or retention policies, which includes non-public Customer Content (§14.6).",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as the level of access to the Cloud Service, Professional Services, the extent of Technical Support, or other details about the Product; each Order Form has its own Subscription Period and renews automatically."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "However, Provider may update Technical Support, the SLA, or the Security Policy by giving Customer 30 days prior notice."
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "The exception is stated directly in §13.2. No missing document is listed as able to change this rule."
+      },
+      "reason": "Most changes need both parties' written agreement. However, the provider can change Technical Support, the SLA and the Security Policy on its own with 30 days' notice. Your playbook requires mutual written agreement for changes.",
+      "explain": "These carve-outs cover service levels (§1.2), support (§1.3) and security (§4.3). Your only remedy is to terminate during the notice period, and only if the change is a material reduction that the provider can't reasonably reverse or replace with a comparable alternative.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as the level of access to the Cloud Service, Professional Services, the extent of Technical Support, or other details about the Product; each Order Form has its own Subscription Period and renews automatically."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "No clause in the uploaded CSA mentions subprocessors. The missing Order Form is not listed as able to change this rule."
+      },
+      "reason": "The uploaded agreement doesn't address subprocessors or whether you are told before new ones are added. Your playbook prefers advance notice.",
+      "explain": "§1.6 and §4.1 say Personal Data processing is governed by a DPA, but no DPA is in the uploaded set. Nothing in the CSA itself requires the provider to notify you of new subprocessors.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as the level of access to the Cloud Service, Professional Services, the extent of Technical Support, or other details about the Product; each Order Form has its own Subscription Period and renews automatically."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "5.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "within the Payment Period"
+        }
+      ],
+      "confidence": {
+        "score": 60,
+        "band": "Low",
+        "basis": "The Payment Period is referenced but not defined in the uploaded CSA. The missing Order Form could define it and change this result."
+      },
+      "reason": "You must pay invoices \"within the Payment Period\", but the uploaded terms don't say how long that is. You can't confirm it is at least 30 days, as your playbook prefers.",
+      "explain": "The Payment Period also drives other deadlines: invoice disputes must be raised within it (§5.4), and the provider may suspend service if an undisputed balance is more than 30 days past it (§2.2).",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Payment terms: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Each invoice is due thirty (30) days after the date it is issued.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "The laws of the State of Delaware will govern all interpretations and disputes about this Agreement"
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "§13.3 states Delaware law directly. No missing document is listed as able to change this rule."
+      },
+      "reason": "Delaware law governs the agreement, which meets your playbook's requirement of New York or Delaware law.",
+      "explain": "§13.3 also sends disputes exclusively to Delaware state and federal courts. §13.4 lets either party seek an injunction in any court for confidentiality or intellectual property breaches.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as the level of access to the Cloud Service, Professional Services, the extent of Technical Support, or other details about the Product; each Order Form has its own Subscription Period and renews automatically."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "1.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider will use commercially reasonable efforts to maintain the SLA."
+        }
+      ],
+      "confidence": {
+        "score": 65,
+        "band": "Medium",
+        "basis": "§1.2 refers to an SLA, but its terms aren't in the uploaded documents. The missing Order Form could set uptime levels or credits and change this result."
+      },
+      "reason": "The provider only promises \"commercially reasonable efforts\" to maintain an SLA. The uploaded terms state no uptime level and no service credits, both of which your playbook prefers.",
+      "explain": "An efforts promise with no stated uptime figure or credit remedy gives you no measurable commitment. §13.2 also lets the provider change the SLA with 30 days' notice. §8 disclaims any guarantee that the service will run without disruptions.",
+      "missingDocumentChecks": [
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Service levels: §14.18 “extent of Technical Support, or other details about the Product”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will keep the service available at least 99.9% of each calendar month, and for any month it misses that level, Customer will receive a credit of ten percent (10%) of that month’s fees.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form could change this answer and wasn't uploaded."
+      ]
+    }
+  ]
+}

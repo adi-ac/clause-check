@@ -6,7 +6,7 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Status
 
-`BRIEF.md` is written. The pipeline passes on Northwind: three runs in a row agree with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label (saved run: `runs/northwind-msa.results.json`). Next: the three public agreements (Dec 15). No UI until the pipeline passes on them.
+`BRIEF.md` is written. Northwind passes: three runs in a row agreed with each other and with `data/northwind-expected.json` on every state, route and passed-dependency label, and the runs after each Dec 6 change still have no decisive difference (saved run: `runs/northwind-msa.results.json`). The three public agreements are in `data/public/`, with answer keys approved Dec 6 and three calls revised by Adi the same day (Polytomic r6 flagged, Polytomic r8 passed depending on the Order Form, 1Password r10 flagged depending on the Service Level Agreement). Fixed on Dec 6: missing-document detection finds named documents and their abbreviations (DPA, SLA, Cover Page, `… Policy`) and skips a schedule whose clauses are in the upload; a subject named twice no longer fails the scope; r1 and r2 have their own subjects; and the scope prompt says a document the contract limits to what it doesn't settle itself, or names only to rank above or vary it, doesn't cover a subject a clause in the upload already settles. Three runs of each after the last change (`runs/public/<name>.run{1,2,3}.results.json`; the first runs before any fix are `*.before-fixes.results.json`): every rule's state and route is stable on all three; Polytomic and Schematic have no decisive difference; 1Password has two, r1 and r8, where the model says not found and the key flags the clause that hands the matter to the Order Form (S1-1.1, §8.1). The route agrees (counsel). Next: decide whether a clause that leaves a rule's terms to a missing document counts as addressing it (a findings-prompt rule, about $0.80 to check on 1Password three times), then link 1 is decided (Dec 15). No UI until the pipeline passes on them.
 
 ## Pipeline
 
@@ -24,9 +24,10 @@ This is a portfolio project for B2B SaaS product design roles.
 
 ## Data
 
-- `data/playbook.json`: the 10 playbook rules (Required or Preferred), each with a `standardFix` and `subjects`.
+- `data/playbook.json`: the 10 playbook rules (Required or Preferred), each with a `standardFix` and `subjects`. Rules share a subject only when one missing document should move them together (r5 and r7 share Customer Data); r1 and r2 were split on Dec 6.
 - `data/northwind-msa.json`: the sample contract, 15 clauses.
 - `data/northwind-expected.json`: the prototype's results for the sample (7 flags, 3 passed rules). Use it to check the real analysis, never as the app's output.
+- `data/public/`: three published agreements (Polytomic, Schematic, 1Password SaaS Manager), each as source text, clauses and an answer key (approved by Adi Dec 6). `npm run check-key -- --key … --contract …` verifies a key's quotes.
 
 ## Grounding
 

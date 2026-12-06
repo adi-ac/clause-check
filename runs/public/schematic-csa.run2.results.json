@@ -1,0 +1,918 @@
+{
+  "ranAt": "2026-12-06T09:24:09.935Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "data/playbook.json",
+  "documents": [
+    "Schematic_CSA_2026-10-21.html"
+  ],
+  "missingDocuments": [
+    {
+      "name": "Cover Page",
+      "mentionedIn": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "3"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "4.1"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "4.2"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "5.1"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.5"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.2"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.6"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.7"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.17"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.18"
+        }
+      ]
+    },
+    {
+      "name": "DPA",
+      "mentionedIn": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "1.6"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "4.1"
+        }
+      ]
+    },
+    {
+      "name": "Order Form",
+      "mentionedIn": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "Preamble"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.1"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.3"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.4"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "7.4"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "10.4"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.2"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.5"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.7"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "14.18"
+        }
+      ]
+    },
+    {
+      "name": "Security Policy",
+      "mentionedIn": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "4.3"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.2"
+        }
+      ]
+    },
+    {
+      "name": "SLA",
+      "mentionedIn": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "1.2"
+        },
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.2"
+        }
+      ]
+    }
+  ],
+  "documentScopes": [
+    {
+      "document": "Cover Page",
+      "covers": "A document signed or electronically accepted by the parties that incorporates the Standard Terms, identifies Provider and Customer, and may include an Order Form, Key Terms, or both, plus the policies and documents referenced in or attached to it.",
+      "subjects": [
+        {
+          "subject": "Renewal term",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.7",
+            "role": "primary",
+            "check": "verified",
+            "text": "may include an Order Form, Key Terms, or both"
+          }
+        },
+        {
+          "subject": "Non-renewal notice",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.7",
+            "role": "primary",
+            "check": "verified",
+            "text": "may include an Order Form, Key Terms, or both"
+          }
+        },
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.7",
+            "role": "primary",
+            "check": "verified",
+            "text": "may include an Order Form, Key Terms, or both"
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "5.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Invoices for Professional Services may be sent monthly during performance of the Professional Services unless the Cover Page includes a different cadence."
+          }
+        },
+        {
+          "subject": "Customer Data",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "4.2",
+            "role": "primary",
+            "check": "verified",
+            "text": "Customer will not (and will not allow anyone else to) submit Prohibited Data to the Product unless authorized by the Cover Page."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r1",
+          "reason": "Cover Page could cover Renewal term: §14.7 “may include an Order Form, Key Terms, or both”."
+        },
+        {
+          "ruleId": "r2",
+          "reason": "Cover Page could cover Non-renewal notice: §14.7 “may include an Order Form, Key Terms, or both”."
+        },
+        {
+          "ruleId": "r4",
+          "reason": "Cover Page could cover Fees: §14.7 “may include an Order Form, Key Terms, or both”."
+        },
+        {
+          "ruleId": "r5",
+          "reason": "Cover Page could cover Customer Data: §4.2 “Customer will not (and will not allow anyone else to) submit Prohibited Data to the Product unless authorized by the Cover Page.”."
+        },
+        {
+          "ruleId": "r7",
+          "reason": "Cover Page could cover Customer Data: §4.2 “Customer will not (and will not allow anyone else to) submit Prohibited Data to the Product unless authorized by the Cover Page.”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "Cover Page could cover Payment terms: §5.1 “Invoices for Professional Services may be sent monthly during performance of the Professional Services unless the Cover Page includes a different cadence.”."
+        }
+      ]
+    },
+    {
+      "document": "DPA",
+      "covers": "Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict.",
+      "subjects": [
+        {
+          "subject": "Customer Data",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "1.6",
+            "role": "primary",
+            "check": "verified",
+            "text": "To the extent Customer Content includes Personal Data, the parties’ respective obligations regarding the processing of such Personal Data will be governed by the DPA."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r5",
+          "reason": "DPA could cover Customer Data: §1.6 “To the extent Customer Content includes Personal Data, the parties’ respective obligations regarding the processing of such Personal Data will be governed by the DPA.”."
+        },
+        {
+          "ruleId": "r7",
+          "reason": "DPA could cover Customer Data: §1.6 “To the extent Customer Content includes Personal Data, the parties’ respective obligations regarding the processing of such Personal Data will be governed by the DPA.”."
+        }
+      ]
+    },
+    {
+      "document": "Order Form",
+      "covers": "The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews.",
+      "subjects": [
+        {
+          "subject": "Renewal term",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "6.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods"
+          }
+        },
+        {
+          "subject": "Non-renewal notice",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "6.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date"
+          }
+        },
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.18",
+            "role": "primary",
+            "check": "verified",
+            "text": "the key business details and definitions for this Agreement that are not defined in the Standard Terms"
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "14.18",
+            "role": "primary",
+            "check": "verified",
+            "text": "the key business details and definitions for this Agreement that are not defined in the Standard Terms"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r1",
+          "reason": "Order Form could cover Renewal term: §6.1 “Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods”."
+        },
+        {
+          "ruleId": "r2",
+          "reason": "Order Form could cover Non-renewal notice: §6.1 “unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date”."
+        },
+        {
+          "ruleId": "r4",
+          "reason": "Order Form could cover Fees: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "Order Form could cover Payment terms: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        }
+      ]
+    },
+    {
+      "document": "Security Policy",
+      "covers": "A security policy, if any, that Provider will comply with and may update on 30 days' prior notice.",
+      "subjects": [],
+      "affects": []
+    },
+    {
+      "document": "SLA",
+      "covers": "The service level that Provider will use commercially reasonable efforts to maintain.",
+      "subjects": [
+        {
+          "subject": "Service levels",
+          "quote": {
+            "file": "Schematic_CSA_2026-10-21.html",
+            "clauseId": "1.2",
+            "role": "primary",
+            "check": "verified",
+            "text": "Provider will use commercially reasonable efforts to maintain the SLA."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r10",
+          "reason": "SLA could cover Service levels: §1.2 “Provider will use commercially reasonable efforts to maintain the SLA.”."
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "automatically renew for additional Subscription Periods"
+        }
+      ],
+      "confidence": {
+        "score": 55,
+        "band": "Low",
+        "basis": "Based on §6.1 of the Standard Terms. The Subscription Period is set in the Order Form and Cover Page, which were not uploaded and could show a renewal term of 12 months or less."
+      },
+      "reason": "Each Order Form automatically renews for another Subscription Period, but the uploaded terms never say how long that period is. You can't confirm that renewal terms stay within the 12 months your playbook requires.",
+      "explain": "Under §6.1 the renewal term simply repeats the Subscription Period, so its length depends entirely on a document that wasn't uploaded. Until that length is known, the contract places no limit on how long you could be committed after each renewal.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": true,
+          "reason": "Cover Page could cover Renewal term: §14.7 “may include an Order Form, Key Terms, or both”."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Renewal term: §6.1 “Each Order Form will start on the Subscription Start Date, continue for the Subscription Period, and automatically renew for additional Subscription Periods”."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [
+        "Cover Page",
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Each renewal term will not exceed twelve (12) months.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Cover Page and Order Form could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "before the Non-Renewal Notice Date"
+        }
+      ],
+      "confidence": {
+        "score": 50,
+        "band": "Low",
+        "basis": "Based on §6.1. The Non-Renewal Notice Date would be set in the Order Form or Cover Page, which were not uploaded."
+      },
+      "reason": "To stop a renewal, you must give notice before the \"Non-Renewal Notice Date\", but the uploaded terms never define that date. You can't confirm the 60 days or less your playbook prefers.",
+      "explain": "If you miss the Non-Renewal Notice Date, §6.1 renews the Order Form automatically for another full Subscription Period. Without the date, you don't know how far ahead you must act to avoid that.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": true,
+          "reason": "Cover Page could cover Non-renewal notice: §14.7 “may include an Order Form, Key Terms, or both”."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Non-renewal notice: §6.1 “unless one party gives notice of non-renewal to the other party before the Non-Renewal Notice Date”."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [
+        "Cover Page",
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Either party may end this agreement at the close of the current term by notifying the other party in writing at least sixty (60) days before that term ends.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Cover Page and Order Form could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "9.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "will not be more than the fees paid by Customer to Provider in the 12 month period immediately before the claim"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "§9.1 states the cap directly and no missing document is listed as able to change it."
+      },
+      "reason": "Each party's liability is capped at the fees you paid in the 12 months before the claim. That meets your playbook's mutual cap of at least 12 months of fees.",
+      "explain": "The cap in §9.1 applies to both parties equally. Under §9.3 it does not apply to fraud, willful misconduct or gross negligence. Because the cap counts fees actually paid in the prior 12 months, the amount depends on what you had paid when the claim arose.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A document signed or electronically accepted by the parties that incorporates the Standard Terms, identifies Provider and Customer, and may include an Order Form, Key Terms, or both, plus the policies and documents referenced in or attached to it."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 70,
+        "band": "Medium",
+        "basis": "No clause in the Standard Terms addresses renewal pricing. The Order Form or Cover Page, which were not uploaded, could contain a pricing cap."
+      },
+      "reason": "The uploaded terms say nothing about fee increases at renewal. Your playbook prefers a cap of 7%.",
+      "explain": "§6.1 renews subscriptions automatically, and nothing in the uploaded terms limits what fees can be charged for a renewal period. You would have no stated ceiling on price changes.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": true,
+          "reason": "Cover Page could cover Fees: §14.7 “may include an Order Form, Key Terms, or both”."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Fees: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [
+        "Cover Page",
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%).",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule.",
+        "Cover Page and Order Form could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "6.4",
+          "role": "primary",
+          "check": "verified",
+          "text": "Upon Customer’s request, Provider will delete Customer Content within 60 days"
+        }
+      ],
+      "confidence": {
+        "score": 75,
+        "band": "Medium",
+        "basis": "Based on the clear wording of §6.4(b). The DPA and Cover Page were not uploaded and could set different deletion terms, at least for Personal Data."
+      },
+      "reason": "The provider deletes your content within 60 days, and only if you ask. Your playbook requires deletion within 30 days of termination.",
+      "explain": "Under §6.4(b), deletion depends on your request, and the window is twice what your playbook allows. §4.1 says the DPA controls for Personal Data, so different deletion terms could apply to that part of your content.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": true,
+          "reason": "Cover Page could cover Customer Data: §4.2 “Customer will not (and will not allow anyone else to) submit Prohibited Data to the Product unless authorized by the Cover Page.”."
+        },
+        {
+          "document": "DPA",
+          "couldChange": true,
+          "reason": "DPA could cover Customer Data: §1.6 “To the extent Customer Content includes Personal Data, the parties’ respective obligations regarding the processing of such Personal Data will be governed by the DPA.”."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [
+        "Cover Page",
+        "DPA"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Cover Page and DPA could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider may update Technical Support, the SLA, or the Security Policy by giving Customer 30 days prior notice"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "Based on the clear wording of §13.2. No missing document is listed as able to change this rule."
+      },
+      "reason": "Most changes need written agreement from both parties, but the provider can change Technical Support, the SLA and the Security Policy on 30 days' notice alone. Your playbook requires both parties to agree to any change.",
+      "explain": "§13.2 lets the provider make these specific updates without your agreement. Your only response is to terminate during the notice period, and only if the update is a material reduction that the provider cannot reasonably reverse. That also affects the service commitment under §1.2 and the security commitment under §4.3.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A document signed or electronically accepted by the parties that incorporates the Standard Terms, identifies Provider and Customer, and may include an Order Form, Key Terms, or both, plus the policies and documents referenced in or attached to it."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 65,
+        "band": "Medium",
+        "basis": "No clause in the Standard Terms addresses subprocessors. The DPA or Cover Page, which were not uploaded, could contain a notice requirement."
+      },
+      "reason": "The uploaded terms don't mention subprocessors or tell you when new ones are added. Your playbook prefers advance notice.",
+      "explain": "Under §1.6 and §4.1, the handling of Personal Data in your content is governed by the DPA, which was not uploaded. Nothing in the uploaded Standard Terms requires the provider to tell you about new subprocessors.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": true,
+          "reason": "Cover Page could cover Customer Data: §4.2 “Customer will not (and will not allow anyone else to) submit Prohibited Data to the Product unless authorized by the Cover Page.”."
+        },
+        {
+          "document": "DPA",
+          "couldChange": true,
+          "reason": "DPA could cover Customer Data: §1.6 “To the extent Customer Content includes Personal Data, the parties’ respective obligations regarding the processing of such Personal Data will be governed by the DPA.”."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [
+        "Cover Page",
+        "DPA"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule.",
+        "Cover Page and DPA could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "5.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "within the Payment Period"
+        }
+      ],
+      "confidence": {
+        "score": 50,
+        "band": "Low",
+        "basis": "Based on §5.2. The Payment Period would be defined in the Order Form or Cover Page, which were not uploaded."
+      },
+      "reason": "You must pay invoices \"within the Payment Period\", but the uploaded terms don't say how long that period is. You can't confirm Net 30 or longer as your playbook prefers.",
+      "explain": "The Payment Period also controls other deadlines. Under §2.2 the provider can suspend your access 30 days after it ends, and under §5.4 you must raise invoice disputes within it. Without its length, you can't tell how much time you have before those apply.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": true,
+          "reason": "Cover Page could cover Payment terms: §5.1 “Invoices for Professional Services may be sent monthly during performance of the Professional Services unless the Cover Page includes a different cadence.”."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Payment terms: §14.18 “the key business details and definitions for this Agreement that are not defined in the Standard Terms”."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [
+        "Cover Page",
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": "Each invoice is due thirty (30) days after the date it is issued.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Cover Page and Order Form could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "13.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "The laws of the State of Delaware will govern all interpretations and disputes about this Agreement"
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "§13.3 states this directly and no missing document is listed as able to change it."
+      },
+      "reason": "The contract is governed by Delaware law, which your playbook allows.",
+      "explain": "§13.3 also sends disputes exclusively to Delaware courts. §13.4 lets either party seek an injunction in any competent court for confidentiality or intellectual property breaches.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A document signed or electronically accepted by the parties that incorporates the Standard Terms, identifies Provider and Customer, and may include an Order Form, Key Terms, or both, plus the policies and documents referenced in or attached to it."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The service level that Provider will use commercially reasonable efforts to maintain."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Schematic_CSA_2026-10-21.html",
+          "clauseId": "1.2",
+          "role": "primary",
+          "check": "verified",
+          "text": "Provider will use commercially reasonable efforts to maintain the SLA"
+        }
+      ],
+      "confidence": {
+        "score": 60,
+        "band": "Low",
+        "basis": "Based on §1.2. The SLA document was not uploaded and could set an uptime level and service credits."
+      },
+      "reason": "The provider only commits to commercially reasonable efforts to maintain an SLA. The uploaded terms state no uptime level and no service credits, which your playbook prefers.",
+      "explain": "§1.2 is an efforts commitment, not a guaranteed uptime level, and nothing in the uploaded terms gives you credits if service falls short. Under §13.2 the provider can also update the SLA on 30 days' notice.",
+      "missingDocumentChecks": [
+        {
+          "document": "Cover Page",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A document signed or electronically accepted by the parties that incorporates the Standard Terms, identifies Provider and Customer, and may include an Order Form, Key Terms, or both, plus the policies and documents referenced in or attached to it."
+        },
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Governs the parties' respective obligations regarding the processing of Personal Data in Customer Content and controls over the Agreement in any conflict."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The portion of a Cover Page with the key business details and definitions not defined in the Standard Terms, such as access and use of the Cloud Service, Professional Services, Technical Support, and the Subscription Period that automatically renews."
+        },
+        {
+          "document": "Security Policy",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A security policy, if any, that Provider will comply with and may update on 30 days' prior notice."
+        },
+        {
+          "document": "SLA",
+          "couldChange": true,
+          "reason": "SLA could cover Service levels: §1.2 “Provider will use commercially reasonable efforts to maintain the SLA.”."
+        }
+      ],
+      "dependsOnMissing": [
+        "SLA"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will keep the service available at least 99.9% of each calendar month, and for any month it misses that level, Customer will receive a credit of ten percent (10%) of that month’s fees.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "SLA could change this answer and wasn't uploaded."
+      ]
+    }
+  ]
+}
