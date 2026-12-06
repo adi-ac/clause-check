@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/AlloVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Neutrals from the prototype: warm paper, ink, hairlines. */
+  --color-paper: #f7f7f5;
+  --color-card: #ffffff;
+  --color-ink: #17171a;
+  --color-ink-2: #3f3f46;
+  --color-muted: #5c5c63;
+  --color-faint: #8a8a91;
+  --color-line: #e4e4e0;
+  --color-line-2: #cfcfca;
+
+  /* State colors, used sparingly. */
+  --color-flag: oklch(0.55 0.17 35);
+  --color-flag-wash: oklch(0.96 0.03 60);
+  --color-mark: oklch(0.93 0.09 95);
+  --color-mark-strong: oklch(0.88 0.13 95);
+  --color-pass: oklch(0.52 0.11 155);
+  --color-pass-wash: oklch(0.96 0.03 155);
+  --color-counsel: oklch(0.45 0.13 270);
+  --color-counsel-wash: oklch(0.96 0.025 270);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+kbd {
+  font-family: var(--font-sans);
+}
