@@ -167,7 +167,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                   return (
                     <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t py-3 ${cited ? "border-ink/30" : "border-line"}`}>
                       <div className="flex items-baseline gap-2">
-                        <span className={`type-ref ${cited ? "font-semibold" : "text-faint"}`}>{ref(c.id)}</span>
+                        <span className={`type-ref ${cited ? "type-ref-cited" : "text-faint"}`}>{ref(c.id)}</span>
                         <span className="type-clause-head">{c.heading}</span>
                       </div>
                       <ClauseText clause={c} file={d.file} current={r} className="mt-1 type-clause text-ink-2" />

@@ -53,7 +53,8 @@ body {
 :root {
   --font-ui: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* the tool's words */
   --font-read: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* the contract's words */
-  --font-head: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* contract title, rule titles */
+  --font-doc-head: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* the contract's title, clause headings, § numbers */
+  --font-head: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* rule titles (the tool's headings) */
   --font-meta: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* § numbers, labels, tags, keys */
 
   --ui-size: 13px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: "cv11", "ss01"; --ui-fvs: normal;
@@ -61,7 +62,8 @@ body {
   --clause-size: 15px; --clause-leading: 1.65; --clause-weight: 400; --clause-tracking: 0em;
   --clause-features: "cv11", "ss01"; --clause-fvs: normal;
   --clause-head-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --clause-head-size: 13px; --clause-head-weight: 600; --clause-head-fvs: normal;
-  --ref-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --ref-size: 13px; --ref-tracking: 0em;
+  --ref-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --ref-size: 13px; --ref-tracking: 0em; --ref-weight: 400; --ref-cited-weight: 600; --ref-numeric: tabular-nums;
+  --sheet-title-weight: 600;
 
   --title-size: 24px; --title-leading: 1.45; --title-weight: 650; --title-tracking: -0.015em; --title-fvs: normal; --head-fvs: normal;
   --heading-lg-size: 21px; --heading-lg-leading: 1.25; --heading-lg-weight: 650; --heading-lg-tracking: -0.015em;
@@ -101,16 +103,30 @@ body {
   font-weight: var(--clause-head-weight);
   font-variation-settings: var(--clause-head-fvs);
 }
-/* Clause numbers (§3.2, S1-1.1). Weight comes from the context: cited ones are bold. */
+/* Clause numbers (§3.2, S1-1.1). Add type-ref-cited on the clause the open rule cites. */
 @utility type-ref {
   font-family: var(--ref-font);
   font-size: var(--ref-size);
+  font-weight: var(--ref-w, var(--ref-weight));
   letter-spacing: var(--ref-tracking);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--ref-numeric);
+}
+@utility type-ref-cited {
+  --ref-w: var(--ref-cited-weight);
+}
+/* A neighbouring clause shown as one truncated line for context (Queue). The contract's words, small. */
+@utility type-peek {
+  font-family: var(--font-read);
+  font-size: var(--small-size);
+}
+/* The contract's title in the full-contract sheet's bar (Queue). Size comes from the bar. */
+@utility type-sheet-title {
+  font-family: var(--font-doc-head);
+  font-weight: var(--sheet-title-weight);
 }
 /* The contract's title. */
 @utility type-title {
-  font-family: var(--font-head);
+  font-family: var(--font-doc-head);
   font-size: var(--title-size);
   line-height: var(--title-leading);
   font-weight: var(--title-weight);

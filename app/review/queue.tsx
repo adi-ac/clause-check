@@ -140,13 +140,13 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
                 <div className="space-y-3">
                   {cited.map(({ file, clause, prev, next }, k) => (
                     <div key={clause.id}>
-                      {prev && k === 0 && <p className="truncate type-small text-faint">{ref(prev.id)} {prev.heading} · {prev.text}</p>}
+                      {prev && k === 0 && <p className="truncate type-peek text-faint">{ref(prev.id)} {prev.heading} · {prev.text}</p>}
                       <div className="mt-1.5 flex items-baseline gap-2">
-                        <span className="type-ref font-semibold">{ref(clause.id)}</span>
+                        <span className="type-ref type-ref-cited">{ref(clause.id)}</span>
                         <span className="type-clause-head">{clause.heading}</span>
                       </div>
                       <div className="mt-0.5"><Excerpt clause={clause} file={file} r={r} /></div>
-                      {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-small text-faint">{ref(next.id)} {next.heading} · {next.text}</p>}
+                      {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-peek text-faint">{ref(next.id)} {next.heading} · {next.text}</p>}
                     </div>
                   ))}
                   <div className="flex flex-wrap items-center gap-x-3">
@@ -207,7 +207,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-2" />
         <div className="flex h-12 flex-none items-center gap-3 border-b border-line pl-4 pr-2">
-          <span className="min-w-0 truncate font-semibold">{sample.documents[0].title}</span>
+          <span className="min-w-0 truncate type-sheet-title">{sample.documents[0].title}</span>
           <button ref={closeBtn} type="button" onClick={() => setDrawer(false)} className="ml-auto inline-flex h-8 flex-none items-center gap-2 rounded-md px-2 text-muted hover:text-ink active:bg-paper pointer-coarse:h-11 pointer-coarse:px-3">
             Close <Kbd>Esc</Kbd>
           </button>
