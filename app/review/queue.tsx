@@ -89,10 +89,10 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto max-w-[760px] px-3 pb-4 pt-3">
           <Strip review={review} />
-          <div className="mt-1 flex items-center justify-between gap-3 text-[12px] text-muted tabular-nums">
+          <div className="mt-1 flex items-center justify-between gap-3 type-small text-muted tabular-nums">
             <span>{passed ? `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}` : `Flag ${flagNo} of ${flags.length}`}</span>
             <KeyHints />
-            <button type="button" onClick={() => setDrawer(true)} className="inline-flex h-11 items-center rounded-md border border-line bg-card px-3 text-[13px] font-medium text-ink active:bg-paper">
+            <button type="button" onClick={() => setDrawer(true)} className="inline-flex h-11 items-center rounded-md border border-line bg-card px-3 text-[length:var(--ui-size)] font-medium text-ink active:bg-paper">
               Full contract
             </button>
           </div>
@@ -124,7 +124,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
                 <Tag tag={r.tag} />
                 <span className={passed ? "text-pass" : "font-medium text-flag"}>{r.label}</span>
               </div>
-              <h1 className="text-balance text-[21px] font-[650] leading-tight tracking-[-0.015em]">{r.ruleTitle}</h1>
+              <h1 className="text-balance type-heading-lg">{r.ruleTitle}</h1>
               <p className="text-[14px] text-muted">Playbook rule: {rule.text}</p>
             </div>
 
@@ -134,24 +134,24 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
                 <div className="space-y-1">
                   <div className="font-semibold">No matching clause</div>
                   <p className="text-muted">{notFoundLine(r, sample.documents)}</p>
-                  <MissingDocs run={sample.run} className="text-[12px]" />
+                  <MissingDocs run={sample.run} className="type-small" />
                 </div>
               ) : (
                 <div className="space-y-3">
                   {cited.map(({ file, clause, prev, next }, k) => (
                     <div key={clause.id}>
-                      {prev && k === 0 && <p className="truncate text-[12px] text-faint">{ref(prev.id)} {prev.heading} · {prev.text}</p>}
+                      {prev && k === 0 && <p className="truncate type-small text-faint">{ref(prev.id)} {prev.heading} · {prev.text}</p>}
                       <div className="mt-1.5 flex items-baseline gap-2">
-                        <span className="font-semibold tabular-nums">{ref(clause.id)}</span>
-                        <span className="font-semibold">{clause.heading}</span>
+                        <span className="type-ref font-semibold">{ref(clause.id)}</span>
+                        <span className="type-clause-head">{clause.heading}</span>
                       </div>
                       <div className="mt-0.5"><Excerpt clause={clause} file={file} r={r} /></div>
-                      {next && k === cited.length - 1 && <p className="mt-1.5 truncate text-[12px] text-faint">{ref(next.id)} {next.heading} · {next.text}</p>}
+                      {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-small text-faint">{ref(next.id)} {next.heading} · {next.text}</p>}
                     </div>
                   ))}
                   <div className="flex flex-wrap items-center gap-x-3">
                     {r.quotes[0] && <QuoteCheck q={r.quotes[0]} />}
-                    <button type="button" onClick={() => setDrawer(true)} className="ml-auto text-[12px] font-medium text-ink-2 underline underline-offset-2 hover:text-ink pointer-coarse:min-h-11">
+                    <button type="button" onClick={() => setDrawer(true)} className="ml-auto type-small font-medium text-ink-2 underline underline-offset-2 hover:text-ink pointer-coarse:min-h-11">
                       Read it in the full contract
                     </button>
                   </div>
@@ -160,7 +160,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             </div>
 
             <div className="space-y-4 p-4">
-              <p className="text-pretty text-[15px] leading-[1.55]">{r.reason}</p>
+              <p className="text-pretty type-lede">{r.reason}</p>
               <Confidence r={r} />
               {review.explain && (
                 <div className="rounded-md bg-paper p-3.5">
@@ -173,7 +173,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             {/* The decisions stick to the bottom edge while the card scrolls, clear of the home indicator */}
             <div className={`sticky bottom-0 space-y-2 rounded-b-xl border-t border-line bg-card px-3 pt-1.5 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] ${SAFE_BOTTOM}`}>
               <div className="flex items-center justify-between">
-                <span className="text-[12px] text-muted tabular-nums">{passed ? `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}` : `Flag ${flagNo} of ${flags.length}`}</span>
+                <span className="type-small text-muted tabular-nums">{passed ? `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}` : `Flag ${flagNo} of ${flags.length}`}</span>
                 <PrevNext review={review} className="-mr-1.5" />
               </div>
               {passed ? (
@@ -213,15 +213,15 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           </button>
         </div>
         <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
-          <MissingDocs run={sample.run} className="text-[12px]" />
+          <MissingDocs run={sample.run} className="type-small" />
           {sample.documents.map((d) => (
             <div key={d.file} className="mt-5 space-y-4">
               {d.clauses.map((c) => (
                 <div key={c.id} id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                  <span className="text-faint tabular-nums">{ref(c.id)}</span>
+                  <span className="type-ref text-faint">{ref(c.id)}</span>
                   <div>
-                    <div className="font-semibold">{c.heading}</div>
-                    <ClauseText clause={c} file={d.file} current={r} className="mt-0.5 text-[15px] leading-[1.6] text-ink-2" />
+                    <div className="type-clause-head">{c.heading}</div>
+                    <ClauseText clause={c} file={d.file} current={r} className="mt-0.5 type-clause text-ink-2" />
                   </div>
                 </div>
               ))}

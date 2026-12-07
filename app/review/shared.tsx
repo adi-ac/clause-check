@@ -264,7 +264,7 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 export function Kbd({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <kbd
-      className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] px-1 text-[11px] font-medium leading-none ${
+      className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] px-1 type-kbd leading-none ${
         dark ? "bg-white/15 text-white" : "border border-line-2 bg-card text-muted"
       }`}
     >
@@ -275,9 +275,9 @@ export function Kbd({ children, dark = false }: { children: React.ReactNode; dar
 
 export function Tag({ tag }: { tag: PlaybookRule["tag"] }) {
   return tag === "Required" ? (
-    <span className="rounded-[4px] bg-ink px-1.5 py-[1px] text-[11px] font-semibold text-white">Required</span>
+    <span className="rounded-[4px] bg-ink px-1.5 py-[1px] type-tag font-semibold text-white">Required</span>
   ) : (
-    <span className="rounded-[4px] border border-line-2 px-1.5 text-[11px] font-semibold text-ink-2">Preferred</span>
+    <span className="rounded-[4px] border border-line-2 px-1.5 type-tag font-semibold text-ink-2">Preferred</span>
   );
 }
 
@@ -367,7 +367,7 @@ export function RunSwitch({ sample, samples }: Pick<Props, "sample" | "samples">
 export function AppHeader({ sample, samples, review }: Pick<Props, "sample" | "samples"> & { review: Review }) {
   const total = review.flags.length;
   return (
-    <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-card py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] text-[13px] md:gap-3 md:pl-4 md:pr-4">
+    <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-card py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
       <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-2 text-[14px] font-[650] text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
         <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
@@ -404,7 +404,7 @@ export function Confidence({ r, compact = false }: { r: RuleResult; compact?: bo
         <span className="font-semibold">
           {r.confidence.band} confidence <span className="font-normal text-muted tabular-nums">· {r.confidence.score}%</span>
         </span>
-        {needs && <span className="rounded-[4px] bg-flag-wash px-1.5 py-[1px] text-[11px] font-semibold text-flag">Needs your judgment</span>}
+        {needs && <span className="rounded-[4px] bg-flag-wash px-1.5 py-[1px] type-tag font-semibold text-flag">Needs your judgment</span>}
       </div>
       {!compact && <p className="mt-1 text-pretty text-ink-2">{r.confidence.basis}</p>}
     </div>
@@ -413,14 +413,14 @@ export function Confidence({ r, compact = false }: { r: RuleResult; compact?: bo
 
 export function QuoteCheck({ q }: { q: CheckedQuote }) {
   return q.check === "verified" ? (
-    <span className="inline-flex items-center gap-1 text-[12px] text-pass">
+    <span className="inline-flex items-center gap-1 type-small text-pass">
       <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 6 9 17l-5-5" />
       </svg>
       Matches the contract word for word
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[12px] text-flag">Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
+    <span className="inline-flex items-center gap-1 type-small text-flag">Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
   );
 }
 
@@ -431,18 +431,18 @@ export function ExplainBody({ r, rule }: { r: RuleResult; rule: PlaybookRule }) 
     <div className="space-y-3">
       <p className="text-pretty">{r.explain}</p>
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">Playbook rule</div>
+        <div className="type-eyebrow text-faint">Playbook rule</div>
         <p className="mt-0.5 text-ink-2">{rule.text}</p>
       </div>
       {r.standardFix && r.state !== "passed" && (
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">Standard fix, from the playbook</div>
+          <div className="type-eyebrow text-faint">Standard fix, from the playbook</div>
           <p className="mt-0.5 border-l-2 border-line-2 pl-2.5 text-ink-2">{r.standardFix}</p>
         </div>
       )}
       {could.length > 0 && (
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">Missing documents that could change this</div>
+          <div className="type-eyebrow text-faint">Missing documents that could change this</div>
           <ul className="mt-0.5 space-y-1 text-ink-2">
             {could.map((m) => (
               <li key={m.document}>
@@ -490,12 +490,12 @@ export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; revi
   return (
     <div className="space-y-2">
       {suggested && !d && (
-        <p className={`text-pretty text-ink-2 ${bar ? "line-clamp-2 text-[12px] leading-snug" : ""}`}>
+        <p className={`text-pretty text-ink-2 ${bar ? "line-clamp-2 type-small leading-snug" : ""}`}>
           <span className="font-semibold text-ink">Suggested: {DECISION_LABEL[suggested]}.</span> {routeReason(r)}
         </p>
       )}
       {d && (
-        <div className={`flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 ${bar ? "text-[12px] leading-snug" : ""}`}>
+        <div className={`flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 ${bar ? "type-small leading-snug" : ""}`}>
           <span>
             <span className="font-semibold">{DECISION_LABEL[d.kind]}</span>
             {d.reason ? `: ${d.reason}` : ""}
@@ -516,7 +516,7 @@ export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; revi
               type="button"
               aria-pressed={chosen}
               onClick={() => (k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
-              className={`inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${bar ? "flex-auto px-2" : "px-3"} ${h} ${
+              className={`inline-flex items-center justify-center gap-2 rounded-md type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${bar ? "flex-auto px-2" : "px-3"} ${h} ${
                 chosen
                   ? "bg-ink text-white"
                   : isSuggested && !d
@@ -531,14 +531,14 @@ export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; revi
           );
         })}
       </div>
-      {!r.standardFix && !bar && <p className="text-[12px] text-muted">No standard fix in the playbook for this rule.</p>}
+      {!r.standardFix && !bar && <p className="type-small text-muted">No standard fix in the playbook for this rule.</p>}
     </div>
   );
 }
 
 export function KeyHints({ className = "" }: { className?: string }) {
   return (
-    <div data-keyhints className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted ${className}`}>
+    <div data-keyhints className={`flex flex-wrap items-center gap-x-3 gap-y-1 type-small text-muted ${className}`}>
       <span className="inline-flex items-center gap-1"><Kbd>J</Kbd><Kbd>K</Kbd> move</span>
       <span className="inline-flex items-center gap-1"><Kbd>A</Kbd> accept suggestion</span>
       <span className="inline-flex items-center gap-1"><Kbd>D</Kbd> dismiss</span>
@@ -550,9 +550,9 @@ export function KeyHints({ className = "" }: { className?: string }) {
 export function DecisionChip({ r, review }: { r: RuleResult; review: Review }) {
   if (!isFlag(r)) return null;
   const d = review.decisions[r.ruleId];
-  if (d) return <span className="rounded-[4px] bg-ink px-1.5 py-[1px] text-[11px] font-semibold text-white">{d.kind === "counsel" ? "Counsel" : d.kind === "handle" ? "Handling" : "Dismissed"}</span>;
+  if (d) return <span className="rounded-[4px] bg-ink px-1.5 py-[1px] type-tag font-semibold text-white">{d.kind === "counsel" ? "Counsel" : d.kind === "handle" ? "Handling" : "Dismissed"}</span>;
   if (!r.suggestedRoute) return null;
-  return <span className="rounded-[4px] border border-dashed border-line-2 px-1.5 text-[11px] font-medium text-muted">{r.suggestedRoute === "counsel" ? "Counsel?" : "Handle?"}</span>;
+  return <span className="rounded-[4px] border border-dashed border-line-2 px-1.5 type-tag font-medium text-muted">{r.suggestedRoute === "counsel" ? "Counsel?" : "Handle?"}</span>;
 }
 
 /** "Ask the vendor for Exhibit B and the Order Form to confirm it." */
@@ -566,9 +566,9 @@ export function Excerpt({ clause, file, r }: { clause: Clause; file: string; r: 
   const qs = quotesIn(r, file, clause.id).map((q) => ({ text: q.text, mark: q.role === "primary" ? ("primary" as const) : ("other" as const) }));
   const segs = segments(clause.text, qs);
   const PAD = 260;
-  if (clause.text.length < 900 || !segs.some((s) => s.mark)) return <ClauseText clause={clause} file={file} current={r} className="text-[15px] leading-[1.65]" />;
+  if (clause.text.length < 900 || !segs.some((s) => s.mark)) return <ClauseText clause={clause} file={file} current={r} className="type-clause" />;
   return (
-    <p className="whitespace-pre-line break-words text-[15px] leading-[1.65]">
+    <p className="whitespace-pre-line break-words type-clause">
       {segs.map((s, i) => {
         if (s.mark) return <mark key={i} className={`rounded-[2px] px-[1px] text-ink box-decoration-clone ${s.mark === "primary" ? "bg-mark-strong" : "bg-mark"}`}>{s.text}</mark>;
         const first = i === 0, last = i === segs.length - 1;
@@ -606,7 +606,7 @@ export function PrevNext({ review, className = "" }: { review: Review; className
 }
 
 /** The app's frame: the visible height (dvh, not vh). */
-export const SHELL = "flex h-dvh min-h-[420px] flex-col text-[13px] leading-[1.45]";
+export const SHELL = "flex h-dvh min-h-[420px] flex-col type-ui";
 
 /** Bottom padding for a bar pinned at the bottom edge, clear of the home indicator. */
 export const SAFE_BOTTOM = "pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]";
