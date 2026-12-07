@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -40,39 +40,58 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
+  /* Timeless Sans and Serif are variable fonts whose cut is the STYL axis (Sans: 0 Grotesk, 100 Sans;
+     Serif: 0 Display, 100 Text). font-variation-settings is one property, so every role that sets it names
+     STYL; this is the value for anything that only inherits. */
+  font-variation-settings: "STYL" 100;
   font-synthesis: none; /* a missing weight or italic shows as a regression, not a faked one */
+}
+/* Tailwind's preflight resets font-variation-settings on kbd, which would fall back to the Grotesk cut. */
+kbd {
+  font-variation-settings: "STYL" 100;
 }
 
 /* ---------- Type roles ----------
    Every piece of text on the review screen takes one role (type-ui, type-clause, type-ref…). A role reads
-   its family, size, weight and so on from variables, so a type direction is a set of variable overrides on
-   one ancestor, not edits across components. The defaults below are the unstyled look: Allo throughout.
+   its family, size, weight and so on from variables, so a change of type is a change of variables, not edits
+   across components. Timeless, picked by Adi on Dec 7 (docs/decisions/2026-12-07-type-timeless.md):
+   - The contract (Margin's contract, Queue's clause excerpt and neighbours, the full-contract sheet):
+     Timeless Serif throughout: Display cut (STYL 0) for its title, Text cut (STYL 100) for clause headings,
+     § numbers and the body.
+   - Everything ClauseCheck says (notes, Queue's card, buttons, labels, header): Timeless Sans, Sans cut.
    Defaults are literal values on purpose: a variable that refers to another resolves where it's declared,
    so an override of --ui-size on a wrapper wouldn't reach a --title-size defined here as var(--ui-size). */
 :root {
-  --font-ui: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* the tool's words */
-  --font-read: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* the contract's words */
-  --font-doc-head: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* the contract's title, clause headings, § numbers */
-  --font-head: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* rule titles (the tool's headings) */
-  --font-meta: var(--font-allo), ui-sans-serif, system-ui, sans-serif; /* § numbers, labels, tags, keys */
+  --font-ui: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* the tool's words */
+  --font-read: var(--font-timeless-serif), Georgia, serif; /* the contract's words */
+  --font-doc-head: var(--font-timeless-serif), Georgia, serif; /* the contract's title (and the sheet's) */
+  --font-head: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* rule titles (the tool's headings) */
+  --font-meta: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* labels, tags, keys */
 
-  --ui-size: 13px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: "cv11", "ss01"; --ui-fvs: normal;
+  /* Timeless Sans's Regular is 420. */
+  --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 420; --ui-features: normal; --ui-fvs: "STYL" 100;
 
-  --clause-size: 15px; --clause-leading: 1.65; --clause-weight: 400; --clause-tracking: 0em;
-  --clause-features: "cv11", "ss01"; --clause-fvs: normal;
-  --clause-head-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --clause-head-size: 13px; --clause-head-weight: 600; --clause-head-fvs: normal;
-  --ref-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --ref-size: 13px; --ref-tracking: 0em; --ref-weight: 400; --ref-cited-weight: 600; --ref-numeric: tabular-nums;
+  /* The contract body: Timeless Serif Text Regular. About 85 characters a line in Margin's 568px column at
+     1280, above the usual 75: the layout step is to narrow the column, not the type. */
+  --clause-size: 15px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
+  --clause-features: normal; --clause-fvs: "STYL" 100;
+  --clause-head-font: var(--font-timeless-serif), Georgia, serif; --clause-head-size: 15px; --clause-head-weight: 600; --clause-head-fvs: "STYL" 100;
+  /* § numbers: Timeless Serif Text, proportional lining figures (the font's default); the one the open rule
+     cites takes the clause-heading weight. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. */
+  --ref-font: var(--font-timeless-serif), Georgia, serif; --ref-size: 15px; --ref-gutter-size: 13px; --ref-tracking: 0em;
+  --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
   --sheet-title-weight: 600;
 
-  --title-size: 24px; --title-leading: 1.45; --title-weight: 650; --title-tracking: -0.015em; --title-fvs: normal; --head-fvs: normal;
-  --heading-lg-size: 21px; --heading-lg-leading: 1.25; --heading-lg-weight: 650; --heading-lg-tracking: -0.015em;
-  --heading-size: 15px; --heading-leading: 1.375; --heading-weight: 650; --heading-tracking: 0em;
-  --lede-size: 15px; --lede-leading: 1.55;
+  /* The contract's title: Timeless Serif Display Medium, the one size large enough for the Display cut. */
+  --title-size: 34px; --title-leading: 1.1; --title-weight: 500; --title-tracking: -0.01em; --title-fvs: "STYL" 0;
+  --head-fvs: "STYL" 100;
+  --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
+  --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
+  --lede-size: 16px; --lede-leading: 1.5;
 
   --small-size: 12px;
-  --eyebrow-size: 11px; --eyebrow-weight: 600; --eyebrow-tracking: 0.05em; --eyebrow-transform: uppercase;
-  --tag-size: 11px; --tag-tracking: 0em; --tag-transform: none;
+  --eyebrow-size: 11px; --eyebrow-weight: 600; --eyebrow-tracking: 0.06em; --eyebrow-transform: uppercase;
+  --tag-size: 11px; --tag-tracking: 0.01em; --tag-transform: none;
   --kbd-size: 11px; --kbd-weight: 500;
   --button-weight: 600; --button-tracking: 0em;
 }
@@ -113,6 +132,10 @@ body {
 }
 @utility type-ref-cited {
   --ref-w: var(--ref-cited-weight);
+}
+/* Clause numbers in a fixed-width gutter (the full-contract sheet), smaller so "§13.10" fits. */
+@utility type-ref-gutter {
+  --ref-size: var(--ref-gutter-size);
 }
 /* A neighbouring clause shown as one truncated line for context (Queue). The contract's words, small. */
 @utility type-peek {

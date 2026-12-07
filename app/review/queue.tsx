@@ -218,7 +218,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             <div key={d.file} className="mt-5 space-y-4">
               {d.clauses.map((c) => (
                 <div key={c.id} id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                  <span className="type-ref text-faint">{ref(c.id)}</span>
+                  <span className="type-ref type-ref-gutter text-faint">{ref(c.id)}</span>
                   <div>
                     <div className="type-clause-head">{c.heading}</div>
                     <ClauseText clause={c} file={d.file} current={r} className="mt-0.5 type-clause text-ink-2" />
