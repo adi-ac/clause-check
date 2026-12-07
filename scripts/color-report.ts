@@ -1,22 +1,35 @@
-// Prototype only: every text and non-text pair of each color direction at /proto/color, with APCA Lc and
-// the WCAG 2 ratio against its target. `node scripts/color-report.ts` (add --fails for the failures only,
-// --md for a Markdown table). Delete with app/proto/color once a direction is picked.
-import { DIRECTIONS, NOW, TARGET, buildPalette, checkPalette, errorClash } from "../app/proto/color/palettes.ts";
+// The color roles in app/globals.css against every pair the review screen paints with them: APCA Lc and the
+// WCAG 2 ratio, each against its target. `npm run color-report` (add -- --fails for the failures only,
+// -- --md for a Markdown table). Exits 1 if a pair misses its target or a role is outside sRGB.
+// The error-red hue rule and the color-blindness check of the state dots are printed, not enforced.
+import { readFileSync } from "node:fs";
+import { TARGET, checkRoles, distinguish, errorHueClash, outOfGamut, parseRoles } from "../lib/color/roles.ts";
 
 const failsOnly = process.argv.includes("--fails");
 const md = process.argv.includes("--md");
 
-for (const d of [NOW, ...DIRECTIONS]) {
-  const rows = checkPalette(buildPalette(d, d.params));
-  const fails = rows.filter((r) => !r.pass);
-  console.log(md ? `\n### ${d.label}: ${rows.length - fails.length} of ${rows.length} pairs pass\n` : `\n== ${d.label}: ${rows.length - fails.length}/${rows.length} pass`);
-  if (md) console.log("| Pair | Text | Ground | APCA Lc (target) | WCAG (target) |\n|---|---|---|---|---|");
-  for (const r of failsOnly ? fails : rows) {
-    const t = TARGET[r.kind];
-    const lc = `${Math.abs(r.lc).toFixed(1)}${r.apcaPass ? "" : " ✗"} (${t.lc})`;
-    const ratio = `${r.ratio.toFixed(2)}:1${r.wcagPass ? "" : " ✗"} (${t.ratio})`;
-    if (md) console.log(`| ${r.what} | ${r.fg} | ${r.bg} | ${lc} | ${ratio} |`);
-    else console.log(`${r.pass ? "  " : "✗ "}${r.what.padEnd(46)} ${r.fg} on ${r.bg}  Lc ${lc.padEnd(12)} ${ratio}`);
-  }
-  for (const c of errorClash(d.params)) console.log(`✗ error red is ${c.gap}° from the ${c.status} hue`);
+const roles = parseRoles(readFileSync(new URL("../app/globals.css", import.meta.url), "utf8"));
+const rows = checkRoles(roles);
+const fails = rows.filter((r) => !r.pass);
+
+console.log(md ? `### ${rows.length - fails.length} of ${rows.length} pairs pass\n` : `${rows.length - fails.length}/${rows.length} pairs pass APCA and WCAG`);
+if (md) console.log("| Pair | Text | Ground | APCA Lc (target) | WCAG (target) |\n|---|---|---|---|---|");
+for (const r of failsOnly ? fails : rows) {
+  const t = TARGET[r.kind];
+  const lc = `${Math.abs(r.lc).toFixed(1)}${r.apcaPass ? "" : " ✗"} (${t.lc})`;
+  const ratio = `${r.ratio.toFixed(2)}:1${r.wcagPass ? "" : " ✗"} (${t.ratio})`;
+  if (md) console.log(`| ${r.what} | ${r.fg} | ${r.bg} | ${lc} | ${ratio} |`);
+  else console.log(`${r.pass ? "  " : "✗ "}${r.what.padEnd(42)} ${r.fg} on ${r.bg}  Lc ${lc.padEnd(12)} ${ratio}`);
 }
+
+const gamut = outOfGamut(roles);
+for (const g of gamut) console.log(`✗ --color-${g} is outside sRGB`);
+
+console.log("\nOpen (reported, not enforced):");
+for (const c of errorHueClash(roles)) console.log(`  error red is ${Math.round(c.gap)}° from the ${c.status} hue`);
+for (const [a, b] of [["flag", "pass"], ["flag", "notfound"], ["pass", "depends"]]) {
+  const d = distinguish(roles, a, b).map((x) => `${x.as} ΔE ${x.dE.toFixed(3)} (ΔL ${x.dL.toFixed(3)})`).join(" · ");
+  console.log(`  ${a} vs ${b} dots: ${d}`);
+}
+
+if (fails.length || gamut.length) process.exit(1);

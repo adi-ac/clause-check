@@ -8,91 +8,96 @@
 @theme {
   /* ---------- Color roles ----------
      Every color on the review screen is one of these roles: set a role in markup (bg-surface, text-doc-text,
-     border-note-flag…), change its value here, never a one-off color. The values below are the unstyled look the
-     screen has had since the prototype; the color round (/proto/color) overrides all of them per direction.
-     Status hues are for rule states only, and the error red is never a status hue. */
+     border-note-flag…), change its value here, never a one-off color. The values are Paper, picked and tuned by
+     Adi on Dec 7 (docs/decisions/2026-12-07-color-paper.md): the contract in brown-black ink (hue 55), the tool
+     in near-neutral graphite, one yellow highlighter, a suggestion outlined on a tint and a decision filled in ink.
+     `npm run color-report` checks every pair the screen paints with them (APCA and WCAG 2).
+     Open, see the decision: the error red shares hue 32 with flagged and not found; flagged and not found, and
+     passed and passed-with-a-dependency, share a color each (shape and words tell them apart); muted and faint
+     are 0.01 apart in L. */
 
   /* Surfaces: the page, what sits on it (notes, cards, header), what's recessed inside those (Explain, the
      decided row, pressed states), the ground the contract's words sit on inside the tool (Queue's excerpt and
      the full-contract sheet), and the scrim behind the sheet. */
-  --color-page: oklch(0.976 0.003 106.4);
-  --color-surface: oklch(1 0 0);
-  --color-sunken: oklch(0.976 0.003 106.4);
-  --color-doc-bg: oklch(0.982 0.001 106.4);
-  --color-scrim: oklch(0.206 0.006 285.9 / 0.2);
+  --color-page: oklch(0.968 0.001 80);
+  --color-surface: oklch(0.988 0.001 80);
+  --color-sunken: oklch(0.952 0.001 80);
+  --color-doc-bg: oklch(0.975 0.001 80);
+  --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
   /* Everything ClauseCheck says. */
-  --color-ink: oklch(0.206 0.006 285.9);
-  --color-ink-2: oklch(0.37 0.012 285.8);
-  --color-muted: oklch(0.477 0.011 286);
-  --color-faint: oklch(0.636 0.01 286.1);
+  --color-ink: oklch(0.25 0.001 80);
+  --color-ink-2: oklch(0.37 0.001 80);
+  --color-muted: oklch(0.44 0.001 80);
+  --color-faint: oklch(0.45 0.001 80);
 
   /* The contract's words: title and clause headings, body, § numbers and neighbouring lines. */
-  --color-doc-ink: oklch(0.206 0.006 285.9);
-  --color-doc-text: oklch(0.37 0.012 285.8);
-  --color-doc-faint: oklch(0.636 0.01 286.1);
+  --color-doc-ink: oklch(0.2 0.035 55);
+  --color-doc-text: oklch(0.26 0.03 55);
+  --color-doc-faint: oklch(0.47 0.021 55);
 
   /* The cited-quote highlight: the open rule's primary quote (by the rule's state), its other quotes, and the
      words on it. */
-  --color-mark-strong: oklch(0.88 0.13 95);
-  --color-mark-pass: oklch(0.88 0.13 95);
-  --color-mark-depends: oklch(0.88 0.13 95);
-  --color-mark: oklch(0.93 0.09 95);
-  --color-mark-ink: oklch(0.206 0.006 285.9);
+  --color-mark-strong: oklch(0.92 0.149 98);
+  --color-mark-pass: oklch(0.92 0.149 98);
+  --color-mark-depends: oklch(0.92 0.149 98);
+  --color-mark: oklch(0.955 0.083 98);
+  --color-mark-ink: oklch(0.2 0.035 55);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs, closed notes, the Preferred tag),
      the lines between clauses, the line above a cited clause, decision buttons at rest and on hover. */
-  --color-line: oklch(0.918 0.005 106.5);
-  --color-line-2: oklch(0.853 0.007 106.5);
-  --color-line-doc: oklch(0.918 0.005 106.5);
-  --color-line-cited: oklch(0.206 0.006 285.9 / 0.3);
-  --color-btn-bg: oklch(1 0 0);
-  --color-btn-border: oklch(0.853 0.007 106.5);
-  --color-btn-border-hover: oklch(0.206 0.006 285.9);
+  --color-line: oklch(0.9 0.001 80);
+  --color-line-2: oklch(0.8 0.001 80);
+  --color-line-doc: oklch(0.885 0.001 80);
+  --color-line-cited: oklch(0.55 0.035 55);
+  --color-btn-bg: oklch(0.988 0.001 80);
+  --color-btn-border: oklch(0.78 0.001 80);
+  --color-btn-border-hover: oklch(0.35 0.035 55);
 
   /* Selection, progress and focus. */
-  --color-selected: oklch(0.206 0.006 285.9 / 0.8);
-  --color-progress: oklch(0.206 0.006 285.9);
-  --color-focus: oklch(0.206 0.006 285.9);
+  --color-selected: oklch(0.3 0.035 55);
+  --color-progress: oklch(0.3 0.035 55);
+  --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button and its chip (Counsel?), the decision once made
      (the chosen button, the chip, Queue's strip), and the Required tag. */
-  --color-suggest-bg: oklch(0.206 0.006 285.9);
-  --color-suggest-fg: oklch(1 0 0);
-  --color-suggest-hover: oklch(0.37 0.012 285.8);
-  --color-suggest-border: oklch(0.206 0.006 285.9);
-  --color-suggest-chip: oklch(0.853 0.007 106.5);
-  --color-suggest-chip-ink: oklch(0.477 0.011 286);
-  --color-decided-bg: oklch(0.206 0.006 285.9);
-  --color-decided-fg: oklch(1 0 0);
-  --color-required-bg: oklch(0.206 0.006 285.9);
-  --color-required-fg: oklch(1 0 0);
+  --color-suggest-bg: oklch(0.945 0.002 80);
+  --color-suggest-fg: oklch(0.16 0.035 55);
+  --color-suggest-hover: oklch(0.915 0.002 80);
+  --color-suggest-border: oklch(0.28 0.035 55);
+  --color-suggest-chip: oklch(0.55 0.021 55);
+  --color-suggest-chip-ink: oklch(0.44 0.001 80);
+  --color-decided-bg: oklch(0.26 0.035 55);
+  --color-decided-fg: oklch(0.985 0.001 80);
+  --color-required-bg: oklch(0.26 0.035 55);
+  --color-required-fg: oklch(0.985 0.001 80);
 
   /* Rule states. Each has a mark (dots, rings, bars) and a text color; the open note's edge, Queue's strip and
-     the Not-in-this-contract box can take them too. Flagged and not found share a hue here, as do the two
-     passed states: shape tells them apart (filled or hollow). */
-  --color-flag: oklch(0.55 0.17 35);
-  --color-flag-ink: oklch(0.55 0.17 35);
-  --color-notfound: oklch(0.55 0.17 35);
-  --color-notfound-ink: oklch(0.55 0.17 35);
-  --color-pass: oklch(0.52 0.11 155);
-  --color-pass-ink: oklch(0.52 0.11 155);
-  --color-depends: oklch(0.52 0.11 155);
-  --color-depends-ink: oklch(0.52 0.11 155);
-  --color-note-flag: oklch(0.206 0.006 285.9 / 0.8);
-  --color-note-notfound: oklch(0.206 0.006 285.9 / 0.8);
-  --color-note-pass: oklch(0.206 0.006 285.9 / 0.8);
-  --color-note-depends: oklch(0.206 0.006 285.9 / 0.8);
-  --color-notfound-box: oklch(1 0 0 / 0);
-  --color-strip-flag: oklch(0.853 0.007 106.5);
-  --color-strip-notfound: oklch(0.853 0.007 106.5);
+     the Not-in-this-contract box can take them too. Flagged and not found share a color, as do the two passed
+     states: shape (filled dot or ring) and the words tell them apart. */
+  --color-flag: oklch(0.6 0.15 32);
+  --color-flag-ink: oklch(0.5 0.13 32);
+  --color-notfound: oklch(0.6 0.15 32);
+  --color-notfound-ink: oklch(0.5 0.13 32);
+  --color-pass: oklch(0.6 0.1 160);
+  --color-pass-ink: oklch(0.46 0.09 160);
+  --color-depends: oklch(0.6 0.1 160);
+  --color-depends-ink: oklch(0.46 0.09 160);
+  --color-note-flag: oklch(0.3 0.035 55);
+  --color-note-notfound: oklch(0.3 0.035 55);
+  --color-note-pass: oklch(0.3 0.035 55);
+  --color-note-depends: oklch(0.3 0.035 55);
+  --color-notfound-box: oklch(0.988 0.001 80 / 0);
+  --color-strip-flag: oklch(0.62 0.001 80);
+  --color-strip-notfound: oklch(0.62 0.001 80);
 
-  /* The quote check and confidence. A quote that fails the check is an error, not a state. */
-  --color-verified: oklch(0.52 0.11 155);
-  --color-error: oklch(0.55 0.17 35);
-  --color-error-wash: oklch(0.96 0.03 60);
-  --color-conf-on: oklch(0.206 0.006 285.9);
-  --color-conf-off: oklch(0.853 0.007 106.5);
+  /* The quote check and confidence. A quote that fails the check is an error, not a state; its words and the
+     "Needs your judgment" chip mark it, since its red currently shares the flag's hue. */
+  --color-verified: oklch(0.37 0.001 80);
+  --color-error: oklch(0.47 0.178 32);
+  --color-error-wash: oklch(0.96 0.02 32);
+  --color-conf-on: oklch(0.37 0.001 80);
+  --color-conf-off: oklch(0.8 0.001 80);
 }
 
 html {

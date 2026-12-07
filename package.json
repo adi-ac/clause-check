@@ -13,7 +13,8 @@
     "compare": "node scripts/compare.ts",
     "test": "node --test",
     "typecheck": "tsc --noEmit",
-    "check-key": "node scripts/check-key.ts"
+    "check-key": "node scripts/check-key.ts",
+    "color-report": "node scripts/color-report.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

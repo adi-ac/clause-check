@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#ffffff", // the header's background; the app has no dark theme yet
+  themeColor: "#fbfbfa", // the header's background, --color-surface (oklch(0.988 0.001 80)); the app has no dark theme yet
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
