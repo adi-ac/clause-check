@@ -12,17 +12,17 @@ export default function Home() {
 
       <Link
         href={`/review?run=${sample.id}`}
-        className="mt-8 flex items-baseline justify-between rounded-lg border border-line bg-card px-4 py-3 hover:border-line-2"
+        className="mt-8 flex items-baseline justify-between rounded-lg border border-line bg-surface px-4 py-3 hover:border-line-2"
       >
         <span className="font-semibold">{sample.label}</span>
         <span className="text-sm text-muted tabular-nums">Saved run · {runDate(sample.run.ranAt)}</span>
       </Link>
 
       <h2 className="mt-10 text-xs font-semibold uppercase tracking-wider text-faint">Public agreements</h2>
-      <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-card">
+      <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface">
         {publicRuns.map((s) => (
           <li key={s.id}>
-            <Link href={`/review?run=${s.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-paper">
+            <Link href={`/review?run=${s.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-sunken">
               <span>{s.label}</span>
               <span className="shrink-0 text-sm text-muted tabular-nums">Run 1 · {runDate(s.run.ranAt)}</span>
             </Link>

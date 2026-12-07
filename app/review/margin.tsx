@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, ClauseText, Confidence, DecisionChip, Decisions, ExplainBody, ExplainToggle, KeyHints, MissingDocs,
-  QuoteCheck, SHELL, StateDot, Tag, askFor, clauseDomId, notFoundLine, ref, ruleOf, useScrollToClause, type Props, type Review,
+  NOTE_EDGE, NOTE_TICK, QuoteCheck, SHELL, STATE_INK, StateDot, Tag, askFor, clauseDomId, notFoundLine, ref, ruleOf, stateKind, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 
 function anchorOf(r: RuleResult) {
@@ -30,7 +30,7 @@ function NoteBody({ r, review, playbook }: { r: RuleResult; review: Review } & P
       )}
       <Confidence r={r} />
       {review.explain && (
-        <div className="rounded-md bg-paper p-2.5">
+        <div className="rounded-md bg-sunken p-2.5">
           <ExplainBody r={r} rule={rule} />
         </div>
       )}
@@ -47,8 +47,8 @@ function Note({ r, review, playbook }: { r: RuleResult; review: Review } & Pick<
       <button
         type="button"
         onClick={() => review.select(i)}
-        className={`flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 text-left transition-[border-color,background-color] duration-150 ease-out active:bg-paper pointer-coarse:min-h-11 ${
-          passed ? "border-transparent text-muted hover:border-line" : "border-line bg-card hover:border-line-2"
+        className={`flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 text-left transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
+          passed ? "border-transparent text-muted hover:border-line" : "border-line bg-surface hover:border-line-2"
         }`}
       >
         <StateDot r={r} />
@@ -58,11 +58,11 @@ function Note({ r, review, playbook }: { r: RuleResult; review: Review } & Pick<
     );
   }
   return (
-    <div className="relative space-y-3 rounded-lg border border-ink/80 bg-card p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_20px_-8px_rgba(0,0,0,0.12)]">
-      <span aria-hidden className="absolute -left-[13px] top-4 h-px w-3 bg-ink/60" />
+    <div className={`relative space-y-3 rounded-lg border bg-surface p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_20px_-8px_rgba(0,0,0,0.12)] ${NOTE_EDGE[stateKind(r)]}`}>
+      <span aria-hidden className={`absolute -left-[13px] top-4 h-px w-3 ${NOTE_TICK[stateKind(r)]}`} />
       <div className="flex items-center gap-2">
         <Tag tag={r.tag} />
-        <span className="text-muted">{r.label}</span>
+        <span className={STATE_INK[stateKind(r)]}>{r.label}</span>
       </div>
       <h2 className="text-balance type-heading">{r.ruleTitle}</h2>
       <NoteBody r={r} review={review} playbook={playbook} />
@@ -128,7 +128,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                     <button
                       type="button"
                       onClick={() => review.select(i)}
-                      className={`flex w-full items-baseline gap-2 rounded px-1.5 py-1 text-left leading-snug pointer-coarse:min-h-11 pointer-coarse:items-center ${i === review.index ? "bg-card font-medium text-ink shadow-[0_0_0_1px_var(--color-line)]" : "text-ink-2 hover:text-ink"}`}
+                      className={`flex w-full items-baseline gap-2 rounded px-1.5 py-1 text-left leading-snug pointer-coarse:min-h-11 pointer-coarse:items-center ${i === review.index ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--color-line)]" : "text-ink-2 hover:text-ink"}`}
                     >
                       <span className="translate-y-[-1px]"><StateDot r={x} /></span>
                       <span>{x.ruleTitle}</span>
@@ -143,7 +143,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
           <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-6 lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-8 xl:grid-cols-[minmax(0,640px)_360px]">
             <div className="min-w-0">
               <header className="pb-6 pt-8">
-                <h1 className="text-balance type-title">{sample.documents[0].title}</h1>
+                <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
                 {sample.documents[0].parties && <p className="mt-1 text-[14px] text-muted">{sample.documents[0].parties}</p>}
                 <MissingDocs run={sample.run} className="mt-3 type-small" />
                 <KeyHints className="mt-3 xl:hidden" />
@@ -151,7 +151,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
 
               {/* Not found: no clause to sit beside, so they sit above the contract */}
               {notFound.length > 0 && (
-                <div data-anchor="not-found" className="mb-6 space-y-2 rounded-lg border border-dashed border-line-2 px-4 py-3">
+                <div data-anchor="not-found" className="mb-6 space-y-2 rounded-lg border border-dashed border-line-2 bg-notfound-box px-4 py-3">
                   <div className="font-semibold">Not in this contract</div>
                   {notFound.map((x) => (
                     <p key={x.ruleId} className={x === r ? "text-ink" : "text-muted"}>
@@ -165,12 +165,12 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                 d.clauses.map((c) => {
                   const cited = r.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
                   return (
-                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t py-3 ${cited ? "border-ink/30" : "border-line"}`}>
+                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t py-3 ${cited ? "border-line-cited" : "border-line-doc"}`}>
                       <div className="flex items-baseline gap-2">
-                        <span className={`type-ref ${cited ? "type-ref-cited" : "text-faint"}`}>{ref(c.id)}</span>
-                        <span className="type-clause-head">{c.heading}</span>
+                        <span className={`type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
+                        <span className="type-clause-head text-doc-ink">{c.heading}</span>
                       </div>
-                      <ClauseText clause={c} file={d.file} current={r} className="mt-1 type-clause text-ink-2" />
+                      <ClauseText clause={c} file={d.file} current={r} className="mt-1 type-clause text-doc-text" />
                     </div>
                   );
                 }),
