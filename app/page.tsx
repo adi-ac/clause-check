@@ -11,7 +11,7 @@ export default function Home() {
       </p>
 
       <Link
-        href={`/proto/review?run=${sample.id}`}
+        href={`/review?run=${sample.id}`}
         className="mt-8 flex items-baseline justify-between rounded-lg border border-line bg-card px-4 py-3 hover:border-line-2"
       >
         <span className="font-semibold">{sample.label}</span>
@@ -22,7 +22,7 @@ export default function Home() {
       <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-card">
         {publicRuns.map((s) => (
           <li key={s.id}>
-            <Link href={`/proto/review?run=${s.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-paper">
+            <Link href={`/review?run=${s.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-paper">
               <span>{s.label}</span>
               <span className="shrink-0 text-sm text-muted tabular-nums">Run 1 · {runDate(s.run.ranAt)}</span>
             </Link>

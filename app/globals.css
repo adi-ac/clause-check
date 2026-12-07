@@ -52,11 +52,6 @@ body {
   overscroll-behavior: none;
 }
 
-/* The space the prototype picker takes at the bottom on phones and touch screens (picker.css sets it). */
-:root {
-  --picker-space: 0px;
-}
-
 button,
 a,
 select,
