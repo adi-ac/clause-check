@@ -61,9 +61,9 @@ body {
   --clause-size: 15px; --clause-leading: 1.65; --clause-weight: 400; --clause-tracking: 0em;
   --clause-features: "cv11", "ss01"; --clause-fvs: normal;
   --clause-head-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --clause-head-size: 13px; --clause-head-weight: 600; --clause-head-fvs: normal;
-  --ref-size: 13px; --ref-tracking: 0em;
+  --ref-font: var(--font-allo), ui-sans-serif, system-ui, sans-serif; --ref-size: 13px; --ref-tracking: 0em;
 
-  --title-size: 24px; --title-leading: 1.45; --title-weight: 650; --title-tracking: -0.015em; --head-fvs: normal;
+  --title-size: 24px; --title-leading: 1.45; --title-weight: 650; --title-tracking: -0.015em; --title-fvs: normal; --head-fvs: normal;
   --heading-lg-size: 21px; --heading-lg-leading: 1.25; --heading-lg-weight: 650; --heading-lg-tracking: -0.015em;
   --heading-size: 15px; --heading-leading: 1.375; --heading-weight: 650; --heading-tracking: 0em;
   --lede-size: 15px; --lede-leading: 1.55;
@@ -103,7 +103,7 @@ body {
 }
 /* Clause numbers (§3.2, S1-1.1). Weight comes from the context: cited ones are bold. */
 @utility type-ref {
-  font-family: var(--font-meta);
+  font-family: var(--ref-font);
   font-size: var(--ref-size);
   letter-spacing: var(--ref-tracking);
   font-variant-numeric: tabular-nums;
@@ -115,7 +115,7 @@ body {
   line-height: var(--title-leading);
   font-weight: var(--title-weight);
   letter-spacing: var(--title-tracking);
-  font-variation-settings: var(--head-fvs);
+  font-variation-settings: var(--title-fvs);
 }
 /* A rule's title where it fills the screen (Queue). */
 @utility type-heading-lg {
