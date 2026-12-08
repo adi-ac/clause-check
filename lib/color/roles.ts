@@ -84,6 +84,9 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "selected", bg: "page", what: "Open note's edge", kind: "nontext" },
   { fg: "note-flag", bg: "page", what: "Open note's edge, flagged", kind: "nontext" },
   { fg: "conf-on", bg: "surface", what: "Confidence bars", kind: "nontext" },
+  { fg: "conf-low", bg: "surface", what: "Confidence bar, low", kind: "nontext" },
+  { fg: "conf-med", bg: "surface", what: "Confidence bar, medium", kind: "nontext" },
+  { fg: "conf-high", bg: "surface", what: "Confidence bar, high", kind: "nontext" },
   { fg: "progress", bg: "surface", what: "Header progress", kind: "nontext" },
 ];
 

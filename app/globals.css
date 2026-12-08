@@ -98,6 +98,13 @@
   --color-error-wash: oklch(0.96 0.02 32);
   --color-conf-on: oklch(0.37 0.001 80);
   --color-conf-off: oklch(0.8 0.001 80);
+  /* The confidence band's segmented bar (Dec 8, in the /proto/note prototype so far): low, medium, high. Spaced
+     by lightness (0.42, 0.66, 0.55) so they stay apart without color vision; the amber is the lightest yellow
+     that still clears 3:1 on the box. Low sits near the error red and high near the passed green: see the
+     color report's printout. */
+  --color-conf-low: oklch(0.42 0.16 15);
+  --color-conf-med: oklch(0.66 0.137 80);
+  --color-conf-high: oklch(0.55 0.14 140);
 }
 
 html {

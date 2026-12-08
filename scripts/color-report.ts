@@ -27,9 +27,9 @@ for (const g of gamut) console.log(`✗ --color-${g} is outside sRGB`);
 
 console.log("\nOpen (reported, not enforced):");
 for (const c of errorHueClash(roles)) console.log(`  error red is ${Math.round(c.gap)}° from the ${c.status} hue`);
-for (const [a, b] of [["flag", "pass"], ["flag", "notfound"], ["pass", "depends"]]) {
+for (const [a, b] of [["flag", "pass"], ["flag", "notfound"], ["pass", "depends"], ["conf-low", "conf-med"], ["conf-med", "conf-high"], ["conf-low", "conf-high"], ["conf-low", "error"], ["conf-low", "flag"], ["conf-high", "pass"]]) {
   const d = distinguish(roles, a, b).map((x) => `${x.as} ΔE ${x.dE.toFixed(3)} (ΔL ${x.dL.toFixed(3)})`).join(" · ");
-  console.log(`  ${a} vs ${b} dots: ${d}`);
+  console.log(`  ${a} vs ${b}: ${d}`);
 }
 
 if (fails.length || gamut.length) process.exit(1);
