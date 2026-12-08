@@ -110,7 +110,7 @@
   --radius-note: 16px;
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
-  --radius-contract: 8px;
+  --radius-contract: 11px;
 }
 
 html {
@@ -176,6 +176,9 @@ body {
   --side-item-pad: 8px; --side-item-gap: 0px;
   /* …and 10px left, right and under the second line (Adi's pick, Dec 8, /proto/mark). */
   --side-item-x: 10px; --side-item-bottom: 10px;
+  /* The selected contract's card is 14px on each side but grows outward (its edges 4px past the list's), so its text
+     stays in line with the others' (Adi's pick, Dec 8, /proto/pad). Its corners are --radius-contract, 11px. */
+  --side-item-x-selected: 14px;
 
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
@@ -190,6 +193,9 @@ body {
      below each of its dividers, on the 4px scale, in Margin's note and Queue's card. The dividers between rows
      start where the value text starts: the label column (92px in the note, 88 in the card) plus the 12px gap. */
   --box-pad-above: 16px; --box-pad-below: 16px;
+  /* A box with no button bar (a passed rule) ends with more room (Adi's pick, Dec 8, /proto/pad): 23px under the last
+     row in Margin's note (was the note's own 14), 13px more under it in Queue's card (was 4), above the bottom bar. */
+  --note-pad-end: 23px; --card-pad-end: 13px;
   --box-value-at-note: 104px; --box-value-at-card: 100px;
   --lede-size: 16px; --lede-leading: 1.5;
 

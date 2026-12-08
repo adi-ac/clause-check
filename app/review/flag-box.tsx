@@ -309,7 +309,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
         <div className="mb-1 type-eyebrow text-faint">Contract</div>
         <Evidence r={r} sample={sample} openSheet={openSheet} />
       </div>
-      <div className="px-4 pb-1">
+      <div className={`px-4 ${r.state === "passed" ? "pb-(--card-pad-end)" : "pb-1"}`}>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="card" />
       </div>
       <StickyBar r={r} review={review}>

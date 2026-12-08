@@ -36,7 +36,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
     );
   }
   return (
-    <div className="relative rounded-note border border-card-edge bg-surface p-3.5 shadow-card">
+    <div className={`relative rounded-note border border-card-edge bg-surface p-3.5 shadow-card ${passed ? "pb-(--note-pad-end)" : ""}`}>
       <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="note" />
     </div>
   );
