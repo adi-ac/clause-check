@@ -49,7 +49,7 @@ function facts(r: RuleResult, review: Review, playbook: Playbook) {
 
 // ---------- Decisions ----------
 
-const BTN = "inline-flex items-center justify-center gap-2 rounded-md border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
+const BTN = "inline-flex items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
 const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover`;
 const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-fg`;
 const BTN_OTHER = `${BTN} border-btn-border bg-btn-bg text-ink hover:border-btn-border-hover`;
@@ -82,7 +82,7 @@ function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; si
           key={reason}
           type="button"
           onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason })}
-          className={`flex w-full items-center gap-2 rounded-md border border-btn-border bg-btn-bg px-3 text-left hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 pointer-coarse:h-11"}`}
+          className={`flex w-full items-center gap-2 rounded-full border border-btn-border bg-btn-bg px-3 text-left hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 pointer-coarse:h-11"}`}
         >
           {reason}
         </button>
@@ -173,7 +173,7 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
             <span className="shrink-0 type-ref type-ref-cited text-doc-ink">{ref(clause.id)}</span>
             <span className="type-clause-head text-doc-ink">{clause.heading}</span>
           </div>
-          <div className="mt-0.5"><Excerpt clause={clause} file={file} r={r} /></div>
+          <div className="mt-(--clause-head-gap-tight)"><Excerpt clause={clause} file={file} r={r} /></div>
           {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-peek text-doc-faint">{ref(next.id)} {next.heading} · {next.text}</p>}
         </div>
       ))}
@@ -273,7 +273,7 @@ function StickyBar({ r, review, children }: { r: RuleResult; review: Review; chi
   const { flags, items, index } = review;
   const count = isFlag(r) ? `Flag ${flags.indexOf(r) + 1} of ${flags.length}` : `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}`;
   return (
-    <div className={`sticky bottom-0 space-y-2 rounded-b-xl border-t border-line bg-surface px-3 pt-1.5 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] ${SAFE_BOTTOM}`}>
+    <div className={`sticky bottom-0 space-y-2 rounded-b-[calc(var(--radius-card)-1px)] border-t border-line bg-surface px-3 pt-1.5 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] ${SAFE_BOTTOM}`}>
       <div className="flex items-center justify-between">
         <span className="type-small text-muted tabular-nums">{count}</span>
         <PrevNext review={review} className="-mr-1.5" />
@@ -306,7 +306,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
         <h1 className="text-balance type-box-title-lg">{r.ruleTitle}</h1>
         <span className="mt-[5px] shrink-0"><Tag tag={r.tag} /></span>
       </div>
-      <div className="border-y border-line bg-doc-bg px-4 py-4">
+      <div className="border-y border-line bg-inset px-4 py-4">
         <div className="mb-1 type-eyebrow text-faint">Contract</div>
         <Evidence r={r} sample={sample} openSheet={openSheet} />
       </div>

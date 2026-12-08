@@ -17,7 +17,7 @@ export interface SampleProps {
 
 export interface Props {
   sample: SampleProps;
-  samples: { id: string; label: string; ranLabel: string; kind: string }[];
+  samples: { id: string; label: string; ranLabel: string; kind: string; title: string }[];
   playbook: Playbook;
 }
 
@@ -51,8 +51,6 @@ export function stateKind(r: RuleResult): StateKind {
 
 // Literal class names per state, so Tailwind sees them. The roles are in app/globals.css.
 export const STATE_INK: Record<StateKind, string> = { flag: "text-flag-ink", notfound: "text-notfound-ink", pass: "text-pass-ink", depends: "text-depends-ink" };
-export const NOTE_EDGE: Record<StateKind, string> = { flag: "border-note-flag", notfound: "border-note-notfound", pass: "border-note-pass", depends: "border-note-depends" };
-export const NOTE_TICK: Record<StateKind, string> = { flag: "bg-note-flag", notfound: "bg-note-notfound", pass: "bg-note-pass", depends: "bg-note-depends" };
 const MARK_PRIMARY: Record<StateKind, string> = { flag: "bg-mark-strong", notfound: "bg-mark-strong", pass: "bg-mark-pass", depends: "bg-mark-depends" };
 
 /** The highlight on a cited quote: the primary one takes the rule's state, the others share one color. */
@@ -317,7 +315,7 @@ const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Poly
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
   return (
-    <nav aria-label="Contracts" className="sticky top-0 w-[200px] flex-none self-start py-8 max-xl:hidden">
+    <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden">
       <div className="type-eyebrow text-faint">Contracts</div>
       <ul className="mt-2 space-y-px">
         {samples.map((x) => {
@@ -327,10 +325,10 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
               <a
                 href={`?run=${x.id}`}
                 aria-current={here ? "page" : undefined}
-                className={`block rounded px-1.5 py-1 leading-snug pointer-coarse:min-h-11 ${here ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--color-line)]" : "text-ink-2 hover:text-ink"}`}
+                className={`block rounded border px-1.5 py-1 leading-snug pointer-coarse:min-h-11 ${here ? "border-card-edge bg-surface font-medium text-ink shadow-card" : "border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}
-                <span className="block type-small font-normal text-muted">{x.kind === "sample" ? `Sample · saved run ${x.ranLabel}` : `Public agreement · run 1`}</span>
+                <span className="block type-small font-normal text-muted">{x.title}</span>
               </a>
             </li>
           );

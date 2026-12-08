@@ -6,8 +6,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  AppHeader, ClauseText, ContractsNav, DecisionChip, MissingDocs,
-  NOTE_EDGE, NOTE_TICK, SHELL, StateDot, clauseDomId, notFoundLine, ref, stateKind, useScrollToClause, type Props, type Review,
+  AppHeader, ClauseText, ContractsNav, DecisionChip,
+  SHELL, StateDot, clauseDomId, markClass, notFoundLine, ref, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
@@ -25,8 +25,8 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
       <button
         type="button"
         onClick={() => review.select(i)}
-        className={`flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 text-left transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
-          passed ? "border-transparent text-muted hover:border-line" : "border-line bg-surface hover:border-line-2"
+        className={`flex w-full items-center gap-2 rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
+          passed ? "text-muted" : ""
         }`}
       >
         <StateDot r={r} />
@@ -36,9 +36,47 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
     );
   }
   return (
-    <div className={`relative rounded-lg border bg-surface p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_20px_-8px_rgba(0,0,0,0.12)] ${NOTE_EDGE[stateKind(r)]}`}>
-      <span aria-hidden className={`absolute -left-[13px] top-4 h-px w-3 ${NOTE_TICK[stateKind(r)]}`} />
+    <div className="relative rounded-note border border-card-edge bg-surface p-3.5 shadow-card">
       <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="note" />
+    </div>
+  );
+}
+
+/** One panel on the inset ground above the clauses: "Referenced, not uploaded" and its documents, a divider, then
+ *  "Not in this contract" and its rules. Either part alone shows without the divider; neither, no panel. A rule's
+ *  line reads like the documents line until its note is open, then takes the cited-quote highlight. */
+function FrontBox({ r, notFound, sample }: { r: RuleResult; notFound: RuleResult[] } & Pick<Props, "sample">) {
+  const docs = sample.run.missingDocuments;
+  if (!docs.length && !notFound.length) return null;
+  return (
+    <div className="mb-(--doc-section) rounded-[16px] bg-inset px-4 py-3.5">
+      {docs.length > 0 && (
+        <section>
+          <div className="font-semibold">Referenced, not uploaded</div>
+          <p className="mt-1 text-ink-2">
+            {docs.map((m, i) => (
+              <span key={m.name}>
+                {i > 0 && " · "}
+                {m.name} <span className="text-muted">({m.mentionedIn.slice(0, 3).map((x) => ref(x.clauseId)).join(", ")}{m.mentionedIn.length > 3 ? ", …" : ""})</span>
+              </span>
+            ))}
+          </p>
+        </section>
+      )}
+      {docs.length > 0 && notFound.length > 0 && <div className="my-3.5 border-t border-line" />}
+      {notFound.length > 0 && (
+        <section data-anchor="not-found" className="space-y-1">
+          <div className="font-semibold">Not in this contract</div>
+          {notFound.map((x) => {
+            const line = `${x.ruleTitle}. ${notFoundLine(x, sample.documents)}`;
+            return (
+              <p key={x.ruleId} className="text-ink-2">
+                {x === r ? <mark className={markClass(x, "primary")}>{line}</mark> : line}
+              </p>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }
@@ -51,6 +89,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   useScrollToClause(page, r, 140);
 
   const notFound = items.filter((x) => !anchorOf(x));
+  const hasFront = sample.run.missingDocuments.length > 0 || notFound.length > 0;
   const anchored = items.filter((x) => anchorOf(x));
 
   // Place each note beside its clause, Docs-style: in contract order, pushed down past the one above.
@@ -84,40 +123,32 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     <div className={SHELL}>
       <AppHeader sample={sample} samples={samples} review={review} sidebar />
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex max-w-[1240px] gap-x-8 px-6">
+        <div className="mx-auto flex max-w-(--row-max) gap-x-8 px-6">
           {/* The contracts, sticky; only where there's width for a third column */}
           <ContractsNav sample={sample} samples={samples} />
 
-          <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-6 lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-8 xl:grid-cols-[minmax(0,640px)_360px]">
+          <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-6 lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-8 xl:grid-cols-[minmax(0,var(--col-contract))_var(--col-notes)]">
             <div className="min-w-0">
               <header className="pb-(--doc-section) pt-(--doc-page-top)">
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
-                {sample.documents[0].parties && <p className="mt-1 text-[14px] text-muted">{sample.documents[0].parties}</p>}
-                <MissingDocs run={sample.run} className="mt-3 type-small" />
+                {sample.documents[0].parties && <p className="mt-(--doc-parties-gap) text-[14px] text-muted">{sample.documents[0].parties}</p>}
               </header>
 
-              {/* Not found: no clause to sit beside, so they sit above the contract */}
-              {notFound.length > 0 && (
-                <div data-anchor="not-found" className="mb-(--doc-section) space-y-2 rounded-lg border border-dashed border-line-2 bg-notfound-box px-4 py-3">
-                  <div className="font-semibold">Not in this contract</div>
-                  {notFound.map((x) => (
-                    <p key={x.ruleId} className={x === r ? "text-ink" : "text-muted"}>
-                      <span className="font-medium">{x.ruleTitle}.</span> {notFoundLine(x, sample.documents)}
-                    </p>
-                  ))}
-                </div>
-              )}
+              {/* What the contract leaves out: documents it names that weren't uploaded, and rules no clause addresses */}
+              <FrontBox r={r} notFound={notFound} sample={sample} />
 
               {sample.documents.map((d) =>
-                d.clauses.map((c) => {
+                d.clauses.map((c, ci) => {
                   const cited = r.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
+                  // Under the front box the contract starts with its first clause: no divider above it.
+                  const first = hasFront && d === sample.documents[0] && ci === 0;
                   return (
-                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t pt-(--clause-below) pb-(--clause-above) divider-groove ${cited ? "border-line-cited" : "border-groove-dark"}`}>
+                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 pb-(--clause-above) ${first ? "" : `border-t pt-(--clause-below) ${cited ? "border-line-cited" : "border-hairline"}`}`}>
                       <div className="flex items-baseline gap-2">
                         <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
                         <span className="type-clause-head text-doc-ink">{c.heading}</span>
                       </div>
-                      <ClauseText clause={c} file={d.file} current={r} className="mt-1 type-clause text-doc-text" />
+                      <ClauseText clause={c} file={d.file} current={r} className="mt-(--clause-head-gap) type-clause text-doc-text" />
                     </div>
                   );
                 }),

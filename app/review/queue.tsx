@@ -109,7 +109,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             </section>
           )}
 
-          <article key={r.ruleId} className="mt-5 rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <article key={r.ruleId} className="mt-5 rounded-card border border-card-edge bg-surface shadow-card">
             <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" openSheet={() => setDrawer(true)} />
           </article>
         </div>
@@ -148,7 +148,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
                   <span className="type-ref type-ref-gutter text-doc-faint">{ref(c.id)}</span>
                   <div>
                     <div className="type-clause-head text-doc-ink">{c.heading}</div>
-                    <ClauseText clause={c} file={d.file} current={r} className="mt-0.5 type-clause text-doc-text" />
+                    <ClauseText clause={c} file={d.file} current={r} className="mt-(--clause-head-gap-tight) type-clause text-doc-text" />
                   </div>
                 </div>
               ))}

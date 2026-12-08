@@ -54,7 +54,15 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "faint", bg: "page", what: "Eyebrows on the page (11px caps)", kind: "small" },
   { fg: "faint", bg: "sunken", what: "Eyebrows in Explain (11px caps)", kind: "small" },
   { fg: "faint", bg: "doc-bg", what: "Clause refs in the missing documents line", kind: "small" },
-  { fg: "muted", bg: { top: "notfound-box", under: "page" }, what: "Not in this contract box", kind: "ui" },
+  { fg: "ink", bg: "inset", what: "Front box headings (inset)", kind: "ui" },
+  { fg: "ink-2", bg: "inset", what: "Front box documents and rules (inset)", kind: "ui" },
+  { fg: "muted", bg: "inset", what: "Front box clause refs (inset)", kind: "ui" },
+  { fg: "doc-text", bg: "inset", what: "Contract body in Queue's excerpt (inset)", kind: "body" },
+  { fg: "doc-ink", bg: "inset", what: "Clause heading in Queue's excerpt (inset)", kind: "ui" },
+  { fg: "doc-faint", bg: "inset", what: "Neighbouring lines in Queue's excerpt (inset)", kind: "small" },
+  { fg: "verified", bg: "inset", what: "Quote check in Queue's excerpt (inset)", kind: "small" },
+  { fg: "error", bg: "inset", what: "Failed quote check in Queue's excerpt (inset)", kind: "small" },
+  { fg: "muted", bg: "inset", what: "Missing documents in Queue's excerpt (inset)", kind: "small" },
   { fg: "suggest-fg", bg: "suggest-bg", what: "Suggested decision button", kind: "ui" },
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
@@ -78,8 +86,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "decided-bg", bg: "page", what: "Decided flag in Queue's strip", kind: "nontext" },
   { fg: "focus", bg: "page", what: "Focus ring on the page", kind: "nontext" },
   { fg: "focus", bg: "surface", what: "Focus ring on a surface", kind: "nontext" },
-  { fg: "selected", bg: "page", what: "Open note's edge", kind: "nontext" },
-  { fg: "note-flag", bg: "page", what: "Open note's edge, flagged", kind: "nontext" },
+  { fg: "selected", bg: "page", what: "Selected rule in Queue's strip", kind: "nontext" },
   { fg: "progress", bg: "surface", what: "Header progress", kind: "nontext" },
   { fg: "line-cited", bg: "page", what: "Cited clause's divider (marks the clause)", kind: "nontext" },
 ];
@@ -98,53 +105,17 @@ export function paint(r: Roles, p: Paint): [number, number, number] {
 
 export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean };
 
-/** The contract's engraved dividers, reported and not enforced: they separate, they don't carry meaning on their
- *  own (the cited clause's divider keeps line-cited, enforced above). The light line has to be lighter than the page
- *  to show. */
-export const DIVIDER_PAIRS: { fg: string; bg: string; what: string }[] = [
-  { fg: "groove-dark", bg: "page", what: "Contract divider, dark line" },
-  { fg: "groove-light", bg: "page", what: "Contract divider, light line" },
-];
-
+/** Lines and grounds that separate without carrying meaning on their own, reported and not held to 3:1: the
+ *  hairline between clauses (the cited clause's line-cited divider is enforced above), the card's edge over the
+ *  page, and the inset ground against the page. */
 export function reportDividers(r: Roles) {
-  return DIVIDER_PAIRS.map((p) => {
-    const f = paint(r, p.fg), b = paint(r, p.bg);
-    return { ...p, lc: apca(f, b), ratio: wcag(f, b), dL: role(r, p.fg).l - role(r, p.bg).l };
-  });
-}
-
-/** /proto/surface: every pair again with the page, the boxes and the buttons white and the contract's inset
- *  ground (Queue's excerpt) on --color-inset, plus the text on the front panel's inset ground. */
-export const INSET_PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
-  { fg: "ink", bg: "inset", what: "Front panel headings (inset)", kind: "ui" },
-  { fg: "ink-2", bg: "inset", what: "Front panel documents (inset)", kind: "ui" },
-  { fg: "muted", bg: "inset", what: "Front panel rules, clause refs (inset)", kind: "ui" },
-];
-export function checkOnWhite(r: Roles): Check[] {
-  const white = { ...r, page: r.white, surface: r.white, "btn-bg": r.white, "doc-bg": r.inset };
-  return [...checkRoles(white), ...checkPairs(white, INSET_PAIRS)];
-}
-/** The surface round's decorative lines on white: reported, not held to 3:1. */
-export function reportSurfaceLines(r: Roles) {
   return [
-    ["hairline", "white", "Contract hairline divider (#e5e5e5)"],
-    ["hairline-light", "white", "Lighter hairline (#f1f1f1)"],
-    ["groove-dark", "white", "Engraved dark line on white"],
-    ["groove-light", "white", "Engraved light line on white"],
-    ["inset", "white", "Inset panel against the white page"],
-  ].map(([fg, bg, what]) => {
-    const f = paint(r, fg), b = paint(r, bg);
-    return { what, lc: apca(f, b), ratio: wcag(f, b), dL: role(r, fg).l - role(r, bg).l };
-  });
-}
-
-function checkPairs(r: Roles, pairs: { fg: Paint; bg: Paint; what: string; kind: Kind }[]): Check[] {
-  return pairs.map((p) => {
+    { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline between clauses" },
+    { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge, black at 8%" },
+    { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
+  ].map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
-    const lc = apca(f, b), ratio = wcag(f, b);
-    const t = TARGET[p.kind];
-    const apcaPass = Math.abs(lc) >= t.lc, wcagPass = ratio >= t.ratio;
-    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, pass: apcaPass && wcagPass };
+    return { ...p, lc: apca(f, b), ratio: wcag(f, b) };
   });
 }
 

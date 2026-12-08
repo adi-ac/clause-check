@@ -8,7 +8,7 @@
 @theme {
   /* ---------- Color roles ----------
      Every color on the review screen is one of these roles: set a role in markup (bg-surface, text-doc-text,
-     border-note-flag…), change its value here, never a one-off color. The values are Paper, picked and tuned by
+     border-line…), change its value here, never a one-off color. The values are Paper, picked and tuned by
      Adi on Dec 7 (docs/decisions/2026-12-07-color-paper.md): the contract in brown-black ink (hue 55), the tool
      in near-neutral graphite, one yellow highlighter, a suggestion outlined on a tint and a decision filled in ink.
      `npm run color-report` checks every pair the screen paints with them (APCA and WCAG 2).
@@ -16,13 +16,16 @@
      passed and passed-with-a-dependency, share a color each (shape and words tell them apart); muted and faint
      are 0.01 apart in L. */
 
-  /* Surfaces: the page, what sits on it (notes, cards, header), what's recessed inside those (Explain, the
-     decided row, pressed states), the ground the contract's words sit on inside the tool (Queue's excerpt and
-     the full-contract sheet), and the scrim behind the sheet. */
-  --color-page: oklch(0.968 0.001 80);
-  --color-surface: oklch(0.988 0.001 80);
+  /* Surfaces, after ChatGPT's web app (Adi's pick, Dec 8; docs/decisions/2026-12-08-surfaces.md): the page and
+     the contract white; what sits on it (notes, cards, header) white too, set apart by the card's shadow and edge
+     below; what's recessed inside those (the decided row, pressed states); the inset ground for panels inside the
+     page or a card (the front box above the clauses, Queue's excerpt); the full-contract sheet's ground; and the
+     scrim behind the sheet. */
+  --color-page: oklch(1 0 0);
+  --color-surface: oklch(1 0 0);
   --color-sunken: oklch(0.952 0.001 80);
-  --color-doc-bg: oklch(0.975 0.001 80);
+  --color-inset: oklch(0.985 0 0);
+  --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
   /* Everything ClauseCheck says. */
@@ -44,13 +47,14 @@
   --color-mark: oklch(0.955 0.083 98);
   --color-mark-ink: oklch(0.2 0.035 55);
 
-  /* Dividers and control borders: tool dividers, stronger borders (inputs, closed notes, the Preferred tag),
-     the line above a cited clause, decision buttons at rest and on hover. The lines between clauses are the
-     engraved groove-* pair below. */
+  /* Dividers and control borders: tool dividers, stronger borders (inputs, the Preferred tag), the hairline between
+     the contract's clauses (ChatGPT's #e5e5e5), the line above a cited clause, decision buttons at rest and on
+     hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
+  --color-hairline: oklch(0.922 0 0);
   --color-line-cited: oklch(0.55 0.035 55);
-  --color-btn-bg: oklch(0.988 0.001 80);
+  --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
@@ -83,11 +87,6 @@
   --color-pass-ink: oklch(0.46 0.09 160);
   --color-depends: oklch(0.6 0.1 160);
   --color-depends-ink: oklch(0.46 0.09 160);
-  --color-note-flag: oklch(0.3 0.035 55);
-  --color-note-notfound: oklch(0.3 0.035 55);
-  --color-note-pass: oklch(0.3 0.035 55);
-  --color-note-depends: oklch(0.3 0.035 55);
-  --color-notfound-box: oklch(0.988 0.001 80 / 0);
   --color-strip-flag: oklch(0.62 0.001 80);
   --color-strip-notfound: oklch(0.62 0.001 80);
 
@@ -96,23 +95,17 @@
   --color-verified: oklch(0.37 0.001 80);
   --color-error: oklch(0.47 0.178 32);
 
-  /* The contract's dividers, engraved (Adi's pick, Dec 8; docs/decisions/2026-12-08-page-spacing-dividers.md): a
-     dark 1px line with a light 1px line directly under it, like a groove, on the page. The cited clause's divider
-     keeps line-cited as its dark line (it marks the clause, so it's held to 3:1) with the same light line under
-     it. Decorative otherwise: the report prints the pair rather than holding it to 3:1. */
-  --color-groove-dark: oklch(0.88 0.001 80);
-  --color-groove-light: oklch(1 0 0);
-
-  /* Surfaces after ChatGPT's web app (Dec 8, in the /proto/surface prototype so far): a white page, contract and
-     boxes; a faint inset ground for panels inside them; a neutral hairline divider; the soft card elevation's
-     shadow and edge. The report checks every text pair again on this white ground. */
-  --color-white: oklch(1 0 0);
-  --color-inset: oklch(0.985 0 0);
-  --color-hairline: oklch(0.922 0 0);
-  --color-hairline-light: oklch(0.961 0 0);
-  --color-card-edge: oklch(0 0 0 / 0.1);
+  /* Cards (the open note, Queue's card, the collapsed notes, the selected contract): a hairline edge, black at 8%,
+     and for the raised ones a soft wide shadow (the --shadow-card value below). */
+  --color-card-edge: oklch(0 0 0 / 0.08);
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
+
+  /* Card elevation and corners. shadow-card, rounded-note (Margin's notes, open or collapsed), rounded-card
+     (Queue's card); decision buttons are pills (rounded-full). */
+  --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
+  --radius-note: 16px;
+  --radius-card: 24px;
 }
 
 html {
@@ -167,6 +160,13 @@ body {
      24px above and 24 below each divider between clauses, 28 (a line) under the title block and under the
      Not-in-this-contract box, 32 above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
   --clause-above: 24px; --clause-below: 24px; --doc-section: 28px; --doc-page-top: 32px; --sheet-gap: 32px;
+  /* Between a clause's heading and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
+     the parties line: 8 (Adi's pick, Dec 8). */
+  --clause-head-gap: 8px; --clause-head-gap-tight: 6px; --doc-parties-gap: 8px;
+  /* Margin's columns from 1280 (Adi's pick, Dec 8): the contracts sidebar 216, the contract at most 624, the notes
+     352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
+     the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */
+  --col-side: 216px; --col-contract: 624px; --col-notes: 352px; --row-max: 1304px;
 
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
@@ -278,16 +278,6 @@ body {
   line-height: var(--box-title-lg-leading);
   font-weight: var(--box-title-weight);
   letter-spacing: var(--box-title-lg-tracking);
-}
-/* An engraved divider: the element's top border is the dark line (border-groove-dark, or border-line-cited on the
-   cited clause) and this draws the light line directly under it, at the top of the padding box, keeping the
-   element's own background. */
-@utility divider-groove {
-  background-image: linear-gradient(var(--color-groove-light), var(--color-groove-light));
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: top;
-  background-origin: padding-box;
 }
 /* A flag-box row's divider from the value column to the right edge, in the line role, instead of across the label
    column: the row's own top border goes transparent (keeping its 1px) and a 1px line is drawn from --value-at. The
