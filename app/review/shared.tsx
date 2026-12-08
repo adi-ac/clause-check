@@ -41,6 +41,25 @@ export function isFlag(r: RuleResult) {
   return r.state !== "passed";
 }
 
+/** A rule's state as a color role: flagged, not found, passed, or passed but depending on a missing document. */
+export type StateKind = "flag" | "notfound" | "pass" | "depends";
+export function stateKind(r: RuleResult): StateKind {
+  if (r.state === "flagged") return "flag";
+  if (r.state === "not_found") return "notfound";
+  return r.dependsOnMissing.length ? "depends" : "pass";
+}
+
+// Literal class names per state, so Tailwind sees them. The roles are in app/globals.css.
+export const STATE_INK: Record<StateKind, string> = { flag: "text-flag-ink", notfound: "text-notfound-ink", pass: "text-pass-ink", depends: "text-depends-ink" };
+export const NOTE_EDGE: Record<StateKind, string> = { flag: "border-note-flag", notfound: "border-note-notfound", pass: "border-note-pass", depends: "border-note-depends" };
+export const NOTE_TICK: Record<StateKind, string> = { flag: "bg-note-flag", notfound: "bg-note-notfound", pass: "bg-note-pass", depends: "bg-note-depends" };
+const MARK_PRIMARY: Record<StateKind, string> = { flag: "bg-mark-strong", notfound: "bg-mark-strong", pass: "bg-mark-pass", depends: "bg-mark-depends" };
+
+/** The highlight on a cited quote: the primary one takes the rule's state, the others share one color. */
+export function markClass(r: RuleResult | undefined, mark: "primary" | "other") {
+  return `rounded-[2px] px-[1px] text-mark-ink box-decoration-clone ${mark === "primary" && r ? MARK_PRIMARY[stateKind(r)] : "bg-mark"}`;
+}
+
 /** Flags first (rule order), then passed rules. */
 export function orderResults(results: RuleResult[]) {
   const byNum = (a: RuleResult, b: RuleResult) => Number(a.ruleId.slice(1)) - Number(b.ruleId.slice(1));
@@ -247,7 +266,7 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
           <mark
             key={i}
             data-primary={s.mark === "primary" ? "" : undefined}
-            className={`rounded-[2px] px-[1px] text-ink box-decoration-clone ${s.mark === "primary" ? "bg-mark-strong" : "bg-mark"}`}
+            className={markClass(current, s.mark)}
           >
             {s.text}
           </mark>
@@ -261,11 +280,12 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 
 // ---------- Small pieces ----------
 
-export function Kbd({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+/** A key hint. `on` names the filled button it sits on, so it takes that button's text color. */
+export function Kbd({ children, on }: { children: React.ReactNode; on?: "suggest" | "decided" }) {
   return (
     <kbd
       className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] px-1 type-kbd leading-none ${
-        dark ? "bg-white/15 text-white" : "border border-line-2 bg-card text-muted"
+        on === "suggest" ? "bg-suggest-fg/15 text-suggest-fg" : on === "decided" ? "bg-decided-fg/15 text-decided-fg" : "border border-line-2 bg-surface text-muted"
       }`}
     >
       {children}
@@ -275,7 +295,7 @@ export function Kbd({ children, dark = false }: { children: React.ReactNode; dar
 
 export function Tag({ tag }: { tag: PlaybookRule["tag"] }) {
   return tag === "Required" ? (
-    <span className="rounded-[4px] bg-ink px-1.5 py-[1px] type-tag font-semibold text-white">Required</span>
+    <span className="rounded-[4px] bg-required-bg px-1.5 py-[1px] type-tag font-semibold text-required-fg">Required</span>
   ) : (
     <span className="rounded-[4px] border border-line-2 px-1.5 type-tag font-semibold text-ink-2">Preferred</span>
   );
@@ -286,7 +306,7 @@ export function Bars({ band }: { band: "High" | "Medium" | "Low" }) {
   return (
     <span className="inline-flex items-end gap-[2px]" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <span key={i} className={`block w-[4px] rounded-[1px] ${i < n ? "bg-ink" : "bg-line-2"}`} style={{ height: 6 + i * 3 }} />
+        <span key={i} className={`block w-[4px] rounded-[1px] ${i < n ? "bg-conf-on" : "bg-conf-off"}`} style={{ height: 6 + i * 3 }} />
       ))}
     </span>
   );
@@ -296,14 +316,8 @@ export function Bars({ band }: { band: "High" | "Medium" | "Low" }) {
 export function StateDot({ r }: { r: RuleResult }) {
   const needs = r.quotes.some((q) => q.check === "unverified");
   const cls = needs
-    ? "border-2 border-flag bg-card"
-    : r.state === "flagged"
-      ? "bg-flag"
-      : r.state === "not_found"
-        ? "border-2 border-flag bg-card"
-        : r.dependsOnMissing.length
-          ? "border-2 border-pass bg-card"
-          : "bg-pass";
+    ? "border-2 border-flag"
+    : { flag: "bg-flag", notfound: "border-2 border-notfound", pass: "bg-pass", depends: "border-2 border-depends" }[stateKind(r)];
   return <span aria-hidden className={`inline-block size-2 shrink-0 rounded-full ${cls}`} />;
 }
 
@@ -352,7 +366,7 @@ export function RunSwitch({ sample, samples }: Pick<Props, "sample" | "samples">
           url.searchParams.set("run", e.target.value);
           location.href = url.toString();
         }}
-        className="h-8 w-full min-w-0 truncate rounded-md border border-line bg-card px-2 text-base text-ink hover:border-line-2 pointer-fine:text-[13px] pointer-coarse:h-11"
+        className="h-8 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 text-base text-ink hover:border-line-2 pointer-fine:text-[13px] pointer-coarse:h-11"
       >
         {samples.map((s) => (
           <option key={s.id} value={s.id}>
@@ -367,7 +381,7 @@ export function RunSwitch({ sample, samples }: Pick<Props, "sample" | "samples">
 export function AppHeader({ sample, samples, review }: Pick<Props, "sample" | "samples"> & { review: Review }) {
   const total = review.flags.length;
   return (
-    <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-card py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
+    <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-surface py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
       <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-2 text-[14px] font-[650] text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
         <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
@@ -382,7 +396,7 @@ export function AppHeader({ sample, samples, review }: Pick<Props, "sample" | "s
       <span className="text-muted max-lg:hidden">Playbook: SaaS vendor · 10 rules</span>
       <div className="flex flex-none items-center gap-2">
         <div className="h-1 w-24 overflow-hidden rounded-full bg-line max-lg:hidden">
-          <div className="h-full origin-left rounded-full bg-ink transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${review.decided / Math.max(total, 1)})` }} />
+          <div className="h-full origin-left rounded-full bg-progress transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${review.decided / Math.max(total, 1)})` }} />
         </div>
         <span className="text-muted tabular-nums">
           {review.decided}<span className="max-md:hidden"> of </span><span className="md:hidden">/</span>{total}<span className="max-md:hidden"> flags decided</span>
@@ -404,7 +418,7 @@ export function Confidence({ r, compact = false }: { r: RuleResult; compact?: bo
         <span className="font-semibold">
           {r.confidence.band} confidence <span className="font-normal text-muted tabular-nums">· {r.confidence.score}%</span>
         </span>
-        {needs && <span className="rounded-[4px] bg-flag-wash px-1.5 py-[1px] type-tag font-semibold text-flag">Needs your judgment</span>}
+        {needs && <span className="rounded-[4px] bg-error-wash px-1.5 py-[1px] type-tag font-semibold text-error">Needs your judgment</span>}
       </div>
       {!compact && <p className="mt-1 text-pretty text-ink-2">{r.confidence.basis}</p>}
     </div>
@@ -413,14 +427,14 @@ export function Confidence({ r, compact = false }: { r: RuleResult; compact?: bo
 
 export function QuoteCheck({ q }: { q: CheckedQuote }) {
   return q.check === "verified" ? (
-    <span className="inline-flex items-center gap-1 type-small text-pass">
+    <span className="inline-flex items-center gap-1 type-small text-verified">
       <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 6 9 17l-5-5" />
       </svg>
       Matches the contract word for word
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 type-small text-flag">Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
+    <span className="inline-flex items-center gap-1 type-small text-error">Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
   );
 }
 
@@ -474,7 +488,7 @@ export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; revi
             key={reason}
             type="button"
             onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason })}
-            className={`flex w-full items-center gap-2 rounded-md border border-line bg-card px-3 text-left hover:border-line-2 active:bg-paper ${h}`}
+            className={`flex w-full items-center gap-2 rounded-md border border-btn-border bg-btn-bg px-3 text-left hover:border-btn-border-hover active:bg-sunken ${h}`}
           >
             <Kbd>{i + 1}</Kbd>
             {reason}
@@ -495,7 +509,7 @@ export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; revi
         </p>
       )}
       {d && (
-        <div className={`flex items-center justify-between gap-3 rounded-md bg-paper px-3 py-2 ${bar ? "type-small leading-snug" : ""}`}>
+        <div className={`flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2 ${bar ? "type-small leading-snug" : ""}`}>
           <span>
             <span className="font-semibold">{DECISION_LABEL[d.kind]}</span>
             {d.reason ? `: ${d.reason}` : ""}
@@ -516,17 +530,17 @@ export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; revi
               type="button"
               aria-pressed={chosen}
               onClick={() => (k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
-              className={`inline-flex items-center justify-center gap-2 rounded-md type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${bar ? "flex-auto px-2" : "px-3"} ${h} ${
+              className={`inline-flex items-center justify-center gap-2 rounded-md border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${bar ? "flex-auto px-2" : "px-3"} ${h} ${
                 chosen
-                  ? "bg-ink text-white"
+                  ? "border-decided-bg bg-decided-bg text-decided-fg"
                   : isSuggested && !d
-                    ? "bg-ink text-white hover:bg-ink-2"
-                    : "border border-line-2 bg-card text-ink hover:border-ink"
+                    ? "border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover"
+                    : "border-btn-border bg-btn-bg text-ink hover:border-btn-border-hover"
               }`}
             >
               {DECISION_LABEL[k]}
-              {isSuggested && !d && <Kbd dark>A</Kbd>}
-              {k === "dismiss" && <Kbd dark={chosen}>D</Kbd>}
+              {isSuggested && !d && <Kbd on="suggest">A</Kbd>}
+              {k === "dismiss" && <Kbd on={chosen ? "decided" : undefined}>D</Kbd>}
             </button>
           );
         })}
@@ -550,9 +564,9 @@ export function KeyHints({ className = "" }: { className?: string }) {
 export function DecisionChip({ r, review }: { r: RuleResult; review: Review }) {
   if (!isFlag(r)) return null;
   const d = review.decisions[r.ruleId];
-  if (d) return <span className="rounded-[4px] bg-ink px-1.5 py-[1px] type-tag font-semibold text-white">{d.kind === "counsel" ? "Counsel" : d.kind === "handle" ? "Handling" : "Dismissed"}</span>;
+  if (d) return <span className="rounded-[4px] bg-decided-bg px-1.5 py-[1px] type-tag font-semibold text-decided-fg">{d.kind === "counsel" ? "Counsel" : d.kind === "handle" ? "Handling" : "Dismissed"}</span>;
   if (!r.suggestedRoute) return null;
-  return <span className="rounded-[4px] border border-dashed border-line-2 px-1.5 type-tag font-medium text-muted">{r.suggestedRoute === "counsel" ? "Counsel?" : "Handle?"}</span>;
+  return <span className="rounded-[4px] border border-dashed border-suggest-chip px-1.5 type-tag font-medium text-suggest-chip-ink">{r.suggestedRoute === "counsel" ? "Counsel?" : "Handle?"}</span>;
 }
 
 /** "Ask the vendor for Exhibit B and the Order Form to confirm it." */
@@ -566,11 +580,11 @@ export function Excerpt({ clause, file, r }: { clause: Clause; file: string; r: 
   const qs = quotesIn(r, file, clause.id).map((q) => ({ text: q.text, mark: q.role === "primary" ? ("primary" as const) : ("other" as const) }));
   const segs = segments(clause.text, qs);
   const PAD = 260;
-  if (clause.text.length < 900 || !segs.some((s) => s.mark)) return <ClauseText clause={clause} file={file} current={r} className="type-clause" />;
+  if (clause.text.length < 900 || !segs.some((s) => s.mark)) return <ClauseText clause={clause} file={file} current={r} className="type-clause text-doc-text" />;
   return (
-    <p className="whitespace-pre-line break-words type-clause">
+    <p className="whitespace-pre-line break-words type-clause text-doc-text">
       {segs.map((s, i) => {
-        if (s.mark) return <mark key={i} className={`rounded-[2px] px-[1px] text-ink box-decoration-clone ${s.mark === "primary" ? "bg-mark-strong" : "bg-mark"}`}>{s.text}</mark>;
+        if (s.mark) return <mark key={i} className={markClass(r, s.mark)}>{s.text}</mark>;
         const first = i === 0, last = i === segs.length - 1;
         let t = s.text;
         if (first && t.length > PAD) t = "… " + t.slice(-PAD).replace(/^\S*\s/, "");
@@ -593,7 +607,7 @@ export function ExplainToggle({ review }: { review: Review }) {
 
 /** J/K for fingers: previous and next rule, 44px each. */
 export function PrevNext({ review, className = "" }: { review: Review; className?: string }) {
-  const btn = "inline-flex size-11 items-center justify-center rounded-md text-ink-2 active:bg-paper disabled:text-line-2 hover:text-ink";
+  const btn = "inline-flex size-11 items-center justify-center rounded-md text-ink-2 active:bg-sunken disabled:text-line-2 hover:text-ink";
   const chevron = (d: string) => (
     <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   );
