@@ -2,6 +2,8 @@
 
 **Decided:** Dec 7, 2026, by Adi. **Status:** the app's color roles, the `--color-*` variables in `app/globals.css`. `/review` and the home page use them. Type (Timeless) and layout (Margin + Queue) are unchanged.
 
+**Since Dec 8:** three roles were added for the flag box's confidence bar (`conf-low`, `conf-med`, `conf-high`). Two roles were removed with the pieces that used them (`conf-on`, the old bars; `error-wash`, the "Needs your judgment" chip), and so were the two key-hint pairs. The color report now checks 52 pairs. See [2026-12-08-flag-box-ledger.md](2026-12-08-flag-box-ledger.md). The values below are unchanged.
+
 ## What was picked
 
 Paper, tuned by Adi in its Tune panel. The idea, as it was proposed: the contract reads as printed in brown-black ink, the tool annotates it in graphite, and there is one yellow highlighter and no colored accent. A suggestion is outlined on a tint, and a decision is filled in ink.

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -91,17 +91,15 @@
   --color-strip-flag: oklch(0.62 0.001 80);
   --color-strip-notfound: oklch(0.62 0.001 80);
 
-  /* The quote check and confidence. A quote that fails the check is an error, not a state; its words and the
-     "Needs your judgment" chip mark it, since its red currently shares the flag's hue. */
+  /* The quote check and confidence. A quote that fails the check is an error, not a state; its words say so,
+     since its red currently shares the flag's hue. */
   --color-verified: oklch(0.37 0.001 80);
   --color-error: oklch(0.47 0.178 32);
-  --color-error-wash: oklch(0.96 0.02 32);
-  --color-conf-on: oklch(0.37 0.001 80);
+  /* The flag box's confidence bar: three segments, the filled ones in the band's color (low, medium, high), the
+     rest in conf-off. Spaced by lightness (0.42, 0.66, 0.55) so they stay apart without color vision; the amber
+     is the lightest yellow that still clears 3:1 on the box. Low sits near the error red and high near the
+     passed green: see the color report's printout. */
   --color-conf-off: oklch(0.8 0.001 80);
-  /* The confidence band's segmented bar (Dec 8, in the /proto/note prototype so far): low, medium, high. Spaced
-     by lightness (0.42, 0.66, 0.55) so they stay apart without color vision; the amber is the lightest yellow
-     that still clears 3:1 on the box. Low sits near the error red and high near the passed green: see the
-     color report's printout. */
   --color-conf-low: oklch(0.42 0.16 15);
   --color-conf-med: oklch(0.66 0.137 80);
   --color-conf-high: oklch(0.55 0.14 140);
@@ -120,59 +118,51 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  /* Timeless Sans and Serif are variable fonts whose cut is the STYL axis (Sans: 0 Grotesk, 100 Sans;
-     Serif: 0 Display, 100 Text). font-variation-settings is one property, so every role that sets it names
-     STYL; this is the value for anything that only inherits. */
-  font-variation-settings: "STYL" 100;
   font-synthesis: none; /* a missing weight or italic shows as a regression, not a faked one */
-}
-/* Tailwind's preflight resets font-variation-settings on kbd, which would fall back to the Grotesk cut. */
-kbd {
-  font-variation-settings: "STYL" 100;
 }
 
 /* ---------- Type roles ----------
    Every piece of text on the review screen takes one role (type-ui, type-clause, type-ref…). A role reads
    its family, size, weight and so on from variables, so a change of type is a change of variables, not edits
-   across components. Timeless, picked by Adi on Dec 7 (docs/decisions/2026-12-07-type-timeless.md):
+   across components. Drummond and Acumin, picked by Adi on Dec 8 (docs/decisions/2026-12-08-type-drummond-acumin.md),
+   both variable fonts from his Adobe Fonts kit key4hws (loaded in app/layout.tsx):
    - The contract (Margin's contract, Queue's clause excerpt and neighbours, the full-contract sheet):
-     Timeless Serif throughout: Display cut (STYL 0) for its title, Text cut (STYL 100) for clause headings,
-     § numbers and the body.
-   - Everything ClauseCheck says (notes, Queue's card, buttons, labels, header): Timeless Sans, Sans cut.
+     Drummond Variable throughout, its title upright and its clause headings in the real italic.
+   - Everything ClauseCheck says (the flag box, Queue's card, buttons, labels, sidebar, header): Acumin Variable.
    Defaults are literal values on purpose: a variable that refers to another resolves where it's declared,
    so an override of --ui-size on a wrapper wouldn't reach a --title-size defined here as var(--ui-size). */
 :root {
-  --font-ui: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* the tool's words */
-  --font-read: var(--font-timeless-serif), Georgia, serif; /* the contract's words */
-  --font-doc-head: var(--font-timeless-serif), Georgia, serif; /* the contract's title (and the sheet's) */
-  --font-head: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* rule titles (the tool's headings) */
-  --font-meta: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* labels, tags, keys */
+  --font-ui: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* the tool's words */
+  --font-read: "drummond-variable", Georgia, "Times New Roman", serif; /* the contract's words */
+  --font-doc-head: "drummond-variable", Georgia, "Times New Roman", serif; /* the contract's title (and the sheet's) */
+  --font-head: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* rule titles (the tool's headings) */
+  --font-meta: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* labels, tags */
 
-  /* Timeless Sans's Regular is 420. */
-  --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 420; --ui-features: normal; --ui-fvs: "STYL" 100;
+  --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: normal;
 
-  /* The contract body: Timeless Serif Text Regular. About 85 characters a line in Margin's 568px column at
-     1280, above the usual 75: the layout step is to narrow the column, not the type. */
-  --clause-size: 15px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
-  --clause-features: normal; --clause-fvs: "STYL" 100;
-  --clause-head-font: var(--font-timeless-serif), Georgia, serif; --clause-head-size: 15px; --clause-head-weight: 600; --clause-head-fvs: "STYL" 100;
-  /* § numbers: Timeless Serif Text, proportional lining figures (the font's default); the one the open rule
-     cites takes the clause-heading weight. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. */
-  --ref-font: var(--font-timeless-serif), Georgia, serif; --ref-size: 15px; --ref-gutter-size: 13px; --ref-tracking: 0em;
+  /* The contract body: Drummond Regular at 17.5px / 1.6. Its line in Margin's 568px column at 1280 is well over
+     75 characters: the layout step is to narrow the column, not the type (see the decision). */
+  --clause-size: 17.5px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
+  --clause-features: normal;
+  /* Clause headings: Drummond Semibold Italic, the body's size. */
+  --clause-head-font: "drummond-variable", Georgia, "Times New Roman", serif; --clause-head-size: 17.5px; --clause-head-weight: 600; --clause-head-style: italic;
+  /* § numbers: Drummond Medium at the body's size, proportional lining figures; the one the open rule cites is
+     one step heavier. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. The § sign takes the
+     number's font, size and baseline. */
+  --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-gutter-size: 13px; --ref-tracking: 0em;
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
-  --sheet-title-weight: 600;
+  --sheet-title-weight: 400;
 
-  /* The contract's title: Timeless Serif Display Medium, the one size large enough for the Display cut. */
-  --title-size: 34px; --title-leading: 1.1; --title-weight: 500; --title-tracking: -0.01em; --title-fvs: "STYL" 0;
-  --head-fvs: "STYL" 100;
+  /* The contract's title: Drummond Regular, upright. */
+  --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
   --lede-size: 16px; --lede-leading: 1.5;
 
   --small-size: 12px;
+  /* Section labels, the flag box's label column among them: Acumin Semibold caps. */
   --eyebrow-size: 11px; --eyebrow-weight: 600; --eyebrow-tracking: 0.06em; --eyebrow-transform: uppercase;
   --tag-size: 11px; --tag-tracking: 0.01em; --tag-transform: none;
-  --kbd-size: 11px; --kbd-weight: 500;
   --button-weight: 600; --button-tracking: 0em;
 }
 
@@ -183,7 +173,6 @@ kbd {
   line-height: var(--ui-leading);
   font-weight: var(--ui-weight);
   font-feature-settings: var(--ui-features);
-  font-variation-settings: var(--ui-fvs);
 }
 /* Contract body text: the core reading task. */
 @utility type-clause {
@@ -193,14 +182,13 @@ kbd {
   font-weight: var(--clause-weight);
   letter-spacing: var(--clause-tracking);
   font-feature-settings: var(--clause-features);
-  font-variation-settings: var(--clause-fvs);
 }
 /* A clause's heading ("Renewal"). */
 @utility type-clause-head {
   font-family: var(--clause-head-font);
   font-size: var(--clause-head-size);
   font-weight: var(--clause-head-weight);
-  font-variation-settings: var(--clause-head-fvs);
+  font-style: var(--clause-head-style);
 }
 /* Clause numbers (§3.2, S1-1.1). Add type-ref-cited on the clause the open rule cites. */
 @utility type-ref {
@@ -234,7 +222,6 @@ kbd {
   line-height: var(--title-leading);
   font-weight: var(--title-weight);
   letter-spacing: var(--title-tracking);
-  font-variation-settings: var(--title-fvs);
 }
 /* A rule's title where it fills the screen (Queue). */
 @utility type-heading-lg {
@@ -243,7 +230,6 @@ kbd {
   line-height: var(--heading-lg-leading);
   font-weight: var(--heading-lg-weight);
   letter-spacing: var(--heading-lg-tracking);
-  font-variation-settings: var(--head-fvs);
 }
 /* A rule's title in an open margin note. */
 @utility type-heading {
@@ -252,18 +238,17 @@ kbd {
   line-height: var(--heading-leading);
   font-weight: var(--heading-weight);
   letter-spacing: var(--heading-tracking);
-  font-variation-settings: var(--head-fvs);
 }
 /* The reason, where a rule fills the screen (Queue). */
 @utility type-lede {
   font-size: var(--lede-size);
   line-height: var(--lede-leading);
 }
-/* Secondary lines: the quote check, key hints, "Flag 1 of 7", missing documents. */
+/* Secondary lines: the quote check, "Flag 1 of 7", missing documents. */
 @utility type-small {
   font-size: var(--small-size);
 }
-/* Section labels ("Playbook rule", "Standard fix, from the playbook"). */
+/* Section labels: the flag box's label column ("Finding", "Counter"), "Contracts", "Contract". */
 @utility type-eyebrow {
   font-family: var(--font-meta);
   font-size: var(--eyebrow-size);
@@ -271,17 +256,12 @@ kbd {
   letter-spacing: var(--eyebrow-tracking);
   text-transform: var(--eyebrow-transform);
 }
-/* Tags and chips: Required, Preferred, Counsel?, Needs your judgment. Weight comes from the markup. */
+/* Tags and chips: Required, Preferred, Counsel?. Weight comes from the markup. */
 @utility type-tag {
   font-family: var(--font-meta);
   font-size: var(--tag-size);
   letter-spacing: var(--tag-tracking);
   text-transform: var(--tag-transform);
-}
-@utility type-kbd {
-  font-family: var(--font-meta);
-  font-size: var(--kbd-size);
-  font-weight: var(--kbd-weight);
 }
 /* The decision buttons. Size comes from the layout (13px in a note, 14px in Queue's bar). */
 @utility type-button {
@@ -311,13 +291,4 @@ button,
 [role="button"] {
   user-select: none; /* long-press on a control doesn't select its label */
   -webkit-user-select: none;
-}
-
-/* Key hints only where there's a precise pointer (mouse or trackpad), a stand-in for "has a keyboard".
-   A phone or a bare tablet never shows them; an iPad with a trackpad keyboard does. */
-@media not (any-pointer: fine) {
-  kbd,
-  [data-keyhints] {
-    display: none !important;
-  }
 }
