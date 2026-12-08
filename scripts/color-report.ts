@@ -3,7 +3,7 @@
 // -- --md for a Markdown table). Exits 1 if a pair misses its target or a role is outside sRGB.
 // The error-red hue rule and the color-blindness check of the state dots are printed, not enforced.
 import { readFileSync } from "node:fs";
-import { TARGET, checkRoles, distinguish, errorHueClash, outOfGamut, parseRoles } from "../lib/color/roles.ts";
+import { TARGET, checkRoles, distinguish, errorHueClash, outOfGamut, parseRoles, reportDividers } from "../lib/color/roles.ts";
 
 const failsOnly = process.argv.includes("--fails");
 const md = process.argv.includes("--md");
@@ -29,7 +29,10 @@ console.log("\nOpen (reported, not enforced):");
 for (const c of errorHueClash(roles)) console.log(`  error red is ${Math.round(c.gap)}° from the ${c.status} hue`);
 for (const [a, b] of [["flag", "pass"], ["flag", "notfound"], ["pass", "depends"]]) {
   const d = distinguish(roles, a, b).map((x) => `${x.as} ΔE ${x.dE.toFixed(3)} (ΔL ${x.dL.toFixed(3)})`).join(" · ");
-  console.log(`  ${a} vs ${b} dots: ${d}`);
+  console.log(`  ${a} vs ${b}: ${d}`);
 }
+
+console.log("\nLines and grounds that only separate (reported, not held to 3:1):");
+for (const d of reportDividers(roles)) console.log(`  ${d.what.padEnd(40)} Lc ${Math.abs(d.lc).toFixed(1).padStart(5)}  ${d.ratio.toFixed(2)}:1`);
 
 if (fails.length || gamut.length) process.exit(1);

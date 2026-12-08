@@ -1,7 +1,7 @@
 "use client";
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
@@ -17,7 +17,7 @@ export interface SampleProps {
 
 export interface Props {
   sample: SampleProps;
-  samples: { id: string; label: string; ranLabel: string; kind: string }[];
+  samples: { id: string; label: string; ranLabel: string; kind: string; title: string }[];
   playbook: Playbook;
 }
 
@@ -51,8 +51,6 @@ export function stateKind(r: RuleResult): StateKind {
 
 // Literal class names per state, so Tailwind sees them. The roles are in app/globals.css.
 export const STATE_INK: Record<StateKind, string> = { flag: "text-flag-ink", notfound: "text-notfound-ink", pass: "text-pass-ink", depends: "text-depends-ink" };
-export const NOTE_EDGE: Record<StateKind, string> = { flag: "border-note-flag", notfound: "border-note-notfound", pass: "border-note-pass", depends: "border-note-depends" };
-export const NOTE_TICK: Record<StateKind, string> = { flag: "bg-note-flag", notfound: "bg-note-notfound", pass: "bg-note-pass", depends: "bg-note-depends" };
 const MARK_PRIMARY: Record<StateKind, string> = { flag: "bg-mark-strong", notfound: "bg-mark-strong", pass: "bg-mark-pass", depends: "bg-mark-depends" };
 
 /** The highlight on a cited quote: the primary one takes the rule's state, the others share one color. */
@@ -66,12 +64,13 @@ export function orderResults(results: RuleResult[]) {
   return [...results.filter(isFlag).sort(byNum), ...results.filter((r) => !isFlag(r)).sort(byNum)];
 }
 
+/** The review: the open rule, the decisions and a half-made dismissal. No keyboard shortcuts (Adi asked for
+ *  every one to go on Dec 8): Tab and Enter or Space reach every control. */
 export function useReview(sample: SampleProps) {
   const items = useMemo(() => orderResults(sample.run.results), [sample]);
   const flags = items.filter(isFlag);
   const [index, setIndex] = useState(0);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
-  const [explain, setExplain] = useState(false);
   const [dismissing, setDismissing] = useState(false);
 
   const current = items[index];
@@ -117,46 +116,6 @@ export function useReview(sample: SampleProps) {
     [decisions, decide, advance],
   );
 
-  const accept = useCallback(() => {
-    if (!current || !current.suggestedRoute) return;
-    decideAndAdvance(current.ruleId, { kind: current.suggestedRoute });
-  }, [current, decideAndAdvance]);
-
-  // Keyboard: J/K move, A accepts the suggestion, D dismisses (then 1–3 for the reason), E explains.
-  // Registered on document; while a dismissal is open, 1–3 pick its reason.
-  const stateRef = useRef({ index, current, dismissing, items });
-  stateRef.current = { index, current, dismissing, items };
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const t = e.target as HTMLElement;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const s = stateRef.current;
-      const k = e.key.toLowerCase();
-      if (s.dismissing) {
-        const n = parseInt(e.key, 10);
-        if (n >= 1 && n <= DISMISS_REASONS.length && s.current) {
-          e.stopPropagation();
-          decideAndAdvance(s.current.ruleId, { kind: "dismiss", reason: DISMISS_REASONS[n - 1] });
-          return;
-        }
-        if (e.key === "Escape") {
-          setDismissing(false);
-          return;
-        }
-      }
-      if (k === "j") select(Math.min(s.index + 1, s.items.length - 1));
-      else if (k === "k") select(Math.max(s.index - 1, 0));
-      else if (k === "a") accept();
-      else if (k === "d" && s.current && isFlag(s.current)) setDismissing((v) => !v);
-      else if (k === "e") setExplain((v) => !v);
-      else return;
-      e.preventDefault();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [select, accept, decideAndAdvance]);
-
   return {
     items,
     flags,
@@ -167,9 +126,6 @@ export function useReview(sample: SampleProps) {
     decisions,
     decide,
     decideAndAdvance,
-    accept,
-    explain,
-    setExplain,
     dismissing,
     setDismissing,
     decided,
@@ -280,37 +236,6 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 
 // ---------- Small pieces ----------
 
-/** A key hint. `on` names the filled button it sits on, so it takes that button's text color. */
-export function Kbd({ children, on }: { children: React.ReactNode; on?: "suggest" | "decided" }) {
-  return (
-    <kbd
-      className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] px-1 type-kbd leading-none ${
-        on === "suggest" ? "bg-suggest-fg/15 text-suggest-fg" : on === "decided" ? "bg-decided-fg/15 text-decided-fg" : "border border-line-2 bg-surface text-muted"
-      }`}
-    >
-      {children}
-    </kbd>
-  );
-}
-
-export function Tag({ tag }: { tag: PlaybookRule["tag"] }) {
-  return tag === "Required" ? (
-    <span className="rounded-[4px] bg-required-bg px-1.5 py-[1px] type-tag font-semibold text-required-fg">Required</span>
-  ) : (
-    <span className="rounded-[4px] border border-line-2 px-1.5 type-tag font-semibold text-ink-2">Preferred</span>
-  );
-}
-
-export function Bars({ band }: { band: "High" | "Medium" | "Low" }) {
-  const n = band === "High" ? 3 : band === "Medium" ? 2 : 1;
-  return (
-    <span className="inline-flex items-end gap-[2px]" aria-hidden>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={`block w-[4px] rounded-[1px] ${i < n ? "bg-conf-on" : "bg-conf-off"}`} style={{ height: 6 + i * 3 }} />
-      ))}
-    </span>
-  );
-}
 
 /** A dot for the state: flag, not found, passed, needs judgment. */
 export function StateDot({ r }: { r: RuleResult }) {
@@ -378,7 +303,36 @@ export function RunSwitch({ sample, samples }: Pick<Props, "sample" | "samples">
   );
 }
 
-export function AppHeader({ sample, samples, review }: Pick<Props, "sample" | "samples"> & { review: Review }) {
+const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "1Password" };
+
+/** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
+export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
+  return (
+    <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden">
+      <div className="type-eyebrow text-faint">Contracts</div>
+      <ul className="mt-2 space-y-(--side-item-gap)">
+        {samples.map((x) => {
+          const here = x.id === sample.id;
+          return (
+            <li key={x.id}>
+              <a
+                href={`?run=${x.id}`}
+                aria-current={here ? "page" : undefined}
+                className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
+              >
+                {SHORT[x.id] ?? x.label}
+                <span className="block type-small font-normal text-muted">{x.title}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** The app header. With `sidebar` (Margin), the contract switch hides from 1280 up, where the sidebar lists the contracts. */
+export function AppHeader({ sample, samples, review, sidebar = false }: Pick<Props, "sample" | "samples"> & { review: Review; sidebar?: boolean }) {
   const total = review.flags.length;
   return (
     <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-surface py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
@@ -390,8 +344,10 @@ export function AppHeader({ sample, samples, review }: Pick<Props, "sample" | "s
         </svg>
         <span className="max-sm:sr-only">ClauseCheck</span>
       </a>
-      <span className="text-line-2 max-md:hidden">/</span>
-      <RunSwitch sample={sample} samples={samples} />
+      <div className={`flex min-w-0 flex-1 items-center gap-2 md:gap-3 ${sidebar ? "xl:hidden" : ""}`}>
+        <span className="text-line-2 max-md:hidden">/</span>
+        <RunSwitch sample={sample} samples={samples} />
+      </div>
       <div className="flex-1 max-lg:hidden" />
       <span className="text-muted max-lg:hidden">Playbook: SaaS vendor · 10 rules</span>
       <div className="flex flex-none items-center gap-2">
@@ -407,23 +363,7 @@ export function AppHeader({ sample, samples, review }: Pick<Props, "sample" | "s
   );
 }
 
-// ---------- Flag detail atoms (Margin and Queue each arrange them their own way) ----------
-
-export function Confidence({ r, compact = false }: { r: RuleResult; compact?: boolean }) {
-  const needs = r.quotes.some((q) => q.check === "unverified");
-  return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Bars band={r.confidence.band} />
-        <span className="font-semibold">
-          {r.confidence.band} confidence <span className="font-normal text-muted tabular-nums">· {r.confidence.score}%</span>
-        </span>
-        {needs && <span className="rounded-[4px] bg-error-wash px-1.5 py-[1px] type-tag font-semibold text-error">Needs your judgment</span>}
-      </div>
-      {!compact && <p className="mt-1 text-pretty text-ink-2">{r.confidence.basis}</p>}
-    </div>
-  );
-}
+// ---------- Flag detail atoms (the flag box, flag-box.tsx, arranges them) ----------
 
 export function QuoteCheck({ q }: { q: CheckedQuote }) {
   return q.check === "verified" ? (
@@ -438,141 +378,16 @@ export function QuoteCheck({ q }: { q: CheckedQuote }) {
   );
 }
 
-/** Explain: only what the contract or the playbook supports. */
-export function ExplainBody({ r, rule }: { r: RuleResult; rule: PlaybookRule }) {
-  const could = r.missingDocumentChecks.filter((m) => m.couldChange);
+/** The right edge of every note in Margin's notes column: down on a collapsed note, up on the open one (Adi's pick,
+ *  Dec 8, in place of the tags). Opening a note swaps one element for another, so the flip is a short rotation played
+ *  when the chevron mounts (globals.css: 180ms ease-out; none under reduced motion, none on the page's first paint).
+ *  It says nothing a reader needs, so it's hidden from assistive technology; the note's own button says it opens. */
+export function Chevron({ up }: { up: boolean }) {
   return (
-    <div className="space-y-3">
-      <p className="text-pretty">{r.explain}</p>
-      <div>
-        <div className="type-eyebrow text-faint">Playbook rule</div>
-        <p className="mt-0.5 text-ink-2">{rule.text}</p>
-      </div>
-      {r.standardFix && r.state !== "passed" && (
-        <div>
-          <div className="type-eyebrow text-faint">Standard fix, from the playbook</div>
-          <p className="mt-0.5 border-l-2 border-line-2 pl-2.5 text-ink-2">{r.standardFix}</p>
-        </div>
-      )}
-      {could.length > 0 && (
-        <div>
-          <div className="type-eyebrow text-faint">Missing documents that could change this</div>
-          <ul className="mt-0.5 space-y-1 text-ink-2">
-            {could.map((m) => (
-              <li key={m.document}>
-                <span className="font-medium text-ink">{m.document}.</span> {m.reason}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
+    <svg aria-hidden data-chevron={up ? "up" : "down"} className="chevron size-4 shrink-0 text-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
-}
-
-/** The three decisions, the suggested one marked with its reason. */
-/** `bar` is the phone layout: the reason clamped to two lines, buttons sharing the width at 44px. */
-export function Decisions({ r, review, layout = "stack" }: { r: RuleResult; review: Review; layout?: "stack" | "bar" }) {
-  const d = review.decisions[r.ruleId];
-  const suggested = r.suggestedRoute;
-  const kinds: DecisionKind[] = ["counsel", "handle", "dismiss"];
-  const bar = layout === "bar";
-  const h = bar ? "h-11 text-[14px]" : "h-9 pointer-coarse:h-11";
-
-  if (review.dismissing && review.current?.ruleId === r.ruleId) {
-    return (
-      <div className="space-y-1.5">
-        <div className="font-semibold">Why dismiss this flag?</div>
-        {DISMISS_REASONS.map((reason, i) => (
-          <button
-            key={reason}
-            type="button"
-            onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason })}
-            className={`flex w-full items-center gap-2 rounded-md border border-btn-border bg-btn-bg px-3 text-left hover:border-btn-border-hover active:bg-sunken ${h}`}
-          >
-            <Kbd>{i + 1}</Kbd>
-            {reason}
-          </button>
-        ))}
-        <button type="button" onClick={() => review.setDismissing(false)} className="h-8 px-1 text-muted hover:text-ink pointer-coarse:h-11">
-          Cancel <Kbd>Esc</Kbd>
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
-      {suggested && !d && (
-        <p className={`text-pretty text-ink-2 ${bar ? "line-clamp-2 type-small leading-snug" : ""}`}>
-          <span className="font-semibold text-ink">Suggested: {DECISION_LABEL[suggested]}.</span> {routeReason(r)}
-        </p>
-      )}
-      {d && (
-        <div className={`flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2 ${bar ? "type-small leading-snug" : ""}`}>
-          <span>
-            <span className="font-semibold">{DECISION_LABEL[d.kind]}</span>
-            {d.reason ? `: ${d.reason}` : ""}
-            <span className="text-muted">{d.kind === suggested ? " · confirmed suggestion" : suggested ? ` · overrides the suggestion (${DECISION_LABEL[suggested]})` : ""}</span>
-          </span>
-          <button type="button" onClick={() => review.decide(r.ruleId, null)} className="-my-1 shrink-0 px-1 font-medium text-ink underline underline-offset-2 pointer-coarse:-my-3 pointer-coarse:min-h-11 pointer-coarse:px-2">
-            Undo
-          </button>
-        </div>
-      )}
-      <div className={bar ? "flex gap-1.5" : "flex flex-wrap gap-1.5"}>
-        {kinds.map((k) => {
-          const isSuggested = k === suggested;
-          const chosen = d?.kind === k;
-          return (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={chosen}
-              onClick={() => (k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
-              className={`inline-flex items-center justify-center gap-2 rounded-md border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${bar ? "flex-auto px-2" : "px-3"} ${h} ${
-                chosen
-                  ? "border-decided-bg bg-decided-bg text-decided-fg"
-                  : isSuggested && !d
-                    ? "border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover"
-                    : "border-btn-border bg-btn-bg text-ink hover:border-btn-border-hover"
-              }`}
-            >
-              {DECISION_LABEL[k]}
-              {isSuggested && !d && <Kbd on="suggest">A</Kbd>}
-              {k === "dismiss" && <Kbd on={chosen ? "decided" : undefined}>D</Kbd>}
-            </button>
-          );
-        })}
-      </div>
-      {!r.standardFix && !bar && <p className="type-small text-muted">No standard fix in the playbook for this rule.</p>}
-    </div>
-  );
-}
-
-export function KeyHints({ className = "" }: { className?: string }) {
-  return (
-    <div data-keyhints className={`flex flex-wrap items-center gap-x-3 gap-y-1 type-small text-muted ${className}`}>
-      <span className="inline-flex items-center gap-1"><Kbd>J</Kbd><Kbd>K</Kbd> move</span>
-      <span className="inline-flex items-center gap-1"><Kbd>A</Kbd> accept suggestion</span>
-      <span className="inline-flex items-center gap-1"><Kbd>D</Kbd> dismiss</span>
-      <span className="inline-flex items-center gap-1"><Kbd>E</Kbd> explain</span>
-    </div>
-  );
-}
-
-export function DecisionChip({ r, review }: { r: RuleResult; review: Review }) {
-  if (!isFlag(r)) return null;
-  const d = review.decisions[r.ruleId];
-  if (d) return <span className="rounded-[4px] bg-decided-bg px-1.5 py-[1px] type-tag font-semibold text-decided-fg">{d.kind === "counsel" ? "Counsel" : d.kind === "handle" ? "Handling" : "Dismissed"}</span>;
-  if (!r.suggestedRoute) return null;
-  return <span className="rounded-[4px] border border-dashed border-suggest-chip px-1.5 type-tag font-medium text-suggest-chip-ink">{r.suggestedRoute === "counsel" ? "Counsel?" : "Handle?"}</span>;
-}
-
-/** "Ask the vendor for Exhibit B and the Order Form to confirm it." */
-export function askFor(docs: string[]) {
-  const named = docs.map((d) => (/^(Exhibit|Schedule|Appendix|Annex) /.test(d) ? d : `the ${d}`));
-  return `No decision needed. Ask the vendor for ${named.join(" and ")} to confirm it.`;
 }
 
 /** A long clause shown as a window around its highlights, so a 7,000-character definition stays readable. */
@@ -596,16 +411,7 @@ export function Excerpt({ clause, file, r }: { clause: Clause; file: string; r: 
   );
 }
 
-/** Explain, with the E hint where there's a keyboard and a 44px target on touch. */
-export function ExplainToggle({ review }: { review: Review }) {
-  return (
-    <button type="button" aria-expanded={review.explain} onClick={() => review.setExplain(!review.explain)} className="inline-flex h-8 items-center gap-2 font-medium text-ink-2 hover:text-ink active:text-ink pointer-coarse:h-11">
-      {review.explain ? "Hide explanation" : "Explain"} <Kbd>E</Kbd>
-    </button>
-  );
-}
-
-/** J/K for fingers: previous and next rule, 44px each. */
+/** Previous and next rule, 44px each. */
 export function PrevNext({ review, className = "" }: { review: Review; className?: string }) {
   const btn = "inline-flex size-11 items-center justify-center rounded-md text-ink-2 active:bg-sunken disabled:text-line-2 hover:text-ink";
   const chevron = (d: string) => (

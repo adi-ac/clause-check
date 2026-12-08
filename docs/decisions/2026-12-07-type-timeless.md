@@ -1,6 +1,6 @@
 # Type: Timeless
 
-**Decided:** Dec 7, 2026, by Adi. **Status:** the app's defaults, in the type-role variables in `app/globals.css`. `/review` and the home page use them. Color and layout are unchanged; they're the next steps of the visual system.
+**Decided:** Dec 7, 2026, by Adi. **Status:** replaced on Dec 8 by Drummond and Acumin ([2026-12-08-type-drummond-acumin.md](2026-12-08-type-drummond-acumin.md)). Timeless and its files are gone from the app; this record keeps what it was and why. The code is in 07fba1a.
 
 ## What was picked
 

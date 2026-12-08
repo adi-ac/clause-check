@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 
-// Timeless Serif (the contract) and Timeless Sans (everything ClauseCheck says), from Adi's font library.
-// Timeless Free Font License 1.2: check timeless.co/type/license before the deployed app uses them.
-// Both are variable; the cut comes from the STYL axis, set by the type roles in globals.css.
-const timelessSerif = localFont({ src: "./fonts/TimelessSerifVF.woff2", weight: "200 700", display: "swap", variable: "--font-timeless-serif" });
-const timelessSans = localFont({ src: "./fonts/TimelessSansVF.woff2", weight: "300 800", display: "swap", variable: "--font-timeless-sans" });
+// Drummond Variable (the contract) and Acumin Variable (everything ClauseCheck says), from Adi's Adobe Fonts
+// kit key4hws, picked Dec 8 (docs/decisions/2026-12-08-type-drummond-acumin.md). The kit serves only the
+// domains listed in it: localhost and the visual-note preview until Adi adds the production domain; anywhere
+// else the type roles fall back to Georgia and the system sans. The stylesheet comes from use.typekit.net and
+// imports p.typekit.net; the font files come from use.typekit.net, so that connection is opened early (CORS,
+// as font requests are).
+const KIT = "https://use.typekit.net/key4hws.css";
 
 export const metadata: Metadata = {
   title: "ClauseCheck",
@@ -20,12 +21,17 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#fbfbfa", // the header's background, --color-surface (oklch(0.988 0.001 80)); the app has no dark theme yet
+  themeColor: "#ffffff", // the header's background, --color-surface (oklch(1 0 0)); the app has no dark theme yet
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${timelessSerif.variable} ${timelessSans.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={KIT} />
+      </head>
       <body>{children}</body>
     </html>
   );

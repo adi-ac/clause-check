@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 @theme {
   /* ---------- Color roles ----------
      Every color on the review screen is one of these roles: set a role in markup (bg-surface, text-doc-text,
-     border-note-flag…), change its value here, never a one-off color. The values are Paper, picked and tuned by
+     border-line…), change its value here, never a one-off color. The values are Paper, picked and tuned by
      Adi on Dec 7 (docs/decisions/2026-12-07-color-paper.md): the contract in brown-black ink (hue 55), the tool
      in near-neutral graphite, one yellow highlighter, a suggestion outlined on a tint and a decision filled in ink.
      `npm run color-report` checks every pair the screen paints with them (APCA and WCAG 2).
@@ -16,13 +16,16 @@
      passed and passed-with-a-dependency, share a color each (shape and words tell them apart); muted and faint
      are 0.01 apart in L. */
 
-  /* Surfaces: the page, what sits on it (notes, cards, header), what's recessed inside those (Explain, the
-     decided row, pressed states), the ground the contract's words sit on inside the tool (Queue's excerpt and
-     the full-contract sheet), and the scrim behind the sheet. */
-  --color-page: oklch(0.968 0.001 80);
-  --color-surface: oklch(0.988 0.001 80);
+  /* Surfaces, after ChatGPT's web app (Adi's pick, Dec 8; docs/decisions/2026-12-08-surfaces.md): the page and
+     the contract white; what sits on it (notes, cards, header) white too, set apart by the card's shadow and edge
+     below; what's recessed inside those (the decided row, pressed states); the inset ground for panels inside the
+     page or a card (the front box above the clauses, Queue's excerpt); the full-contract sheet's ground; and the
+     scrim behind the sheet. */
+  --color-page: oklch(1 0 0);
+  --color-surface: oklch(1 0 0);
   --color-sunken: oklch(0.952 0.001 80);
-  --color-doc-bg: oklch(0.975 0.001 80);
+  --color-inset: oklch(0.985 0 0);
+  --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
   /* Everything ClauseCheck says. */
@@ -38,19 +41,22 @@
 
   /* The cited-quote highlight: the open rule's primary quote (by the rule's state), its other quotes, and the
      words on it. */
-  --color-mark-strong: oklch(0.92 0.149 98);
-  --color-mark-pass: oklch(0.92 0.149 98);
-  --color-mark-depends: oklch(0.92 0.149 98);
-  --color-mark: oklch(0.955 0.083 98);
+  /* Adi's pick on Dec 8 (docs/decisions/2026-12-08-mark.md) was oklch(0.95 0.149 98) and oklch(0.972 0.083 98),
+     both beyond what sRGB and Display P3 can show; these are what a screen draws for them (clipped to sRGB). */
+  --color-mark-strong: oklch(0.941 0.149 102.4);
+  --color-mark-pass: oklch(0.941 0.149 102.4);
+  --color-mark-depends: oklch(0.941 0.149 102.4);
+  --color-mark: oklch(0.968 0.082 102);
   --color-mark-ink: oklch(0.2 0.035 55);
 
-  /* Dividers and control borders: tool dividers, stronger borders (inputs, closed notes, the Preferred tag),
-     the lines between clauses, the line above a cited clause, decision buttons at rest and on hover. */
+  /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
+     clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
-  --color-line-doc: oklch(0.885 0.001 80);
-  --color-line-cited: oklch(0.55 0.035 55);
-  --color-btn-bg: oklch(0.988 0.001 80);
+  --color-hairline: oklch(0.922 0 0);
+  /* The divider inside the front box, between its two parts, on the inset ground (Adi's pick, Dec 8, /proto/rule). */
+  --color-front-rule: oklch(0.93 0 0);
+  --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
@@ -59,18 +65,14 @@
   --color-progress: oklch(0.3 0.035 55);
   --color-focus: oklch(0.3 0.035 55);
 
-  /* Suggested vs decided: the suggested decision's button and its chip (Counsel?), the decision once made
-     (the chosen button, the chip, Queue's strip), and the Required tag. */
+  /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
+     strip). The chips and the Required tag went with the chevrons on Dec 8. */
   --color-suggest-bg: oklch(0.945 0.002 80);
   --color-suggest-fg: oklch(0.16 0.035 55);
   --color-suggest-hover: oklch(0.915 0.002 80);
   --color-suggest-border: oklch(0.28 0.035 55);
-  --color-suggest-chip: oklch(0.55 0.021 55);
-  --color-suggest-chip-ink: oklch(0.44 0.001 80);
   --color-decided-bg: oklch(0.26 0.035 55);
   --color-decided-fg: oklch(0.985 0.001 80);
-  --color-required-bg: oklch(0.26 0.035 55);
-  --color-required-fg: oklch(0.985 0.001 80);
 
   /* Rule states. Each has a mark (dots, rings, bars) and a text color; the open note's edge, Queue's strip and
      the Not-in-this-contract box can take them too. Flagged and not found share a color, as do the two passed
@@ -83,21 +85,32 @@
   --color-pass-ink: oklch(0.46 0.09 160);
   --color-depends: oklch(0.6 0.1 160);
   --color-depends-ink: oklch(0.46 0.09 160);
-  --color-note-flag: oklch(0.3 0.035 55);
-  --color-note-notfound: oklch(0.3 0.035 55);
-  --color-note-pass: oklch(0.3 0.035 55);
-  --color-note-depends: oklch(0.3 0.035 55);
-  --color-notfound-box: oklch(0.988 0.001 80 / 0);
   --color-strip-flag: oklch(0.62 0.001 80);
   --color-strip-notfound: oklch(0.62 0.001 80);
 
-  /* The quote check and confidence. A quote that fails the check is an error, not a state; its words and the
-     "Needs your judgment" chip mark it, since its red currently shares the flag's hue. */
+  /* The quote check. A quote that fails the check is an error, not a state; its words say so,
+     since its red currently shares the flag's hue. */
   --color-verified: oklch(0.37 0.001 80);
   --color-error: oklch(0.47 0.178 32);
-  --color-error-wash: oklch(0.96 0.02 32);
-  --color-conf-on: oklch(0.37 0.001 80);
-  --color-conf-off: oklch(0.8 0.001 80);
+
+  /* Cards (the open note, Queue's card, the collapsed notes, the selected contract): a hairline edge, black at 8%,
+     and for the raised ones a soft wide shadow (the --shadow-card value below). */
+  --color-card-edge: oklch(0 0 0 / 0.08);
+  --color-card-shadow: oklch(0 0 0 / 0.05);
+  --color-card-shadow-near: oklch(0 0 0 / 0.04);
+
+  /* The notes' chevrons (Adi's pick, Dec 8): lighter than the muted text, and the lightest gray that keeps an
+     icon's 3:1 on white (3.36:1). */
+  --color-chevron: oklch(0.64 0 0);
+
+
+  /* Card elevation and corners. shadow-card, rounded-note (Margin's notes, open or collapsed), rounded-card
+     (Queue's card); decision buttons are pills (rounded-full). */
+  --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
+  --radius-note: 16px;
+  --radius-card: 24px;
+  /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
+  --radius-contract: 11px;
 }
 
 html {
@@ -113,59 +126,86 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  /* Timeless Sans and Serif are variable fonts whose cut is the STYL axis (Sans: 0 Grotesk, 100 Sans;
-     Serif: 0 Display, 100 Text). font-variation-settings is one property, so every role that sets it names
-     STYL; this is the value for anything that only inherits. */
-  font-variation-settings: "STYL" 100;
   font-synthesis: none; /* a missing weight or italic shows as a regression, not a faked one */
-}
-/* Tailwind's preflight resets font-variation-settings on kbd, which would fall back to the Grotesk cut. */
-kbd {
-  font-variation-settings: "STYL" 100;
 }
 
 /* ---------- Type roles ----------
    Every piece of text on the review screen takes one role (type-ui, type-clause, type-ref…). A role reads
    its family, size, weight and so on from variables, so a change of type is a change of variables, not edits
-   across components. Timeless, picked by Adi on Dec 7 (docs/decisions/2026-12-07-type-timeless.md):
+   across components. Drummond and Acumin, picked by Adi on Dec 8 (docs/decisions/2026-12-08-type-drummond-acumin.md),
+   both variable fonts from his Adobe Fonts kit key4hws (loaded in app/layout.tsx):
    - The contract (Margin's contract, Queue's clause excerpt and neighbours, the full-contract sheet):
-     Timeless Serif throughout: Display cut (STYL 0) for its title, Text cut (STYL 100) for clause headings,
-     § numbers and the body.
-   - Everything ClauseCheck says (notes, Queue's card, buttons, labels, header): Timeless Sans, Sans cut.
+     Drummond Variable throughout, its title upright and its clause headings in the real italic.
+   - Everything ClauseCheck says (the flag box, Queue's card, buttons, labels, sidebar, header): Acumin Variable.
    Defaults are literal values on purpose: a variable that refers to another resolves where it's declared,
    so an override of --ui-size on a wrapper wouldn't reach a --title-size defined here as var(--ui-size). */
 :root {
-  --font-ui: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* the tool's words */
-  --font-read: var(--font-timeless-serif), Georgia, serif; /* the contract's words */
-  --font-doc-head: var(--font-timeless-serif), Georgia, serif; /* the contract's title (and the sheet's) */
-  --font-head: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* rule titles (the tool's headings) */
-  --font-meta: var(--font-timeless-sans), ui-sans-serif, system-ui, sans-serif; /* labels, tags, keys */
+  --font-ui: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* the tool's words */
+  --font-read: "drummond-variable", Georgia, "Times New Roman", serif; /* the contract's words */
+  --font-doc-head: "drummond-variable", Georgia, "Times New Roman", serif; /* the contract's title (and the sheet's) */
+  --font-head: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* rule titles (the tool's headings) */
+  --font-meta: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* labels, tags */
 
-  /* Timeless Sans's Regular is 420. */
-  --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 420; --ui-features: normal; --ui-fvs: "STYL" 100;
+  --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: normal;
 
-  /* The contract body: Timeless Serif Text Regular. About 85 characters a line in Margin's 568px column at
-     1280, above the usual 75: the layout step is to narrow the column, not the type. */
-  --clause-size: 15px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
-  --clause-features: normal; --clause-fvs: "STYL" 100;
-  --clause-head-font: var(--font-timeless-serif), Georgia, serif; --clause-head-size: 15px; --clause-head-weight: 600; --clause-head-fvs: "STYL" 100;
-  /* § numbers: Timeless Serif Text, proportional lining figures (the font's default); the one the open rule
-     cites takes the clause-heading weight. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. */
-  --ref-font: var(--font-timeless-serif), Georgia, serif; --ref-size: 15px; --ref-gutter-size: 13px; --ref-tracking: 0em;
+  /* The contract body: Drummond Regular at 17.5px / 1.6. Its line in Margin's 568px column at 1280 is well over
+     75 characters: the layout step is to narrow the column, not the type (see the decision). */
+  --clause-size: 17.5px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
+  --clause-features: normal;
+  /* Clause headings: Drummond Semibold Italic, the body's size. */
+  --clause-head-font: "drummond-variable", Georgia, "Times New Roman", serif; --clause-head-size: 17.5px; --clause-head-weight: 600; --clause-head-style: italic;
+  /* § numbers: Drummond Medium at the body's size, proportional lining figures; the one the open rule cites is
+     one step heavier. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. The § sign takes the
+     number's font, size and baseline. */
+  --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-gutter-size: 13px; --ref-tracking: 0em;
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
-  --sheet-title-weight: 600;
+  --sheet-title-weight: 400;
 
-  /* The contract's title: Timeless Serif Display Medium, the one size large enough for the Display cut. */
-  --title-size: 34px; --title-leading: 1.1; --title-weight: 500; --title-tracking: -0.01em; --title-fvs: "STYL" 0;
-  --head-fvs: "STYL" 100;
+  /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 28px (17.5 × 1.6). In Margin:
+     24px above and 24 below each divider between clauses, 28 (a line) under the title block and under the
+     Not-in-this-contract box, 32 above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
+  --clause-above: 24px; --clause-below: 24px; --doc-section: 28px; --doc-page-top: 32px; --sheet-gap: 32px;
+  /* Between a clause's heading and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
+     the parties line: 8 (Adi's pick, Dec 8). */
+  --clause-head-gap: 8px; --clause-head-gap-tight: 6px; --doc-parties-gap: 8px;
+  /* Margin's columns from 1280 (Adi's pick, Dec 8): the contracts sidebar 216, the contract at most 624, the notes
+     352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
+     the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */
+  --col-side: 216px; --col-contract: 624px; --col-notes: 352px; --row-max: 1316px;
+  /* The gaps between Margin's columns (Adi's pick, Dec 8, /proto/gap): sidebar | contract 36, contract | notes 40
+     from 1024 (32 below). The row widened by the extra 12 (to 1316), so the contract keeps 624 at 1440. */
+  --col-gap-side: 36px; --col-gap-notes: 40px; --col-gap-notes-md: 32px;
+  /* The contracts sidebar's list (Adi's pick, Dec 8): 8px above and below each contract's text, no gap between. */
+  --side-item-pad: 8px; --side-item-gap: 0px;
+  /* …and 10px left, right and under the second line (Adi's pick, Dec 8, /proto/mark). */
+  --side-item-x: 10px; --side-item-bottom: 10px;
+  /* The selected contract's card is 14px on each side but grows outward (its edges 4px past the list's), so its text
+     stays in line with the others' (Adi's pick, Dec 8, /proto/pad). Its corners are --radius-contract, 11px. */
+  --side-item-x-selected: 14px;
+
+  /* The contract's title: Drummond Regular, upright. */
+  --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
+  /* The rule's title in the flag box: Drummond Semibold, upright (Adi's pick, Dec 8), 17.5px in Margin's note
+     (the contract body's size) and 22px in Queue's card, with the headings' line heights and tracking. */
+  --box-title-font: "drummond-variable", Georgia, "Times New Roman", serif; --box-title-weight: 600;
+  --box-title-size: 17.5px; --box-title-leading: 1.3; --box-title-tracking: -0.005em;
+  --box-title-lg-size: 22px; --box-title-lg-leading: 1.2; --box-title-lg-tracking: -0.015em;
+  /* The flag box's sections (Adi's pick, Dec 8; docs/decisions/2026-12-08-box-dividers.md): 16px above and 16
+     below each of its dividers, on the 4px scale, in Margin's note and Queue's card. The dividers between rows
+     start where the value text starts: the label column (92px in the note, 88 in the card) plus the 12px gap. */
+  --box-pad-above: 16px; --box-pad-below: 16px;
+  /* A box with no button bar (a passed rule) ends with more room (Adi's pick, Dec 8, /proto/pad): 23px under the last
+     row in Margin's note (was the note's own 14), 13px more under it in Queue's card (was 4), above the bottom bar. */
+  --note-pad-end: 23px; --card-pad-end: 13px;
+  --box-value-at-note: 104px; --box-value-at-card: 100px;
   --lede-size: 16px; --lede-leading: 1.5;
 
   --small-size: 12px;
+  /* Section labels, the flag box's label column among them: Acumin Semibold caps. */
   --eyebrow-size: 11px; --eyebrow-weight: 600; --eyebrow-tracking: 0.06em; --eyebrow-transform: uppercase;
   --tag-size: 11px; --tag-tracking: 0.01em; --tag-transform: none;
-  --kbd-size: 11px; --kbd-weight: 500;
   --button-weight: 600; --button-tracking: 0em;
 }
 
@@ -176,7 +216,6 @@ kbd {
   line-height: var(--ui-leading);
   font-weight: var(--ui-weight);
   font-feature-settings: var(--ui-features);
-  font-variation-settings: var(--ui-fvs);
 }
 /* Contract body text: the core reading task. */
 @utility type-clause {
@@ -186,14 +225,13 @@ kbd {
   font-weight: var(--clause-weight);
   letter-spacing: var(--clause-tracking);
   font-feature-settings: var(--clause-features);
-  font-variation-settings: var(--clause-fvs);
 }
 /* A clause's heading ("Renewal"). */
 @utility type-clause-head {
   font-family: var(--clause-head-font);
   font-size: var(--clause-head-size);
   font-weight: var(--clause-head-weight);
-  font-variation-settings: var(--clause-head-fvs);
+  font-style: var(--clause-head-style);
 }
 /* Clause numbers (§3.2, S1-1.1). Add type-ref-cited on the clause the open rule cites. */
 @utility type-ref {
@@ -227,7 +265,6 @@ kbd {
   line-height: var(--title-leading);
   font-weight: var(--title-weight);
   letter-spacing: var(--title-tracking);
-  font-variation-settings: var(--title-fvs);
 }
 /* A rule's title where it fills the screen (Queue). */
 @utility type-heading-lg {
@@ -236,7 +273,6 @@ kbd {
   line-height: var(--heading-lg-leading);
   font-weight: var(--heading-lg-weight);
   letter-spacing: var(--heading-lg-tracking);
-  font-variation-settings: var(--head-fvs);
 }
 /* A rule's title in an open margin note. */
 @utility type-heading {
@@ -245,18 +281,45 @@ kbd {
   line-height: var(--heading-leading);
   font-weight: var(--heading-weight);
   letter-spacing: var(--heading-tracking);
-  font-variation-settings: var(--head-fvs);
+}
+/* The rule's title in Margin's open note, and where it fills Queue's card. */
+@utility type-box-title {
+  font-family: var(--box-title-font);
+  font-size: var(--box-title-size);
+  line-height: var(--box-title-leading);
+  font-weight: var(--box-title-weight);
+  letter-spacing: var(--box-title-tracking);
+}
+@utility type-box-title-lg {
+  font-family: var(--box-title-font);
+  font-size: var(--box-title-lg-size);
+  line-height: var(--box-title-lg-leading);
+  font-weight: var(--box-title-weight);
+  letter-spacing: var(--box-title-lg-tracking);
+}
+/* A flag-box row's divider from the value column to the right edge, in the line role, instead of across the label
+   column: the row's own top border goes transparent (keeping its 1px) and a 1px line is drawn from --value-at. The
+   first row is left alone: in Margin's note its full-width border is the divider under the title. */
+@utility divider-from-value {
+  &:not(:first-child) {
+    border-top-color: transparent;
+    background-image: linear-gradient(var(--color-line), var(--color-line));
+    background-size: calc(100% - var(--value-at)) 1px;
+    background-position: right top;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+  }
 }
 /* The reason, where a rule fills the screen (Queue). */
 @utility type-lede {
   font-size: var(--lede-size);
   line-height: var(--lede-leading);
 }
-/* Secondary lines: the quote check, key hints, "Flag 1 of 7", missing documents. */
+/* Secondary lines: the quote check, "Flag 1 of 7", missing documents. */
 @utility type-small {
   font-size: var(--small-size);
 }
-/* Section labels ("Playbook rule", "Standard fix, from the playbook"). */
+/* Section labels: the flag box's label column ("Finding", "Counter"), "Contracts", "Contract". */
 @utility type-eyebrow {
   font-family: var(--font-meta);
   font-size: var(--eyebrow-size);
@@ -264,17 +327,12 @@ kbd {
   letter-spacing: var(--eyebrow-tracking);
   text-transform: var(--eyebrow-transform);
 }
-/* Tags and chips: Required, Preferred, Counsel?, Needs your judgment. Weight comes from the markup. */
+/* Tags and chips: Required, Preferred, Counsel?. Weight comes from the markup. */
 @utility type-tag {
   font-family: var(--font-meta);
   font-size: var(--tag-size);
   letter-spacing: var(--tag-tracking);
   text-transform: var(--tag-transform);
-}
-@utility type-kbd {
-  font-family: var(--font-meta);
-  font-size: var(--kbd-size);
-  font-weight: var(--kbd-weight);
 }
 /* The decision buttons. Size comes from the layout (13px in a note, 14px in Queue's bar). */
 @utility type-button {
@@ -283,6 +341,28 @@ kbd {
   letter-spacing: var(--button-tracking);
 }
 
+
+/* The notes' chevrons flip when they mount: down → up for the note that opened, up → down for the one that closed.
+   Not on the first paint ([data-ready] on Margin's frame) and not under reduced motion. */
+@keyframes chevron-up {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(180deg); }
+}
+@keyframes chevron-down {
+  from { transform: rotate(180deg); }
+  to { transform: rotate(0deg); }
+}
+.chevron[data-chevron="up"] {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ready] .chevron[data-chevron="up"] {
+    animation: chevron-up 180ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  [data-ready] .chevron[data-chevron="down"] {
+    animation: chevron-down 180ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+}
 
 :focus-visible {
   outline: 2px solid var(--color-focus);
@@ -304,13 +384,4 @@ button,
 [role="button"] {
   user-select: none; /* long-press on a control doesn't select its label */
   -webkit-user-select: none;
-}
-
-/* Key hints only where there's a precise pointer (mouse or trackpad), a stand-in for "has a keyboard".
-   A phone or a bare tablet never shows them; an iPad with a trackpad keyboard does. */
-@media not (any-pointer: fine) {
-  kbd,
-  [data-keyhints] {
-    display: none !important;
-  }
 }

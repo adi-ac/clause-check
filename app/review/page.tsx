@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
     <ReviewScreen
       key={s.id}
       sample={{ ...s, ranLabel: runDate(s.run.ranAt) }}
-      samples={samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt) }))}
+      samples={samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title }))}
       playbook={playbook}
     />
   );

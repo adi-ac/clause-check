@@ -54,14 +54,20 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "faint", bg: "page", what: "Eyebrows on the page (11px caps)", kind: "small" },
   { fg: "faint", bg: "sunken", what: "Eyebrows in Explain (11px caps)", kind: "small" },
   { fg: "faint", bg: "doc-bg", what: "Clause refs in the missing documents line", kind: "small" },
-  { fg: "muted", bg: { top: "notfound-box", under: "page" }, what: "Not in this contract box", kind: "ui" },
+  { fg: "ink", bg: "inset", what: "Front box headings (inset)", kind: "ui" },
+  { fg: "ink-2", bg: "inset", what: "Front box documents and rules (inset)", kind: "ui" },
+  { fg: "muted", bg: "inset", what: "Front box clause refs (inset)", kind: "ui" },
+  { fg: "doc-text", bg: "inset", what: "Contract body in Queue's excerpt (inset)", kind: "body" },
+  { fg: "doc-ink", bg: "inset", what: "Clause heading in Queue's excerpt (inset)", kind: "ui" },
+  { fg: "doc-faint", bg: "inset", what: "Neighbouring lines in Queue's excerpt (inset)", kind: "small" },
+  { fg: "verified", bg: "inset", what: "Quote check in Queue's excerpt (inset)", kind: "small" },
+  { fg: "error", bg: "inset", what: "Failed quote check in Queue's excerpt (inset)", kind: "small" },
+  { fg: "muted", bg: "inset", what: "Missing documents in Queue's excerpt (inset)", kind: "small" },
   { fg: "suggest-fg", bg: "suggest-bg", what: "Suggested decision button", kind: "ui" },
-  { fg: "suggest-fg", bg: { top: "suggest-fg", alpha: 0.15, under: "suggest-bg" }, what: "A key on the suggested button", kind: "small" },
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
-  { fg: "decided-fg", bg: { top: "decided-fg", alpha: 0.15, under: "decided-bg" }, what: "D key on a chosen Dismiss", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
-  { fg: "suggest-chip-ink", bg: "surface", what: "Suggestion chip (Counsel?)", kind: "small" },
-  { fg: "required-fg", bg: "required-bg", what: "Required tag", kind: "small" },
+  { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
+  { fg: "ink-2", bg: "mark-strong", what: "Front box's not-found line, highlighted (gray)", kind: "ui" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
   { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
   { fg: "pass-ink", bg: "surface", what: "Passed label", kind: "ui" },
@@ -70,7 +76,6 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "verified", bg: "doc-bg", what: "Quote check: verified (Queue)", kind: "small" },
   { fg: "error", bg: "surface", what: "Quote check: unverified", kind: "small" },
   { fg: "error", bg: "doc-bg", what: "Quote check: unverified (Queue)", kind: "small" },
-  { fg: "error", bg: "error-wash", what: "Needs your judgment chip", kind: "small" },
   { fg: "flag", bg: "surface", what: "Flagged dot", kind: "nontext" },
   { fg: "flag", bg: "page", what: "Flagged dot (rule index)", kind: "nontext" },
   { fg: "notfound", bg: "surface", what: "Not found ring", kind: "nontext" },
@@ -81,9 +86,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "decided-bg", bg: "page", what: "Decided flag in Queue's strip", kind: "nontext" },
   { fg: "focus", bg: "page", what: "Focus ring on the page", kind: "nontext" },
   { fg: "focus", bg: "surface", what: "Focus ring on a surface", kind: "nontext" },
-  { fg: "selected", bg: "page", what: "Open note's edge", kind: "nontext" },
-  { fg: "note-flag", bg: "page", what: "Open note's edge, flagged", kind: "nontext" },
-  { fg: "conf-on", bg: "surface", what: "Confidence bars", kind: "nontext" },
+  { fg: "selected", bg: "page", what: "Selected rule in Queue's strip", kind: "nontext" },
   { fg: "progress", bg: "surface", what: "Header progress", kind: "nontext" },
 ];
 
@@ -93,13 +96,28 @@ function role(r: Roles, name: string): Lch {
   return x;
 }
 
-function paint(r: Roles, p: Paint): [number, number, number] {
+export function paint(r: Roles, p: Paint): [number, number, number] {
   if (typeof p === "string") return toSrgb(role(r, p));
   const top = role(r, p.top);
   return over({ ...top, a: p.alpha ?? top.a ?? 1 }, role(r, p.under));
 }
 
 export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean };
+
+/** Lines and grounds that separate without carrying meaning on their own, reported and not held to 3:1: the
+ *  hairline between clauses (the cited clause's too, since Dec 8), the card's edge over the
+ *  page, and the inset ground against the page. */
+export function reportDividers(r: Roles) {
+  return [
+    { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline between clauses" },
+    { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge, black at 8%" },
+    { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
+    { fg: "front-rule" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
+  ].map((p) => {
+    const f = paint(r, p.fg), b = paint(r, p.bg);
+    return { ...p, lc: apca(f, b), ratio: wcag(f, b) };
+  });
+}
 
 export function checkRoles(r: Roles): Check[] {
   return PAIRS.map((p) => {
