@@ -91,18 +91,10 @@
   --color-strip-flag: oklch(0.62 0.001 80);
   --color-strip-notfound: oklch(0.62 0.001 80);
 
-  /* The quote check and confidence. A quote that fails the check is an error, not a state; its words say so,
+  /* The quote check. A quote that fails the check is an error, not a state; its words say so,
      since its red currently shares the flag's hue. */
   --color-verified: oklch(0.37 0.001 80);
   --color-error: oklch(0.47 0.178 32);
-  /* The flag box's confidence bar: three segments, the filled ones in the band's color (low, medium, high), the
-     rest in conf-off. Spaced by lightness (0.42, 0.66, 0.55) so they stay apart without color vision; the amber
-     is the lightest yellow that still clears 3:1 on the box. Low sits near the error red and high near the
-     passed green: see the color report's printout. */
-  --color-conf-off: oklch(0.8 0.001 80);
-  --color-conf-low: oklch(0.42 0.16 15);
-  --color-conf-med: oklch(0.66 0.137 80);
-  --color-conf-high: oklch(0.55 0.14 140);
 
   /* The contract's dividers, engraved (Adi's pick, Dec 8; docs/decisions/2026-12-08-page-spacing-dividers.md): a
      dark 1px line with a light 1px line directly under it, like a groove, on the page. The cited clause's divider

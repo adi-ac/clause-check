@@ -1,5 +1,7 @@
 # Flag box: Ledger
 
+**Since Dec 8:** the Confidence row is removed ([2026-12-08-confidence-row.md](2026-12-08-confidence-row.md)); its dividers and padding changed ([2026-12-08-box-dividers.md](2026-12-08-box-dividers.md)).
+
 **Decided:** Dec 8, 2026, by Adi, with his changes. **Status:** the review screen's flag box, `app/review/flag-box.tsx`. It is Margin's open note from 768 wide up and Queue's card below 768. The app-wide changes Adi asked for in the same round are in production too.
 
 ## What was picked

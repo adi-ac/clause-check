@@ -9,7 +9,8 @@
 // - The finding without its sentence that only restates the rule (restatement.ts): the Rule row says it.
 // - "Rule", "Impact" (the explanation) and "Counter" (the standard fix, plain text) always shown; there is no
 //   Explain toggle. "Suggestion" for the suggested decision.
-// - Confidence as a three-segment bar left of the band word, its filled segments in the band's color.
+// - No confidence row (Adi, Dec 8: docs/decisions/2026-12-08-confidence-row.md). The pipeline keeps the band and
+//   its basis; what the reader needs from the basis shows in the Depends on, Contract and Suggestion rows.
 // - No keyboard shortcuts or key hints.
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
@@ -199,22 +200,6 @@ function contractNote(r: RuleResult, sample: SampleProps): React.ReactNode | nul
 
 // ---------- The rows ----------
 
-const FILLED = { Low: 1, Medium: 2, High: 3 } as const;
-const SEGMENT = ["bg-conf-low", "bg-conf-med", "bg-conf-high"] as const;
-
-/** The confidence bar: three segments, filled up to the band, every filled segment in the band's color. The band
- *  word beside it says the same, so the bar is decorative. */
-function SegmentBar({ band }: { band: keyof typeof FILLED }) {
-  const n = FILLED[band];
-  return (
-    <span aria-hidden className="inline-flex shrink-0 gap-[3px]">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={`block h-1.5 w-5 rounded-full ${i < n ? SEGMENT[n - 1] : "bg-conf-off"}`} />
-      ))}
-    </span>
-  );
-}
-
 /** A label beside the text, with a divider above every row (from the value text, but under the title, where it
  *  runs the box's width inside its padding) and 16px around each divider. A tag, if any, is the first line of the text. */
 function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactNode; mode: Mode; children?: React.ReactNode }) {
@@ -233,7 +218,6 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
   const f = facts(r, review, playbook);
   const note = mode === "note" ? contractNote(r, sample) : null;
   const deps = r.dependsOnMissing.map((doc) => ({ doc, why: r.missingDocumentChecks.find((m) => m.document === doc)?.reason }));
-  const band = r.confidence.band;
   return (
     <dl>
       {note && <Row label="Contract" mode={mode}>{note}</Row>}
@@ -250,18 +234,6 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
       </Row>
       <Row label="Rule" mode={mode}>
         <p className="text-ink-2">{f.rule.text}</p>
-      </Row>
-      <Row
-        label="Confidence"
-        mode={mode}
-        tag={
-          <>
-            <SegmentBar band={band} />
-            <span className="font-semibold">{band}</span>
-          </>
-        }
-      >
-        <p className="text-pretty text-ink-2">{r.confidence.basis}</p>
       </Row>
       {deps.length > 0 && (
         <Row label="Depends on" mode={mode}>
