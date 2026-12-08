@@ -2,8 +2,11 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// Allo (OFL), from Adi's font library.
-const allo = localFont({ src: "./fonts/AlloVariable.woff2", weight: "100 900", display: "swap", variable: "--font-allo" });
+// Timeless Serif (the contract) and Timeless Sans (everything ClauseCheck says), from Adi's font library.
+// Timeless Free Font License 1.2: check timeless.co/type/license before the deployed app uses them.
+// Both are variable; the cut comes from the STYL axis, set by the type roles in globals.css.
+const timelessSerif = localFont({ src: "./fonts/TimelessSerifVF.woff2", weight: "200 700", display: "swap", variable: "--font-timeless-serif" });
+const timelessSans = localFont({ src: "./fonts/TimelessSansVF.woff2", weight: "300 800", display: "swap", variable: "--font-timeless-sans" });
 
 export const metadata: Metadata = {
   title: "ClauseCheck",
@@ -22,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={allo.variable}>
+    <html lang="en" className={`${timelessSerif.variable} ${timelessSans.variable}`}>
       <body>{children}</body>
     </html>
   );

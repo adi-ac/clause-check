@@ -25,7 +25,7 @@ function NoteBody({ r, review, playbook }: { r: RuleResult; review: Review } & P
       {r.quotes.length > 0 && (
         <div className="space-y-0.5">
           <QuoteCheck q={r.quotes[0]} />
-          {others.length > 0 && <div className="text-[12px] text-muted">Also cites {[...new Set(others.map((q) => ref(q.clauseId)))].join(", ")}</div>}
+          {others.length > 0 && <div className="type-small text-muted">Also cites {[...new Set(others.map((q) => ref(q.clauseId)))].join(", ")}</div>}
         </div>
       )}
       <Confidence r={r} />
@@ -53,7 +53,7 @@ function Note({ r, review, playbook }: { r: RuleResult; review: Review } & Pick<
       >
         <StateDot r={r} />
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{r.ruleTitle}</span>
-        {passed ? <span className="shrink-0 text-[12px]">{r.dependsOnMissing.length ? "Passed*" : "Passed"}</span> : <DecisionChip r={r} review={review} />}
+        {passed ? <span className="shrink-0 type-small">{r.dependsOnMissing.length ? "Passed*" : "Passed"}</span> : <DecisionChip r={r} review={review} />}
       </button>
     );
   }
@@ -64,7 +64,7 @@ function Note({ r, review, playbook }: { r: RuleResult; review: Review } & Pick<
         <Tag tag={r.tag} />
         <span className="text-muted">{r.label}</span>
       </div>
-      <h2 className="text-balance text-[15px] font-[650] leading-snug">{r.ruleTitle}</h2>
+      <h2 className="text-balance type-heading">{r.ruleTitle}</h2>
       <NoteBody r={r} review={review} playbook={playbook} />
       <div className="space-y-2 border-t border-line pt-3">
         {passed ? <p className="text-ink-2">{r.dependsOnMissing.length ? askFor(r.dependsOnMissing) : "No decision needed."}</p> : <Decisions r={r} review={review} />}
@@ -119,7 +119,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
         <div className="mx-auto flex max-w-[1240px] gap-x-8 px-6">
           {/* Rule index, sticky; only where there's width for a third column */}
           <nav aria-label="Rules" className="sticky top-0 w-[200px] flex-none self-start py-8 max-xl:hidden">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-faint">Playbook rules</div>
+            <div className="type-eyebrow text-faint">Playbook rules</div>
             <ol className="mt-2 space-y-px">
               {ruleOrder.map((x) => {
                 const i = items.indexOf(x);
@@ -143,9 +143,9 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
           <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-6 lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-8 xl:grid-cols-[minmax(0,640px)_360px]">
             <div className="min-w-0">
               <header className="pb-6 pt-8">
-                <h1 className="text-balance text-[24px] font-[650] tracking-[-0.015em]">{sample.documents[0].title}</h1>
+                <h1 className="text-balance type-title">{sample.documents[0].title}</h1>
                 {sample.documents[0].parties && <p className="mt-1 text-[14px] text-muted">{sample.documents[0].parties}</p>}
-                <MissingDocs run={sample.run} className="mt-3 text-[12px]" />
+                <MissingDocs run={sample.run} className="mt-3 type-small" />
                 <KeyHints className="mt-3 xl:hidden" />
               </header>
 
@@ -167,10 +167,10 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                   return (
                     <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t py-3 ${cited ? "border-ink/30" : "border-line"}`}>
                       <div className="flex items-baseline gap-2">
-                        <span className={`tabular-nums ${cited ? "font-semibold" : "text-faint"}`}>{ref(c.id)}</span>
-                        <span className="font-semibold">{c.heading}</span>
+                        <span className={`type-ref ${cited ? "type-ref-cited" : "text-faint"}`}>{ref(c.id)}</span>
+                        <span className="type-clause-head">{c.heading}</span>
                       </div>
-                      <ClauseText clause={c} file={d.file} current={r} className="mt-1 text-[15px] leading-[1.65] text-ink-2" />
+                      <ClauseText clause={c} file={d.file} current={r} className="mt-1 type-clause text-ink-2" />
                     </div>
                   );
                 }),
