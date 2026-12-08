@@ -130,11 +130,14 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     <div className={SHELL} data-ready={ready || undefined}>
       <AppHeader sample={sample} samples={samples} review={review} sidebar />
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex max-w-(--row-max) gap-x-(--col-gap-side) px-6">
-          {/* The contracts, sticky; only where there's width for a third column */}
-          <ContractsNav sample={sample} samples={samples} />
+        {/* One grid for the row. From 1280: three tracks, the contract in the middle at most --col-contract wide and
+            the two outer tracks sharing what's left (each at least its column plus its gap), so on a wide screen the
+            contract's center is the page's; the sidebar sits at the inner edge of the left track and the notes at the
+            inner edge of the right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */}
+        <div ref={content} className="relative grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0">
+            {/* The contracts, sticky; only where there's width for a third column */}
+            <ContractsNav sample={sample} samples={samples} />
 
-          <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(0,var(--col-contract))_var(--col-notes)]">
             <div className="min-w-0">
               <header className="pb-(--doc-section) pt-(--doc-page-top)">
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
@@ -163,14 +166,13 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
               <div className="h-[40vh]" />
             </div>
 
-            <div className="relative">
+            <div className="relative xl:ml-(--col-gap-notes) xl:w-(--col-notes) xl:justify-self-start">
               {[...notFound, ...anchored].map((x) => (
                 <div key={x.ruleId} data-note={anchorOf(x) ?? "not-found"} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />
                 </div>
               ))}
             </div>
-          </div>
         </div>
       </main>
 
