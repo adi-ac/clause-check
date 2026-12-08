@@ -236,13 +236,6 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 
 // ---------- Small pieces ----------
 
-export function Tag({ tag }: { tag: PlaybookRule["tag"] }) {
-  return tag === "Required" ? (
-    <span className="rounded-[4px] bg-required-bg px-1.5 py-[1px] type-tag font-semibold text-required-fg">Required</span>
-  ) : (
-    <span className="rounded-[4px] border border-line-2 px-1.5 type-tag font-semibold text-ink-2">Preferred</span>
-  );
-}
 
 /** A dot for the state: flag, not found, passed, needs judgment. */
 export function StateDot({ r }: { r: RuleResult }) {
@@ -317,7 +310,7 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
   return (
     <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden">
       <div className="type-eyebrow text-faint">Contracts</div>
-      <ul className="mt-2 space-y-px">
+      <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
           const here = x.id === sample.id;
           return (
@@ -325,7 +318,7 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
               <a
                 href={`?run=${x.id}`}
                 aria-current={here ? "page" : undefined}
-                className={`block rounded border px-1.5 py-1 leading-snug pointer-coarse:min-h-11 ${here ? "border-card-edge bg-surface font-medium text-ink shadow-card" : "border-transparent text-ink-2 hover:text-ink"}`}
+                className={`block rounded-contract border px-1.5 py-(--side-item-pad) leading-snug pointer-coarse:min-h-11 ${here ? "border-card-edge bg-surface font-medium text-ink shadow-card" : "border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}
                 <span className="block type-small font-normal text-muted">{x.title}</span>
@@ -385,12 +378,16 @@ export function QuoteCheck({ q }: { q: CheckedQuote }) {
   );
 }
 
-export function DecisionChip({ r, review }: { r: RuleResult; review: Review }) {
-  if (!isFlag(r)) return null;
-  const d = review.decisions[r.ruleId];
-  if (d) return <span className="rounded-[4px] bg-decided-bg px-1.5 py-[1px] type-tag font-semibold text-decided-fg">{d.kind === "counsel" ? "Counsel" : d.kind === "handle" ? "Handling" : "Dismissed"}</span>;
-  if (!r.suggestedRoute) return null;
-  return <span className="rounded-[4px] border border-dashed border-suggest-chip px-1.5 type-tag font-medium text-suggest-chip-ink">{r.suggestedRoute === "counsel" ? "Counsel?" : "Handle?"}</span>;
+/** The right edge of every note in Margin's notes column: down on a collapsed note, up on the open one (Adi's pick,
+ *  Dec 8, in place of the tags). Opening a note swaps one element for another, so the flip is a short rotation played
+ *  when the chevron mounts (globals.css: 180ms ease-out; none under reduced motion, none on the page's first paint).
+ *  It says nothing a reader needs, so it's hidden from assistive technology; the note's own button says it opens. */
+export function Chevron({ up }: { up: boolean }) {
+  return (
+    <svg aria-hidden data-chevron={up ? "up" : "down"} className="chevron size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
 }
 
 /** A long clause shown as a window around its highlights, so a 7,000-character definition stays readable. */

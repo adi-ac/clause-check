@@ -63,18 +63,14 @@
   --color-progress: oklch(0.3 0.035 55);
   --color-focus: oklch(0.3 0.035 55);
 
-  /* Suggested vs decided: the suggested decision's button and its chip (Counsel?), the decision once made
-     (the chosen button, the chip, Queue's strip), and the Required tag. */
+  /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
+     strip). The chips and the Required tag went with the chevrons on Dec 8. */
   --color-suggest-bg: oklch(0.945 0.002 80);
   --color-suggest-fg: oklch(0.16 0.035 55);
   --color-suggest-hover: oklch(0.915 0.002 80);
   --color-suggest-border: oklch(0.28 0.035 55);
-  --color-suggest-chip: oklch(0.55 0.021 55);
-  --color-suggest-chip-ink: oklch(0.44 0.001 80);
   --color-decided-bg: oklch(0.26 0.035 55);
   --color-decided-fg: oklch(0.985 0.001 80);
-  --color-required-bg: oklch(0.26 0.035 55);
-  --color-required-fg: oklch(0.985 0.001 80);
 
   /* Rule states. Each has a mark (dots, rings, bars) and a text color; the open note's edge, Queue's strip and
      the Not-in-this-contract box can take them too. Flagged and not found share a color, as do the two passed
@@ -106,6 +102,8 @@
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --radius-note: 16px;
   --radius-card: 24px;
+  /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
+  --radius-contract: 8px;
 }
 
 html {
@@ -167,6 +165,8 @@ body {
      352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
      the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */
   --col-side: 216px; --col-contract: 624px; --col-notes: 352px; --row-max: 1304px;
+  /* The contracts sidebar's list (Adi's pick, Dec 8): 8px above and below each contract's text, no gap between. */
+  --side-item-pad: 8px; --side-item-gap: 0px;
 
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
@@ -323,6 +323,28 @@ body {
   letter-spacing: var(--button-tracking);
 }
 
+
+/* The notes' chevrons flip when they mount: down → up for the note that opened, up → down for the one that closed.
+   Not on the first paint ([data-ready] on Margin's frame) and not under reduced motion. */
+@keyframes chevron-up {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(180deg); }
+}
+@keyframes chevron-down {
+  from { transform: rotate(180deg); }
+  to { transform: rotate(0deg); }
+}
+.chevron[data-chevron="up"] {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ready] .chevron[data-chevron="up"] {
+    animation: chevron-up 180ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  [data-ready] .chevron[data-chevron="down"] {
+    animation: chevron-down 180ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+}
 
 :focus-visible {
   outline: 2px solid var(--color-focus);

@@ -3,10 +3,10 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  AppHeader, ClauseText, ContractsNav, DecisionChip,
+  AppHeader, Chevron, ClauseText, ContractsNav,
   SHELL, StateDot, clauseDomId, markClass, notFoundLine, ref, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
@@ -31,7 +31,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
       >
         <StateDot r={r} />
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{r.ruleTitle}</span>
-        {passed ? <span className="shrink-0 type-small">{r.dependsOnMissing.length ? "Passed*" : "Passed"}</span> : <DecisionChip r={r} review={review} />}
+        <Chevron up={false} />
       </button>
     );
   }
@@ -87,6 +87,12 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   const page = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   useScrollToClause(page, r, 140);
+  // The chevrons flip only after the first paint, so loading the page doesn't animate them.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const notFound = items.filter((x) => !anchorOf(x));
   const hasFront = sample.run.missingDocuments.length > 0 || notFound.length > 0;
@@ -120,7 +126,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   });
 
   return (
-    <div className={SHELL}>
+    <div className={SHELL} data-ready={ready || undefined}>
       <AppHeader sample={sample} samples={samples} review={review} sidebar />
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex max-w-(--row-max) gap-x-8 px-6">

@@ -15,7 +15,7 @@
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateDot, Tag,
+  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateDot, Chevron,
   isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
@@ -289,7 +289,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
       <div>
         <div className="flex items-start justify-between gap-3 pb-(--box-pad-above)">
           <h2 className="text-balance type-box-title">{r.ruleTitle}</h2>
-          <span className="mt-[2px] shrink-0"><Tag tag={r.tag} /></span>
+          <span className="mt-[3px] shrink-0"><Chevron up /></span>
         </div>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
         {r.state !== "passed" && (
@@ -304,7 +304,6 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
     <>
       <div className="flex items-start justify-between gap-3 p-4">
         <h1 className="text-balance type-box-title-lg">{r.ruleTitle}</h1>
-        <span className="mt-[5px] shrink-0"><Tag tag={r.tag} /></span>
       </div>
       <div className="border-y border-line bg-inset px-4 py-4">
         <div className="mb-1 type-eyebrow text-faint">Contract</div>
