@@ -103,6 +103,17 @@
   --color-conf-low: oklch(0.42 0.16 15);
   --color-conf-med: oklch(0.66 0.137 80);
   --color-conf-high: oklch(0.55 0.14 140);
+
+  /* Engraved dividers (Dec 8, in the /proto/page prototype so far): a dark 1px line with a light 1px line directly
+     under it, like a groove. The contract's on the page, the flag box's on the box (or, under the effect, on a
+     ground a step darker, since the box is nearly white and a lighter line barely shows on it). Decorative: the
+     words and the layout carry the structure, so the report prints them rather than holding them to 3:1, except
+     the cited clause's divider, which keeps line-cited. */
+  --color-groove-dark: oklch(0.86 0.001 80);
+  --color-groove-light: oklch(0.995 0.001 80);
+  --color-groove-box-dark: oklch(0.88 0.001 80);
+  --color-groove-box-light: oklch(1 0 0);
+  --color-groove-box-ground: oklch(0.975 0.001 80);
 }
 
 html {
