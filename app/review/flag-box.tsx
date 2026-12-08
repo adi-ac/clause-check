@@ -315,7 +315,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
     return (
       <div>
         <div className="flex items-start justify-between gap-3 pb-3">
-          <h2 className="text-balance type-heading">{r.ruleTitle}</h2>
+          <h2 className="text-balance type-box-title">{r.ruleTitle}</h2>
           <span className="mt-[2px] shrink-0"><Tag tag={r.tag} /></span>
         </div>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
@@ -330,7 +330,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
   return (
     <>
       <div className="flex items-start justify-between gap-3 p-4">
-        <h1 className="text-balance type-heading-lg">{r.ruleTitle}</h1>
+        <h1 className="text-balance type-box-title-lg">{r.ruleTitle}</h1>
         <span className="mt-[5px] shrink-0"><Tag tag={r.tag} /></span>
       </div>
       <div className="border-y border-line bg-doc-bg px-4 py-4">

@@ -90,7 +90,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
 
           <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-6 lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-8 xl:grid-cols-[minmax(0,640px)_360px]">
             <div className="min-w-0">
-              <header className="pb-6 pt-8">
+              <header className="pb-(--doc-section) pt-(--doc-page-top)">
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
                 {sample.documents[0].parties && <p className="mt-1 text-[14px] text-muted">{sample.documents[0].parties}</p>}
                 <MissingDocs run={sample.run} className="mt-3 type-small" />
@@ -98,7 +98,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
 
               {/* Not found: no clause to sit beside, so they sit above the contract */}
               {notFound.length > 0 && (
-                <div data-anchor="not-found" className="mb-6 space-y-2 rounded-lg border border-dashed border-line-2 bg-notfound-box px-4 py-3">
+                <div data-anchor="not-found" className="mb-(--doc-section) space-y-2 rounded-lg border border-dashed border-line-2 bg-notfound-box px-4 py-3">
                   <div className="font-semibold">Not in this contract</div>
                   {notFound.map((x) => (
                     <p key={x.ruleId} className={x === r ? "text-ink" : "text-muted"}>
@@ -112,7 +112,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                 d.clauses.map((c) => {
                   const cited = r.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
                   return (
-                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t py-3 ${cited ? "border-line-cited" : "border-line-doc"}`}>
+                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 border-t pt-(--clause-below) pb-(--clause-above) divider-groove ${cited ? "border-line-cited" : "border-groove-dark"}`}>
                       <div className="flex items-baseline gap-2">
                         <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
                         <span className="type-clause-head text-doc-ink">{c.heading}</span>

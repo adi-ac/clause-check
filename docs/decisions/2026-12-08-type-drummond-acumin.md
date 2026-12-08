@@ -58,7 +58,8 @@ The Timeless decision it replaces, and the Pangram pairings tried before that, a
 
 - **Long lines on desktop: first item for the layout step.**
   - At 17.5px the contract's line in Margin is long. At 1280 wide, the contract column measures 568px on the built `/review`. That is about 32em at 17.5px; Adi's picker readout put it well over 75 characters.
-  - I couldn't measure it on Drummond. This cloud session can't reach `use.typekit.net` or the preview, so the number on the preview's fonts is still to be taken.
+  - **Measured on Dec 8 in Adi's browser, in Drummond:** 85 characters a line at 1280 and 1440 (568px), 88 at 1024 (604px), 61 at 768 (416px). Adi kept this width (`2026-12-08-page-spacing-dividers.md`).
+  - I couldn't measure it on Drummond from the cloud session. This cloud session can't reach `use.typekit.net` or the preview, so the number on the preview's fonts is still to be taken.
   - In the fallback serif (Liberation Serif, which has Times's metrics), one long paragraph set at the column's 568px averages about 78 characters a line (77–79 across the four contracts; `/proto/page` measures it live). An earlier figure here, 66, averaged clause by clause and counted every short clause's last line, so it ran low. Drummond sets a different width from Times, so either figure says nothing about Drummond's.
   - **To measure on the preview at 1280:** this console line gives the average characters per laid-out line over the visible contract:
     `[...document.querySelectorAll("main .type-clause")].reduce((a, e) => { const n = Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)); return n > 2 ? [a[0] + e.textContent.length, a[1] + n - 0.5] : a; }, [0, 0]).reduce((c, l) => (c / l).toFixed(1))`

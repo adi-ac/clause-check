@@ -101,41 +101,18 @@ export function paint(r: Roles, p: Paint): [number, number, number] {
 
 export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean };
 
-/** Engraved dividers, reported and not enforced: they separate, they don't carry meaning on their own (the cited
- *  clause's divider keeps line-cited, enforced above). The light line has to be lighter than its ground to show. */
+/** The contract's engraved dividers, reported and not enforced: they separate, they don't carry meaning on their
+ *  own (the cited clause's divider keeps line-cited, enforced above). The light line has to be lighter than the page
+ *  to show. */
 export const DIVIDER_PAIRS: { fg: string; bg: string; what: string }[] = [
-  { fg: "groove-dark", bg: "page", what: "Contract groove, dark line" },
-  { fg: "groove-light", bg: "page", what: "Contract groove, light line" },
-  { fg: "groove-box-dark", bg: "surface", what: "Box groove, dark line, on the box" },
-  { fg: "groove-box-light", bg: "surface", what: "Box groove, light line, on the box" },
-  { fg: "groove-box-dark", bg: "groove-box-ground", what: "Box groove, dark line, darker ground" },
-  { fg: "groove-box-light", bg: "groove-box-ground", what: "Box groove, light line, darker ground" },
-];
-/** Text that would sit on the box's darker ground if it's picked: enforced like any text, but only reported until then. */
-export const GROUND_PAIRS: { fg: string; bg: string; what: string; kind: Kind }[] = [
-  { fg: "ink", bg: "groove-box-ground", what: "Box text on the darker ground", kind: "ui" },
-  { fg: "ink-2", bg: "groove-box-ground", what: "Secondary box text, darker ground", kind: "ui" },
-  { fg: "muted", bg: "groove-box-ground", what: "Muted box text, darker ground", kind: "ui" },
-  { fg: "faint", bg: "groove-box-ground", what: "Box labels (11px caps), darker ground", kind: "small" },
-  { fg: "verified", bg: "groove-box-ground", what: "Quote check, darker ground", kind: "small" },
-  { fg: "error", bg: "groove-box-ground", what: "Quote check failed, darker ground", kind: "small" },
-  { fg: "flag-ink", bg: "groove-box-ground", what: "Flagged label, darker ground", kind: "ui" },
-  { fg: "pass-ink", bg: "groove-box-ground", what: "Passed label, darker ground", kind: "ui" },
-  { fg: "suggest-chip-ink", bg: "groove-box-ground", what: "Suggestion chip, darker ground", kind: "small" },
+  { fg: "groove-dark", bg: "page", what: "Contract divider, dark line" },
+  { fg: "groove-light", bg: "page", what: "Contract divider, light line" },
 ];
 
 export function reportDividers(r: Roles) {
   return DIVIDER_PAIRS.map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     return { ...p, lc: apca(f, b), ratio: wcag(f, b), dL: role(r, p.fg).l - role(r, p.bg).l };
-  });
-}
-
-export function reportGround(r: Roles) {
-  return GROUND_PAIRS.map((p) => {
-    const f = paint(r, p.fg), b = paint(r, p.bg);
-    const lc = apca(f, b), ratio = wcag(f, b), t = TARGET[p.kind];
-    return { ...p, lc, ratio, pass: Math.abs(lc) >= t.lc && ratio >= t.ratio };
   });
 }
 

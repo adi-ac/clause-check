@@ -142,7 +142,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
           <MissingDocs run={sample.run} className="type-small" />
           {sample.documents.map((d) => (
-            <div key={d.file} className="mt-5 space-y-4">
+            <div key={d.file} className="mt-5 space-y-(--sheet-gap)">
               {d.clauses.map((c) => (
                 <div key={c.id} id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
                   <span className="type-ref type-ref-gutter text-doc-faint">{ref(c.id)}</span>
