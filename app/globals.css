@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@theme {
+  /* Neutrals from the prototype: warm paper, ink, hairlines. */
+  --color-paper: #f7f7f5;
+  --color-card: #ffffff;
+  --color-ink: #17171a;
+  --color-ink-2: #3f3f46;
+  --color-muted: #5c5c63;
+  --color-faint: #8a8a91;
+  --color-line: #e4e4e0;
+  --color-line-2: #cfcfca;
+
+  /* State colors, used sparingly. */
+  --color-flag: oklch(0.55 0.17 35);
+  --color-flag-wash: oklch(0.96 0.03 60);
+  --color-mark: oklch(0.93 0.09 95);
+  --color-mark-strong: oklch(0.88 0.13 95);
+  --color-pass: oklch(0.52 0.11 155);
+  --color-pass-wash: oklch(0.96 0.03 155);
+  --color-counsel: oklch(0.45 0.13 270);
+  --color-counsel-wash: oklch(0.96 0.025 270);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent; /* every control has its own :active instead */
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none; /* the app scrolls in its own panes; no pull-to-refresh or page bounce */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+button,
+a,
+select,
+[role="button"] {
+  touch-action: manipulation; /* no double-tap-zoom wait */
+}
+
+button,
+[role="button"] {
+  user-select: none; /* long-press on a control doesn't select its label */
+  -webkit-user-select: none;
+}
+
+kbd {
+  font-family: var(--font-sans);
+}
+
+/* Key hints only where there's a precise pointer (mouse or trackpad), a stand-in for "has a keyboard".
+   A phone or a bare tablet never shows them; an iPad with a trackpad keyboard does. */
+@media not (any-pointer: fine) {
+  kbd,
+  [data-keyhints] {
+    display: none !important;
+  }
+}
