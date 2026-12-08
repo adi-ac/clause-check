@@ -3,8 +3,8 @@ import "./globals.css";
 
 // Drummond Variable (the contract) and Acumin Variable (everything ClauseCheck says), from Adi's Adobe Fonts
 // kit key4hws, picked Dec 8 (docs/decisions/2026-12-08-type-drummond-acumin.md). The kit serves only the
-// domains listed in it: localhost and the visual-note preview until Adi adds the production domain; anywhere
-// else the type roles fall back to Georgia and the system sans. The stylesheet comes from use.typekit.net and
+// domains listed in it: localhost, the visual-note preview and production (adi-clausecheck.vercel.app); anywhere
+// else (another branch's preview, for one) the type roles fall back to Georgia and the system sans. The stylesheet comes from use.typekit.net and
 // imports p.typekit.net; the font files come from use.typekit.net, so that connection is opened early (CORS,
 // as font requests are).
 const KIT = "https://use.typekit.net/key4hws.css";

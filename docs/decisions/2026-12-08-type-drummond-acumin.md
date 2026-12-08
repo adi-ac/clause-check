@@ -64,8 +64,8 @@ The Timeless decision it replaces, and the Pangram pairings tried before that, a
   - **To measure on the preview at 1280:** this console line gives the average characters per laid-out line over the visible contract:
     `[...document.querySelectorAll("main .type-clause")].reduce((a, e) => { const n = Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)); return n > 2 ? [a[0] + e.textContent.length, a[1] + n - 0.5] : a; }, [0, 0]).reduce((c, l) => (c / l).toFixed(1))`
   - **The fix:** narrow the column (a `max-width` in `ch` on Margin's contract column, sized on Drummond's own `ch`). Don't shrink the type. Not fixed here.
-- **The kit's allowed domains.** Adobe serves the kit only to the domains listed in it: localhost and this branch's Vercel preview. The kit isn't changed here. Adi adds the production domain before anything merges to main.
-  - Until then, any other host gets the fallbacks: Georgia, or Times on machines without it, for the contract, and the system sans for the tool.
+- **The kit's allowed domains.** Adobe serves the kit only to the domains listed in it. When this was decided that was localhost and the `visual-note` preview. Adi added production, adi-clausecheck.vercel.app, before `visual-note` merged to main (PRs #4 to #7).
+  - Any other host gets the fallbacks, including another branch's Vercel preview: Georgia, or Times on machines without it, for the contract, and the system sans for the tool.
   - In the fallbacks the italic clause headings, the weights and the line lengths all look different, so a deploy without the domain looks wrong without breaking anything.
 - **A third party on every page.** The stylesheet and the fonts come from Adobe's servers (`use.typekit.net`, with `p.typekit.net` for Adobe's page-view count, which the license relies on).
   - Text waits for the fonts as the kit's font-display setting decides. Adobe's default lets the browser hold text invisible for up to about 3 seconds before it shows the fallback. The setting is in the kit, on fonts.adobe.com, not in this repository.

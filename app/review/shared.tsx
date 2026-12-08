@@ -308,7 +308,7 @@ const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Poly
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
   return (
-    <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden">
+    <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden xl:mr-(--col-gap-side) xl:justify-self-end">
       <div className="type-eyebrow text-faint">Contracts</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
