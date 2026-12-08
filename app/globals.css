@@ -41,19 +41,19 @@
 
   /* The cited-quote highlight: the open rule's primary quote (by the rule's state), its other quotes, and the
      words on it. */
-  --color-mark-strong: oklch(0.92 0.149 98);
-  --color-mark-pass: oklch(0.92 0.149 98);
-  --color-mark-depends: oklch(0.92 0.149 98);
-  --color-mark: oklch(0.955 0.083 98);
+  /* Adi's pick on Dec 8 (docs/decisions/2026-12-08-mark.md) was oklch(0.95 0.149 98) and oklch(0.972 0.083 98),
+     both beyond what sRGB and Display P3 can show; these are what a screen draws for them (clipped to sRGB). */
+  --color-mark-strong: oklch(0.941 0.149 102.4);
+  --color-mark-pass: oklch(0.941 0.149 102.4);
+  --color-mark-depends: oklch(0.941 0.149 102.4);
+  --color-mark: oklch(0.968 0.082 102);
   --color-mark-ink: oklch(0.2 0.035 55);
 
-  /* Dividers and control borders: tool dividers, stronger borders (inputs, the Preferred tag), the hairline between
-     the contract's clauses (ChatGPT's #e5e5e5), the line above a cited clause, decision buttons at rest and on
-     hover. */
+  /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
+     clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
-  --color-line-cited: oklch(0.55 0.035 55);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
@@ -97,6 +97,10 @@
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
 
+  /* The notes' chevrons (Adi's pick, Dec 8): lighter than the muted text, and the lightest gray that keeps an
+     icon's 3:1 on white (3.36:1). */
+  --color-chevron: oklch(0.64 0 0);
+
 
   /* Card elevation and corners. shadow-card, rounded-note (Margin's notes, open or collapsed), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
@@ -105,21 +109,6 @@
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
   --radius-contract: 8px;
-}
-
-/* Roles only a prototype uses so far. Tailwind emits a theme variable only when a class uses it; these are read
-   through var() from the prototype's CSS, so they're static (always emitted). */
-@theme static {
-  /* /proto/mark (Dec 8, prototype only so far): softer highlights for the open rule's quote (today's is mark-strong),
-     a faint tint for every other rule's quote, and three lighter chevron inks (today's is muted). Each is checked
-     like the role it would replace. */
-  --color-mark-soft-1: oklch(0.935 0.12 98);
-  --color-mark-soft-2: oklch(0.95 0.09 98);
-  --color-mark-soft-3: oklch(0.965 0.06 98);
-  --color-mark-faint: oklch(0.975 0.04 98);
-  --color-chevron-2: oklch(0.52 0 0);
-  --color-chevron-3: oklch(0.58 0 0);
-  --color-chevron-4: oklch(0.64 0 0);
 }
 
 html {
@@ -183,6 +172,8 @@ body {
   --col-side: 216px; --col-contract: 624px; --col-notes: 352px; --row-max: 1304px;
   /* The contracts sidebar's list (Adi's pick, Dec 8): 8px above and below each contract's text, no gap between. */
   --side-item-pad: 8px; --side-item-gap: 0px;
+  /* …and 10px left, right and under the second line (Adi's pick, Dec 8, /proto/mark). */
+  --side-item-x: 10px; --side-item-bottom: 10px;
 
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;

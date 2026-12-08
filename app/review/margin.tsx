@@ -71,7 +71,8 @@ function FrontBox({ r, notFound, sample }: { r: RuleResult; notFound: RuleResult
             const line = `${x.ruleTitle}. ${notFoundLine(x, sample.documents)}`;
             return (
               <p key={x.ruleId} className="text-ink-2">
-                {x === r ? <mark className={markClass(x, "primary")}>{line}</mark> : line}
+                {/* Highlighted when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
+                {x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-ink-2")}>{line}</mark> : line}
               </p>
             );
           })}
@@ -149,7 +150,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                   // Under the front box the contract starts with its first clause: no divider above it.
                   const first = hasFront && d === sample.documents[0] && ci === 0;
                   return (
-                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 pb-(--clause-above) ${first ? "" : `border-t pt-(--clause-below) ${cited ? "border-line-cited" : "border-hairline"}`}`}>
+                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 pb-(--clause-above) ${first ? "" : `border-t pt-(--clause-below) border-hairline`}`}>
                       <div className="flex items-baseline gap-2">
                         <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
                         <span className="type-clause-head text-doc-ink">{c.heading}</span>

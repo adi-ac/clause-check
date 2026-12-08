@@ -318,7 +318,7 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
               <a
                 href={`?run=${x.id}`}
                 aria-current={here ? "page" : undefined}
-                className={`block rounded-contract border px-1.5 py-(--side-item-pad) leading-snug pointer-coarse:min-h-11 ${here ? "border-card-edge bg-surface font-medium text-ink shadow-card" : "border-transparent text-ink-2 hover:text-ink"}`}
+                className={`block rounded-contract border px-(--side-item-x) pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "border-card-edge bg-surface font-medium text-ink shadow-card" : "border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}
                 <span className="block type-small font-normal text-muted">{x.title}</span>
@@ -384,7 +384,7 @@ export function QuoteCheck({ q }: { q: CheckedQuote }) {
  *  It says nothing a reader needs, so it's hidden from assistive technology; the note's own button says it opens. */
 export function Chevron({ up }: { up: boolean }) {
   return (
-    <svg aria-hidden data-chevron={up ? "up" : "down"} className="chevron size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden data-chevron={up ? "up" : "down"} className="chevron size-4 shrink-0 text-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="m6 9 6 6 6-6" />
     </svg>
   );

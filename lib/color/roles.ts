@@ -66,18 +66,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "suggest-fg", bg: "suggest-bg", what: "Suggested decision button", kind: "ui" },
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
-  { fg: "muted", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
-  { fg: "mark-ink", bg: "mark-soft-1", what: "Cited words, softer highlight (/proto/mark)", kind: "body" },
-  { fg: "mark-ink", bg: "mark-soft-2", what: "Cited words, soft highlight (/proto/mark)", kind: "body" },
-  { fg: "mark-ink", bg: "mark-soft-3", what: "Cited words, pale highlight (/proto/mark)", kind: "body" },
-  { fg: "ink-2", bg: "mark-strong", what: "Front box line kept gray on the highlight (/proto/mark)", kind: "ui" },
-  { fg: "ink-2", bg: "mark-soft-1", what: "Front box line kept gray, softer (/proto/mark)", kind: "ui" },
-  { fg: "ink-2", bg: "mark-soft-2", what: "Front box line kept gray, soft (/proto/mark)", kind: "ui" },
-  { fg: "ink-2", bg: "mark-soft-3", what: "Front box line kept gray, pale (/proto/mark)", kind: "ui" },
-  { fg: "doc-text", bg: "mark-faint", what: "Other rules' quotes, faint tint (/proto/mark)", kind: "body" },
-  { fg: "chevron-2", bg: "surface", what: "Chevron, a step lighter (/proto/mark)", kind: "nontext" },
-  { fg: "chevron-3", bg: "surface", what: "Chevron, two steps lighter (/proto/mark)", kind: "nontext" },
-  { fg: "chevron-4", bg: "surface", what: "Chevron, three steps lighter (/proto/mark)", kind: "nontext" },
+  { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
+  { fg: "ink-2", bg: "mark-strong", what: "Front box's not-found line, highlighted (gray)", kind: "ui" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
   { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
   { fg: "pass-ink", bg: "surface", what: "Passed label", kind: "ui" },
@@ -98,7 +88,6 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "focus", bg: "surface", what: "Focus ring on a surface", kind: "nontext" },
   { fg: "selected", bg: "page", what: "Selected rule in Queue's strip", kind: "nontext" },
   { fg: "progress", bg: "surface", what: "Header progress", kind: "nontext" },
-  { fg: "line-cited", bg: "page", what: "Cited clause's divider (marks the clause)", kind: "nontext" },
 ];
 
 function role(r: Roles, name: string): Lch {
@@ -116,7 +105,7 @@ export function paint(r: Roles, p: Paint): [number, number, number] {
 export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean };
 
 /** Lines and grounds that separate without carrying meaning on their own, reported and not held to 3:1: the
- *  hairline between clauses (the cited clause's line-cited divider is enforced above), the card's edge over the
+ *  hairline between clauses (the cited clause's too, since Dec 8), the card's edge over the
  *  page, and the inset ground against the page. */
 export function reportDividers(r: Roles) {
   return [
