@@ -102,6 +102,17 @@
      it. Decorative otherwise: the report prints the pair rather than holding it to 3:1. */
   --color-groove-dark: oklch(0.88 0.001 80);
   --color-groove-light: oklch(1 0 0);
+
+  /* Surfaces after ChatGPT's web app (Dec 8, in the /proto/surface prototype so far): a white page, contract and
+     boxes; a faint inset ground for panels inside them; a neutral hairline divider; the soft card elevation's
+     shadow and edge. The report checks every text pair again on this white ground. */
+  --color-white: oklch(1 0 0);
+  --color-inset: oklch(0.985 0 0);
+  --color-hairline: oklch(0.922 0 0);
+  --color-hairline-light: oklch(0.961 0 0);
+  --color-card-edge: oklch(0 0 0 / 0.1);
+  --color-card-shadow: oklch(0 0 0 / 0.05);
+  --color-card-shadow-near: oklch(0 0 0 / 0.04);
 }
 
 html {

@@ -113,6 +113,41 @@ export function reportDividers(r: Roles) {
   });
 }
 
+/** /proto/surface: every pair again with the page, the boxes and the buttons white and the contract's inset
+ *  ground (Queue's excerpt) on --color-inset, plus the text on the front panel's inset ground. */
+export const INSET_PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
+  { fg: "ink", bg: "inset", what: "Front panel headings (inset)", kind: "ui" },
+  { fg: "ink-2", bg: "inset", what: "Front panel documents (inset)", kind: "ui" },
+  { fg: "muted", bg: "inset", what: "Front panel rules, clause refs (inset)", kind: "ui" },
+];
+export function checkOnWhite(r: Roles): Check[] {
+  const white = { ...r, page: r.white, surface: r.white, "btn-bg": r.white, "doc-bg": r.inset };
+  return [...checkRoles(white), ...checkPairs(white, INSET_PAIRS)];
+}
+/** The surface round's decorative lines on white: reported, not held to 3:1. */
+export function reportSurfaceLines(r: Roles) {
+  return [
+    ["hairline", "white", "Contract hairline divider (#e5e5e5)"],
+    ["hairline-light", "white", "Lighter hairline (#f1f1f1)"],
+    ["groove-dark", "white", "Engraved dark line on white"],
+    ["groove-light", "white", "Engraved light line on white"],
+    ["inset", "white", "Inset panel against the white page"],
+  ].map(([fg, bg, what]) => {
+    const f = paint(r, fg), b = paint(r, bg);
+    return { what, lc: apca(f, b), ratio: wcag(f, b), dL: role(r, fg).l - role(r, bg).l };
+  });
+}
+
+function checkPairs(r: Roles, pairs: { fg: Paint; bg: Paint; what: string; kind: Kind }[]): Check[] {
+  return pairs.map((p) => {
+    const f = paint(r, p.fg), b = paint(r, p.bg);
+    const lc = apca(f, b), ratio = wcag(f, b);
+    const t = TARGET[p.kind];
+    const apcaPass = Math.abs(lc) >= t.lc, wcagPass = ratio >= t.ratio;
+    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, pass: apcaPass && wcagPass };
+  });
+}
+
 export function checkRoles(r: Roles): Check[] {
   return PAIRS.map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
