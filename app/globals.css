@@ -54,6 +54,8 @@
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
+  /* The divider inside the front box, between its two parts, on the inset ground (Adi's pick, Dec 8, /proto/rule). */
+  --color-front-rule: oklch(0.93 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
@@ -109,15 +111,6 @@
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
   --radius-contract: 8px;
-}
-
-/* Roles only a prototype uses so far. Tailwind emits a theme variable only when a class uses it; these are read
-   through var() from the prototype's CSS, so they're static (always emitted). */
-@theme static {
-  /* /proto/rule (Dec 8): lighter dividers inside the front box (today's is the line role, 0.9), on its inset ground. */
-  --color-front-rule-2: oklch(0.92 0 0);
-  --color-front-rule-3: oklch(0.94 0 0);
-  --color-front-rule-4: oklch(0.96 0 0);
 }
 
 html {

@@ -63,7 +63,7 @@ function FrontBox({ r, notFound, sample }: { r: RuleResult; notFound: RuleResult
           </p>
         </section>
       )}
-      {docs.length > 0 && notFound.length > 0 && <div className="my-3.5 border-t border-line" />}
+      {docs.length > 0 && notFound.length > 0 && <div className="my-3.5 border-t border-front-rule" />}
       {notFound.length > 0 && (
         <section data-anchor="not-found" className="space-y-1">
           <div className="font-semibold">Not in this contract</div>

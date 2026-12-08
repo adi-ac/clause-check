@@ -112,10 +112,7 @@ export function reportDividers(r: Roles) {
     { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline between clauses" },
     { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge, black at 8%" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
-    { fg: "line" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
-    { fg: "front-rule-2" as Paint, bg: "inset" as Paint, what: "Front box divider, 0.92 (/proto/rule)" },
-    { fg: "front-rule-3" as Paint, bg: "inset" as Paint, what: "Front box divider, 0.94 (/proto/rule)" },
-    { fg: "front-rule-4" as Paint, bg: "inset" as Paint, what: "Front box divider, 0.96 (/proto/rule)" },
+    { fg: "front-rule" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
   ].map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     return { ...p, lc: apca(f, b), ratio: wcag(f, b) };
