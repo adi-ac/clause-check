@@ -97,6 +97,7 @@
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
 
+
   /* Card elevation and corners. shadow-card, rounded-note (Margin's notes, open or collapsed), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
@@ -104,6 +105,21 @@
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
   --radius-contract: 8px;
+}
+
+/* Roles only a prototype uses so far. Tailwind emits a theme variable only when a class uses it; these are read
+   through var() from the prototype's CSS, so they're static (always emitted). */
+@theme static {
+  /* /proto/mark (Dec 8, prototype only so far): softer highlights for the open rule's quote (today's is mark-strong),
+     a faint tint for every other rule's quote, and three lighter chevron inks (today's is muted). Each is checked
+     like the role it would replace. */
+  --color-mark-soft-1: oklch(0.935 0.12 98);
+  --color-mark-soft-2: oklch(0.95 0.09 98);
+  --color-mark-soft-3: oklch(0.965 0.06 98);
+  --color-mark-faint: oklch(0.975 0.04 98);
+  --color-chevron-2: oklch(0.52 0 0);
+  --color-chevron-3: oklch(0.58 0 0);
+  --color-chevron-4: oklch(0.64 0 0);
 }
 
 html {
