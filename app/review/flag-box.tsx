@@ -215,10 +215,11 @@ function SegmentBar({ band }: { band: keyof typeof FILLED }) {
   );
 }
 
-/** A label beside the text, with a divider above every row. A tag, if any, is the first line of the text. */
+/** A label beside the text, with a divider above every row (from the value text, but under the title, where it
+ *  runs the box's width inside its padding) and 16px around each divider. A tag, if any, is the first line of the text. */
 function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactNode; mode: Mode; children?: React.ReactNode }) {
   return (
-    <div className={`grid gap-x-3 border-t border-line py-3 ${mode === "note" ? "grid-cols-[92px_minmax(0,1fr)] last:pb-0" : "grid-cols-[88px_minmax(0,1fr)] first:border-t-0"}`}>
+    <div className={`grid gap-x-3 border-t border-line pt-(--box-pad-below) pb-(--box-pad-above) divider-from-value ${mode === "note" ? "grid-cols-[92px_minmax(0,1fr)] last:pb-0 [--value-at:var(--box-value-at-note)]" : "grid-cols-[88px_minmax(0,1fr)] first:border-t-0 [--value-at:var(--box-value-at-card)]"}`}>
       <dt className="pt-[3px] type-eyebrow text-faint">{label}</dt>
       <dd className="min-w-0 space-y-1">
         {tag && <div className="flex flex-wrap items-center gap-x-2">{tag}</div>}
@@ -314,13 +315,13 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
   if (mode === "note") {
     return (
       <div>
-        <div className="flex items-start justify-between gap-3 pb-3">
+        <div className="flex items-start justify-between gap-3 pb-(--box-pad-above)">
           <h2 className="text-balance type-box-title">{r.ruleTitle}</h2>
           <span className="mt-[2px] shrink-0"><Tag tag={r.tag} /></span>
         </div>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
         {r.state !== "passed" && (
-          <div className="mt-3 border-t border-line pt-3">
+          <div className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
             <Buttons r={r} review={review} playbook={playbook} size="note" />
           </div>
         )}
