@@ -130,11 +130,11 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     <div className={SHELL} data-ready={ready || undefined}>
       <AppHeader sample={sample} samples={samples} review={review} sidebar />
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex max-w-(--row-max) gap-x-8 px-6">
+        <div className="mx-auto flex max-w-(--row-max) gap-x-(--col-gap-side) px-6">
           {/* The contracts, sticky; only where there's width for a third column */}
           <ContractsNav sample={sample} samples={samples} />
 
-          <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-6 lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-8 xl:grid-cols-[minmax(0,var(--col-contract))_var(--col-notes)]">
+          <div ref={content} className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(0,var(--col-contract))_var(--col-notes)]">
             <div className="min-w-0">
               <header className="pb-(--doc-section) pt-(--doc-page-top)">
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>

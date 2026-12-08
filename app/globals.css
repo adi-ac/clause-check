@@ -171,7 +171,10 @@ body {
   /* Margin's columns from 1280 (Adi's pick, Dec 8): the contracts sidebar 216, the contract at most 624, the notes
      352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
      the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */
-  --col-side: 216px; --col-contract: 624px; --col-notes: 352px; --row-max: 1304px;
+  --col-side: 216px; --col-contract: 624px; --col-notes: 352px; --row-max: 1316px;
+  /* The gaps between Margin's columns (Adi's pick, Dec 8, /proto/gap): sidebar | contract 36, contract | notes 40
+     from 1024 (32 below). The row widened by the extra 12 (to 1316), so the contract keeps 624 at 1440. */
+  --col-gap-side: 36px; --col-gap-notes: 40px; --col-gap-notes-md: 32px;
   /* The contracts sidebar's list (Adi's pick, Dec 8): 8px above and below each contract's text, no gap between. */
   --side-item-pad: 8px; --side-item-gap: 0px;
   /* …and 10px left, right and under the second line (Adi's pick, Dec 8, /proto/mark). */
