@@ -331,18 +331,36 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
   );
 }
 
+/** The ClauseCheck mark (Adi's union-3, picked Dec 9; docs/decisions/2026-12-09-brand.md): eight quarter-circle
+ *  pieces on a 180 grid, drawn in one color (fill="currentColor", the brand role in the header), at --logo-mark-size. */
+const MARK_PATHS = [
+  "M67.5 135C67.5 147.4 77.6 157.5 90 157.5C102.4 157.5 112.5 147.4 112.5 135H135C135 159.9 114.9 180 90 180C65.1 180 45 159.9 45 135H67.5Z",
+  "M45 67.5C32.6 67.5 22.5 77.6 22.5 90C22.5 102.4 32.6 112.5 45 112.5V135C20.1 135 0 114.9 0 90C0 65.2 20.1 45 45 45V67.5Z",
+  "M135 112.5C122.6 112.5 112.5 122.6 112.5 135H90C90 110.2 110.1 90 135 90V112.5Z",
+  "M45 90C69.9 90 90 110.2 90 135H67.5C67.5 122.6 57.4 112.5 45 112.5V90Z",
+  "M135 45C159.9 45 180 65.2 180 90C180 114.9 159.9 135 135 135V112.5C147.4 112.5 157.5 102.4 157.5 90C157.5 77.6 147.4 67.5 135 67.5V45Z",
+  "M90 45C90 69.9 69.9 90 45 90V67.5C57.4 67.5 67.5 57.4 67.5 45H90Z",
+  "M112.5 45C112.5 57.4 122.6 67.5 135 67.5V90C110.1 90 90 69.9 90 45H112.5Z",
+  "M90 0C114.9 0 135 20.2 135 45H112.5C112.5 32.6 102.4 22.5 90 22.5C77.6 22.5 67.5 32.6 67.5 45H45C45 20.2 65.1 0 90 0Z",
+];
+export function BrandMark({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 180 180" fill="currentColor" className={`size-(--logo-mark-size) shrink-0 ${className}`}>
+      {MARK_PATHS.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
 /** The app header. With `sidebar` (Margin), the contract switch hides from 1280 up, where the sidebar lists the contracts. */
 export function AppHeader({ sample, samples, review, sidebar = false }: Pick<Props, "sample" | "samples"> & { review: Review; sidebar?: boolean }) {
   const total = review.flags.length;
   return (
     <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-surface py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
-      <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-2 text-[14px] font-[650] text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
-          <path d="M14 3v6h6" />
-          <path d="m9 15 2 2 4-4" />
-        </svg>
-        <span className="max-sm:sr-only">ClauseCheck</span>
+      <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+        <BrandMark className="text-brand" />
+        <span className="type-wordmark">ClauseCheck</span>
       </a>
       <div className={`flex min-w-0 flex-1 items-center gap-2 md:gap-3 ${sidebar ? "xl:hidden" : ""}`}>
         <span className="text-line-2 max-md:hidden">/</span>

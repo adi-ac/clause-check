@@ -67,7 +67,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
-  { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (/proto/brand)", kind: "nontext" },
+  { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (graphic, 3:1)", kind: "nontext" },
   { fg: "ink-2", bg: "mark-strong", what: "Front box's not-found line, highlighted (gray)", kind: "ui" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
   { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
