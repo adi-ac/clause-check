@@ -41,13 +41,18 @@
 
   /* The cited-quote highlight: the open rule's primary quote (by the rule's state), its other quotes, and the
      words on it. */
-  /* Adi's pick on Dec 8 (docs/decisions/2026-12-08-mark.md) was oklch(0.95 0.149 98) and oklch(0.972 0.083 98),
-     both beyond what sRGB and Display P3 can show; these are what a screen draws for them (clipped to sRGB). */
-  --color-mark-strong: oklch(0.941 0.149 102.4);
-  --color-mark-pass: oklch(0.941 0.149 102.4);
-  --color-mark-depends: oklch(0.941 0.149 102.4);
-  --color-mark: oklch(0.968 0.082 102);
+  /* In the brand's orange (Adi's pick on Dec 9, /proto/hilite, docs/decisions/2026-12-09-brand.md). The open rule's
+     quote was picked as oklch(0.941 0.149 45), beyond what sRGB can show; this is what a screen draws for it
+     (clipped to sRGB, #ffca95). Its other quotes are in sRGB as picked. Before Dec 9 both were yellow
+     (docs/decisions/2026-12-08-mark.md). */
+  --color-mark-strong: oklch(0.874 0.091 66.2);
+  --color-mark-pass: oklch(0.874 0.091 66.2);
+  --color-mark-depends: oklch(0.874 0.091 66.2);
+  --color-mark: oklch(0.967 0.017 45);
   --color-mark-ink: oklch(0.2 0.035 55);
+  /* The front box's gray not-found line on the highlight: ink-2 there is Lc 69, under text's 75, so on the
+     highlight only it takes the nearest darker gray that reaches Lc 75 and 4.5:1 (9.18:1, Lc 75.1). */
+  --color-mark-ink-2: oklch(0.3 0.001 80);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
@@ -116,21 +121,6 @@
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
   --radius-contract: 11px;
-}
-
-/* Roles only a prototype uses so far. Tailwind emits a theme variable only when a class uses it; these are read
-   through var() from the prototype's CSS, so they're static (always emitted). */
-@theme static {
-  /* /proto/hilite (Dec 9): orange highlights at the brand's hue (45), each the open rule's quote and its other
-     quotes (in today's relation: 44% of the way to white, a little over half the chroma, inside sRGB). Light enough
-     that the contract's inks and the front box's gray ink-2 all keep 4.5:1 and Lc 75: at this hue sRGB holds only
-     about 0.05 chroma that light, so every orange that passes is pale. */
-  --color-hilite-peach: oklch(0.945 0.028 45);
-  --color-hilite-peach-other: oklch(0.969 0.016 45);
-  --color-hilite-apricot: oklch(0.925 0.04 45);
-  --color-hilite-apricot-other: oklch(0.958 0.022 45);
-  --color-hilite-deep: oklch(0.91 0.048 45);
-  --color-hilite-deep-other: oklch(0.95 0.026 45);
 }
 
 html {
@@ -208,9 +198,9 @@ body {
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
-  /* The header's logo lockup (Adi's pick, Dec 9): the mark 18px tall, 7px to the wordmark, "ClauseCheck" in
+  /* The header's logo lockup (Adi's pick, Dec 9): the mark 18px tall, 6.5px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
-  --logo-mark-size: 18px; --logo-gap: 7px;
+  --logo-mark-size: 18px; --logo-gap: 6.5px;
   --wordmark-font: "drummond-variable", Georgia, "Times New Roman", serif; --wordmark-size: 16.5px; --wordmark-weight: 600; --wordmark-tracking: 0em;
   --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
   /* The rule's title in the flag box: Drummond Semibold, upright (Adi's pick, Dec 8), 17.5px in Margin's note

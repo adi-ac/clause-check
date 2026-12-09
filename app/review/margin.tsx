@@ -72,7 +72,7 @@ function FrontBox({ r, notFound, sample }: { r: RuleResult; notFound: RuleResult
             return (
               <p key={x.ruleId} className="text-ink-2">
                 {/* Highlighted when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
-                {x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-ink-2")}>{line}</mark> : line}
+                {x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-mark-ink-2")}>{line}</mark> : line}
               </p>
             );
           })}
