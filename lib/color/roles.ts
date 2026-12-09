@@ -67,6 +67,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
+  { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (/proto/brand)", kind: "nontext" },
   { fg: "ink-2", bg: "mark-strong", what: "Front box's not-found line, highlighted (gray)", kind: "ui" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
   { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
@@ -113,6 +114,7 @@ export function reportDividers(r: Roles) {
     { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge, black at 8%" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
     { fg: "front-rule" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
+    { fg: "brand" as Paint, bg: "page" as Paint, what: "Brand orange as text (needs 4.5:1, Lc 75)" },
   ].map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     return { ...p, lc: apca(f, b), ratio: wcag(f, b) };

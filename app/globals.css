@@ -113,6 +113,14 @@
   --radius-contract: 11px;
 }
 
+/* Roles only a prototype uses so far. Tailwind emits a theme variable only when a class uses it; these are read
+   through var() from the prototype's CSS, so they're static (always emitted). */
+@theme static {
+  /* /proto/brand (Dec 9): the app's new primary, a clean orange, for the logo mark (an icon: 3:1 on white). As text
+     (an orange wordmark) it would need 4.5:1, which an orange this light doesn't reach: the report prints it. */
+  --color-brand: oklch(0.66 0.185 45);
+}
+
 html {
   -webkit-tap-highlight-color: transparent; /* every control has its own :active instead */
   -webkit-text-size-adjust: 100%;
