@@ -118,6 +118,21 @@
   --radius-contract: 11px;
 }
 
+/* Roles only a prototype uses so far. Tailwind emits a theme variable only when a class uses it; these are read
+   through var() from the prototype's CSS, so they're static (always emitted). */
+@theme static {
+  /* /proto/hilite (Dec 9): orange highlights at the brand's hue (45), each the open rule's quote and its other
+     quotes (in today's relation: 44% of the way to white, a little over half the chroma, inside sRGB). Light enough
+     that the contract's inks and the front box's gray ink-2 all keep 4.5:1 and Lc 75: at this hue sRGB holds only
+     about 0.05 chroma that light, so every orange that passes is pale. */
+  --color-hilite-peach: oklch(0.945 0.028 45);
+  --color-hilite-peach-other: oklch(0.969 0.016 45);
+  --color-hilite-apricot: oklch(0.925 0.04 45);
+  --color-hilite-apricot-other: oklch(0.958 0.022 45);
+  --color-hilite-deep: oklch(0.91 0.048 45);
+  --color-hilite-deep-other: oklch(0.95 0.026 45);
+}
+
 html {
   -webkit-tap-highlight-color: transparent; /* every control has its own :active instead */
   -webkit-text-size-adjust: 100%;
