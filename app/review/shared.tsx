@@ -331,23 +331,24 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
   );
 }
 
-/** The ClauseCheck mark (Adi's union-3, picked Dec 9; docs/decisions/2026-12-09-brand.md): eight quarter-circle
- *  pieces on a 180 grid, drawn in one color (fill="currentColor", the brand role in the header), at --logo-mark-size. */
-const MARK_PATHS = [
-  "M67.5 135C67.5 147.4 77.6 157.5 90 157.5C102.4 157.5 112.5 147.4 112.5 135H135C135 159.9 114.9 180 90 180C65.1 180 45 159.9 45 135H67.5Z",
-  "M45 67.5C32.6 67.5 22.5 77.6 22.5 90C22.5 102.4 32.6 112.5 45 112.5V135C20.1 135 0 114.9 0 90C0 65.2 20.1 45 45 45V67.5Z",
-  "M135 112.5C122.6 112.5 112.5 122.6 112.5 135H90C90 110.2 110.1 90 135 90V112.5Z",
-  "M45 90C69.9 90 90 110.2 90 135H67.5C67.5 122.6 57.4 112.5 45 112.5V90Z",
-  "M135 45C159.9 45 180 65.2 180 90C180 114.9 159.9 135 135 135V112.5C147.4 112.5 157.5 102.4 157.5 90C157.5 77.6 147.4 67.5 135 67.5V45Z",
-  "M90 45C90 69.9 69.9 90 45 90V67.5C57.4 67.5 67.5 57.4 67.5 45H90Z",
-  "M112.5 45C112.5 57.4 122.6 67.5 135 67.5V90C110.1 90 90 69.9 90 45H112.5Z",
-  "M90 0C114.9 0 135 20.2 135 45H112.5C112.5 32.6 102.4 22.5 90 22.5C77.6 22.5 67.5 32.6 67.5 45H45C45 20.2 65.1 0 90 0Z",
+/** The ClauseCheck mark: Crossed, Adi's stroked drawing of two rounds crossing (docs/brand/crossed.svg, picked Dec 9;
+ *  docs/decisions/2026-12-09-brand.md). The joint and the two side lenses are filled and stroked, the rounds stroked
+ *  only, all in currentColor (the brand role in the header), round caps and joins, at a stroke weight of 14 in the
+ *  600-unit artboard (drawn at 10). The viewBox is trimmed to the drawing's bounds plus half the stroke, so the mark
+ *  has no padding and --logo-mark-size is the drawing's height (18px tall, 25.8px wide). */
+const MARK_WEIGHT = 14;
+const MARK_PATHS: { d: string; filled: boolean }[] = [
+  { filled: false, d: "M300 431.752C280.661 441.064 258.727 446.186 235.614 446.186C154.01 446.186 87.7363 380.768 87.7363 300.217C87.7363 219.667 154.01 154.249 235.614 154.249C317.217 154.249 383.491 219.667 383.491 300.217C383.491 349.339 358.727 392.873 320.991 419.413" },
+  { filled: true, d: "M177.358 300.217H237.264C271.698 300.217 299.764 272.513 299.764 238.524V206.63V238.524C299.764 272.513 327.83 300.217 362.264 300.217H422.17H362.264C327.83 300.217 299.764 327.921 299.764 361.91V393.804V361.91C299.764 327.921 271.698 300.217 237.264 300.217H177.358Z" },
+  { filled: true, d: "M133.963 406.376C105.425 379.836 87.7363 342.122 87.7363 300.217C87.7363 258.545 105.425 220.831 133.963 194.059C93.1609 232.471 121.227 300.217 177.359 300.217C121.227 300.217 93.1609 368.196 133.963 406.376Z" },
+  { filled: true, d: "M466.038 406.376C494.576 379.836 512.264 342.122 512.264 300.217C512.264 258.545 494.576 220.831 466.038 194.059C506.84 232.238 478.774 300.217 422.642 300.217C478.774 300.217 506.84 368.196 466.038 406.376Z" },
+  { filled: false, d: "M300 168.683C319.34 159.371 341.274 154.249 364.387 154.249C445.991 154.249 512.265 219.667 512.265 300.217C512.265 380.768 445.991 446.186 364.387 446.186C282.783 446.186 216.51 380.768 216.51 300.217C216.51 251.328 240.802 208.027 278.302 181.487" },
 ];
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 180 180" fill="currentColor" className={`size-(--logo-mark-size) shrink-0 ${className}`}>
-      {MARK_PATHS.map((d) => (
-        <path key={d} d={d} />
+    <svg aria-hidden viewBox="80.736 147.249 438.529 305.937" className={`h-(--logo-mark-size) w-auto shrink-0 ${className}`}>
+      {MARK_PATHS.map((p) => (
+        <path key={p.d} d={p.d} fill={p.filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={MARK_WEIGHT} strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </svg>
   );

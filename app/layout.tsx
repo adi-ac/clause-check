@@ -11,8 +11,9 @@ const KIT = "https://use.typekit.net/key4hws.css";
 
 export const metadata: Metadata = {
   title: "ClauseCheck",
-  // The favicon (app/icon.svg) and the Apple touch icon (app/apple-icon.png) are the mark, union-3, in the brand
-  // orange (#ea630c, oklch(0.66 0.185 45)); Next serves them from the app folder.
+  // The favicon (app/icon.svg) and the Apple touch icon (app/apple-icon.png) are the mark, Crossed, in the brand
+  // orange (#ea630c, oklch(0.66 0.185 45)): the favicon at a stroke weight of 26 so it reads at 16px, the touch icon
+  // at the header's 14; Next serves them from the app folder.
   description: "The first pass before counsel: a SaaS contract checked against your playbook, rule by rule.",
 };
 

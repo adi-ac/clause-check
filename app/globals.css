@@ -198,7 +198,7 @@ body {
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
-  /* The header's logo lockup (Adi's pick, Dec 9): the mark 18px tall, 6.5px to the wordmark, "ClauseCheck" in
+  /* The header's logo lockup (Adi's pick, Dec 9): the mark (Crossed) 18px tall, the drawing's height, 6.5px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 18px; --logo-gap: 6.5px;
   --wordmark-font: "drummond-variable", Georgia, "Times New Roman", serif; --wordmark-size: 16.5px; --wordmark-weight: 600; --wordmark-tracking: 0em;
