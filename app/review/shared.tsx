@@ -335,7 +335,7 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
  *  docs/decisions/2026-12-09-brand.md). The joint and the two side lenses are filled and stroked, the rounds stroked
  *  only, all in currentColor (the brand role in the header), round caps and joins, at a stroke weight of 14 in the
  *  600-unit artboard (drawn at 10). The viewBox is trimmed to the drawing's bounds plus half the stroke, so the mark
- *  has no padding and --logo-mark-size is the drawing's height (18px tall, 25.8px wide). */
+ *  has no padding and --logo-mark-size is the drawing's height (17px tall, 24.4px wide). */
 const MARK_WEIGHT = 14;
 const MARK_PATHS: { d: string; filled: boolean }[] = [
   { filled: false, d: "M300 431.752C280.661 441.064 258.727 446.186 235.614 446.186C154.01 446.186 87.7363 380.768 87.7363 300.217C87.7363 219.667 154.01 154.249 235.614 154.249C317.217 154.249 383.491 219.667 383.491 300.217C383.491 349.339 358.727 392.873 320.991 419.413" },
