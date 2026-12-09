@@ -39,19 +39,14 @@
   --color-doc-text: oklch(0.26 0.03 55);
   --color-doc-faint: oklch(0.47 0.021 55);
 
-  /* The cited-quote highlight: the open rule's primary quote (by the rule's state), its other quotes, and the
-     words on it. */
-  /* In the brand's orange (Adi's pick on Dec 9, /proto/hilite, docs/decisions/2026-12-09-brand.md). The open rule's
-     quote was picked as oklch(0.941 0.149 45), beyond what sRGB can show; this is what a screen draws for it
-     (clipped to sRGB, #ffca95). Its other quotes are in sRGB as picked. Before Dec 9 both were yellow
-     (docs/decisions/2026-12-08-mark.md). */
-  --color-mark-strong: oklch(0.874 0.091 66.2);
-  --color-mark-pass: oklch(0.874 0.091 66.2);
-  --color-mark-depends: oklch(0.874 0.091 66.2);
-  --color-mark: oklch(0.967 0.017 45);
+  /* The cited words: underlined, not highlighted (Adi's pick on Dec 9, /proto/cite, docs/decisions/2026-12-09-brand.md).
+     The open rule's quote has a solid underline in the brand orange (mark-line, a 3:1 graphic, 3.34:1 on white); its
+     other quotes a 1px dotted underline in a light orange (mark-line-other, 1.94:1, decorative: under 3:1 by Adi's
+     choice, the solid line carries the meaning). The words stay the contract's ink (mark-ink); the front box's
+     not-found line keeps the darker gray it took on the highlight (mark-ink-2). The lines' widths are --cite-*. */
+  --color-mark-line: oklch(0.66 0.185 45);
+  --color-mark-line-other: oklch(0.8 0.122 45);
   --color-mark-ink: oklch(0.2 0.035 55);
-  /* The front box's gray not-found line on the highlight: ink-2 there is Lc 69, under text's 75, so on the
-     highlight only it takes the nearest darker gray that reaches Lc 75 and 4.5:1 (9.18:1, Lc 75.1). */
   --color-mark-ink-2: oklch(0.3 0.001 80);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
@@ -201,6 +196,9 @@ body {
   /* The header's logo lockup (Adi's pick, Dec 9): the mark (Crossed) 18px tall, the drawing's height, 6.5px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 18px; --logo-gap: 6.5px;
+  /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
+     text, broken around descenders; its other quotes 1px dotted at the same offset. */
+  --cite-thick: 1.5px; --cite-offset: 3px; --cite-other-thick: 1px;
   --wordmark-font: "drummond-variable", Georgia, "Times New Roman", serif; --wordmark-size: 16.5px; --wordmark-weight: 600; --wordmark-tracking: 0em;
   --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
   /* The rule's title in the flag box: Drummond Semibold, upright (Adi's pick, Dec 8), 17.5px in Margin's note
@@ -298,6 +296,24 @@ body {
   font-weight: var(--heading-weight);
   letter-spacing: var(--heading-tracking);
 }
+/* The cited words: the open rule's quote and its other quotes (markClass in app/review/shared.tsx). */
+@utility cite-primary {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--color-mark-line);
+  text-decoration-thickness: var(--cite-thick);
+  text-underline-offset: var(--cite-offset);
+  text-decoration-skip-ink: auto;
+}
+@utility cite-other {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-mark-line-other);
+  text-decoration-thickness: var(--cite-other-thick);
+  text-underline-offset: var(--cite-offset);
+  text-decoration-skip-ink: auto;
+}
+
 /* The wordmark in the header, beside the mark. */
 @utility type-wordmark {
   font-family: var(--wordmark-font);

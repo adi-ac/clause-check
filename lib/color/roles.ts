@@ -34,10 +34,9 @@ type Paint = string | { top: string; alpha?: number; under: string };
 export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "doc-text", bg: "page", what: "Contract body (Margin)", kind: "body" },
   { fg: "doc-text", bg: "doc-bg", what: "Contract body (Queue excerpt, sheet)", kind: "body" },
-  { fg: "mark-ink", bg: "mark-strong", what: "Cited words, flagged rule", kind: "body" },
-  { fg: "mark-ink", bg: "mark-pass", what: "Cited words, passed rule", kind: "body" },
-  { fg: "mark-ink", bg: "mark-depends", what: "Cited words, passed with a dependency", kind: "body" },
-  { fg: "mark-ink", bg: "mark", what: "Cited words, other quotes", kind: "body" },
+  { fg: "mark-ink", bg: "doc-bg", what: "Cited words, underlined (contract)", kind: "body" },
+  { fg: "mark-ink", bg: "inset", what: "Cited words in Queue's excerpt (inset)", kind: "body" },
+  { fg: "mark-line", bg: "doc-bg", what: "Cited words' underline (graphic, 3:1)", kind: "nontext" },
   { fg: "doc-ink", bg: "page", what: "Title, clause headings (Margin)", kind: "ui" },
   { fg: "doc-ink", bg: "doc-bg", what: "Clause headings (Queue, sheet)", kind: "ui" },
   { fg: "doc-faint", bg: "page", what: "§ numbers not cited (Margin)", kind: "ui" },
@@ -68,7 +67,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
   { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (graphic, 3:1)", kind: "nontext" },
-  { fg: "mark-ink-2", bg: "mark-strong", what: "Front box's not-found line, highlighted (gray)", kind: "ui" },
+  { fg: "mark-ink-2", bg: "inset", what: "Front box's not-found line, cited (gray, underlined)", kind: "ui" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
   { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
   { fg: "pass-ink", bg: "surface", what: "Passed label", kind: "ui" },
@@ -115,6 +114,7 @@ export function reportDividers(r: Roles) {
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
     { fg: "front-rule" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
     { fg: "brand" as Paint, bg: "page" as Paint, what: "Brand orange as text (needs 4.5:1, Lc 75)" },
+    { fg: "mark-line-other" as Paint, bg: "doc-bg" as Paint, what: "Other quotes' dotted underline (under 3:1 by Adi's choice)" },
   ].map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     return { ...p, lc: apca(f, b), ratio: wcag(f, b) };
@@ -132,7 +132,7 @@ export function checkRoles(r: Roles): Check[] {
 }
 
 /** Roles outside sRGB by more than rounding: a chroma clamped to the gamut's edge and then written to three
- *  decimals can overshoot by a few ten-thousandths in linear light (mark-strong: 1.0003 red), which is under
+ *  decimals can overshoot by a few ten-thousandths in linear light (the Dec 8 yellow highlight: 1.0003 red), which is under
  *  one 8-bit step and clips to the same color. */
 export function outOfGamut(r: Roles, tolerance = 0.001) {
   return Object.entries(r).filter(([, x]) => toLinear(x).some((v) => v < -tolerance || v > 1 + tolerance)).map(([k]) => k);

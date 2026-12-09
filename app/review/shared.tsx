@@ -51,11 +51,11 @@ export function stateKind(r: RuleResult): StateKind {
 
 // Literal class names per state, so Tailwind sees them. The roles are in app/globals.css.
 export const STATE_INK: Record<StateKind, string> = { flag: "text-flag-ink", notfound: "text-notfound-ink", pass: "text-pass-ink", depends: "text-depends-ink" };
-const MARK_PRIMARY: Record<StateKind, string> = { flag: "bg-mark-strong", notfound: "bg-mark-strong", pass: "bg-mark-pass", depends: "bg-mark-depends" };
 
-/** The highlight on a cited quote: the primary one takes the rule's state, the others share one color. */
+/** How a cited quote is marked (Adi's pick, Dec 9): the open rule's quote underlined in the brand orange, its other
+ *  quotes with a light dotted underline; no fill (bg-transparent clears the browser's own mark color). */
 export function markClass(r: RuleResult | undefined, mark: "primary" | "other") {
-  return `rounded-[2px] px-[1px] text-mark-ink box-decoration-clone ${mark === "primary" && r ? MARK_PRIMARY[stateKind(r)] : "bg-mark"}`;
+  return `bg-transparent text-mark-ink ${mark === "primary" && r ? "cite-primary" : "cite-other"}`;
 }
 
 /** Flags first (rule order), then passed rules. */
