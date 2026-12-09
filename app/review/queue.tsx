@@ -127,7 +127,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-doc-bg shadow-[0_0_0_1px_rgba(0,0,0,0.06),-16px_0_48px_-12px_rgba(0,0,0,0.2)] transition-[translate] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
+        className={`fixed z-40 flex flex-col bg-doc-bg shadow-sheet transition-[translate] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
           drawer ? "" : "translate-y-[calc(100%+64px)]"
         }`}
         style={{ transitionDuration: drawer ? "280ms" : "180ms", transitionTimingFunction: EASE }}

@@ -273,7 +273,7 @@ function StickyBar({ r, review, children }: { r: RuleResult; review: Review; chi
   const { flags, items, index } = review;
   const count = isFlag(r) ? `Flag ${flags.indexOf(r) + 1} of ${flags.length}` : `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}`;
   return (
-    <div className={`sticky bottom-0 space-y-2 rounded-b-[calc(var(--radius-card)-1px)] border-t border-line bg-surface px-3 pt-1.5 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] ${SAFE_BOTTOM}`}>
+    <div className={`sticky bottom-0 space-y-2 rounded-b-[calc(var(--radius-card)-1px)] border-t border-line bg-surface px-3 pt-1.5 shadow-bar ${SAFE_BOTTOM}`}>
       <div className="flex items-center justify-between">
         <span className="type-small text-muted tabular-nums">{count}</span>
         <PrevNext review={review} className="-mr-1.5" />

@@ -20,6 +20,33 @@ export function parseRoles(css: string): Roles {
   return out;
 }
 
+/** The CSS between `start` and its matching closing brace. */
+function blockAfter(css: string, start: string) {
+  const i = css.indexOf(start);
+  if (i < 0) throw new Error(`No ${start} in the CSS`);
+  let depth = 0;
+  for (let j = css.indexOf("{", i); j < css.length; j++) {
+    if (css[j] === "{") depth++;
+    else if (css[j] === "}" && --depth === 0) return css.slice(css.indexOf("{", i) + 1, j);
+  }
+  throw new Error(`Unclosed ${start}`);
+}
+const declarations = (block: string) => [...block.matchAll(/--color-[a-z0-9-]+:\s*[^;]+;/g)].map((m) => m[0].replace(/\s+/g, " "));
+
+/** Both themes from app/globals.css: light is the @theme block; dark is light with the [data-theme="dark"] block
+ *  over it. `mismatch` lists what differs between that block and the prefers-color-scheme copy (they must agree),
+ *  and `missing` the light roles with no dark value. */
+export function parseThemes(css: string) {
+  const light = parseRoles(blockAfter(css, "\n@theme {"));
+  const darkBlock = blockAfter(css, ':root[data-theme="dark"] {');
+  const mediaBlock = blockAfter(css, ':root:not([data-theme="light"]) {');
+  const a = declarations(darkBlock), b = declarations(mediaBlock);
+  const mismatch = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+  const darkOnly = parseRoles(darkBlock);
+  const missing = Object.keys(light).filter((k) => !(k in darkOnly));
+  return { light, dark: { ...light, ...darkOnly } as Roles, mismatch, missing };
+}
+
 export type Kind = "body" | "ui" | "small" | "nontext";
 export const TARGET: Record<Kind, { lc: number; ratio: number; label: string }> = {
   body: { lc: 75, ratio: 4.5, label: "contract body, 15px" },
@@ -67,6 +94,9 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
   { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (graphic, 3:1)", kind: "nontext" },
+  { fg: "muted", bg: "btn-bg", what: "Theme switch icons", kind: "nontext" },
+  { fg: "decided-bg", bg: "surface", what: "Theme switch, the chosen pill", kind: "nontext" },
+  { fg: "decided-fg", bg: "decided-bg", what: "Theme switch, the chosen icon", kind: "nontext" },
   { fg: "mark-ink-2", bg: "inset", what: "Front box's not-found line, cited (gray, underlined)", kind: "ui" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
   { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
@@ -110,7 +140,7 @@ export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: numb
 export function reportDividers(r: Roles) {
   return [
     { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline between clauses" },
-    { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge, black at 8%" },
+    { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge over the page" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
     { fg: "front-rule" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
     { fg: "brand" as Paint, bg: "page" as Paint, what: "Brand orange as text (needs 4.5:1, Lc 75)" },

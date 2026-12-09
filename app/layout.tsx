@@ -24,13 +24,24 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#ffffff", // the header's background, --color-surface (oklch(1 0 0)); the app has no dark theme yet
+  // The header's background, --color-surface, in each theme: oklch(1 0 0) and, dark, oklch(0.235 0.006 60). The
+  // theme switch (app/review/theme-switch.tsx) repoints both when the reader overrides the system.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#201d1b" },
+  ],
 };
+
+// Before first paint: a kept Light or Dark choice goes on <html> as data-theme, so the page never flashes the
+// other theme. System needs nothing: the CSS follows prefers-color-scheme itself. The key is THEME_KEY in
+// app/review/theme-switch.tsx.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("clausecheck-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href={KIT} />

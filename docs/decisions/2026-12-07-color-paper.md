@@ -163,7 +163,7 @@ On screen the difference between them now comes from size, weight and capitals, 
 - **Required and decided share one fill** (`oklch(0.26 0.035 55)`): a Required tag and a decided chip look alike in kind.
 - **The highlight's two strengths are close.** The other quotes (L 0.955) are hard to tell from the primary quote (L 0.92) when they sit in one clause: on Northwind's §6.1, the uptime rule's two quotes read as one yellow.
 - **The three open items above.**
-- **Light mode only.** Dark mode would need:
+- **Light mode only** (until Dec 9: the dark theme followed these notes, see [Dark theme](2026-12-09-dark-theme.md)). Dark mode would need:
   - Neutrals mirrored, keeping hue 80.
   - The ink, status colors and error re-picked on their hues: text at the lowest L that clears about 6:1, dots nudged up to keep 3:1.
   - A dark, low-L tint for the highlight, with the contract's light ink on it.

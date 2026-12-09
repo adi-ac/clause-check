@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
+import { ThemeSwitch } from "./theme-switch.tsx";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
 export interface SampleProps {
@@ -368,7 +369,6 @@ export function AppHeader({ sample, samples, review, sidebar = false }: Pick<Pro
         <RunSwitch sample={sample} samples={samples} />
       </div>
       <div className="flex-1 max-lg:hidden" />
-      <span className="text-muted max-lg:hidden">Playbook: SaaS vendor · 10 rules</span>
       <div className="flex flex-none items-center gap-2">
         <div className="h-1 w-24 overflow-hidden rounded-full bg-line max-lg:hidden">
           <div className="h-full origin-left rounded-full bg-progress transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${review.decided / Math.max(total, 1)})` }} />
@@ -378,6 +378,7 @@ export function AppHeader({ sample, samples, review, sidebar = false }: Pick<Pro
           <span className="sr-only md:hidden"> flags decided</span>
         </span>
       </div>
+      <ThemeSwitch />
     </header>
   );
 }
