@@ -272,9 +272,9 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         </Row>
       ) : f.d ? null : (
         <Row label="Suggestion" mode={mode}>
-          <p className="text-pretty">
-            <span className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}.</span> {f.why}
-          </p>
+          {/* The action as a title on its own line, no period; the reason under it (Adi, Dec 10). */}
+          <p className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}</p>
+          <p className="text-pretty">{f.why}</p>
         </Row>
       )}
     </dl>

@@ -321,13 +321,14 @@ body {
   --font-meta: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* labels, tags */
 
   --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: normal;
-  /* Line heights with their own role (Dec 10, for /proto/leading), today the tool's 1.45 (20.3px at 14px): the
-     parties line under the contract's title, and every text in the open box's value column. */
-  --parties-leading: 1.45; --box-leading: 1.45;
+  /* Line heights with their own role (Adi's picks, Dec 10, /proto/leading; both were the tool's 1.45): the parties
+     line under the contract's title 1.75 (24.5px at 14px), every text in the open box's value column 1.7 (23.8px). */
+  --parties-leading: 1.75; --box-leading: 1.7;
 
-  /* The contract body: Drummond Regular at 17.5px / 1.6. Its line in Margin's 568px column at 1280 is well over
-     75 characters: the layout step is to narrow the column, not the type (see the decision). */
-  --clause-size: 17.5px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
+  /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
+     28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
+     type (see the decision). */
+  --clause-size: 17.5px; --clause-leading: 1.72; --clause-weight: 400; --clause-tracking: 0em;
   --clause-features: normal;
   /* Clause headings: Drummond Semibold Italic, the body's size. */
   --clause-head-font: "drummond-variable", Georgia, "Times New Roman", serif; --clause-head-size: 17.5px; --clause-head-weight: 600; --clause-head-style: italic;
@@ -338,7 +339,7 @@ body {
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
   --sheet-title-weight: 400;
 
-  /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 28px (17.5 × 1.6). In Margin:
+  /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 30.1px (17.5 × 1.72). In Margin:
      32px above and 32 below each divider between clauses (Adi's pick, Dec 10, /proto/space; 24 and 24 before), 32
      above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
   --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px; --sheet-gap: 32px;
