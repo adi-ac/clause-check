@@ -367,6 +367,9 @@ body {
   /* The theme switch (Adi's pick, Dec 10, /proto/head at 1.15): 13.22px icons with 5.75px around them in each segment
      (24.73px tall, 26.73 wide), on a 2.3px track: 84.78 × 29.33px in all. */
   --switch-icon: 13.22px; --switch-pad: 5.75px; --switch-track: 2.3px;
+  /* Space between the switch's segments and extra width on each (0 today), and extra space above the header's row (0
+     today; the header is --header-h plus this). */
+  --switch-gap: 0px; --switch-widen: 0px; --header-pad-top: 0px;
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;

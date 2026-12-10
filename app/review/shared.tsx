@@ -325,7 +325,7 @@ const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Poly
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
   return (
-    <nav aria-label="Contracts" className={`sticky top-(--header-h) flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
+    <nav aria-label="Contracts" className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">Contracts</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
@@ -402,7 +402,7 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
   const bar = "app-bar sticky top-0 z-30";
   if (layout === "queue") {
     return (
-      <header className={`${bar} pt-[env(safe-area-inset-top,0px)]`}>
+      <header className={`${bar} pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]`}>
         <div className="mx-auto flex h-(--header-h) max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
           <Lockup />
           <RunSwitch sample={sample} samples={samples} />
@@ -412,7 +412,7 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
     );
   }
   return (
-    <header className={bar}>
+    <header className={`${bar} pt-(--header-pad-top)`}>
       <div className={`${MARGIN_GRID} h-(--header-h) items-center`}>
         <div className={`flex min-w-0 items-center gap-3 ${SIDE_CELL}`}>
           <Lockup />
