@@ -272,9 +272,11 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         </Row>
       ) : f.d ? null : (
         <Row label="Suggestion" mode={mode}>
-          {/* The action as a title on its own line, no period; the reason under it (Adi, Dec 10). */}
-          <p className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}</p>
-          <p className="text-pretty">{f.why}</p>
+          {/* The action as a title on its own line, no period; the reason under it, --suggest-gap below (Adi, Dec 10). */}
+          <div className="flex flex-col gap-(--suggest-gap)">
+            <p className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}</p>
+            <p className="text-pretty">{f.why}</p>
+          </div>
         </Row>
       )}
     </dl>

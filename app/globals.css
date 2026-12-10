@@ -324,6 +324,8 @@ body {
   /* Line heights with their own role (Adi's picks, Dec 10, /proto/leading; both were the tool's 1.45): the parties
      line under the contract's title 1.75 (24.5px at 14px), every text in the open box's value column 1.7 (23.8px). */
   --parties-leading: 1.75; --box-leading: 1.7;
+  /* In the open box's Suggestion row, the action title to its reason: 4px, the box's gap between lines of one value. */
+  --suggest-gap: 4px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
