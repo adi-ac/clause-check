@@ -157,6 +157,27 @@ Adi's pick from `/proto/nav` (on the real screen behind a picker and a Tune pane
   - In Queue's strip a recolored icon (a decided flag) is one color throughout. A Passed, depends rule isn't a flag, so it keeps its two tones there.
 - **Cost: the Flagged red and the brand orange sit 13° apart at the same lightness and chroma in dark.** A flag icon and the cited-words underline are close in color. The shapes differ, and the underline is a line, not a mark.
 
+## The header's scale, the switch and the icon gaps (Dec 10, /proto/head)
+
+Adi's pick from `/proto/head` (on the real screen behind a picker and a Tune panel; the prototype is in commit ea0a6c0, now deleted): **scale 1.15**, with the switch's icons left at its own default before the scale.
+
+| What | Was | Now | In the code |
+|---|---|---|---|
+| The mark | 17px tall, 24.4 wide | **19.55px tall, 28.02 wide** | `--logo-mark-size` |
+| The wordmark | 16.5px | **18.97px** | `--wordmark-size` |
+| Mark to wordmark | 6px | **6.9px** | `--logo-gap` |
+| The switch's icons | 12px | **13.22px** | `--switch-icon` |
+| Around each icon | 4px | **5.75px** (segments 26.73 × 24.73) | `--switch-pad` |
+| The switch's track | 2px | **2.3px** (the switch 84.78 × 29.33) | `--switch-track` |
+| State icon to label, the open box's Finding row | 6px | **4.5px; 4px for Flagged** | `--state-gap-box`, `--state-gap-box-flag` |
+| State icon to label, the collapsed notes | 8px | 8px (unchanged) | `--state-gap-note` |
+
+- **Flagged takes 4px, the other states 4.5.** That's Adi's decision on top of his pick: the flag's ink sits further from its label than the round icons' does.
+- **The header stays 48px.** The switch now takes 29.33px of it.
+- **The dark labels take their icon's color (Adi's choice).** In dark, the open box's state labels ("Flagged", "Not found", "Passed", "Passed, depends"; the inks color nothing else) take exactly their icon's color: oklch(0.74 0.12 32) for Flagged and Not found, 0.72 0.12 160 for the passed states. They hold 7.2–7.4:1 but fall to |Lc| 53–55, under the text floor of 75. The color report prints them as his choice (≈) and doesn't fail on them, as long as they keep 4.5:1. In light the labels are unchanged.
+- **Cost: the dark labels are easier to read past.** At |Lc| 53–55 they're well under the floor for 14px text, and secondary in weight to the white text beside them.
+- **Cost: the phone header is tighter still.** The larger lockup and switch leave the contract select less room at 390.
+
 ## What it costs
 
 - **Dark is still unpicked by Adi.** These values come from his brief and the contrast floors, not from a round.

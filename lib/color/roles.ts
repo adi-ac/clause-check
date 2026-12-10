@@ -58,7 +58,9 @@ export const TARGET: Record<Kind, { lc: number; ratio: number; label: string }> 
 /** A role, or a role laid over another at some opacity (its own alpha if none is given). */
 type Paint = string | { top: string; alpha?: number; under: string };
 
-export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
+/** `choice`: a pair Adi chose to keep under |Lc| 75 in that theme. It passes while it holds the WCAG ratio, and the
+ *  report prints it as his choice instead of failing. */
+export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "dark" }[] = [
   { fg: "doc-text", bg: "page", what: "Contract body (Margin)", kind: "body" },
   { fg: "doc-text", bg: "doc-bg", what: "Contract body (Queue excerpt, sheet)", kind: "body" },
   { fg: "mark-ink", bg: "doc-bg", what: "Cited words, underlined (contract)", kind: "body" },
@@ -97,10 +99,10 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "muted", bg: "inset", what: "Theme switch icons, on the track", kind: "nontext" },
   { fg: "ink", bg: "seg-on", what: "Theme switch, the chosen icon", kind: "nontext" },
   { fg: "mark-ink-2", bg: "inset", what: "Front box's not-found line, cited (gray, underlined)", kind: "ui" },
-  { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
-  { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
-  { fg: "pass-ink", bg: "surface", what: "Passed label", kind: "ui" },
-  { fg: "depends-ink", bg: "surface", what: "Passed, depends label", kind: "ui" },
+  { fg: "flag-ink", bg: "surface", what: "Flagged label (the open box)", kind: "ui", choice: "dark" },
+  { fg: "notfound-ink", bg: "surface", what: "Not found label (the open box)", kind: "ui", choice: "dark" },
+  { fg: "pass-ink", bg: "surface", what: "Passed label (the open box)", kind: "ui", choice: "dark" },
+  { fg: "depends-ink", bg: "surface", what: "Passed, depends label (the open box)", kind: "ui", choice: "dark" },
   { fg: "verified", bg: "surface", what: "Quote check: verified (Margin)", kind: "small" },
   { fg: "verified", bg: "doc-bg", what: "Quote check: verified (Queue)", kind: "small" },
   { fg: "error", bg: "surface", what: "Quote check: unverified", kind: "small" },
@@ -133,7 +135,7 @@ export function paint(r: Roles, p: Paint): [number, number, number] {
   return over({ ...top, a: p.alpha ?? top.a ?? 1 }, role(r, p.under));
 }
 
-export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean };
+export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean; choice: boolean };
 
 /** Lines and grounds that separate without carrying meaning on their own, reported and not held to 3:1: the
  *  hairline between clauses (the cited clause's too, since Dec 8), the card's edge over the
@@ -154,13 +156,15 @@ export function reportDividers(r: Roles) {
   });
 }
 
-export function checkRoles(r: Roles): Check[] {
+export function checkRoles(r: Roles, theme: "light" | "dark" = "light"): Check[] {
   return PAIRS.map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     const lc = apca(f, b), ratio = wcag(f, b);
     const t = TARGET[p.kind];
     const apcaPass = Math.abs(lc) >= t.lc, wcagPass = ratio >= t.ratio;
-    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, pass: apcaPass && wcagPass };
+    // Adi's choice: under |Lc| 75 on purpose in this theme; it still has to hold the ratio.
+    const choice = p.choice === theme && !apcaPass && wcagPass;
+    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, choice, pass: (apcaPass || choice) && wcagPass };
   });
 }
 

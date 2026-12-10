@@ -22,17 +22,18 @@ if (themes.missing.length) {
 }
 
 for (const [name, roles] of [["Light", themes.light], ["Dark", themes.dark]] as const) {
-const rows = checkRoles(roles);
+const rows = checkRoles(roles, name === "Dark" ? "dark" : "light");
 const fails = rows.filter((r) => !r.pass);
 
-console.log(md ? `\n## ${name}\n\n### ${rows.length - fails.length} of ${rows.length} pairs pass\n` : `\n${name}: ${rows.length - fails.length}/${rows.length} pairs pass APCA and WCAG`);
+const chosen = rows.filter((r) => r.choice).length;
+console.log(md ? `\n## ${name}\n\n### ${rows.length - fails.length} of ${rows.length} pairs pass\n` : `\n${name}: ${rows.length - fails.length}/${rows.length} pairs pass APCA and WCAG${chosen ? ` (${chosen} under Lc 75 by Adi's choice, 4.5:1 kept)` : ""}`);
 if (md) console.log("| Pair | Text | Ground | APCA Lc (target) | WCAG (target) |\n|---|---|---|---|---|");
 for (const r of failsOnly ? fails : rows) {
   const t = TARGET[r.kind];
-  const lc = `${Math.abs(r.lc).toFixed(1)}${r.apcaPass ? "" : " ✗"} (${t.lc})`;
+  const lc = `${Math.abs(r.lc).toFixed(1)}${r.apcaPass ? "" : r.choice ? " ≈" : " ✗"} (${t.lc})`;
   const ratio = `${r.ratio.toFixed(2)}:1${r.wcagPass ? "" : " ✗"} (${t.ratio})`;
   if (md) console.log(`| ${r.what} | ${r.fg} | ${r.bg} | ${lc} | ${ratio} |`);
-  else console.log(`${r.pass ? "  " : "✗ "}${r.what.padEnd(42)} ${r.fg} on ${r.bg}  Lc ${lc.padEnd(12)} ${ratio}`);
+  else console.log(`${r.pass ? (r.choice ? "≈ " : "  ") : "✗ "}${r.what.padEnd(42)} ${r.fg} on ${r.bg}  Lc ${lc.padEnd(12)} ${ratio}${r.choice ? "  Adi's choice: under Lc 75, 4.5:1 kept" : ""}`);
 }
 
 const gamut = outOfGamut(roles);
