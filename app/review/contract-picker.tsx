@@ -116,7 +116,7 @@ export function ContractPicker({ sample, samples, className = "" }: Pick<Props, 
               aria-selected={i === chosen}
               onPointerEnter={() => setActive(i)}
               onClick={() => (i === chosen ? close(true) : go(s.id))}
-              className={`block cursor-pointer rounded-[10px] px-2.5 py-2 ${i === active ? "bg-sunken" : ""}`}
+              className={`block cursor-pointer rounded-[10px] px-2.5 py-2 ${i === active ? "bg-sunken md:bg-menu-active-tab" : ""}`}
             >
               {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
               <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
