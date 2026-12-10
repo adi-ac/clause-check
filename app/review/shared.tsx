@@ -1,7 +1,7 @@
 "use client";
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
@@ -61,6 +61,17 @@ export const STATE_ICON: Record<StateKind, string> = { flag: "text-flag-icon", n
  *  quotes with a light dotted underline; no fill (bg-transparent clears the browser's own mark color). */
 export function markClass(r: RuleResult | undefined, mark: "primary" | "other") {
   return `bg-transparent text-mark-ink ${mark === "primary" && r ? "cite-primary" : "cite-other"}`;
+}
+
+/** What the screen calls a passed rule that depends on a document that wasn't uploaded (Adi, Dec 10: "Partially
+ *  Passed", in his casing; "Partially Passed" before). /proto/status tries other words. */
+export const DependsLabel = createContext("Partially Passed");
+
+/** A rule's state in words, as the open box's Finding row and Queue's strip say it: the pipeline's label, except for a
+ *  passed rule that depends on a missing document (the pipeline says "Partially Passed on Exhibit B (not uploaded)"). */
+export function useStateLabel() {
+  const depends = useContext(DependsLabel);
+  return (r: RuleResult) => (r.state === "passed" && r.dependsOnMissing.length ? depends : r.label);
 }
 
 /** Flags first (rule order), then passed rules. */
@@ -337,7 +348,7 @@ export function paragraphs(segs: Segment[]) {
 
 
 /** A rule's state as a filled Material Symbols Rounded icon in the state's icon color (Dec 10): flag for Flagged,
- *  error for Not found, check_circle for Passed, check_circle_unread for Passed, depends, its ring and check in the
+ *  error for Not found, check_circle for Passed, check_circle_unread for Partially Passed, its ring and check in the
  *  passed color and its dot in the Flagged red; a quote that failed the check takes the flag. It's sized by
  *  --state-icon, in ems, so it follows the text beside it. Weight 400 everywhere but the open box, which asks for 600. Decorative: the words beside it (or the strip button's
  *  label) say the state. `className` recolors the whole icon (Queue's strip, a decided flag). */
@@ -430,10 +441,11 @@ export function BrandMark({ className = "" }: { className?: string }) {
  *  columns at every width. From 1280: three tracks, the contract in the middle at most --col-contract wide and the
  *  two outer tracks sharing what's left (each at least its column plus its gap), so on a wide screen the contract's
  *  center is the page's; the sidebar sits at the inner edge of the left track and the notes at the inner edge of the
- *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks, centred in the page from
- *  1024 (where the contract stops at 640; Dec 10) and filling it below. */
+ *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks: the notes 340 at every
+ *  tablet width (Adi's pick, Dec 10, /proto/tablet; 280 under 1024 before), the contract the rest, centred in the page
+ *  from 1024 (where it stops at 640) and filling it below. */
 export const MARGIN_GRID =
-  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) lg:justify-center xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes-min)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
+  "grid px-6 grid-cols-[minmax(0,1fr)_340px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) lg:justify-center xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes-min)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
 /** Where the sidebar (and, in the header, the lockup) sits in Margin's left track from 1280. */
 export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-self-end";
 /** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280: at its inner edge, 352 wide

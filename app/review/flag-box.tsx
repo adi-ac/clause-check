@@ -16,7 +16,7 @@
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
   DECISION_LABEL, DISMISS_REASONS, Excerpt, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
-  isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, unnumbered, type DecisionKind, type Review, type SampleProps,
+  isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, unnumbered, useStateLabel, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
 
@@ -229,6 +229,7 @@ function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactN
 }
 
 function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "review" | "playbook" | "sample" | "mode">) {
+  const stateLabel = useStateLabel();
   const f = facts(r, review, playbook);
   const note = mode === "note" ? contractNote(r, sample) : null;
   const deps = r.dependsOnMissing.map((doc) => ({ doc, why: r.missingDocumentChecks.find((m) => m.document === doc)?.reason }));
@@ -240,7 +241,7 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         mode={mode}
         tag={
           <span className={`inline-flex items-center font-medium ${stateKind(r) === "flag" ? "gap-(--state-gap-box-flag)" : "gap-(--state-gap-box)"} ${STATE_INK[stateKind(r)]}`}>
-            <BoxIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
+            <BoxIcon r={r} /> {stateLabel(r)}
           </span>
         }
       >
