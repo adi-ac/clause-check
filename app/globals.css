@@ -445,6 +445,16 @@ body {
   --button-weight: 600; --button-tracking: 0em;
 }
 
+/* Below 1280 the header also holds the contract picker, a note pill 34.3px tall (20.3px of text, 6px above and below,
+   a 1px edge), so the theme switch grows to match (Adi, Dec 10): every size × 1.1313, so its segments stay circles
+   (29.1px) and it's 94.76 × 34.3px. From 1280, with no picker beside it, it stays 83.76 × 30.32, and on phones (under
+   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  :root {
+    --switch-icon: 14.96px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
+  }
+}
+
 /* The base for everything the tool says; the review screen's frame (SHELL) carries it. */
 @utility type-ui {
   font-family: var(--font-ui);

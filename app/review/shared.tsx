@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
+import { ContractPicker } from "./contract-picker.tsx";
 import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
@@ -374,31 +375,7 @@ export function ruleOf(playbook: Playbook, id: string) {
   return playbook.rules.find((r) => r.id === id)!;
 }
 
-/** The run switcher in the app header: the saved runs the screen reads. */
-export function RunSwitch({ sample, samples }: Pick<Props, "sample" | "samples">) {
-  return (
-    <label className="flex min-w-0 flex-1 items-center gap-2 text-muted lg:max-w-[420px]">
-      <span className="sr-only">Contract</span>
-      <select
-        value={sample.id}
-        onChange={(e) => {
-          const url = new URL(location.href);
-          url.searchParams.set("run", e.target.value);
-          location.href = url.toString();
-        }}
-        className="h-8 w-full min-w-0 truncate rounded-md border border-line bg-surface px-2 text-base text-ink hover:border-line-2 pointer-fine:text-[13px] pointer-coarse:h-11"
-      >
-        {samples.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.kind === "sample" ? `${s.label} · saved run ${s.ranLabel}` : `${s.label} · run 1, ${s.ranLabel}`}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "1Password" };
+export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "1Password" };
 
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
@@ -453,9 +430,10 @@ export function BrandMark({ className = "" }: { className?: string }) {
  *  columns at every width. From 1280: three tracks, the contract in the middle at most --col-contract wide and the
  *  two outer tracks sharing what's left (each at least its column plus its gap), so on a wide screen the contract's
  *  center is the page's; the sidebar sits at the inner edge of the left track and the notes at the inner edge of the
- *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */
+ *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks, centred in the page from
+ *  1024 (where the contract stops at 640; Dec 10) and filling it below. */
 export const MARGIN_GRID =
-  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes-min)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
+  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) lg:justify-center xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes-min)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
 /** Where the sidebar (and, in the header, the lockup) sits in Margin's left track from 1280. */
 export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-self-end";
 /** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280: at its inner edge, 352 wide
@@ -472,7 +450,8 @@ function Lockup() {
 }
 
 /** The app header (Dec 10): the lockup and the theme switch, nothing else, except that where there's no sidebar
- *  (below 1280) the contract switch follows the lockup, since it's the only way to change contracts there. It sits at
+ *  (below 1280) the contract picker (contract-picker.tsx) sits left of the switch, since it's the only way to change
+ *  contracts there (a native select after the lockup until Dec 10). It sits at
  *  the top of the view's scroll area (sticky), so it shares the page's width, scrollbar or not. In Margin it's laid
  *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
  *  the switch's right edge on the notes'. In Queue it's on Queue's page padding. It's a glass bar (.app-bar in
@@ -484,7 +463,7 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
       <header className={`${bar} pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]`}>
         <div className="mx-auto flex h-(--header-h) max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
           <Lockup />
-          <RunSwitch sample={sample} samples={samples} />
+          <ContractPicker sample={sample} samples={samples} className="ml-auto" />
           <ThemeSwitch />
         </div>
       </header>
@@ -495,13 +474,11 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
       <div className={`${MARGIN_GRID} h-(--header-h) items-center`}>
         <div className={`flex min-w-0 items-center gap-3 ${SIDE_CELL}`}>
           <Lockup />
-          <div className="flex min-w-0 flex-1 items-center gap-3 xl:hidden">
-            <span className="text-line-2">/</span>
-            <RunSwitch sample={sample} samples={samples} />
-          </div>
         </div>
         <div className="max-xl:hidden" />
-        <div className={`flex justify-end ${NOTES_CELL}`}>
+        {/* Below 1280 (no sidebar) the contract picker sits left of the switch, at the notes' right edge. */}
+        <div className={`flex items-center justify-end gap-2 ${NOTES_CELL}`}>
+          <ContractPicker sample={sample} samples={samples} className="xl:hidden" />
           <ThemeSwitch />
         </div>
       </div>
