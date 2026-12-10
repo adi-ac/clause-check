@@ -225,7 +225,7 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         label="Finding"
         mode={mode}
         tag={
-          <span className={`inline-flex items-center gap-1.5 font-medium ${STATE_INK[stateKind(r)]}`}>
+          <span className={`inline-flex items-center gap-(--state-gap-box) font-medium ${STATE_INK[stateKind(r)]}`}>
             <StateIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
           </span>
         }

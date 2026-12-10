@@ -25,7 +25,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
       <button
         type="button"
         onClick={() => review.select(i)}
-        className={`flex w-full items-center gap-2 rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
+        className={`flex w-full items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
           passed ? "text-muted" : ""
         }`}
       >

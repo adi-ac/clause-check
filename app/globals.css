@@ -362,6 +362,11 @@ body {
   /* The header's logo lockup (Adi's pick, Dec 9): the mark (Crossed) 17px tall, the drawing's height, 6px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 17px; --logo-gap: 6px;
+  /* The theme switch (Dec 10): 12px icons with 4px around them in each segment (20px tall, 2px wider than tall), on a
+     2px track: 24px in all. */
+  --switch-icon: 12px; --switch-pad: 4px; --switch-track: 2px;
+  /* The gap from a state icon to its label: in the open box's Finding row ("Flagged") and on the collapsed notes. */
+  --state-gap-box: 6px; --state-gap-note: 8px;
   /* The header's height (the sticky bar; the sidebar sticks under it) and the state icons' size, in ems so an icon
      follows the text beside it. */
   --header-h: 48px;

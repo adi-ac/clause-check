@@ -102,12 +102,12 @@ export function ThemeSwitch() {
     pick(OPTIONS[next].id, true);
   };
 
-  // Sized to the lockup (Crossed 17px, the wordmark 16.5px): 12px icons, about the wordmark's cap height, in 20px
-  // segments on a 2px faint track, 24px in all. No stroke on the track: the inset ground, like the front box. The
+  // Sized to the lockup (Crossed 17px, the wordmark 16.5px): 12px icons (--switch-icon), about the wordmark's cap
+  // height, with 4px around them (--switch-pad) in each segment, on a 2px faint track (--switch-track), 24px in all. No stroke on the track: the inset ground, like the front box. The
   // chosen segment is raised like the open note (seg-on, the card's faint edge, a soft shadow; in dark a lighter
   // gray, no edge or shadow). On a touch screen each segment's hit area grows to 44px tall (::before).
   return (
-    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center rounded-full bg-inset p-0.5">
+    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center rounded-full bg-inset p-(--switch-track)">
       {OPTIONS.map((o, i) => {
         const on = o.id === theme;
         return (
@@ -122,16 +122,16 @@ export function ThemeSwitch() {
             aria-label={o.label}
             tabIndex={on ? 0 : -1}
             onClick={() => pick(o.id)}
-            className={`group/tip relative grid h-5 w-[22px] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 pointer-coarse:w-7 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
+            className={`group/tip relative grid h-[calc(var(--switch-icon)+2*var(--switch-pad))] w-[calc(var(--switch-icon)+2*var(--switch-pad)+2px)] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 pointer-coarse:w-7 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
               on ? "bg-seg-on text-ink shadow-seg" : "text-muted hover:text-ink"
             }`}
           >
             {icons === "material" ? (
-              <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-3">
+              <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
                 <path d={SWITCH_PATHS[o.id]} />
               </svg>
             ) : (
-              <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="size-3">
+              <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="size-(--switch-icon)">
                 {o.icon}
               </svg>
             )}
