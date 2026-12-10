@@ -92,6 +92,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "verified", bg: "inset", what: "Quote check in Queue's excerpt (inset)", kind: "small" },
   { fg: "error", bg: "inset", what: "Failed quote check in Queue's excerpt (inset)", kind: "small" },
   { fg: "suggest-fg", bg: "suggest-bg", what: "Suggested decision button", kind: "ui" },
+  { fg: "suggest-border", bg: "suggest-bg", what: "Suggested button's outline, on its tint", kind: "nontext" },
+  { fg: "suggest-border", bg: "surface", what: "Suggested button's outline, on the note or card", kind: "nontext" },
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },

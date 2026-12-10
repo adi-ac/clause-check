@@ -67,10 +67,11 @@
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
-     strip). The chips and the Required tag went with the chevrons on Dec 8. */
-  --color-suggest-bg: oklch(0.945 0.002 80);
+     strip). The chips and the Required tag went with the chevrons on Dec 8. The suggestion's tint 0.955 and its hover
+     0.925 in light (Adi's pick, Dec 10, /proto/button; were 0.945 and 0.915). */
+  --color-suggest-bg: oklch(0.955 0.002 80);
   --color-suggest-fg: oklch(0.16 0.035 55);
-  --color-suggest-hover: oklch(0.915 0.002 80);
+  --color-suggest-hover: oklch(0.925 0.002 80);
   --color-suggest-border: oklch(0.28 0.035 55);
   --color-decided-bg: oklch(0.26 0.035 55);
   --color-decided-fg: oklch(0.985 0.001 80);
@@ -327,9 +328,9 @@ body {
   /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
      the box's gap between lines of one value). */
   --suggest-gap: 1px;
-  /* The suggested decision button's outline beyond its 1px border, drawn inward (0 today; a role since Dec 10, for
-     /proto/button). */
-  --suggest-edge-extra: 0px;
+  /* The suggested decision button's outline beyond its 1px border, drawn inward as an inset shadow so the button keeps
+     its size: 0.25px, 1.25px in all, in both themes (Adi's pick, Dec 10, /proto/button; was 1px). */
+  --suggest-edge-extra: 0.25px;
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
