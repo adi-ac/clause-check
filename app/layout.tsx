@@ -11,6 +11,9 @@ const KIT = "https://use.typekit.net/key4hws.css";
 
 export const metadata: Metadata = {
   title: "ClauseCheck",
+  // The favicon (app/icon.svg) and the Apple touch icon (app/apple-icon.png) are the mark, Crossed, in the brand
+  // orange (#ea630c, oklch(0.66 0.185 45)): the favicon at a stroke weight of 26 so it reads at 16px, the touch icon
+  // at the header's 14; Next serves them from the app folder.
   description: "The first pass before counsel: a SaaS contract checked against your playbook, rule by rule.",
 };
 
@@ -21,13 +24,24 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#ffffff", // the header's background, --color-surface (oklch(1 0 0)); the app has no dark theme yet
+  // The header's background, --color-page, in each theme: white and, dark, black (oklch(0 0 0)). The
+  // theme switch (app/review/theme-switch.tsx) repoints both when the reader overrides the system.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
+
+// Before first paint: a kept Light or Dark choice goes on <html> as data-theme, so the page never flashes the
+// other theme. System needs nothing: the CSS follows prefers-color-scheme itself. The key is THEME_KEY in
+// app/review/theme-switch.tsx.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("clausecheck-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href={KIT} />

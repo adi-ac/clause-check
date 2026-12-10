@@ -3,6 +3,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
+import { ThemeSwitch } from "./theme-switch.tsx";
+import { DEPENDS_DOT, DEPENDS_RING, MS_VIEWBOX, STATE_PATHS } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
 export interface SampleProps {
@@ -51,11 +53,13 @@ export function stateKind(r: RuleResult): StateKind {
 
 // Literal class names per state, so Tailwind sees them. The roles are in app/globals.css.
 export const STATE_INK: Record<StateKind, string> = { flag: "text-flag-ink", notfound: "text-notfound-ink", pass: "text-pass-ink", depends: "text-depends-ink" };
-const MARK_PRIMARY: Record<StateKind, string> = { flag: "bg-mark-strong", notfound: "bg-mark-strong", pass: "bg-mark-pass", depends: "bg-mark-depends" };
+/** The state icons' colors (in dark more intense than the inks, which color text). */
+export const STATE_ICON: Record<StateKind, string> = { flag: "text-flag-icon", notfound: "text-notfound-icon", pass: "text-pass-icon", depends: "text-depends-icon" };
 
-/** The highlight on a cited quote: the primary one takes the rule's state, the others share one color. */
+/** How a cited quote is marked (Adi's pick, Dec 9): the open rule's quote underlined in the brand orange, its other
+ *  quotes with a light dotted underline; no fill (bg-transparent clears the browser's own mark color). */
 export function markClass(r: RuleResult | undefined, mark: "primary" | "other") {
-  return `rounded-[2px] px-[1px] text-mark-ink box-decoration-clone ${mark === "primary" && r ? MARK_PRIMARY[stateKind(r)] : "bg-mark"}`;
+  return `bg-transparent text-mark-ink ${mark === "primary" && r ? "cite-primary" : "cite-other"}`;
 }
 
 /** Flags first (rule order), then passed rules. */
@@ -237,13 +241,26 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 // ---------- Small pieces ----------
 
 
-/** A dot for the state: flag, not found, passed, needs judgment. */
-export function StateDot({ r }: { r: RuleResult }) {
+/** A rule's state as a filled Material Symbols Rounded icon in the state's icon color (Dec 10): flag for Flagged,
+ *  error for Not found, check_circle for Passed, check_circle_unread for Passed, depends, its ring and check in the
+ *  passed color and its dot in the Flagged red; a quote that failed the check takes the flag. It's sized by
+ *  --state-icon, in ems, so it follows the text beside it. Decorative: the words beside it (or the strip button's
+ *  label) say the state. `className` recolors the whole icon (Queue's strip, a decided flag). */
+export function StateIcon({ r, className = "" }: { r: RuleResult; className?: string }) {
   const needs = r.quotes.some((q) => q.check === "unverified");
-  const cls = needs
-    ? "border-2 border-flag"
-    : { flag: "bg-flag", notfound: "border-2 border-notfound", pass: "bg-pass", depends: "border-2 border-depends" }[stateKind(r)];
-  return <span aria-hidden className={`inline-block size-2 shrink-0 rounded-full ${cls}`} />;
+  const kind = needs ? "flag" : stateKind(r);
+  return (
+    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) shrink-0 ${className || STATE_ICON[kind]}`}>
+      {kind === "depends" ? (
+        <>
+          <path d={DEPENDS_RING} />
+          <path d={DEPENDS_DOT} className={className ? "" : "text-flag-icon"} />
+        </>
+      ) : (
+        <path d={STATE_PATHS[kind]} />
+      )}
+    </svg>
+  );
 }
 
 export function routeReason(r: RuleResult) {
@@ -308,7 +325,7 @@ const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Poly
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
   return (
-    <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden xl:mr-(--col-gap-side) xl:justify-self-end">
+    <nav aria-label="Contracts" className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">Contracts</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
@@ -331,33 +348,83 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
   );
 }
 
-/** The app header. With `sidebar` (Margin), the contract switch hides from 1280 up, where the sidebar lists the contracts. */
-export function AppHeader({ sample, samples, review, sidebar = false }: Pick<Props, "sample" | "samples"> & { review: Review; sidebar?: boolean }) {
-  const total = review.flags.length;
+/** The ClauseCheck mark: Crossed, Adi's stroked drawing of two rounds crossing (docs/brand/crossed.svg, picked Dec 9;
+ *  docs/decisions/2026-12-09-brand.md). The joint and the two side lenses are filled and stroked, the rounds stroked
+ *  only, all in currentColor (the brand role in the header), round caps and joins, at a stroke weight of 14 in the
+ *  600-unit artboard (drawn at 10). The viewBox is trimmed to the drawing's bounds plus half the stroke, so the mark
+ *  has no padding and --logo-mark-size is the drawing's height (17px tall, 24.4px wide). */
+const MARK_WEIGHT = 14;
+const MARK_PATHS: { d: string; filled: boolean }[] = [
+  { filled: false, d: "M300 431.752C280.661 441.064 258.727 446.186 235.614 446.186C154.01 446.186 87.7363 380.768 87.7363 300.217C87.7363 219.667 154.01 154.249 235.614 154.249C317.217 154.249 383.491 219.667 383.491 300.217C383.491 349.339 358.727 392.873 320.991 419.413" },
+  { filled: true, d: "M177.358 300.217H237.264C271.698 300.217 299.764 272.513 299.764 238.524V206.63V238.524C299.764 272.513 327.83 300.217 362.264 300.217H422.17H362.264C327.83 300.217 299.764 327.921 299.764 361.91V393.804V361.91C299.764 327.921 271.698 300.217 237.264 300.217H177.358Z" },
+  { filled: true, d: "M133.963 406.376C105.425 379.836 87.7363 342.122 87.7363 300.217C87.7363 258.545 105.425 220.831 133.963 194.059C93.1609 232.471 121.227 300.217 177.359 300.217C121.227 300.217 93.1609 368.196 133.963 406.376Z" },
+  { filled: true, d: "M466.038 406.376C494.576 379.836 512.264 342.122 512.264 300.217C512.264 258.545 494.576 220.831 466.038 194.059C506.84 232.238 478.774 300.217 422.642 300.217C478.774 300.217 506.84 368.196 466.038 406.376Z" },
+  { filled: false, d: "M300 168.683C319.34 159.371 341.274 154.249 364.387 154.249C445.991 154.249 512.265 219.667 512.265 300.217C512.265 380.768 445.991 446.186 364.387 446.186C282.783 446.186 216.51 380.768 216.51 300.217C216.51 251.328 240.802 208.027 278.302 181.487" },
+];
+export function BrandMark({ className = "" }: { className?: string }) {
   return (
-    <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-surface py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
-      <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-2 text-[14px] font-[650] text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
-          <path d="M14 3v6h6" />
-          <path d="m9 15 2 2 4-4" />
-        </svg>
-        <span className="max-sm:sr-only">ClauseCheck</span>
-      </a>
-      <div className={`flex min-w-0 flex-1 items-center gap-2 md:gap-3 ${sidebar ? "xl:hidden" : ""}`}>
-        <span className="text-line-2 max-md:hidden">/</span>
-        <RunSwitch sample={sample} samples={samples} />
-      </div>
-      <div className="flex-1 max-lg:hidden" />
-      <span className="text-muted max-lg:hidden">Playbook: SaaS vendor · 10 rules</span>
-      <div className="flex flex-none items-center gap-2">
-        <div className="h-1 w-24 overflow-hidden rounded-full bg-line max-lg:hidden">
-          <div className="h-full origin-left rounded-full bg-progress transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${review.decided / Math.max(total, 1)})` }} />
+    <svg aria-hidden viewBox="80.736 147.249 438.529 305.937" className={`h-(--logo-mark-size) w-auto shrink-0 ${className}`}>
+      {MARK_PATHS.map((p) => (
+        <path key={p.d} d={p.d} fill={p.filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={MARK_WEIGHT} strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </svg>
+  );
+}
+
+/** Margin's row: one grid for the header and the page, so the header's lockup and switch line up with the page's
+ *  columns at every width. From 1280: three tracks, the contract in the middle at most --col-contract wide and the
+ *  two outer tracks sharing what's left (each at least its column plus its gap), so on a wide screen the contract's
+ *  center is the page's; the sidebar sits at the inner edge of the left track and the notes at the inner edge of the
+ *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */
+export const MARGIN_GRID =
+  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
+/** Where the sidebar (and, in the header, the lockup) sits in Margin's left track from 1280. */
+export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-self-end";
+/** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280. */
+export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-(--col-notes) xl:justify-self-start";
+
+function Lockup() {
+  return (
+    <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+      <BrandMark className="text-brand" />
+      <span className="type-wordmark">ClauseCheck</span>
+    </a>
+  );
+}
+
+/** The app header (Dec 10): the lockup and the theme switch, nothing else, except that where there's no sidebar
+ *  (below 1280) the contract switch follows the lockup, since it's the only way to change contracts there. It sits at
+ *  the top of the view's scroll area (sticky), so it shares the page's width, scrollbar or not. In Margin it's laid
+ *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
+ *  the switch's right edge on the notes'. In Queue it's on Queue's page padding. It's a glass bar (.app-bar in
+ *  globals.css): what scrolls under it blends into a blur. */
+export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "samples"> & { layout: "margin" | "queue" }) {
+  const bar = "app-bar sticky top-0 z-30";
+  if (layout === "queue") {
+    return (
+      <header className={`${bar} pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]`}>
+        <div className="mx-auto flex h-(--header-h) max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+          <Lockup />
+          <RunSwitch sample={sample} samples={samples} />
+          <ThemeSwitch />
         </div>
-        <span className="text-muted tabular-nums">
-          {review.decided}<span className="max-md:hidden"> of </span><span className="md:hidden">/</span>{total}<span className="max-md:hidden"> flags decided</span>
-          <span className="sr-only md:hidden"> flags decided</span>
-        </span>
+      </header>
+    );
+  }
+  return (
+    <header className={`${bar} pt-(--header-pad-top)`}>
+      <div className={`${MARGIN_GRID} h-(--header-h) items-center`}>
+        <div className={`flex min-w-0 items-center gap-3 ${SIDE_CELL}`}>
+          <Lockup />
+          <div className="flex min-w-0 flex-1 items-center gap-3 xl:hidden">
+            <span className="text-line-2">/</span>
+            <RunSwitch sample={sample} samples={samples} />
+          </div>
+        </div>
+        <div className="max-xl:hidden" />
+        <div className={`flex justify-end ${NOTES_CELL}`}>
+          <ThemeSwitch />
+        </div>
       </div>
     </header>
   );

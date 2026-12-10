@@ -20,6 +20,33 @@ export function parseRoles(css: string): Roles {
   return out;
 }
 
+/** The CSS between `start` and its matching closing brace. */
+function blockAfter(css: string, start: string) {
+  const i = css.indexOf(start);
+  if (i < 0) throw new Error(`No ${start} in the CSS`);
+  let depth = 0;
+  for (let j = css.indexOf("{", i); j < css.length; j++) {
+    if (css[j] === "{") depth++;
+    else if (css[j] === "}" && --depth === 0) return css.slice(css.indexOf("{", i) + 1, j);
+  }
+  throw new Error(`Unclosed ${start}`);
+}
+const declarations = (block: string) => [...block.matchAll(/--color-[a-z0-9-]+:\s*[^;]+;/g)].map((m) => m[0].replace(/\s+/g, " "));
+
+/** Both themes from app/globals.css: light is the @theme block; dark is light with the [data-theme="dark"] block
+ *  over it. `mismatch` lists what differs between that block and the prefers-color-scheme copy (they must agree),
+ *  and `missing` the light roles with no dark value. */
+export function parseThemes(css: string) {
+  const light = parseRoles(blockAfter(css, "\n@theme {"));
+  const darkBlock = blockAfter(css, ':root[data-theme="dark"] {');
+  const mediaBlock = blockAfter(css, ':root:not([data-theme="light"]) {');
+  const a = declarations(darkBlock), b = declarations(mediaBlock);
+  const mismatch = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+  const darkOnly = parseRoles(darkBlock);
+  const missing = Object.keys(light).filter((k) => !(k in darkOnly));
+  return { light, dark: { ...light, ...darkOnly } as Roles, mismatch, missing };
+}
+
 export type Kind = "body" | "ui" | "small" | "nontext";
 export const TARGET: Record<Kind, { lc: number; ratio: number; label: string }> = {
   body: { lc: 75, ratio: 4.5, label: "contract body, 15px" },
@@ -31,13 +58,15 @@ export const TARGET: Record<Kind, { lc: number; ratio: number; label: string }> 
 /** A role, or a role laid over another at some opacity (its own alpha if none is given). */
 type Paint = string | { top: string; alpha?: number; under: string };
 
-export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
+/** `choice`: a pair Adi chose to keep under its target in that theme. Text must still hold its WCAG ratio (it may sit
+ *  under |Lc| 75); a graphic may sit under 3:1. The report prints it as his choice instead of failing. */
+export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "dark" | "light" }[] = [
   { fg: "doc-text", bg: "page", what: "Contract body (Margin)", kind: "body" },
   { fg: "doc-text", bg: "doc-bg", what: "Contract body (Queue excerpt, sheet)", kind: "body" },
-  { fg: "mark-ink", bg: "mark-strong", what: "Cited words, flagged rule", kind: "body" },
-  { fg: "mark-ink", bg: "mark-pass", what: "Cited words, passed rule", kind: "body" },
-  { fg: "mark-ink", bg: "mark-depends", what: "Cited words, passed with a dependency", kind: "body" },
-  { fg: "mark-ink", bg: "mark", what: "Cited words, other quotes", kind: "body" },
+  { fg: "mark-ink", bg: "doc-bg", what: "Cited words, underlined (contract)", kind: "body" },
+  { fg: "mark-ink", bg: "inset", what: "Cited words in Queue's excerpt (inset)", kind: "body" },
+  { fg: "mark-line", bg: "doc-bg", what: "Cited words' underline (graphic)", kind: "nontext", choice: "light" },
+  { fg: "mark-line", bg: "inset", what: "Cited words' underline, inset (front box, excerpt)", kind: "nontext", choice: "light" },
   { fg: "doc-ink", bg: "page", what: "Title, clause headings (Margin)", kind: "ui" },
   { fg: "doc-ink", bg: "doc-bg", what: "Clause headings (Queue, sheet)", kind: "ui" },
   { fg: "doc-faint", bg: "page", what: "§ numbers not cited (Margin)", kind: "ui" },
@@ -67,27 +96,32 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "decided-fg", bg: "decided-bg", what: "Decided button, chip", kind: "small" },
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
-  { fg: "ink-2", bg: "mark-strong", what: "Front box's not-found line, highlighted (gray)", kind: "ui" },
-  { fg: "flag-ink", bg: "surface", what: "Flagged label", kind: "ui" },
-  { fg: "notfound-ink", bg: "surface", what: "Not found label", kind: "ui" },
-  { fg: "pass-ink", bg: "surface", what: "Passed label", kind: "ui" },
-  { fg: "depends-ink", bg: "surface", what: "Passed, depends label", kind: "ui" },
+  { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (graphic, 3:1)", kind: "nontext" },
+  { fg: "muted", bg: "inset", what: "Theme switch icons, on the track", kind: "nontext" },
+  { fg: "ink", bg: "seg-on", what: "Theme switch, the chosen icon", kind: "nontext" },
+  { fg: "mark-ink-2", bg: "inset", what: "Front box's not-found line, cited (gray, underlined)", kind: "ui" },
+  { fg: "flag-ink", bg: "surface", what: "Flagged label (the open box)", kind: "ui", choice: "dark" },
+  { fg: "notfound-ink", bg: "surface", what: "Not found label (the open box)", kind: "ui", choice: "dark" },
+  { fg: "pass-ink", bg: "surface", what: "Passed label (the open box)", kind: "ui", choice: "dark" },
+  { fg: "depends-ink", bg: "surface", what: "Passed, depends label (the open box)", kind: "ui", choice: "dark" },
   { fg: "verified", bg: "surface", what: "Quote check: verified (Margin)", kind: "small" },
   { fg: "verified", bg: "doc-bg", what: "Quote check: verified (Queue)", kind: "small" },
   { fg: "error", bg: "surface", what: "Quote check: unverified", kind: "small" },
   { fg: "error", bg: "doc-bg", what: "Quote check: unverified (Queue)", kind: "small" },
-  { fg: "flag", bg: "surface", what: "Flagged dot", kind: "nontext" },
-  { fg: "flag", bg: "page", what: "Flagged dot (rule index)", kind: "nontext" },
-  { fg: "notfound", bg: "surface", what: "Not found ring", kind: "nontext" },
-  { fg: "notfound", bg: "page", what: "Not found ring (rule index)", kind: "nontext" },
-  { fg: "pass", bg: "page", what: "Passed dot", kind: "nontext" },
-  { fg: "depends", bg: "page", what: "Passed, depends ring", kind: "nontext" },
-  { fg: "strip-flag", bg: "page", what: "Undecided flag in Queue's strip", kind: "nontext" },
-  { fg: "decided-bg", bg: "page", what: "Decided flag in Queue's strip", kind: "nontext" },
+  { fg: "flag-icon", bg: "surface", what: "Flagged icon (notes, the box)", kind: "nontext" },
+  { fg: "notfound-icon", bg: "surface", what: "Not found icon (notes, the box)", kind: "nontext" },
+  { fg: "pass-icon", bg: "surface", what: "Passed icon (notes, the box)", kind: "nontext" },
+  { fg: "depends-icon", bg: "surface", what: "Passed, depends icon (notes, the box)", kind: "nontext" },
+  { fg: "flag-icon", bg: "page", what: "Flagged icon in Queue's strip", kind: "nontext" },
+  { fg: "notfound-icon", bg: "page", what: "Not found icon in Queue's strip", kind: "nontext" },
+  { fg: "pass-icon", bg: "page", what: "Passed icon in Queue's strip", kind: "nontext" },
+  { fg: "depends-icon", bg: "page", what: "Passed, depends icon in Queue's strip", kind: "nontext" },
+  { fg: "decided-bg", bg: "page", what: "Decided flag's icon in Queue's strip", kind: "nontext" },
+  { fg: "flag-icon", bg: "surface", what: "Passed, depends icon's dot, Flagged red (notes, the box)", kind: "nontext" },
+  { fg: "flag-icon", bg: "page", what: "Passed, depends icon's dot, Flagged red (Queue's strip)", kind: "nontext" },
   { fg: "focus", bg: "page", what: "Focus ring on the page", kind: "nontext" },
   { fg: "focus", bg: "surface", what: "Focus ring on a surface", kind: "nontext" },
   { fg: "selected", bg: "page", what: "Selected rule in Queue's strip", kind: "nontext" },
-  { fg: "progress", bg: "surface", what: "Header progress", kind: "nontext" },
 ];
 
 function role(r: Roles, name: string): Lch {
@@ -102,7 +136,7 @@ export function paint(r: Roles, p: Paint): [number, number, number] {
   return over({ ...top, a: p.alpha ?? top.a ?? 1 }, role(r, p.under));
 }
 
-export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean };
+export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean; choice: boolean };
 
 /** Lines and grounds that separate without carrying meaning on their own, reported and not held to 3:1: the
  *  hairline between clauses (the cited clause's too, since Dec 8), the card's edge over the
@@ -110,33 +144,40 @@ export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: numb
 export function reportDividers(r: Roles) {
   return [
     { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline between clauses" },
-    { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge, black at 8%" },
+    { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge over the page" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
     { fg: "front-rule" as Paint, bg: "inset" as Paint, what: "Front box divider, on the inset ground" },
+    { fg: "brand" as Paint, bg: "page" as Paint, what: "Brand orange as text (needs 4.5:1, Lc 75)" },
+    { fg: "mark-line-other" as Paint, bg: "doc-bg" as Paint, what: "Other quotes' dotted underline (under 3:1 by Adi's choice)" },
+    { fg: "inset" as Paint, bg: "page" as Paint, what: "Theme switch track against the header" },
+    { fg: "seg-on" as Paint, bg: "inset" as Paint, what: "Theme switch's chosen segment on its track" },
   ].map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     return { ...p, lc: apca(f, b), ratio: wcag(f, b) };
   });
 }
 
-export function checkRoles(r: Roles): Check[] {
+export function checkRoles(r: Roles, theme: "light" | "dark" = "light"): Check[] {
   return PAIRS.map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     const lc = apca(f, b), ratio = wcag(f, b);
     const t = TARGET[p.kind];
     const apcaPass = Math.abs(lc) >= t.lc, wcagPass = ratio >= t.ratio;
-    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, pass: apcaPass && wcagPass };
+    // Adi's choice: under its target on purpose in this theme. Text still has to hold the ratio; a graphic needn't.
+    const short = !(apcaPass && wcagPass);
+    const choice = p.choice === theme && short && (p.kind === "nontext" || wcagPass);
+    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, choice, pass: (apcaPass && wcagPass) || choice };
   });
 }
 
 /** Roles outside sRGB by more than rounding: a chroma clamped to the gamut's edge and then written to three
- *  decimals can overshoot by a few ten-thousandths in linear light (mark-strong: 1.0003 red), which is under
+ *  decimals can overshoot by a few ten-thousandths in linear light (the Dec 8 yellow highlight: 1.0003 red), which is under
  *  one 8-bit step and clips to the same color. */
 export function outOfGamut(r: Roles, tolerance = 0.001) {
   return Object.entries(r).filter(([, x]) => toLinear(x).some((v) => v < -tolerance || v > 1 + tolerance)).map(([k]) => k);
 }
 
-const STATUSES = ["flag", "notfound", "pass", "depends"] as const;
+const STATUSES = ["flag-icon", "notfound-icon", "pass-icon", "depends-icon"] as const;
 const hueGap = (a: number, b: number) => {
   const d = Math.abs(a - b) % 360;
   return Math.min(d, 360 - d);

@@ -15,7 +15,7 @@
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateDot, Chevron,
+  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
   isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
@@ -225,8 +225,8 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         label="Finding"
         mode={mode}
         tag={
-          <span className={`inline-flex items-center gap-1.5 font-medium ${STATE_INK[stateKind(r)]}`}>
-            <StateDot r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
+          <span className={`inline-flex items-center font-medium ${stateKind(r) === "flag" ? "gap-(--state-gap-box-flag)" : "gap-(--state-gap-box)"} ${STATE_INK[stateKind(r)]}`}>
+            <StateIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
           </span>
         }
       >
@@ -273,7 +273,7 @@ function StickyBar({ r, review, children }: { r: RuleResult; review: Review; chi
   const { flags, items, index } = review;
   const count = isFlag(r) ? `Flag ${flags.indexOf(r) + 1} of ${flags.length}` : `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}`;
   return (
-    <div className={`sticky bottom-0 space-y-2 rounded-b-[calc(var(--radius-card)-1px)] border-t border-line bg-surface px-3 pt-1.5 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] ${SAFE_BOTTOM}`}>
+    <div className={`sticky bottom-0 space-y-2 rounded-b-[calc(var(--radius-card)-1px)] border-t border-line bg-surface px-3 pt-1.5 shadow-bar ${SAFE_BOTTOM}`}>
       <div className="flex items-center justify-between">
         <span className="type-small text-muted tabular-nums">{count}</span>
         <PrevNext review={review} className="-mr-1.5" />

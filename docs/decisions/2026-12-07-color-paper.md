@@ -106,7 +106,7 @@ What no longer helps, or now misleads:
 - Both values are inside sRGB, and the report's hue warning clears.
 - The other way round is to move flagged and not found away from the error. That changes more, including a hue Adi chose.
 
-### 2. Flagged and not found share a color, and so do passed and passed with a dependency
+### 2. Flagged and not found share a color, and so do passed and passed with a dependency (shapes tell them apart since Dec 10)
 
 **Flagged vs not found:**
 - The dot is filled for flagged and a 2px ring for not found.
@@ -142,6 +142,8 @@ For deuteranopia, the most common kind, the two filled dots are close to identic
 - Lightening the passed dot instead doesn't work: at L 0.7 it falls to 2.3:1 on the page, below 3:1.
 - A fix that doesn't depend on color at all would be a small check mark for passed rules in the rule list.
 
+**Settled on Dec 10** ([the state icons](2026-12-09-dark-theme.md#the-state-icons-dec-10)). That fix that doesn't depend on color is what shipped. The dots are gone: every state is a filled Material Symbols icon in its ink, a flag for Flagged, an error mark for Not found, a check in a circle for Passed, and a check in a circle with a notch for Passed, depends. Flagged and passed now differ in shape, so a reader who can't tell their hues apart still can. The two pairs that share a color (item 2) differ in shape too. The color report still prints the inks' distances under each kind of color blindness, now noting the icons' shapes beside them.
+
 ### 3. Muted (L 0.44) and faint (L 0.45) are nearly the same
 
 They're 0.01 apart in L, which nobody can see.
@@ -163,7 +165,7 @@ On screen the difference between them now comes from size, weight and capitals, 
 - **Required and decided share one fill** (`oklch(0.26 0.035 55)`): a Required tag and a decided chip look alike in kind.
 - **The highlight's two strengths are close.** The other quotes (L 0.955) are hard to tell from the primary quote (L 0.92) when they sit in one clause: on Northwind's §6.1, the uptime rule's two quotes read as one yellow.
 - **The three open items above.**
-- **Light mode only.** Dark mode would need:
+- **Light mode only** (until Dec 9: the dark theme followed these notes, see [Dark theme](2026-12-09-dark-theme.md)). Dark mode would need:
   - Neutrals mirrored, keeping hue 80.
   - The ink, status colors and error re-picked on their hues: text at the lowest L that clears about 6:1, dots nudged up to keep 3:1.
   - A dark, low-L tint for the highlight, with the contract's light ink on it.
