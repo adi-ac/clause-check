@@ -327,6 +327,9 @@ body {
   /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
      the box's gap between lines of one value). */
   --suggest-gap: 1px;
+  /* The suggested decision button's outline beyond its 1px border, drawn inward (0 today; a role since Dec 10, for
+     /proto/button). */
+  --suggest-edge-extra: 0px;
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
