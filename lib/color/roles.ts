@@ -58,14 +58,15 @@ export const TARGET: Record<Kind, { lc: number; ratio: number; label: string }> 
 /** A role, or a role laid over another at some opacity (its own alpha if none is given). */
 type Paint = string | { top: string; alpha?: number; under: string };
 
-/** `choice`: a pair Adi chose to keep under |Lc| 75 in that theme. It passes while it holds the WCAG ratio, and the
- *  report prints it as his choice instead of failing. */
-export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "dark" }[] = [
+/** `choice`: a pair Adi chose to keep under its target in that theme. Text must still hold its WCAG ratio (it may sit
+ *  under |Lc| 75); a graphic may sit under 3:1. The report prints it as his choice instead of failing. */
+export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "dark" | "light" }[] = [
   { fg: "doc-text", bg: "page", what: "Contract body (Margin)", kind: "body" },
   { fg: "doc-text", bg: "doc-bg", what: "Contract body (Queue excerpt, sheet)", kind: "body" },
   { fg: "mark-ink", bg: "doc-bg", what: "Cited words, underlined (contract)", kind: "body" },
   { fg: "mark-ink", bg: "inset", what: "Cited words in Queue's excerpt (inset)", kind: "body" },
-  { fg: "mark-line", bg: "doc-bg", what: "Cited words' underline (graphic, 3:1)", kind: "nontext" },
+  { fg: "mark-line", bg: "doc-bg", what: "Cited words' underline (graphic)", kind: "nontext", choice: "light" },
+  { fg: "mark-line", bg: "inset", what: "Cited words' underline, inset (front box, excerpt)", kind: "nontext", choice: "light" },
   { fg: "doc-ink", bg: "page", what: "Title, clause headings (Margin)", kind: "ui" },
   { fg: "doc-ink", bg: "doc-bg", what: "Clause headings (Queue, sheet)", kind: "ui" },
   { fg: "doc-faint", bg: "page", what: "§ numbers not cited (Margin)", kind: "ui" },
@@ -162,9 +163,10 @@ export function checkRoles(r: Roles, theme: "light" | "dark" = "light"): Check[]
     const lc = apca(f, b), ratio = wcag(f, b);
     const t = TARGET[p.kind];
     const apcaPass = Math.abs(lc) >= t.lc, wcagPass = ratio >= t.ratio;
-    // Adi's choice: under |Lc| 75 on purpose in this theme; it still has to hold the ratio.
-    const choice = p.choice === theme && !apcaPass && wcagPass;
-    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, choice, pass: (apcaPass || choice) && wcagPass };
+    // Adi's choice: under its target on purpose in this theme. Text still has to hold the ratio; a graphic needn't.
+    const short = !(apcaPass && wcagPass);
+    const choice = p.choice === theme && short && (p.kind === "nontext" || wcagPass);
+    return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, choice, pass: (apcaPass && wcagPass) || choice };
   });
 }
 

@@ -40,12 +40,14 @@
   --color-doc-faint: oklch(0.47 0.021 55);
 
   /* The cited words: underlined, not highlighted (Adi's pick on Dec 9, /proto/cite, docs/decisions/2026-12-09-brand.md).
-     The open rule's quote has a solid underline in the brand orange (mark-line, a 3:1 graphic, 3.34:1 on white); its
-     other quotes a 1px dotted underline in a light orange (mark-line-other, 1.94:1, decorative: under 3:1 by Adi's
-     choice, the solid line carries the meaning). The words stay the contract's ink (mark-ink); the front box's
-     not-found line keeps the darker gray it took on the highlight (mark-ink-2). The lines' widths are --cite-*. */
-  --color-mark-line: oklch(0.66 0.185 45);
-  --color-mark-line-other: oklch(0.8 0.122 45);
+     The open rule's quote has a solid underline (mark-line); its other quotes a 1px dotted one (mark-line-other). In
+     light, since Dec 10 (/proto/tone), both are a step lighter than the brand orange, apart from the red state icons:
+     mark-line oklch(0.715 0.185 45), 2.70:1 on white and 2.59:1 on the inset ground, and mark-line-other 0.832 0.099
+     45, 1.73:1 (decorative): under 3:1 by Adi's choice, printed by the color report, not failed. The logo keeps the
+     brand orange (brand). The words stay the contract's ink (mark-ink); the front box's not-found line keeps the darker
+     gray it took on the highlight (mark-ink-2). The lines' widths are --cite-*. */
+  --color-mark-line: oklch(0.715 0.185 45);
+  --color-mark-line-other: oklch(0.832 0.099 45);
   --color-mark-ink: oklch(0.2 0.035 55);
   --color-mark-ink-2: oklch(0.3 0.001 80);
 
@@ -73,16 +75,16 @@
   --color-decided-bg: oklch(0.26 0.035 55);
   --color-decided-fg: oklch(0.985 0.001 80);
 
-  /* Rule states: each state's ink, for its label and its icon (since Dec 10 a filled Material Symbols icon, not a
-     dot: flag, error, check_circle, check_circle_unread). Flagged and not found share a color, as do the two passed
-     states: the icons' shapes and the words tell them apart. */
-  --color-flag-ink: oklch(0.5 0.13 32);
-  --color-notfound-ink: oklch(0.5 0.13 32);
-  --color-pass-ink: oklch(0.46 0.09 160);
-  --color-depends-ink: oklch(0.46 0.09 160);
+  /* Rule states: each state's ink, for its label in the open box (Finding row). Flagged and not found share a color,
+     as do the two passed states: the icons' shapes and the words tell them apart. In light, since Dec 10 (/proto/tone),
+     on the icons' hues at the lightest L (most chroma) that keeps 4.5:1 and |Lc| 75 on white: 5.49:1 and 5.19:1. */
+  --color-flag-ink: oklch(0.545 0.207 32);
+  --color-notfound-ink: oklch(0.545 0.207 32);
+  --color-pass-ink: oklch(0.52 0.118 160);
+  --color-depends-ink: oklch(0.52 0.118 160);
   /* The state icons' colors. In light, vivid (Adi's pick, Dec 10, /proto/head2): about the orange's chroma (0.18; sRGB
-     holds 0.136 at hue 160 that light) near its lightness, held to 3:1 as graphics (4.29:1, 3.70:1); the labels keep
-     the inks above. In dark, as intense as the orange (chroma 0.12). Passed, depends draws its dot in flag-icon. */
+     holds 0.136 at hue 160 that light) near its lightness, held to 3:1 as graphics (4.29:1, 3.70:1), beside the
+     labels' inks above. In dark, as intense as the orange (chroma 0.12). Passed, depends draws its dot in flag-icon. */
   --color-flag-icon: oklch(0.6 0.18 32);
   --color-notfound-icon: oklch(0.6 0.18 32);
   --color-pass-icon: oklch(0.6 0.136 160);
