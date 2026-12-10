@@ -76,7 +76,7 @@ Bands: High 85+, Medium 65–84, Low under 65. The band and its basis are shown 
 ## Uploads
 
 - The contract set: MSA, Order Form and exhibits together. Up to 5 PDFs and 60 pages, with a text layer.
-- Before the analysis runs: the documents the contract mentions that weren't uploaded are found. They feed the confidence basis and the route, but the page never lists them: a missing document shows only where a rule depends on it, in that rule's Depends on row ("Exhibit B, not uploaded").
+- Before the analysis runs: the documents the contract mentions that weren't uploaded are found. They feed the confidence basis and the route, but the page never lists them: a missing document shows only where a rule depends on it, in that rule's Depends on row ("Exhibit B").
 - No text layer: refused with a clear message, no silent OCR.
 - Quote check: page headers and footers are stripped (logged). Matching ignores only whitespace, line breaks, hyphenation at line ends, and straight versus curly quotes. The original text is always the one shown.
 - **The sample:** "Try the Northwind sample" on the upload screen opens a saved result from a real run of the pipeline, labelled with its date. It's never `northwind-expected.json`, which is the answer key.

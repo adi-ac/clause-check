@@ -251,8 +251,9 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         <Row label="Depends on" mode={mode}>
           {deps.map((d) => (
             <div key={d.doc}>
-              {/* The document in the Suggestion's action weight, its reason at the box's body size (Adi, Dec 10). */}
-              <p className="font-semibold">{d.doc}, not uploaded.</p>
+              {/* The document's name alone, in the Suggestion's action weight; the row lists only documents that
+                  weren't uploaded (Adi, Dec 10). Its reason at the box's body size. */}
+              <p className="font-semibold">{d.doc}</p>
               {d.why && <p className="text-pretty">{d.why}</p>}
             </div>
           ))}
