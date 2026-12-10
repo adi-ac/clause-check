@@ -105,15 +105,17 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind }[] = [
   { fg: "verified", bg: "doc-bg", what: "Quote check: verified (Queue)", kind: "small" },
   { fg: "error", bg: "surface", what: "Quote check: unverified", kind: "small" },
   { fg: "error", bg: "doc-bg", what: "Quote check: unverified (Queue)", kind: "small" },
-  { fg: "flag-ink", bg: "surface", what: "Flagged icon (notes, the box)", kind: "nontext" },
-  { fg: "notfound-ink", bg: "surface", what: "Not found icon (notes, the box)", kind: "nontext" },
-  { fg: "pass-ink", bg: "surface", what: "Passed icon (notes, the box)", kind: "nontext" },
-  { fg: "depends-ink", bg: "surface", what: "Passed, depends icon (notes, the box)", kind: "nontext" },
-  { fg: "flag-ink", bg: "page", what: "Flagged icon in Queue's strip", kind: "nontext" },
-  { fg: "notfound-ink", bg: "page", what: "Not found icon in Queue's strip", kind: "nontext" },
-  { fg: "pass-ink", bg: "page", what: "Passed icon in Queue's strip", kind: "nontext" },
-  { fg: "depends-ink", bg: "page", what: "Passed, depends icon in Queue's strip", kind: "nontext" },
+  { fg: "flag-icon", bg: "surface", what: "Flagged icon (notes, the box)", kind: "nontext" },
+  { fg: "notfound-icon", bg: "surface", what: "Not found icon (notes, the box)", kind: "nontext" },
+  { fg: "pass-icon", bg: "surface", what: "Passed icon (notes, the box)", kind: "nontext" },
+  { fg: "depends-icon", bg: "surface", what: "Passed, depends icon (notes, the box)", kind: "nontext" },
+  { fg: "flag-icon", bg: "page", what: "Flagged icon in Queue's strip", kind: "nontext" },
+  { fg: "notfound-icon", bg: "page", what: "Not found icon in Queue's strip", kind: "nontext" },
+  { fg: "pass-icon", bg: "page", what: "Passed icon in Queue's strip", kind: "nontext" },
+  { fg: "depends-icon", bg: "page", what: "Passed, depends icon in Queue's strip", kind: "nontext" },
   { fg: "decided-bg", bg: "page", what: "Decided flag's icon in Queue's strip", kind: "nontext" },
+  { fg: "flag-icon", bg: "surface", what: "Passed, depends icon's dot, Flagged red (notes, the box)", kind: "nontext" },
+  { fg: "flag-icon", bg: "page", what: "Passed, depends icon's dot, Flagged red (Queue's strip)", kind: "nontext" },
   { fg: "focus", bg: "page", what: "Focus ring on the page", kind: "nontext" },
   { fg: "focus", bg: "surface", what: "Focus ring on a surface", kind: "nontext" },
   { fg: "selected", bg: "page", what: "Selected rule in Queue's strip", kind: "nontext" },
@@ -169,7 +171,7 @@ export function outOfGamut(r: Roles, tolerance = 0.001) {
   return Object.entries(r).filter(([, x]) => toLinear(x).some((v) => v < -tolerance || v > 1 + tolerance)).map(([k]) => k);
 }
 
-const STATUSES = ["flag-ink", "notfound-ink", "pass-ink", "depends-ink"] as const;
+const STATUSES = ["flag-icon", "notfound-icon", "pass-icon", "depends-icon"] as const;
 const hueGap = (a: number, b: number) => {
   const d = Math.abs(a - b) % 360;
   return Math.min(d, 360 - d);

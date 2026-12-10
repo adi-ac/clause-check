@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
-import { MS_VIEWBOX, STATE_PATHS } from "./icons.ts";
+import { DEPENDS_DOT, DEPENDS_RING, MS_VIEWBOX, STATE_PATHS } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
 export interface SampleProps {
@@ -53,6 +53,8 @@ export function stateKind(r: RuleResult): StateKind {
 
 // Literal class names per state, so Tailwind sees them. The roles are in app/globals.css.
 export const STATE_INK: Record<StateKind, string> = { flag: "text-flag-ink", notfound: "text-notfound-ink", pass: "text-pass-ink", depends: "text-depends-ink" };
+/** The state icons' colors (in dark more intense than the inks, which color text). */
+export const STATE_ICON: Record<StateKind, string> = { flag: "text-flag-icon", notfound: "text-notfound-icon", pass: "text-pass-icon", depends: "text-depends-icon" };
 
 /** How a cited quote is marked (Adi's pick, Dec 9): the open rule's quote underlined in the brand orange, its other
  *  quotes with a light dotted underline; no fill (bg-transparent clears the browser's own mark color). */
@@ -239,16 +241,24 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 // ---------- Small pieces ----------
 
 
-/** A rule's state as a filled Material Symbols Rounded icon in the state's ink (Dec 10): flag for Flagged, error for
- *  Not found, check_circle for Passed, check_circle_unread for Passed, depends; a quote that failed the check takes
- *  the flag. It's sized by --state-icon, in ems, so it follows the text beside it. Decorative: the words beside it
- *  (or the strip button's label) say the state. */
+/** A rule's state as a filled Material Symbols Rounded icon in the state's icon color (Dec 10): flag for Flagged,
+ *  error for Not found, check_circle for Passed, check_circle_unread for Passed, depends, its ring and check in the
+ *  passed color and its dot in the Flagged red; a quote that failed the check takes the flag. It's sized by
+ *  --state-icon, in ems, so it follows the text beside it. Decorative: the words beside it (or the strip button's
+ *  label) say the state. `className` recolors the whole icon (Queue's strip, a decided flag). */
 export function StateIcon({ r, className = "" }: { r: RuleResult; className?: string }) {
   const needs = r.quotes.some((q) => q.check === "unverified");
   const kind = needs ? "flag" : stateKind(r);
   return (
-    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) shrink-0 ${className || STATE_INK[kind]}`}>
-      <path d={STATE_PATHS[kind]} />
+    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) shrink-0 ${className || STATE_ICON[kind]}`}>
+      {kind === "depends" ? (
+        <>
+          <path d={DEPENDS_RING} />
+          <path d={DEPENDS_DOT} className={className ? "" : "text-flag-icon"} />
+        </>
+      ) : (
+        <path d={STATE_PATHS[kind]} />
+      )}
     </svg>
   );
 }
@@ -386,13 +396,14 @@ function Lockup() {
  *  (below 1280) the contract switch follows the lockup, since it's the only way to change contracts there. It sits at
  *  the top of the view's scroll area (sticky), so it shares the page's width, scrollbar or not. In Margin it's laid
  *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
- *  the switch's right edge on the notes'. In Queue it's on Queue's page padding. */
+ *  the switch's right edge on the notes'. In Queue it's on Queue's page padding. It's a glass bar (.app-bar in
+ *  globals.css): what scrolls under it blends into a blur. */
 export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "samples"> & { layout: "margin" | "queue" }) {
-  const bar = "app-bar sticky top-0 z-30 border-b border-line bg-page";
+  const bar = "app-bar sticky top-0 z-30";
   if (layout === "queue") {
     return (
       <header className={`${bar} pt-[env(safe-area-inset-top,0px)]`}>
-        <div className="mx-auto flex h-[calc(var(--header-h)-1px)] max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+        <div className="mx-auto flex h-(--header-h) max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
           <Lockup />
           <RunSwitch sample={sample} samples={samples} />
           <ThemeSwitch />
@@ -402,7 +413,7 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
   }
   return (
     <header className={bar}>
-      <div className={`${MARGIN_GRID} h-[calc(var(--header-h)-1px)] items-center`}>
+      <div className={`${MARGIN_GRID} h-(--header-h) items-center`}>
         <div className={`flex min-w-0 items-center gap-3 ${SIDE_CELL}`}>
           <Lockup />
           <div className="flex min-w-0 flex-1 items-center gap-3 xl:hidden">

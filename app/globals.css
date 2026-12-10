@@ -80,6 +80,12 @@
   --color-notfound-ink: oklch(0.5 0.13 32);
   --color-pass-ink: oklch(0.46 0.09 160);
   --color-depends-ink: oklch(0.46 0.09 160);
+  /* The state icons' colors. In light they're the inks; in dark the icons are as intense as the orange (chroma 0.12)
+     while the inks, which color text, stay light enough for |Lc| 75. Passed, depends draws its dot in flag-icon. */
+  --color-flag-icon: oklch(0.5 0.13 32);
+  --color-notfound-icon: oklch(0.5 0.13 32);
+  --color-pass-icon: oklch(0.46 0.09 160);
+  --color-depends-icon: oklch(0.46 0.09 160);
 
   /* The quote check. A quote that fails the check is an error, not a state; its words say so,
      since its red currently shares the flag's hue. */
@@ -183,11 +189,17 @@
   --color-suggest-border: oklch(0.8 0 0);
   --color-decided-bg: oklch(0.943 0 0);
   --color-decided-fg: oklch(0 0 0);
-  /* Status inks, softened like the orange: their hues kept, chroma lower. */
-  --color-flag-ink: oklch(0.86 0.06 32);
-  --color-notfound-ink: oklch(0.86 0.06 32);
-  --color-pass-ink: oklch(0.85 0.07 160);
-  --color-depends-ink: oklch(0.85 0.07 160);
+  /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
+     0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card); the inks, which color the
+     labels, at the lowest L that keeps |Lc| 75 with as much of that chroma as sRGB holds (0.076 at hue 32). */
+  --color-flag-icon: oklch(0.74 0.12 32);
+  --color-notfound-icon: oklch(0.74 0.12 32);
+  --color-pass-icon: oklch(0.72 0.12 160);
+  --color-depends-icon: oklch(0.72 0.12 160);
+  --color-flag-ink: oklch(0.86 0.076 32);
+  --color-notfound-ink: oklch(0.86 0.076 32);
+  --color-pass-ink: oklch(0.835 0.12 160);
+  --color-depends-ink: oklch(0.835 0.12 160);
   --color-error: oklch(0.86 0.065 32);
   /* Shadows off. */
   --color-card-shadow: oklch(0 0 0 / 0);
@@ -249,11 +261,17 @@
     --color-suggest-border: oklch(0.8 0 0);
     --color-decided-bg: oklch(0.943 0 0);
     --color-decided-fg: oklch(0 0 0);
-    /* Status inks, softened like the orange: their hues kept, chroma lower. */
-    --color-flag-ink: oklch(0.86 0.06 32);
-    --color-notfound-ink: oklch(0.86 0.06 32);
-    --color-pass-ink: oklch(0.85 0.07 160);
-    --color-depends-ink: oklch(0.85 0.07 160);
+    /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
+       0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card); the inks, which color the
+       labels, at the lowest L that keeps |Lc| 75 with as much of that chroma as sRGB holds (0.076 at hue 32). */
+    --color-flag-icon: oklch(0.74 0.12 32);
+    --color-notfound-icon: oklch(0.74 0.12 32);
+    --color-pass-icon: oklch(0.72 0.12 160);
+    --color-depends-icon: oklch(0.72 0.12 160);
+    --color-flag-ink: oklch(0.86 0.076 32);
+    --color-notfound-ink: oklch(0.86 0.076 32);
+    --color-pass-ink: oklch(0.835 0.12 160);
+    --color-depends-ink: oklch(0.835 0.12 160);
     --color-error: oklch(0.86 0.065 32);
     /* Shadows off. */
     --color-card-shadow: oklch(0 0 0 / 0);
@@ -347,6 +365,9 @@ body {
   /* The header's height (the sticky bar; the sidebar sticks under it) and the state icons' size, in ems so an icon
      follows the text beside it. */
   --header-h: 48px;
+  /* The header is a glass bar (Adi's pick, Dec 10, /proto/nav): the page's color at --nav-top at its top, fading to
+     nothing over the bar and --nav-fade below it, over a backdrop blur of --nav-blur that fades out with it. */
+  --nav-blur: 40px; --nav-fade: 48px; --nav-top: 100%;
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */
@@ -464,6 +485,32 @@ body {
   text-decoration-thickness: var(--cite-other-thick);
   text-underline-offset: var(--cite-offset);
   text-decoration-skip-ink: auto;
+}
+
+/* The header (.app-bar, sticky at the top of each view's scroll area): a glass bar, no ground and no hairline of its
+   own. A layer behind its content, reaching --nav-fade below it, carries the page's color (white, black in dark) at
+   --nav-top at the top, fading to nothing, over a backdrop blur that fades out with it (a mask), so what scrolls under
+   the bar blends into the blur. With Reduce transparency on it's solid, with a hairline. */
+.app-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--nav-fade)) 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) 0%, transparent 100%);
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  backdrop-filter: blur(var(--nav-blur));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--nav-fade)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--nav-fade)), transparent 100%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-bar {
+    background: var(--color-page);
+    box-shadow: inset 0 -1px 0 var(--color-line);
+  }
+  .app-bar::before {
+    display: none;
+  }
 }
 
 /* The wordmark in the header, beside the mark. */

@@ -1,6 +1,6 @@
 # The header, the theme switch, the state icons and the dark theme
 
-**Decided:** Dec 9, 2026, then reworked on Dec 10 after Adi disliked the first switch and dark theme. Both times it went straight into production on his brief, with no prototype round. **Status:** in production on the `brand` branch (not merged yet). The first version (a warm dark theme, a larger switch with a bordered track, the decided-flags progress in the header) is in commit db1a3cb. Its values are kept at the end of this record.
+**Decided:** Dec 9, 2026, then reworked on Dec 10 after Adi disliked the first switch and dark theme. Both times it went straight into production on his brief, with no prototype round. **Status:** in production on the `brand` branch (not merged yet), with the glass bar from `/proto/nav` and the state colors re-picked later on Dec 10. The first version (a warm dark theme, a larger switch with a bordered track, the decided-flags progress in the header) is in commit db1a3cb. Its values are kept at the end of this record.
 
 ## The header (Dec 10)
 
@@ -76,7 +76,7 @@ After ChatGPT's dark mode, which Adi looked at on Mobbin.
 
 **Checks.**
 
-- **Color report:** all 58 pairs pass in both themes (`npm run color-report`). It fails on any pair under its target in either theme, a value outside sRGB, a light role with no dark value, or any difference between the two dark blocks (`[data-theme="dark"]` and the `prefers-color-scheme` copy).
+- **Color report:** all 60 pairs pass in both themes (58 before the icon roles) (`npm run color-report`). It fails on any pair under its target in either theme, a value outside sRGB, a light role with no dark value, or any difference between the two dark blocks (`[data-theme="dark"]` and the `prefers-color-scheme` copy).
 - **Views:** light, dark, and System on a light and on a dark system, at 1440, 1280, 1024, 768 and 390 on all four contracts, with Queue's sheet and the front box. No overflow, a 48px header, no progress, the right theme, and the lockup and switch on their edges.
 
 | Role | Light | Dark |
@@ -118,10 +118,14 @@ After ChatGPT's dark mode, which Adi looked at on Mobbin.
 | `suggest-border` | oklch(0.28 0.035 55) | oklch(0.8 0 0) |
 | `decided-bg` | oklch(0.26 0.035 55) | oklch(0.943 0 0) |
 | `decided-fg` | oklch(0.985 0.001 80) | oklch(0 0 0) |
-| `flag-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.06 32) |
-| `notfound-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.06 32) |
-| `pass-ink` | oklch(0.46 0.09 160) | oklch(0.85 0.07 160) |
-| `depends-ink` | oklch(0.46 0.09 160) | oklch(0.85 0.07 160) |
+| `flag-icon` | oklch(0.5 0.13 32) | oklch(0.74 0.12 32) |
+| `notfound-icon` | oklch(0.5 0.13 32) | oklch(0.74 0.12 32) |
+| `pass-icon` | oklch(0.46 0.09 160) | oklch(0.72 0.12 160) |
+| `depends-icon` | oklch(0.46 0.09 160) | oklch(0.72 0.12 160) |
+| `flag-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.076 32) |
+| `notfound-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.076 32) |
+| `pass-ink` | oklch(0.46 0.09 160) | oklch(0.835 0.12 160) |
+| `depends-ink` | oklch(0.46 0.09 160) | oklch(0.835 0.12 160) |
 | `error` | oklch(0.47 0.178 32) | oklch(0.86 0.065 32) |
 | `card-shadow` | oklch(0 0 0 / 0.05) | oklch(0 0 0 / 0) |
 | `card-shadow-near` | oklch(0 0 0 / 0.04) | oklch(0 0 0 / 0) |
@@ -131,15 +135,27 @@ After ChatGPT's dark mode, which Adi looked at on Mobbin.
 | `seg-shadow` | oklch(0 0 0 / 0.08) | oklch(0 0 0 / 0) |
 | `chevron` | oklch(0.64 0 0) | oklch(0.58 0 0) |
 
-## In /proto/nav (not yet decided)
+## The glass bar (Dec 10, /proto/nav)
 
-Two choices are on the real screen behind a picker and a Tune panel, on top of the above:
+Adi's pick from `/proto/nav` (on the real screen behind a picker and a Tune panel; the prototype is in commit 1b29ce1, now deleted): **Glass bar**, with today's line icons in the switch.
 
-- **The switch's icons:** today's line icons against Material Symbols Rounded, outlined (`desktop_windows`, `light_mode`, `dark_mode`).
-- **The bar:** today's solid bar with its hairline, against an iOS 26-style glass bar.
-  - The glass bar is the page's color (white, black in dark) at the top, fading to nothing over the bar and a fade below it, over a backdrop blur that fades out with it. What scrolls under it blends into the blur, and there's no hairline.
-  - Tune sets the blur radius (16px), the fade length (24px) and the opacity at the top (80%).
-  - With Reduce transparency on, it's solid with its hairline again (checked by emulating the media feature).
+- **What it is.** The header (`.app-bar` in `app/globals.css`) has no ground and no hairline of its own. A layer behind its content reaches 48px below it (`--nav-fade`). That layer carries the page's color (white, black in dark) at 100% at the top (`--nav-top`), fading to nothing, over a 40px backdrop blur (`--nav-blur`) that fades out with it through a mask. What scrolls under the bar blends into the blur.
+- **Reduce transparency.** With `prefers-reduced-transparency: reduce`, the bar is solid in the page's color with a 1px hairline (`line`, drawn as an inset shadow so the bar stays 48px). Checked by emulating the media feature.
+- **Set aside:** Material Symbols Rounded switch icons (outlined `desktop_windows`, `light_mode`, `dark_mode`), and today's solid bar with its hairline. The `SwitchIcons` context stays in `theme-switch.tsx` for now; nothing in production sets it.
+- **Cost: the fade reaches the page at rest.** It runs 48px below the bar, so the first lines under the header sit in the fade even before anything scrolls: the "Contracts" heading and the top of Queue's strip. At rest that's a faint wash and a little blur.
+- **Cost: a 40px blur is heavy to draw.** On a slow machine, scrolling under it may cost frames.
+
+## The state colors in dark, and the two-tone Passed, depends (Dec 10)
+
+- **Icons and labels split.** Each state now has an icon color (`flag-icon`, `notfound-icon`, `pass-icon`, `depends-icon`) apart from its ink, which colors the label (Finding row: "Flagged"). In light the two are the same values.
+- **Why in dark.** Adi found the dark inks washed out next to the orange, oklch(0.74 0.12 45). So the icons are re-picked to its intensity, chroma 0.12 on their own hues:
+  - Flagged and not found: oklch(0.74 0.12 32), |Lc| 53 and 7.2:1 on a card.
+  - Passed and depends: 0.72 0.12 160, |Lc| 55 and 7.4:1.
+  - The orange is |Lc| 54 on a card.
+- **The labels stay at the text floor.** Text needs |Lc| 75 on a card, which takes L 0.86 at hue 32. There sRGB holds only 0.076 chroma, so Flagged and Not found text is oklch(0.86 0.076 32). Passed text is 0.835 0.12 160, the full 0.12.
+- **Passed, depends is two-tone in both themes.** `check_circle_unread` is split into the ring and check (`DEPENDS_RING`, in the passed color) and its dot (`DEPENDS_DOT`, in the Flagged red, `flag-icon`). The dot says "something still open" in the flag's color. The dot is held to 3:1 as a graphic on a card and on the page (6.4:1 light, 7.2:1 and 8.7:1 dark).
+  - In Queue's strip a recolored icon (a decided flag) is one color throughout. A Passed, depends rule isn't a flag, so it keeps its two tones there.
+- **Cost: the Flagged red and the brand orange sit 13° apart at the same lightness and chroma in dark.** A flag icon and the cited-words underline are close in color. The shapes differ, and the underline is a line, not a mark.
 
 ## What it costs
 

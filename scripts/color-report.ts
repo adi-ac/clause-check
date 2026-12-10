@@ -40,9 +40,9 @@ for (const g of gamut) console.log(`✗ --color-${g} is outside sRGB (${name.toL
 
 console.log(`\nOpen (reported, not enforced), ${name.toLowerCase()}:`);
 for (const c of errorHueClash(roles)) console.log(`  error red is ${Math.round(c.gap)}° from the ${c.status} hue`);
-for (const [a, b] of [["flag-ink", "pass-ink"], ["flag-ink", "notfound-ink"], ["pass-ink", "depends-ink"]]) {
+for (const [a, b] of [["flag-icon", "pass-icon"], ["flag-icon", "notfound-icon"], ["pass-icon", "depends-icon"]]) {
   const d = distinguish(roles, a, b).map((x) => `${x.as} ΔE ${x.dE.toFixed(3)} (ΔL ${x.dL.toFixed(3)})`).join(" · ");
-  console.log(`  ${a} vs ${b}: ${d}${{ "pass-ink": " (icons: flag against check_circle)", "notfound-ink": " (icons: flag against error)", "depends-ink": " (icons: check_circle against check_circle_unread)" }[b] ?? ""}`);
+  console.log(`  ${a} vs ${b}: ${d}${{ "pass-icon": " (icons: flag against check_circle)", "notfound-icon": " (icons: flag against error)", "depends-icon": " (icons: check_circle against check_circle_unread, its dot in the Flagged red)" }[b] ?? ""}`);
 }
 
 console.log(`\nLines and grounds that only separate (reported, not held to 3:1), ${name.toLowerCase()}:`);
