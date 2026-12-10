@@ -67,6 +67,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "mark-ink", bg: "inset", what: "Cited words in Queue's excerpt (inset)", kind: "body" },
   { fg: "mark-line", bg: "doc-bg", what: "Cited words' underline (graphic)", kind: "nontext", choice: "light" },
   { fg: "mark-line", bg: "inset", what: "Cited words' underline, inset (Queue's excerpt)", kind: "nontext", choice: "light" },
+  { fg: "link", bg: "doc-bg", what: "Links in the contract (URLs, emails)", kind: "body" },
+  { fg: "link", bg: "inset", what: "Links in Queue's excerpt (inset)", kind: "body" },
   { fg: "doc-ink", bg: "page", what: "Title, clause headings (Margin)", kind: "ui" },
   { fg: "doc-ink", bg: "doc-bg", what: "Clause headings (Queue, sheet)", kind: "ui" },
   { fg: "doc-faint", bg: "page", what: "§ numbers not cited (Margin)", kind: "ui" },

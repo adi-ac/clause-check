@@ -4,9 +4,9 @@
 // decisions stuck to the bottom of the card while you read; the full contract is a sheet from the bottom.
 // From 768 up the screen is Margin instead.
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  AppHeader, Chevron, ClauseText, ContractLayoutContext, DECISION_LABEL, SHELL, StateIcon, clauseDomId, clauseRuns, isFlag, ref, stateKind, useScrollToClause,
+  AppHeader, Chevron, ClauseText, DECISION_LABEL, SHELL, StateIcon, clauseDomId, clauseRuns, isFlag, ref, stateKind, unnumbered, useScrollToClause,
   type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
@@ -44,7 +44,6 @@ function Strip({ review }: { review: Review }) {
 export function Queue({ sample, samples, playbook, review }: Props & { review: Review }) {
   const { items, flags, current: r, index } = review;
   const [drawer, setDrawerState] = useState(false);
-  const layout = useContext(ContractLayoutContext);
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -164,24 +163,23 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
           {sample.documents.map((d, di) => {
             const runs = clauseRuns(d.clauses);
-            const h = layout.headings;
             return (
               <div key={d.file} className={`${di ? "mt-5 " : ""}space-y-(--sheet-gap)`}>
                 {d.clauses.map((c, ci) => {
                   const run = runs[ci];
-                  // The sheet has gaps, not dividers: a direction other than today drops a run's repeated headings
-                  // (/proto/sections); "section" puts the run's heading above it.
-                  const showHead = h === "today" || h === "dividers" || !run.inRun || (run.first && h !== "section");
+                  // As in Margin: a run's heading once above it ("§14 Definitions"), its clauses with their § numbers
+                  // alone; a Preamble or a Note, its text alone.
+                  const showHead = !run.inRun && !unnumbered(c);
                   return (
                     <div key={c.id}>
-                      {run.inRun && run.first && h === "section" && (
+                      {run.inRun && run.first && (
                         <div className="mb-(--sheet-gap) grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
                           <span className="type-ref type-ref-gutter text-doc-faint">{run.section ? ref(run.section) : ""}</span>
-                          <div className="type-clause-head not-italic text-doc-ink">{c.heading}</div>
+                          <div className="type-section-head text-doc-ink">{c.heading}</div>
                         </div>
                       )}
                       <div id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                        <span className="type-ref type-ref-gutter text-doc-faint">{ref(c.id)}</span>
+                        <span className="type-ref type-ref-gutter text-doc-faint">{unnumbered(c) ? "" : ref(c.id)}</span>
                         <div>
                           {showHead && <div className="type-clause-head text-doc-ink">{c.heading}</div>}
                           <ClauseText clause={c} file={d.file} current={r} className={`${showHead ? "mt-(--clause-head-gap-tight) " : ""}type-clause text-doc-text`} />

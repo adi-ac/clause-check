@@ -48,6 +48,10 @@
   --color-mark-line: oklch(0.715 0.185 45);
   --color-mark-line-other: oklch(0.832 0.099 45);
   --color-mark-ink: oklch(0.2 0.035 55);
+  /* Links in the contract (URLs and emails in its text; Adi, Dec 10): a blue as intense as the brand orange, dark
+     enough for text: oklch(0.5 0.2 260), 6.24:1 and Lc 80 on white. In dark the softer style can't reach |Lc| 75 at
+     hue 260 below L 0.85, where sRGB holds only 0.074 chroma: a pale blue. Underlined 1px, 2px on hover. */
+  --color-link: oklch(0.5 0.2 260);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
@@ -163,6 +167,7 @@
   --color-doc-text: oklch(0.91 0 0);
   --color-doc-faint: oklch(0.85 0 0);
   --color-mark-ink: oklch(0.943 0 0);
+  --color-link: oklch(0.85 0.074 260);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -234,6 +239,7 @@
     --color-doc-text: oklch(0.91 0 0);
     --color-doc-faint: oklch(0.85 0 0);
     --color-mark-ink: oklch(0.943 0 0);
+    --color-link: oklch(0.85 0.074 260);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -334,12 +340,16 @@ body {
      the Missing Clauses box and the 28px under it, --doc-section, went), 32 above the title. Queue's full-contract
      sheet has gaps, not dividers: 32. */
   --clause-above: 24px; --clause-below: 24px; --doc-page-top: 32px; --sheet-gap: 32px;
+  /* Sections (Adi's pick, Dec 10, /proto/sections): no divider under the parties line, 40px from it to the first
+     clause; a run of clauses that repeat one heading has it once above, as a section heading, then its clauses
+     24px apart with no divider between them, as the section heading is from its first clause. */
+  --parties-space: 40px; --run-gap: 24px;
   /* Between a clause's heading and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
      the parties line: 8 (Adi's pick, Dec 8). */
   --clause-head-gap: 8px; --clause-head-gap-tight: 6px; --doc-parties-gap: 8px;
-  /* Between the paragraphs of a clause (Schematic's Effect of Termination, 1Password's Grant of Rights): a line, as
-     the blank line in the text was, and no first-line indent. */
-  --para-gap: 28px; --para-indent: 0px;
+  /* Between the paragraphs of a clause (Schematic's Effect of Termination, 1Password's Grant of Rights): half a line
+     (Adi's pick, Dec 10, /proto/sections; it was a full line, the blank line in the text), no first-line indent. */
+  --para-gap: 14px; --para-indent: 0px;
   /* Margin's columns from 1280 (Adi's pick, Dec 8): the contracts sidebar 216, the contract at most 624, the notes
      352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
      the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */
@@ -388,7 +398,7 @@ body {
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */
-  --cite-thick: 1.5px; --cite-offset: 3px; --cite-other-thick: 1px;
+  --cite-thick: 1.5px; --cite-offset: 3px; --cite-other-thick: 1px; --link-thick: 1px; --link-thick-hover: 2px;
   --wordmark-font: "drummond-variable", Georgia, "Times New Roman", serif; --wordmark-size: 18.97px; --wordmark-weight: 600; --wordmark-tracking: 0em;
   --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
   /* The rule's title in the flag box: Drummond Semibold, upright (Adi's pick, Dec 8), 17.5px in Margin's note
@@ -436,6 +446,14 @@ body {
   font-size: var(--clause-head-size);
   font-weight: var(--clause-head-weight);
   font-style: var(--clause-head-style);
+}
+/* A section heading above a run of clauses that repeat one heading ("§14 Definitions"; Adi's pick, Dec 10):
+   Drummond Semibold at the clause heading's size, upright. */
+@utility type-section-head {
+  font-family: var(--clause-head-font);
+  font-size: var(--clause-head-size);
+  font-weight: var(--clause-head-weight);
+  font-style: normal;
 }
 /* Clause numbers (§3.2, S1-1.1). Add type-ref-cited on the clause the open rule cites. */
 @utility type-ref {
@@ -494,6 +512,19 @@ body {
   text-decoration-thickness: var(--cite-thick);
   text-underline-offset: var(--cite-offset);
   text-decoration-skip-ink: auto;
+}
+/* A link in the contract's text (Dec 10): blue, a 1px underline in its own color, 2px on hover, a ring on focus. Inside
+   cited words the cited underline wins: the link drops its own (the mark's still runs under it) and stays blue. */
+@utility doc-link {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--link-thick);
+  text-underline-offset: var(--cite-offset);
+  text-decoration-skip-ink: auto;
+  border-radius: 2px;
+  &:hover { text-decoration-thickness: var(--link-thick-hover); }
+  &:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  :where(.cite-primary, .cite-other) & { text-decoration-line: none; }
 }
 @utility cite-other {
   text-decoration-line: underline;

@@ -3,11 +3,11 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  AppHeader, Chevron, ClauseText, ContractLayoutContext, ContractsNav,
-  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, clauseRuns, locate, ref, useScrollToClause, type Props, type Review,
+  AppHeader, Chevron, ClauseText, ContractsNav,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, clauseRuns, locate, ref, unnumbered, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
@@ -112,7 +112,6 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const layout = useContext(ContractLayoutContext);
   const notFound = items.filter((x) => !anchorOf(x));
   const anchored = items.filter((x) => anchorOf(x));
 
@@ -160,54 +159,41 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             <ContractsNav sample={sample} samples={samples} />
 
             <div className="min-w-0">
-              {/* The hairline under the parties line is the first clause's, as every clause has one (Dec 10: the
-                  Missing Clauses box is gone; a rule no clause addresses is a note beside the parties line). */}
-              <header className={`pt-(--doc-page-top) ${layout.partiesRule ? "pb-(--clause-above)" : "pb-(--parties-space)"}`}>
+              {/* No divider under the parties line: 40px of space to the first clause (Adi's pick, Dec 10). */}
+              <header className="pt-(--doc-page-top) pb-(--parties-space)">
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
                 {sample.documents[0].parties && <p data-parties className="mt-(--doc-parties-gap) text-[14px] text-muted">{sample.documents[0].parties}</p>}
               </header>
 
               {sample.documents.map((d, di) => {
                 const runs = clauseRuns(d.clauses);
-                const h = layout.headings;
                 return d.clauses.map((c, ci) => {
                   const cited = !!r?.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
                   const run = runs[ci];
-                  // Inside a run (not its first clause), the directions other than today drop the divider; "dividers"
-                  // may keep a lighter one. The very first clause's divider is the one under the parties line.
-                  const inside = h !== "today" && run.inRun && !run.first;
-                  const top = di === 0 && ci === 0 && !layout.partiesRule ? "none" : !inside ? "rule" : h === "dividers" && layout.inner === "light" ? "light" : "space";
-                  const num = <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>;
-                  // What heads the clause: § and heading (today), § alone (a repeat dropped), nothing (run-in).
-                  const head = h === "today" || h === "dividers" || !run.inRun || (h === "once" && run.first) ? "full" : h === "runin" ? "none" : "number";
+                  // A hairline above every clause but the first and those inside a run, which are --run-gap apart.
+                  const top = di === 0 && ci === 0 ? "none" : run.inRun && !run.first ? "space" : "rule";
                   return (
                     <div
                       key={d.file + c.id}
                       id={clauseDomId(d.file, c.id)}
                       data-anchor={`${d.file}#${c.id}`}
-                      className={`scroll-mt-4 pb-(--clause-above) ${top === "rule" ? "border-t border-hairline pt-(--clause-below)" : top === "light" ? "border-t border-[color-mix(in_oklch,var(--color-hairline)_45%,var(--color-doc-bg))] pt-(--clause-below)" : ""}`}
-                      style={top === "space" ? { marginTop: "calc(var(--run-gap) - var(--clause-above))" } : undefined}
+                      className={`scroll-mt-4 pb-(--clause-above) ${top === "rule" ? "border-t border-hairline pt-(--clause-below)" : ""} ${top === "space" ? "mt-[calc(var(--run-gap)-var(--clause-above))]" : ""}`}
                     >
-                      {run.inRun && run.first && (h === "section" || h === "runin") && (
-                        // The run's heading, once: "§14 Definitions" above the run, or the heading alone before run-in numbers.
-                        <div className={`flex items-baseline gap-2 ${h === "section" ? "mb-(--run-gap)" : "mb-(--clause-head-gap)"}`}>
-                          {h === "section" && run.section && <span className="shrink-0 type-ref text-doc-faint">{ref(run.section)}</span>}
-                          <span className={`type-clause-head text-doc-ink ${h === "section" ? "not-italic" : ""}`}>{c.heading}</span>
+                      {run.inRun && run.first && (
+                        // The run's heading, once, above it: "§14 Definitions", upright.
+                        <div className="mb-(--run-gap) flex items-baseline gap-2">
+                          {run.section && <span className="shrink-0 type-ref text-doc-faint">{ref(run.section)}</span>}
+                          <span className="type-section-head text-doc-ink">{c.heading}</span>
                         </div>
                       )}
-                      {head !== "none" && (
+                      {/* A Preamble or a Note has no number: its text alone. In a run, the § number alone. */}
+                      {!unnumbered(c) && (
                         <div data-clause-head className="flex items-baseline gap-2">
-                          {num}
-                          {head === "full" && <span className="type-clause-head text-doc-ink">{c.heading}</span>}
+                          <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
+                          {!run.inRun && <span className="type-clause-head text-doc-ink">{c.heading}</span>}
                         </div>
                       )}
-                      <ClauseText
-                        clause={c}
-                        file={d.file}
-                        current={r}
-                        lead={head === "none" ? <>{num}{" "}</> : undefined}
-                        className={`${head === "none" ? "" : "mt-(--clause-head-gap)"} type-clause text-doc-text`}
-                      />
+                      <ClauseText clause={c} file={d.file} current={r} className={`${unnumbered(c) ? "" : "mt-(--clause-head-gap)"} type-clause text-doc-text`} />
                     </div>
                   );
                 });

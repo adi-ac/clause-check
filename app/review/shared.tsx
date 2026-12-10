@@ -1,7 +1,7 @@
 "use client";
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
-import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
@@ -226,19 +226,13 @@ export function useScrollToClause(container: React.RefObject<HTMLElement | null>
   }, [r, container, offset, when]);
 }
 
-// ---------- Repeated headings (/proto/sections, Dec 10) ----------
+// ---------- Sections (Adi's pick, Dec 10, /proto/sections) ----------
 
-/** How the contract shows a run of clauses that repeat one heading (Schematic's §14.1–§14.26 "Definitions"):
- *  production shows every heading and divider ("today"); /proto/sections tries the others. */
-export type HeadingStyle = "today" | "once" | "section" | "dividers" | "runin";
-export interface ContractLayout {
-  /** The hairline under the parties line, before the first clause. */
-  partiesRule: boolean;
-  headings: HeadingStyle;
-  /** Within a run, for "dividers": a lighter hairline or none. */
-  inner: "light" | "none";
+/** A clause with no number (Schematic's and 1Password's Preamble, 1Password's version Note): the contract shows its
+ *  text alone, with no label and no heading (Adi, Dec 10). */
+export function unnumbered(c: Clause) {
+  return !/\d/.test(c.id);
 }
-export const ContractLayoutContext = createContext<ContractLayout>({ partiesRule: true, headings: "today", inner: "light" });
 
 export interface RunInfo {
   /** In a run of two or more consecutive clauses with the same heading. */
@@ -250,7 +244,9 @@ export interface RunInfo {
   section: string | null;
 }
 
-/** Runs: consecutive clauses in one document whose headings are the same, ignoring case and outer white space. */
+/** Runs: consecutive clauses in one document whose headings are the same, ignoring case and outer white space, two
+ *  or more. The contract shows a run's heading once above it, as a section heading ("§14 Definitions"), and each of
+ *  its clauses with its § number alone. */
 export function clauseRuns(clauses: Clause[]): RunInfo[] {
   const key = (c: Clause) => c.heading.trim().toLowerCase();
   const out: RunInfo[] = clauses.map(() => ({ inRun: false, first: false, last: false, section: null }));
@@ -282,16 +278,41 @@ export function ClauseText({ clause, file, current, className = "", lead }: { cl
           {p.segs.map((s, i) =>
             s.mark ? (
               <mark key={i} data-primary={s.mark === "primary" ? "" : undefined} className={markClass(current, s.mark)}>
-                {s.text}
+                <Linked text={s.text} />
               </mark>
             ) : (
-              <span key={i}>{s.text}</span>
+              <span key={i}><Linked text={s.text} /></span>
             ),
           )}
         </span>
       ))}
     </p>
   );
+}
+
+/** URLs and email addresses in the contract's words, minus trailing punctuation. */
+const LINK = /https?:\/\/[^\s<>()"“”]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+/** The contract's words with its URLs and emails as links (Adi, Dec 10): blue and underlined (`doc-link`); a web
+ *  address opens in a new tab. Only the words change element: the text, and so every offset, stays the same. */
+export function Linked({ text }: { text: string }) {
+  const out: React.ReactNode[] = [];
+  let pos = 0;
+  for (const m of text.matchAll(LINK)) {
+    const href = m[0].replace(/[.,;:!?'’]+$/, "");
+    const at = m.index!;
+    if (at > pos) out.push(text.slice(pos, at));
+    const web = href.startsWith("http");
+    out.push(
+      <a key={at} href={web ? href : `mailto:${href}`} className="doc-link" {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+        {href}
+      </a>,
+    );
+    pos = at + href.length;
+  }
+  if (!out.length) return text;
+  if (pos < text.length) out.push(text.slice(pos));
+  return <>{out}</>;
 }
 
 /** Split runs at the paragraph breaks ("\n\n" or more), keeping where each paragraph starts in the text. A quote
@@ -523,13 +544,13 @@ export function Excerpt({ clause, file, r }: { clause: Clause; file: string; r: 
   return (
     <p className="whitespace-pre-line break-words type-clause text-doc-text">
       {segs.map((s, i) => {
-        if (s.mark) return <mark key={i} className={markClass(r, s.mark)}>{s.text}</mark>;
+        if (s.mark) return <mark key={i} className={markClass(r, s.mark)}><Linked text={s.text} /></mark>;
         const first = i === 0, last = i === segs.length - 1;
         let t = s.text;
         if (first && t.length > PAD) t = "… " + t.slice(-PAD).replace(/^\S*\s/, "");
         else if (last && t.length > PAD) t = t.slice(0, PAD).replace(/\s\S*$/, "") + " …";
         else if (!first && !last && t.length > PAD * 2) t = t.slice(0, PAD).replace(/\s\S*$/, "") + " … " + t.slice(-PAD).replace(/^\S*\s/, "");
-        return <span key={i}>{t}</span>;
+        return <span key={i}><Linked text={t} /></span>;
       })}
     </p>
   );
