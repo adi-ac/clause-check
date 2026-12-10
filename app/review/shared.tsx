@@ -1,7 +1,7 @@
 "use client";
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
@@ -226,16 +226,59 @@ export function useScrollToClause(container: React.RefObject<HTMLElement | null>
   }, [r, container, offset, when]);
 }
 
+// ---------- Repeated headings (/proto/sections, Dec 10) ----------
+
+/** How the contract shows a run of clauses that repeat one heading (Schematic's §14.1–§14.26 "Definitions"):
+ *  production shows every heading and divider ("today"); /proto/sections tries the others. */
+export type HeadingStyle = "today" | "once" | "section" | "dividers" | "runin";
+export interface ContractLayout {
+  /** The hairline under the parties line, before the first clause. */
+  partiesRule: boolean;
+  headings: HeadingStyle;
+  /** Within a run, for "dividers": a lighter hairline or none. */
+  inner: "light" | "none";
+}
+export const ContractLayoutContext = createContext<ContractLayout>({ partiesRule: true, headings: "today", inner: "light" });
+
+export interface RunInfo {
+  /** In a run of two or more consecutive clauses with the same heading. */
+  inRun: boolean;
+  first: boolean;
+  last: boolean;
+  /** The run's section number, the clause numbers' shared part before the last dot ("14" for §14.1–§14.26,
+   *  "S1-1" for S1-1.1–S1-1.8), or null where they share none. */
+  section: string | null;
+}
+
+/** Runs: consecutive clauses in one document whose headings are the same, ignoring case and outer white space. */
+export function clauseRuns(clauses: Clause[]): RunInfo[] {
+  const key = (c: Clause) => c.heading.trim().toLowerCase();
+  const out: RunInfo[] = clauses.map(() => ({ inRun: false, first: false, last: false, section: null }));
+  for (let i = 0; i < clauses.length; ) {
+    let j = i;
+    while (j + 1 < clauses.length && key(clauses[j + 1]) === key(clauses[i])) j++;
+    if (j > i) {
+      const prefixes = clauses.slice(i, j + 1).map((c) => (c.id.includes(".") ? c.id.slice(0, c.id.lastIndexOf(".")) : null));
+      const section = prefixes.every((x) => x && x === prefixes[0]) ? prefixes[0] : null;
+      for (let k = i; k <= j; k++) out[k] = { inRun: true, first: k === i, last: k === j, section };
+    }
+    i = j + 1;
+  }
+  return out;
+}
+
 /** One clause, with the current rule's quotes highlighted. Each paragraph (the text's "\n\n" breaks) is its own
  *  block, `--para-gap` below the one before (a line, as the blank line was) and `--para-indent` in on its first line,
  *  and carries `data-at`, where it starts in the clause's text, so Margin can find a quote's first line. */
-export function ClauseText({ clause, file, current, className = "" }: { clause: Clause; file: string; current?: RuleResult; className?: string }) {
+export function ClauseText({ clause, file, current, className = "", lead }: { clause: Clause; file: string; current?: RuleResult; className?: string; lead?: React.ReactNode }) {
   const qs = quotesIn(current, file, clause.id).map((q) => ({ text: q.text, mark: q.role === "primary" ? ("primary" as const) : ("other" as const) }));
   const paras = paragraphs(segments(clause.text, qs));
   return (
     <p data-clause-text className={`break-words ${className}`}>
       {paras.map((p, pi) => (
         <span key={pi} data-at={p.at} className={`block whitespace-pre-line ${pi ? "mt-(--para-gap) indent-(--para-indent)" : ""}`}>
+          {/* Words before the clause's own (a run-in § number, /proto/sections); not the clause's text, so not counted. */}
+          {!pi && lead && <span data-lead>{lead}</span>}
           {p.segs.map((s, i) =>
             s.mark ? (
               <mark key={i} data-primary={s.mark === "primary" ? "" : undefined} className={markClass(current, s.mark)}>
