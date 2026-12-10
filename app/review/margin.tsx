@@ -3,7 +3,7 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ClauseText, ContractsNav,
@@ -47,6 +47,9 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
  *  Clauses", one line per rule no clause addresses: the rule's title, an em dash and a plain sentence. No icon, no
  *  documents section: a document the contract names but nobody uploaded shows only in the Depends on row of a rule
  *  that depends on it (BRIEF.md, Uploads). A rule's line takes the cited-quote mark, in its own gray, while its note is open. */
+/** Whether the page shows the Missing Clauses box: production yes; /proto/front (Dec 10) tries the page without it. */
+export const FrontBoxShown = createContext(true);
+
 function FrontBox({ r, notFound, sample }: { r: RuleResult | undefined; notFound: RuleResult[] } & Pick<Props, "sample">) {
   if (!notFound.length) return null;
   const n = clauseCount(sample.documents);
@@ -83,7 +86,10 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   }, []);
 
   const notFound = items.filter((x) => !anchorOf(x));
-  const hasFront = notFound.length > 0;
+  const showFront = useContext(FrontBoxShown);
+  // Without the box, the first clause takes the hairline every clause has, under the parties line; a not-found
+  // rule's note has no line to sit beside, so it sits at the top of the notes column (placement's fallback, 0).
+  const hasFront = showFront && notFound.length > 0;
   const anchored = items.filter((x) => anchorOf(x));
 
   // Place each note beside its clause, Docs-style: in contract order, pushed down past the one above.
@@ -125,13 +131,13 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             <ContractsNav sample={sample} samples={samples} />
 
             <div className="min-w-0">
-              <header className="pb-(--doc-section) pt-(--doc-page-top)">
+              <header className={`${hasFront ? "pb-(--doc-section)" : "pb-(--clause-above)"} pt-(--doc-page-top)`}>
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
                 {sample.documents[0].parties && <p className="mt-(--doc-parties-gap) text-[14px] text-muted">{sample.documents[0].parties}</p>}
               </header>
 
               {/* What the contract leaves out: documents it names that weren't uploaded, and rules no clause addresses */}
-              <FrontBox r={r} notFound={notFound} sample={sample} />
+              {hasFront && <FrontBox r={r} notFound={notFound} sample={sample} />}
 
               {sample.documents.map((d) =>
                 d.clauses.map((c, ci) => {
