@@ -287,10 +287,13 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
   if (mode === "note") {
     return (
       <div>
-        <div className="flex items-start justify-between gap-3 pb-(--box-pad-above)">
-          <h2 className="text-balance type-box-title">{r.ruleTitle}</h2>
-          <span className="mt-[3px] shrink-0"><Chevron up /></span>
-        </div>
+        {/* The header collapses the note (Dec 10): no rule open, nothing underlined. */}
+        <h2 className="pb-(--box-pad-above) type-box-title">
+          <button type="button" aria-expanded onClick={review.close} className="flex w-full items-start justify-between gap-3 text-left text-balance">
+            <span>{r.ruleTitle}</span>
+            <span className="mt-[3px] shrink-0"><Chevron up /></span>
+          </button>
+        </h2>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
         {r.state !== "passed" && (
           <div className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
@@ -302,9 +305,13 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
   }
   return (
     <>
-      <div className="flex items-start justify-between gap-3 p-4">
-        <h1 className="text-balance type-box-title-lg">{r.ruleTitle}</h1>
-      </div>
+      {/* The header collapses the card back to the list of rules (Dec 10), as the note's does in Margin. */}
+      <h1 className="p-4 type-box-title-lg">
+        <button type="button" aria-expanded onClick={review.close} className="flex w-full items-start justify-between gap-3 text-left text-balance pointer-coarse:min-h-11">
+          <span>{r.ruleTitle}</span>
+          <span className="mt-[5px] shrink-0"><Chevron up /></span>
+        </button>
+      </h1>
       <div className="border-y border-line bg-inset px-4 py-4">
         <div className="mb-1 type-eyebrow text-faint">Contract</div>
         <Evidence r={r} sample={sample} openSheet={openSheet} />

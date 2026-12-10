@@ -69,15 +69,17 @@ export function orderResults(results: RuleResult[]) {
 }
 
 /** The review: the open rule, the decisions and a half-made dismissal. No keyboard shortcuts (Adi asked for
- *  every one to go on Dec 8): Tab and Enter or Space reach every control. */
+ *  every one to go on Dec 8): Tab and Enter or Space reach every control. Since Dec 10 no rule is open at first
+ *  (index -1): the page loads at the top with every note collapsed and nothing underlined, and `close()` collapses
+ *  the open note again. */
 export function useReview(sample: SampleProps) {
   const items = useMemo(() => orderResults(sample.run.results), [sample]);
   const flags = items.filter(isFlag);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(-1);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [dismissing, setDismissing] = useState(false);
 
-  const current = items[index];
+  const current: RuleResult | undefined = index >= 0 ? items[index] : undefined;
   const decided = flags.filter((f) => decisions[f.ruleId]).length;
 
   const select = useCallback(
@@ -88,6 +90,12 @@ export function useReview(sample: SampleProps) {
     },
     [items.length],
   );
+
+  /** Collapse the open note: no rule open, nothing underlined. */
+  const close = useCallback(() => {
+    setIndex(-1);
+    setDismissing(false);
+  }, []);
 
   const decide = useCallback((ruleId: string, d: Decision | null) => {
     setDecisions((prev) => {
@@ -127,6 +135,7 @@ export function useReview(sample: SampleProps) {
     index,
     current,
     select,
+    close,
     decisions,
     decide,
     decideAndAdvance,
@@ -198,6 +207,8 @@ export function clauseDomId(file: string, clauseId: string) {
 /** `when` reruns the scroll, e.g. when a pane that was hidden on a phone is shown. */
 export function useScrollToClause(container: React.RefObject<HTMLElement | null>, r: RuleResult | undefined, offset = 96, when?: unknown) {
   useEffect(() => {
+    // Nothing open (on load, or after a note is collapsed): nothing scrolls on its own.
+    if (!r) return;
     const q = firstCited(r);
     const pane = container.current;
     if (!pane) return;
@@ -338,7 +349,7 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
                 className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}
-                <span className="block type-small font-normal text-muted">{x.title}</span>
+                <span className="mt-(--side-title-gap) block type-small font-normal text-muted">{x.title}</span>
               </a>
             </li>
           );

@@ -3,11 +3,11 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ClauseText, ContractsNav,
-  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, markClass, notFoundLine, ref, useScrollToClause, type Props, type Review,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, markClass, notFoundLine, ref, ruleOf, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
@@ -24,6 +24,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
     return (
       <button
         type="button"
+        aria-expanded={false}
         onClick={() => review.select(i)}
         className={`flex w-full items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
           passed ? "text-muted" : ""
@@ -42,12 +43,32 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
   );
 }
 
+/** How the front box reads. Production's values are the defaults; /proto/polish (Dec 10) varies them through this
+ *  context: whether "Referenced, not uploaded" shows, the not-found section's title, and how its body reads. */
+export type FrontBoxOptions = { docs: boolean; title: string; body: "sentence" | "list" | "rule" | "summary" };
+export const FrontBoxContext = createContext<FrontBoxOptions>({ docs: true, title: "Not in this contract", body: "sentence" });
+
 /** One panel on the inset ground above the clauses: "Referenced, not uploaded" and its documents, a divider, then
  *  "Not in this contract" and its rules. Either part alone shows without the divider; neither, no panel. A rule's
- *  line reads like the documents line until its note is open, then takes the cited-quote highlight. */
-function FrontBox({ r, notFound, sample }: { r: RuleResult; notFound: RuleResult[] } & Pick<Props, "sample">) {
-  const docs = sample.run.missingDocuments;
+ *  line reads like the documents line until its note is open, then takes the cited-quote mark. */
+function FrontBox({ r, notFound, sample, review, playbook }: { r: RuleResult | undefined; notFound: RuleResult[]; review: Review } & Pick<Props, "sample" | "playbook">) {
+  const o = useContext(FrontBoxContext);
+  const docs = o.docs ? sample.run.missingDocuments : [];
   if (!docs.length && !notFound.length) return null;
+  const mark = (x: RuleResult, text: string) =>
+    x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-mark-ink-2")}>{text}</mark> : text;
+  // A rule as a row that opens its note (or collapses it, if it's the open one).
+  const row = (x: RuleResult, children: React.ReactNode) => (
+    <button
+      type="button"
+      aria-expanded={x === r}
+      onClick={() => (x === r ? review.close() : review.select(review.items.indexOf(x)))}
+      className="flex w-full items-start gap-(--state-gap-note) rounded-md text-left text-ink-2 hover:text-ink"
+    >
+      <span className="mt-[2px] flex"><StateIcon r={x} /></span>
+      <span className="min-w-0">{children}</span>
+    </button>
+  );
   return (
     <div className="mb-(--doc-section) rounded-[16px] bg-inset px-4 py-3.5">
       {docs.length > 0 && (
@@ -66,16 +87,32 @@ function FrontBox({ r, notFound, sample }: { r: RuleResult; notFound: RuleResult
       {docs.length > 0 && notFound.length > 0 && <div className="my-3.5 border-t border-front-rule" />}
       {notFound.length > 0 && (
         <section data-anchor="not-found" className="space-y-1">
-          <div className="font-semibold">Not in this contract</div>
-          {notFound.map((x) => {
-            const line = `${x.ruleTitle}. ${notFoundLine(x, sample.documents)}`;
-            return (
+          <div className="font-semibold">{o.title}</div>
+          {o.body === "summary" && (
+            <p className="text-ink-2">
+              {notFound.length === 1 ? "1 playbook rule isn't addressed by any clause." : `${notFound.length} playbook rules aren't addressed by any clause.`}
+            </p>
+          )}
+          {notFound.map((x) =>
+            o.body === "sentence" ? (
               <p key={x.ruleId} className="text-ink-2">
-                {/* Highlighted when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
-                {x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-mark-ink-2")}>{line}</mark> : line}
+                {/* Marked when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
+                {mark(x, `${x.ruleTitle}. ${notFoundLine(x, sample.documents)}`)}
               </p>
-            );
-          })}
+            ) : o.body === "rule" ? (
+              <div key={x.ruleId}>
+                {row(
+                  x,
+                  <>
+                    <span className="font-medium">{mark(x, x.ruleTitle)}</span>
+                    <span className="block text-muted">{ruleOf(playbook, x.ruleId).text}</span>
+                  </>,
+                )}
+              </div>
+            ) : (
+              <div key={x.ruleId}>{row(x, <span className="font-medium">{mark(x, x.ruleTitle)}</span>)}</div>
+            ),
+          )}
         </section>
       )}
     </div>
@@ -117,7 +154,9 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
         notes[i].style.transform = `translateY(${top}px)`;
         floor = top + notes[i].offsetHeight + 6;
       }
-      box.style.minHeight = `${floor + 200}px`;
+      // Grow, never shrink, while the page is open: a collapsed note shortening the column would make the browser
+      // clamp the scroll, and nothing should move on its own (Dec 10).
+      box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
     };
     place();
     const ro = new ResizeObserver(place);
@@ -142,11 +181,11 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
               </header>
 
               {/* What the contract leaves out: documents it names that weren't uploaded, and rules no clause addresses */}
-              <FrontBox r={r} notFound={notFound} sample={sample} />
+              <FrontBox r={r} notFound={notFound} sample={sample} review={review} playbook={playbook} />
 
               {sample.documents.map((d) =>
                 d.clauses.map((c, ci) => {
-                  const cited = r.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
+                  const cited = !!r?.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
                   // Under the front box the contract starts with its first clause: no divider above it.
                   const first = hasFront && d === sample.documents[0] && ci === 0;
                   return (
