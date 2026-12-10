@@ -3,7 +3,7 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ClauseText, ContractsNav,
@@ -44,21 +44,10 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
 }
 
 /** The front box (Adi's picks, Dec 10, /proto/polish): one panel on the inset ground above the clauses, "Missing
- *  Clauses", one line per rule no clause addresses: the rule's title and a plain sentence. No icon, no documents
- *  section (the documents the contract names but nobody uploaded show in a note's Depends on row, and on phones in
- *  the full contract sheet). A rule's line takes the cited-quote mark, in its own gray, while its note is open. */
-/** How a Missing Clauses line joins the rule's title and its sentence: production's colon, or (in /proto/missing, Dec
- *  10) a middot or an em dash, each with a capital after it. */
-export type MissingJoin = "colon" | "middot" | "dash";
-export const MissingJoinContext = createContext<MissingJoin>("colon");
-export function missingLine(title: string, n: number, join: MissingJoin) {
-  if (join === "middot") return `${title} · None of the contract's ${n} clauses covers it.`;
-  if (join === "dash") return `${title} — None of the contract's ${n} clauses covers it.`;
-  return `${title}: none of the contract's ${n} clauses covers it.`;
-}
-
+ *  Clauses", one line per rule no clause addresses: the rule's title, an em dash and a plain sentence. No icon, no
+ *  documents section: a document the contract names but nobody uploaded shows only in the Depends on row of a rule
+ *  that depends on it (BRIEF.md, Uploads). A rule's line takes the cited-quote mark, in its own gray, while its note is open. */
 function FrontBox({ r, notFound, sample }: { r: RuleResult | undefined; notFound: RuleResult[] } & Pick<Props, "sample">) {
-  const join = useContext(MissingJoinContext);
   if (!notFound.length) return null;
   const n = clauseCount(sample.documents);
   return (
@@ -66,7 +55,8 @@ function FrontBox({ r, notFound, sample }: { r: RuleResult | undefined; notFound
       <section data-anchor="not-found" className="space-y-1">
         <div className="font-semibold">Missing Clauses</div>
         {notFound.map((x) => {
-          const line = missingLine(x.ruleTitle, n, join);
+          // The rule's title, an em dash, a plain sentence (Adi's pick, Dec 10, /proto/missing).
+          const line = `${x.ruleTitle} — None of the contract's ${n} clauses covers it.`;
           return (
             <p key={x.ruleId} className="text-ink-2">
               {/* Marked when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}

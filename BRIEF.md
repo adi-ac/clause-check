@@ -76,7 +76,7 @@ Bands: High 85+, Medium 65–84, Low under 65. The band and its basis are shown 
 ## Uploads
 
 - The contract set: MSA, Order Form and exhibits together. Up to 5 PDFs and 60 pages, with a text layer.
-- Before the analysis runs: a list of documents the contract mentions that weren't uploaded ("Exhibits B and C referenced, not uploaded"). It feeds the confidence basis.
+- Before the analysis runs: the documents the contract mentions that weren't uploaded are found. They feed the confidence basis and the route, but the page never lists them: a missing document shows only where a rule depends on it, in that rule's Depends on row ("Exhibit B, not uploaded").
 - No text layer: refused with a clear message, no silent OCR.
 - Quote check: page headers and footers are stripped (logged). Matching ignores only whitespace, line breaks, hyphenation at line ends, and straight versus curly quotes. The original text is always the one shown.
 - **The sample:** "Try the Northwind sample" on the upload screen opens a saved result from a real run of the pipeline, labelled with its date. It's never `northwind-expected.json`, which is the answer key.
@@ -89,7 +89,7 @@ Editing the contract, comparing contracts, chat, dashboards, legal advice, DOCX 
 
 **100%, in this order:** the pipeline (extraction, quote check, three states, confidence basis, routing), then the review screen (flag list, cited clause highlighted in the contract, the three decisions with visible suggestions, Explain) and the handoff. No polish on the screen until the pipeline passes on the three public agreements.
 
-**Half-built on purpose:** document conflicts (two quotes plus a counsel flag, no polish), the missing-documents list (plain text), upload errors (bare messages). Extraction, normalization and prompting stay plain, behind one interface (contract set and playbook in, one result per rule out), so the model or provider can be swapped.
+**Half-built on purpose:** document conflicts (two quotes plus a counsel flag, no polish), upload errors (bare messages). Extraction, normalization and prompting stay plain, behind one interface (contract set and playbook in, one result per rule out), so the model or provider can be swapped.
 
 **Kept because of the prototype's direction, not because Dana needs them:** the J/K/A/D/E shortcuts, with visible hints.
 

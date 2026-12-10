@@ -15,7 +15,7 @@
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
+  DECISION_LABEL, DISMISS_REASONS, Excerpt, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
   isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
@@ -158,7 +158,6 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
       <div className="space-y-1">
         <div className="font-semibold">No matching clause</div>
         <p className="text-muted">{notFoundLine(r, sample.documents)}</p>
-        <MissingDocs run={sample.run} className="type-small" />
       </div>
     );
   }

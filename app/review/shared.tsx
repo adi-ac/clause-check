@@ -278,22 +278,6 @@ export function routeReason(r: RuleResult) {
   return r.routeReasons.join(" ");
 }
 
-/** The missing documents line, plain text, per the brief. */
-export function MissingDocs({ run, className = "" }: { run: PipelineOutput; className?: string }) {
-  if (!run.missingDocuments.length) return null;
-  return (
-    <p className={`text-muted ${className}`}>
-      <span className="font-medium text-ink-2">Referenced, not uploaded:</span>{" "}
-      {run.missingDocuments.map((m, i) => (
-        <span key={m.name}>
-          {i > 0 && " · "}
-          {m.name} <span className="text-faint">({m.mentionedIn.slice(0, 3).map((x) => ref(x.clauseId)).join(", ")}{m.mentionedIn.length > 3 ? ", …" : ""})</span>
-        </span>
-      ))}
-    </p>
-  );
-}
-
 export function clauseCount(docs: ContractDocument[]) {
   return docs.reduce((n, d) => n + d.clauses.length, 0);
 }
