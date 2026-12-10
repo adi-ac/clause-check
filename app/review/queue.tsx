@@ -123,7 +123,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
                     type="button"
                     aria-expanded={false}
                     onClick={() => review.select(i)}
-                    className={`flex min-h-11 w-full items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-3 py-2 text-left active:bg-sunken ${x.state === "passed" ? "text-muted" : ""}`}
+                    className={`flex min-h-11 w-full cursor-pointer items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-3 py-2 text-left active:bg-sunken ${x.state === "passed" ? "text-muted" : ""}`}
                   >
                     <StateIcon r={x} />
                     <span className="min-w-0 flex-1 truncate font-medium text-ink">{x.ruleTitle}</span>

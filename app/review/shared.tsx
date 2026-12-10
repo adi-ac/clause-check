@@ -510,16 +510,18 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
 
 // ---------- Flag detail atoms (the flag box, flag-box.tsx, arranges them) ----------
 
-export function QuoteCheck({ q }: { q: CheckedQuote }) {
+/** `size="body"` in a box row, at the box's body size like every other row's text (Dec 10); small elsewhere. */
+export function QuoteCheck({ q, size = "small" }: { q: CheckedQuote; size?: "small" | "body" }) {
+  const t = size === "small" ? "type-small" : "";
   return q.check === "verified" ? (
-    <span className="inline-flex items-center gap-1 type-small text-verified">
+    <span className={`inline-flex items-center gap-1 ${t} text-verified`}>
       <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 6 9 17l-5-5" />
       </svg>
       Matches the contract word for word
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 type-small text-error">Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
+    <span className={`inline-flex items-center gap-1 ${t} text-error`}>Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
   );
 }
 

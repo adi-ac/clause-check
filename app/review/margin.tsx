@@ -82,7 +82,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
         type="button"
         aria-expanded={false}
         onClick={() => review.select(i)}
-        className={`flex w-full items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
+        className={`flex w-full cursor-pointer items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
           passed ? "text-muted" : ""
         }`}
       >
@@ -192,7 +192,8 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                         {!unnumbered(c) && <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>}
                         {!run.inRun && <span className="type-clause-head text-doc-ink">{c.heading}</span>}
                       </div>
-                      <ClauseText clause={c} file={d.file} current={r} className="mt-(--clause-head-gap) type-clause text-doc-text" />
+                      {/* 12px under a clause's own heading; 8 under a run's § number alone (Adi's pick, Dec 10, /proto/space). */}
+                      <ClauseText clause={c} file={d.file} current={r} className={`${run.inRun ? "mt-(--clause-head-gap)" : "mt-(--clause-head-gap-solo)"} type-clause text-doc-text`} />
                     </div>
                   );
                 });

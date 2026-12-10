@@ -336,17 +336,19 @@ body {
   --sheet-title-weight: 400;
 
   /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 28px (17.5 × 1.6). In Margin:
-     24px above and 24 below each divider between clauses, the first one under the parties line (since Dec 10, when
-     the Missing Clauses box and the 28px under it, --doc-section, went), 32 above the title. Queue's full-contract
-     sheet has gaps, not dividers: 32. */
-  --clause-above: 24px; --clause-below: 24px; --doc-page-top: 32px; --sheet-gap: 32px;
+     32px above and 32 below each divider between clauses (Adi's pick, Dec 10, /proto/space; 24 and 24 before), 32
+     above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
+  --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px; --sheet-gap: 32px;
   /* Sections (Adi's pick, Dec 10, /proto/sections): no divider under the parties line, 40px from it to the first
      clause; a run of clauses that repeat one heading has it once above, as a section heading, then its clauses
      24px apart with no divider between them, as the section heading is from its first clause. */
   --parties-space: 40px; --run-gap: 24px;
-  /* Between a clause's heading and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
+  /* Between a § number alone (a run) and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
      the parties line: 8 (Adi's pick, Dec 8). */
   --clause-head-gap: 8px; --clause-head-gap-tight: 6px; --doc-parties-gap: 8px;
+  /* Under a clause's own heading in Margin: 12px (Adi's pick, Dec 10, /proto/space); a run's § number alone keeps
+     --clause-head-gap, 8. */
+  --clause-head-gap-solo: 12px;
   /* Between the paragraphs of a clause (Schematic's Effect of Termination, 1Password's Grant of Rights): half a line
      (Adi's pick, Dec 10, /proto/sections; it was a full line, the blank line in the text), no first-line indent. */
   --para-gap: 14px; --para-indent: 0px;

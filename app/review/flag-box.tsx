@@ -197,7 +197,7 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
 function contractNote(r: RuleResult, sample: SampleProps): React.ReactNode | null {
   if (!r.quotes.length) return <p>{notFoundLine(r, sample.documents)}</p>;
   const bad = r.quotes.find((q) => q.check !== "verified");
-  if (bad) return <QuoteCheck q={bad} />;
+  if (bad) return <QuoteCheck q={bad} size="body" />;
   const ids = [...new Set(r.quotes.map((q) => q.clauseId))];
   if (ids.length > 1) return <p>Cites {ids.map(ref).join(" and ")}, each word for word.</p>;
   return null;
@@ -251,8 +251,9 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         <Row label="Depends on" mode={mode}>
           {deps.map((d) => (
             <div key={d.doc}>
-              <p>{d.doc}, not uploaded.</p>
-              {d.why && <p className="text-pretty type-small">{d.why}</p>}
+              {/* The document in the Suggestion's action weight, its reason at the box's body size (Adi, Dec 10). */}
+              <p className="font-semibold">{d.doc}, not uploaded.</p>
+              {d.why && <p className="text-pretty">{d.why}</p>}
             </div>
           ))}
         </Row>
@@ -301,7 +302,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
       <div>
         {/* The header collapses the note (Dec 10): no rule open, nothing underlined. */}
         <h2 className="pb-(--box-pad-above) type-box-title">
-          <button type="button" aria-expanded onClick={review.close} className="flex w-full items-start justify-between gap-3 text-left text-balance">
+          <button type="button" aria-expanded onClick={review.close} className="flex w-full cursor-pointer items-start justify-between gap-3 text-left text-balance">
             <span data-note-line>{r.ruleTitle}</span>
             <span className="mt-[3px] shrink-0"><Chevron up /></span>
           </button>
@@ -319,7 +320,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
     <>
       {/* The header collapses the card back to the list of rules (Dec 10), as the note's does in Margin. */}
       <h1 className="p-4 type-box-title-lg">
-        <button type="button" aria-expanded onClick={review.close} className="flex w-full items-start justify-between gap-3 text-left text-balance pointer-coarse:min-h-11">
+        <button type="button" aria-expanded onClick={review.close} className="flex w-full cursor-pointer items-start justify-between gap-3 text-left text-balance pointer-coarse:min-h-11">
           <span>{r.ruleTitle}</span>
           <span className="mt-[5px] shrink-0"><Chevron up /></span>
         </button>
