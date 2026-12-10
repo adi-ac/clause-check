@@ -379,6 +379,10 @@ body {
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
   /* The sidebar: the gap between a company's name and its contract's title (Adi's pick, Dec 10, /proto/polish). */
   --side-title-gap: 2px;
+  /* Extra space above and below the selected contract's card (0 today), and the open box's state icon's size (the
+     notes' and the strip's stay --state-icon). */
+  --side-selected-gap: 0px;
+  --state-icon-box: 1.15em;
   /* The header's height (the sticky bar; the sidebar sticks under it) and the state icons' size, in ems so an icon
      follows the text beside it. */
   --header-h: 48px;

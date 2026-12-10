@@ -13,6 +13,7 @@
 //   its basis; what the reader needs from the basis shows in the Depends on, Contract and Suggestion rows.
 // - No keyboard shortcuts or key hints.
 
+import { createContext, useContext } from "react";
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
   DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
@@ -200,6 +201,14 @@ function contractNote(r: RuleResult, sample: SampleProps): React.ReactNode | nul
 
 // ---------- The rows ----------
 
+/** The Finding row's state icon, at its own size (--state-icon-box). /proto/polish2 (Dec 10) swaps in other weights
+ *  and the outlined glyphs through this context; production leaves it null. */
+export const BoxIconContext = createContext<((r: RuleResult) => React.ReactNode) | null>(null);
+function BoxIcon({ r }: { r: RuleResult }) {
+  const render = useContext(BoxIconContext);
+  return <span className="inline-flex [--state-icon:var(--state-icon-box)]">{render ? render(r) : <StateIcon r={r} />}</span>;
+}
+
 /** A label beside the text, with a divider above every row (from the value text, but under the title, where it
  *  runs the box's width inside its padding) and 16px around each divider. A tag, if any, is the first line of the text. */
 function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactNode; mode: Mode; children?: React.ReactNode }) {
@@ -227,7 +236,7 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         mode={mode}
         tag={
           <span className={`inline-flex items-center font-medium ${stateKind(r) === "flag" ? "gap-(--state-gap-box-flag)" : "gap-(--state-gap-box)"} ${STATE_INK[stateKind(r)]}`}>
-            <StateIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
+            <BoxIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
           </span>
         }
       >
