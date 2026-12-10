@@ -78,11 +78,11 @@ export function ContractPicker({ sample, samples, className = "" }: Pick<Props, 
             setOpen(true);
           }
         }}
-        className="flex max-w-full cursor-pointer items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11"
+        className="flex max-w-full cursor-pointer items-center rounded-note border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11"
       >
         {/* In its own blue (picker-icon, Dec 10). Not on phones (under 768): with the lockup and the switch the header
             would be 27px wider than a 390 screen. */}
-        <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--state-icon) shrink-0 text-picker-icon max-md:hidden">
+        <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="mr-(--picker-icon-gap) size-(--state-icon) shrink-0 text-picker-icon max-md:hidden">
           <path d={PICKER_PATHS.contract} />
         </svg>
         <span className="sr-only">Contract: </span>
@@ -95,7 +95,7 @@ export function ContractPicker({ sample, samples, className = "" }: Pick<Props, 
             </span>
           ))}
         </span>
-        <Chevron key={String(open)} up={open} />
+        <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
       </button>
       {open && (
         <ul
