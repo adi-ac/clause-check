@@ -19,7 +19,7 @@
   /* Surfaces, after ChatGPT's web app (Adi's pick, Dec 8; docs/decisions/2026-12-08-surfaces.md): the page and
      the contract white; what sits on it (notes, cards, header) white too, set apart by the card's shadow and edge
      below; what's recessed inside those (the decided row, pressed states); the inset ground for panels inside the
-     page or a card (the front box above the clauses, Queue's excerpt); the full-contract sheet's ground; and the
+     page or a card (Queue's excerpt; the front box above the clauses until Dec 10); the full-contract sheet's ground; and the
      scrim behind the sheet. */
   --color-page: oklch(1 0 0);
   --color-surface: oklch(1 0 0);
@@ -44,20 +44,20 @@
      light, since Dec 10 (/proto/tone), both are a step lighter than the brand orange, apart from the red state icons:
      mark-line oklch(0.715 0.185 45), 2.70:1 on white and 2.59:1 on the inset ground, and mark-line-other 0.832 0.099
      45, 1.73:1 (decorative): under 3:1 by Adi's choice, printed by the color report, not failed. The logo keeps the
-     brand orange (brand). The words stay the contract's ink (mark-ink); the front box's not-found line keeps the darker
-     gray it took on the highlight (mark-ink-2). The lines' widths are --cite-*. */
+     brand orange (brand). The words stay the contract's ink (mark-ink). The lines' widths are --cite-*. */
   --color-mark-line: oklch(0.715 0.185 45);
   --color-mark-line-other: oklch(0.832 0.099 45);
   --color-mark-ink: oklch(0.2 0.035 55);
-  --color-mark-ink-2: oklch(0.3 0.001 80);
+  /* Links in the contract (URLs and emails in its text; Adi, Dec 10): a blue as intense as the brand orange, dark
+     enough for text: oklch(0.5 0.2 260), 6.24:1 and Lc 80 on white. In dark the softer style can't reach |Lc| 75 at
+     hue 260 below L 0.85, where sRGB holds only 0.074 chroma: a pale blue. Underlined 1px, 2px on hover. */
+  --color-link: oklch(0.5 0.2 260);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
-  /* The divider inside the front box, between its two parts, on the inset ground (Adi's pick, Dec 8, /proto/rule). */
-  --color-front-rule: oklch(0.93 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
@@ -167,7 +167,7 @@
   --color-doc-text: oklch(0.91 0 0);
   --color-doc-faint: oklch(0.85 0 0);
   --color-mark-ink: oklch(0.943 0 0);
-  --color-mark-ink-2: oklch(0.88 0 0);
+  --color-link: oklch(0.85 0.074 260);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -177,7 +177,6 @@
   --color-line: oklch(0.269 0 0);
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
-  --color-front-rule: oklch(0.269 0 0);
   --color-btn-border: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
@@ -240,7 +239,7 @@
     --color-doc-text: oklch(0.91 0 0);
     --color-doc-faint: oklch(0.85 0 0);
     --color-mark-ink: oklch(0.943 0 0);
-    --color-mark-ink-2: oklch(0.88 0 0);
+    --color-link: oklch(0.85 0.074 260);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -250,7 +249,6 @@
     --color-line: oklch(0.269 0 0);
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
-    --color-front-rule: oklch(0.269 0 0);
     --color-btn-border: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
@@ -323,10 +321,20 @@ body {
   --font-meta: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* labels, tags */
 
   --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: normal;
+  /* Line heights with their own role (Adi's picks, Dec 10, /proto/leading; both were the tool's 1.45): the parties
+     line under the contract's title 1.75 (24.5px at 14px), every text in the open box's value column 1.7 (23.8px). */
+  --parties-leading: 1.75; --box-leading: 1.7;
+  /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
+     the box's gap between lines of one value). */
+  --suggest-gap: 1px;
+  /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
+     (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
+  --dep-gap: 2px; --dep-entry-gap: 20px;
 
-  /* The contract body: Drummond Regular at 17.5px / 1.6. Its line in Margin's 568px column at 1280 is well over
-     75 characters: the layout step is to narrow the column, not the type (see the decision). */
-  --clause-size: 17.5px; --clause-leading: 1.6; --clause-weight: 400; --clause-tracking: 0em;
+  /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
+     28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
+     type (see the decision). */
+  --clause-size: 17.5px; --clause-leading: 1.72; --clause-weight: 400; --clause-tracking: 0em;
   --clause-features: normal;
   /* Clause headings: Drummond Semibold Italic, the body's size. */
   --clause-head-font: "drummond-variable", Georgia, "Times New Roman", serif; --clause-head-size: 17.5px; --clause-head-weight: 600; --clause-head-style: italic;
@@ -337,21 +345,34 @@ body {
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
   --sheet-title-weight: 400;
 
-  /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 28px (17.5 × 1.6). In Margin:
-     24px above and 24 below each divider between clauses, 28 (a line) under the title block and under the
-     Not-in-this-contract box, 32 above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
-  --clause-above: 24px; --clause-below: 24px; --doc-section: 28px; --doc-page-top: 32px; --sheet-gap: 32px;
-  /* Between a clause's heading and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
+  /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 30.1px (17.5 × 1.72). In Margin:
+     32px above and 32 below each divider between clauses (Adi's pick, Dec 10, /proto/space; 24 and 24 before), 32
+     above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
+  --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px; --sheet-gap: 32px;
+  /* Sections (Adi's pick, Dec 10, /proto/sections): no divider under the parties line, 40px from it to the first
+     clause; a run of clauses that repeat one heading has it once above, as a section heading, then its clauses
+     24px apart with no divider between them, as the section heading is from its first clause. */
+  --parties-space: 40px; --run-gap: 24px;
+  /* Between a § number alone (a run) and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
      the parties line: 8 (Adi's pick, Dec 8). */
   --clause-head-gap: 8px; --clause-head-gap-tight: 6px; --doc-parties-gap: 8px;
-  /* Margin's columns from 1280 (Adi's pick, Dec 8): the contracts sidebar 216, the contract at most 624, the notes
-     352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
-     the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */
-  --col-side: 216px; --col-contract: 624px; --col-notes: 352px;
+  /* Under a clause's own heading in Margin: 12px (Adi's pick, Dec 10, /proto/space); a run's § number alone keeps
+     --clause-head-gap, 8. */
+  --clause-head-gap-solo: 12px;
+  /* Between the paragraphs of a clause (Schematic's Effect of Termination, 1Password's Grant of Rights): half a line
+     (Adi's pick, Dec 10, /proto/sections; it was a full line, the blank line in the text), no first-line indent. */
+  --para-gap: 14px; --para-indent: 0px;
+  /* Margin's columns from 1280: the contracts sidebar 232 (Adi's pick, Dec 10, /proto/columns; 216 from Dec 8), the
+     contract at most 624, the notes 352 where their track has room and 336 at its narrowest (--col-notes-min: the
+     sidebar's 16px came from the notes, so the two tracks' minimums still add to 644 and the contract's width at every
+     viewport is what it was). Below 1280 the sidebar is hidden and the columns are as before (contract at most 640
+     beside notes of 340 from 1024, 280 below). */
+  --col-side: 232px; --col-contract: 624px; --col-notes: 352px; --col-notes-min: 336px;
   /* The gaps between Margin's columns (Adi's pick, Dec 8, /proto/gap): sidebar | contract 36, contract | notes 40
      from 1024 (32 below). From 1280 the contract is centred on the page where there's room (margin.tsx): the tracks
-     either side of it are at least 216 + 36 = 252 and 40 + 352 = 392 and share the rest, so it's exactly centred
-     from 1456 wide (624 + 2 × 392 + 48 of page padding) and as close as it can be below that. */
+     either side of it are at least 232 + 36 = 268 and 40 + 336 = 376 and share the rest, so it's exactly centred
+     from 1424 wide (624 + 2 × 376 + 48 of page padding) and as close as it can be below that; up to 1316 wide both
+     tracks are at their minimum, the sidebar at the page's left edge and the notes at its right. */
   --col-gap-side: 36px; --col-gap-notes: 40px; --col-gap-notes-md: 32px;
   /* The contracts sidebar's list (Adi's pick, Dec 8): 8px above and below each contract's text, no gap between. */
   --side-item-pad: 8px; --side-item-gap: 0px;
@@ -377,6 +398,15 @@ body {
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
+  /* The sidebar: the gap between a company's name and its contract's title (Adi's pick, Dec 10, /proto/polish). */
+  --side-title-gap: 2px;
+  /* The contract's title under each company in the sidebar: 12.25px at 1.625, 19.91px (Adi's picks, Dec 10,
+     /proto/sidebar; was the small size, 12px, at the list's 1.375). */
+  --side-title-size: 12.25px; --side-title-leading: 1.625;
+  /* Extra space above and below the selected contract's card (0 today), and the open box's state icon's size (the
+     notes' and the strip's stay --state-icon). */
+  --side-selected-gap: 0px;
+  --state-icon-box: 1.15em;
   /* The header's height (the sticky bar; the sidebar sticks under it) and the state icons' size, in ems so an icon
      follows the text beside it. */
   --header-h: 48px;
@@ -386,7 +416,7 @@ body {
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */
-  --cite-thick: 1.5px; --cite-offset: 3px; --cite-other-thick: 1px;
+  --cite-thick: 1.5px; --cite-offset: 3px; --cite-other-thick: 1px; --link-thick: 1px; --link-thick-hover: 2px;
   --wordmark-font: "drummond-variable", Georgia, "Times New Roman", serif; --wordmark-size: 18.97px; --wordmark-weight: 600; --wordmark-tracking: 0em;
   --heading-size: 16px; --heading-leading: 1.3; --heading-weight: 600; --heading-tracking: -0.005em;
   /* The rule's title in the flag box: Drummond Semibold, upright (Adi's pick, Dec 8), 17.5px in Margin's note
@@ -434,6 +464,14 @@ body {
   font-size: var(--clause-head-size);
   font-weight: var(--clause-head-weight);
   font-style: var(--clause-head-style);
+}
+/* A section heading above a run of clauses that repeat one heading ("§14 Definitions"; Adi's pick, Dec 10):
+   Drummond Semibold at the clause heading's size, upright. */
+@utility type-section-head {
+  font-family: var(--clause-head-font);
+  font-size: var(--clause-head-size);
+  font-weight: var(--clause-head-weight);
+  font-style: normal;
 }
 /* Clause numbers (§3.2, S1-1.1). Add type-ref-cited on the clause the open rule cites. */
 @utility type-ref {
@@ -492,6 +530,19 @@ body {
   text-decoration-thickness: var(--cite-thick);
   text-underline-offset: var(--cite-offset);
   text-decoration-skip-ink: auto;
+}
+/* A link in the contract's text (Dec 10): blue, a 1px underline in its own color, 2px on hover, a ring on focus. Inside
+   cited words the cited underline wins: the link drops its own (the mark's still runs under it) and stays blue. */
+@utility doc-link {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--link-thick);
+  text-underline-offset: var(--cite-offset);
+  text-decoration-skip-ink: auto;
+  border-radius: 2px;
+  &:hover { text-decoration-thickness: var(--link-thick-hover); }
+  &:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  :where(.cite-primary, .cite-other) & { text-decoration-line: none; }
 }
 @utility cite-other {
   text-decoration-line: underline;

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
-import { DEPENDS_DOT, DEPENDS_RING, MS_VIEWBOX, STATE_PATHS } from "./icons.ts";
+import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
 export interface SampleProps {
@@ -69,15 +69,17 @@ export function orderResults(results: RuleResult[]) {
 }
 
 /** The review: the open rule, the decisions and a half-made dismissal. No keyboard shortcuts (Adi asked for
- *  every one to go on Dec 8): Tab and Enter or Space reach every control. */
+ *  every one to go on Dec 8): Tab and Enter or Space reach every control. Since Dec 10 no rule is open at first
+ *  (index -1): the page loads at the top with every note collapsed and nothing underlined, and `close()` collapses
+ *  the open note again. */
 export function useReview(sample: SampleProps) {
   const items = useMemo(() => orderResults(sample.run.results), [sample]);
   const flags = items.filter(isFlag);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(-1);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [dismissing, setDismissing] = useState(false);
 
-  const current = items[index];
+  const current: RuleResult | undefined = index >= 0 ? items[index] : undefined;
   const decided = flags.filter((f) => decisions[f.ruleId]).length;
 
   const select = useCallback(
@@ -88,6 +90,12 @@ export function useReview(sample: SampleProps) {
     },
     [items.length],
   );
+
+  /** Collapse the open note: no rule open, nothing underlined. */
+  const close = useCallback(() => {
+    setIndex(-1);
+    setDismissing(false);
+  }, []);
 
   const decide = useCallback((ruleId: string, d: Decision | null) => {
     setDecisions((prev) => {
@@ -127,6 +135,7 @@ export function useReview(sample: SampleProps) {
     index,
     current,
     select,
+    close,
     decisions,
     decide,
     decideAndAdvance,
@@ -198,6 +207,8 @@ export function clauseDomId(file: string, clauseId: string) {
 /** `when` reruns the scroll, e.g. when a pane that was hidden on a phone is shown. */
 export function useScrollToClause(container: React.RefObject<HTMLElement | null>, r: RuleResult | undefined, offset = 96, when?: unknown) {
   useEffect(() => {
+    // Nothing open (on load, or after a note is collapsed): nothing scrolls on its own.
+    if (!r) return;
     const q = firstCited(r);
     const pane = container.current;
     if (!pane) return;
@@ -215,27 +226,110 @@ export function useScrollToClause(container: React.RefObject<HTMLElement | null>
   }, [r, container, offset, when]);
 }
 
-/** One clause, with the current rule's quotes highlighted. */
-export function ClauseText({ clause, file, current, className = "" }: { clause: Clause; file: string; current?: RuleResult; className?: string }) {
+// ---------- Sections (Adi's pick, Dec 10, /proto/sections) ----------
+
+/** A clause with no number (Schematic's and 1Password's Preamble, 1Password's version Note): the contract shows no
+ *  label in the number's place, and nothing instead; its italic heading stays (Adi, Dec 10). */
+export function unnumbered(c: Clause) {
+  return !/\d/.test(c.id);
+}
+
+export interface RunInfo {
+  /** In a run of two or more consecutive clauses with the same heading. */
+  inRun: boolean;
+  first: boolean;
+  last: boolean;
+  /** The run's section number, the clause numbers' shared part before the last dot ("14" for §14.1–§14.26,
+   *  "S1-1" for S1-1.1–S1-1.8), or null where they share none. */
+  section: string | null;
+}
+
+/** Runs: consecutive clauses in one document whose headings are the same, ignoring case and outer white space, two
+ *  or more. The contract shows a run's heading once above it, as a section heading ("§14 Definitions"), and each of
+ *  its clauses with its § number alone. */
+export function clauseRuns(clauses: Clause[]): RunInfo[] {
+  const key = (c: Clause) => c.heading.trim().toLowerCase();
+  const out: RunInfo[] = clauses.map(() => ({ inRun: false, first: false, last: false, section: null }));
+  for (let i = 0; i < clauses.length; ) {
+    let j = i;
+    while (j + 1 < clauses.length && key(clauses[j + 1]) === key(clauses[i])) j++;
+    if (j > i) {
+      const prefixes = clauses.slice(i, j + 1).map((c) => (c.id.includes(".") ? c.id.slice(0, c.id.lastIndexOf(".")) : null));
+      const section = prefixes.every((x) => x && x === prefixes[0]) ? prefixes[0] : null;
+      for (let k = i; k <= j; k++) out[k] = { inRun: true, first: k === i, last: k === j, section };
+    }
+    i = j + 1;
+  }
+  return out;
+}
+
+/** One clause, with the current rule's quotes highlighted. Each paragraph (the text's "\n\n" breaks) is its own
+ *  block, `--para-gap` below the one before (a line, as the blank line was) and `--para-indent` in on its first line,
+ *  and carries `data-at`, where it starts in the clause's text, so Margin can find a quote's first line. */
+export function ClauseText({ clause, file, current, className = "", lead }: { clause: Clause; file: string; current?: RuleResult; className?: string; lead?: React.ReactNode }) {
   const qs = quotesIn(current, file, clause.id).map((q) => ({ text: q.text, mark: q.role === "primary" ? ("primary" as const) : ("other" as const) }));
-  const segs = segments(clause.text, qs);
+  const paras = paragraphs(segments(clause.text, qs));
   return (
-    <p className={`whitespace-pre-line break-words ${className}`}>
-      {segs.map((s, i) =>
-        s.mark ? (
-          <mark
-            key={i}
-            data-primary={s.mark === "primary" ? "" : undefined}
-            className={markClass(current, s.mark)}
-          >
-            {s.text}
-          </mark>
-        ) : (
-          <span key={i}>{s.text}</span>
-        ),
-      )}
+    <p data-clause-text className={`break-words ${className}`}>
+      {paras.map((p, pi) => (
+        <span key={pi} data-at={p.at} className={`block whitespace-pre-line ${pi ? "mt-(--para-gap) indent-(--para-indent)" : ""}`}>
+          {/* Words before the clause's own (a run-in § number, /proto/sections); not the clause's text, so not counted. */}
+          {!pi && lead && <span data-lead>{lead}</span>}
+          {p.segs.map((s, i) =>
+            s.mark ? (
+              <mark key={i} data-primary={s.mark === "primary" ? "" : undefined} className={markClass(current, s.mark)}>
+                <Linked text={s.text} />
+              </mark>
+            ) : (
+              <span key={i}><Linked text={s.text} /></span>
+            ),
+          )}
+        </span>
+      ))}
     </p>
   );
+}
+
+/** URLs and email addresses in the contract's words, minus trailing punctuation. */
+const LINK = /https?:\/\/[^\s<>()"“”]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+/** The contract's words with its URLs and emails as links (Adi, Dec 10): blue and underlined (`doc-link`); a web
+ *  address opens in a new tab. Only the words change element: the text, and so every offset, stays the same. */
+export function Linked({ text }: { text: string }) {
+  const out: React.ReactNode[] = [];
+  let pos = 0;
+  for (const m of text.matchAll(LINK)) {
+    const href = m[0].replace(/[.,;:!?'’]+$/, "");
+    const at = m.index!;
+    if (at > pos) out.push(text.slice(pos, at));
+    const web = href.startsWith("http");
+    out.push(
+      <a key={at} href={web ? href : `mailto:${href}`} className="doc-link" {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+        {href}
+      </a>,
+    );
+    pos = at + href.length;
+  }
+  if (!out.length) return text;
+  if (pos < text.length) out.push(text.slice(pos));
+  return <>{out}</>;
+}
+
+/** Split runs at the paragraph breaks ("\n\n" or more), keeping where each paragraph starts in the text. A quote
+ *  that spans a break is marked on both sides. */
+export function paragraphs(segs: Segment[]) {
+  const out: { at: number; segs: Segment[] }[] = [{ at: 0, segs: [] }];
+  let pos = 0;
+  for (const s of segs) {
+    const parts = s.text.split(/(\n\s*\n)/);
+    for (let k = 0; k < parts.length; k++) {
+      const t = parts[k];
+      if (k % 2) out.push({ at: pos + t.length, segs: [] });
+      else if (t) out[out.length - 1].segs.push({ text: t, mark: s.mark });
+      pos += t.length;
+    }
+  }
+  return out;
 }
 
 // ---------- Small pieces ----------
@@ -244,20 +338,20 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 /** A rule's state as a filled Material Symbols Rounded icon in the state's icon color (Dec 10): flag for Flagged,
  *  error for Not found, check_circle for Passed, check_circle_unread for Passed, depends, its ring and check in the
  *  passed color and its dot in the Flagged red; a quote that failed the check takes the flag. It's sized by
- *  --state-icon, in ems, so it follows the text beside it. Decorative: the words beside it (or the strip button's
+ *  --state-icon, in ems, so it follows the text beside it. Weight 400 everywhere but the open box, which asks for 600. Decorative: the words beside it (or the strip button's
  *  label) say the state. `className` recolors the whole icon (Queue's strip, a decided flag). */
-export function StateIcon({ r, className = "" }: { r: RuleResult; className?: string }) {
+export function StateIcon({ r, className = "", weight = 400 }: { r: RuleResult; className?: string; weight?: 400 | 600 }) {
   const needs = r.quotes.some((q) => q.check === "unverified");
   const kind = needs ? "flag" : stateKind(r);
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) shrink-0 ${className || STATE_ICON[kind]}`}>
       {kind === "depends" ? (
         <>
-          <path d={DEPENDS_RING} />
-          <path d={DEPENDS_DOT} className={className ? "" : "text-flag-icon"} />
+          <path d={weight === 600 ? DEPENDS_RING_600 : DEPENDS_RING} />
+          <path d={weight === 600 ? DEPENDS_DOT_600 : DEPENDS_DOT} className={className ? "" : "text-flag-icon"} />
         </>
       ) : (
-        <path d={STATE_PATHS[kind]} />
+        <path d={(weight === 600 ? STATE_PATHS_600 : STATE_PATHS)[kind]} />
       )}
     </svg>
   );
@@ -265,22 +359,6 @@ export function StateIcon({ r, className = "" }: { r: RuleResult; className?: st
 
 export function routeReason(r: RuleResult) {
   return r.routeReasons.join(" ");
-}
-
-/** The missing documents line, plain text, per the brief. */
-export function MissingDocs({ run, className = "" }: { run: PipelineOutput; className?: string }) {
-  if (!run.missingDocuments.length) return null;
-  return (
-    <p className={`text-muted ${className}`}>
-      <span className="font-medium text-ink-2">Referenced, not uploaded:</span>{" "}
-      {run.missingDocuments.map((m, i) => (
-        <span key={m.name}>
-          {i > 0 && " · "}
-          {m.name} <span className="text-faint">({m.mentionedIn.slice(0, 3).map((x) => ref(x.clauseId)).join(", ")}{m.mentionedIn.length > 3 ? ", …" : ""})</span>
-        </span>
-      ))}
-    </p>
-  );
 }
 
 export function clauseCount(docs: ContractDocument[]) {
@@ -335,10 +413,10 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
               <a
                 href={`?run=${x.id}`}
                 aria-current={here ? "page" : undefined}
-                className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
+                className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "my-(--side-selected-gap) mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}
-                <span className="block type-small font-normal text-muted">{x.title}</span>
+                <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) font-normal text-muted">{x.title}</span>
               </a>
             </li>
           );
@@ -377,11 +455,12 @@ export function BrandMark({ className = "" }: { className?: string }) {
  *  center is the page's; the sidebar sits at the inner edge of the left track and the notes at the inner edge of the
  *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */
 export const MARGIN_GRID =
-  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
+  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes-min)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
 /** Where the sidebar (and, in the header, the lockup) sits in Margin's left track from 1280. */
 export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-self-end";
-/** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280. */
-export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-(--col-notes) xl:justify-self-start";
+/** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280: at its inner edge, 352 wide
+ *  where the track has room, else the track less its gap (336 at its narrowest, Dec 10). */
+export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-[min(var(--col-notes),calc(100%-var(--col-gap-notes)))] xl:justify-self-start";
 
 function Lockup() {
   return (
@@ -432,16 +511,18 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
 
 // ---------- Flag detail atoms (the flag box, flag-box.tsx, arranges them) ----------
 
-export function QuoteCheck({ q }: { q: CheckedQuote }) {
+/** `size="body"` in a box row, at the box's body size like every other row's text (Dec 10); small elsewhere. */
+export function QuoteCheck({ q, size = "small" }: { q: CheckedQuote; size?: "small" | "body" }) {
+  const t = size === "small" ? "type-small" : "";
   return q.check === "verified" ? (
-    <span className="inline-flex items-center gap-1 type-small text-verified">
+    <span className={`inline-flex items-center gap-1 ${t} text-verified`}>
       <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20 6 9 17l-5-5" />
       </svg>
       Matches the contract word for word
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 type-small text-error">Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
+    <span className={`inline-flex items-center gap-1 ${t} text-error`}>Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
   );
 }
 
@@ -466,13 +547,13 @@ export function Excerpt({ clause, file, r }: { clause: Clause; file: string; r: 
   return (
     <p className="whitespace-pre-line break-words type-clause text-doc-text">
       {segs.map((s, i) => {
-        if (s.mark) return <mark key={i} className={markClass(r, s.mark)}>{s.text}</mark>;
+        if (s.mark) return <mark key={i} className={markClass(r, s.mark)}><Linked text={s.text} /></mark>;
         const first = i === 0, last = i === segs.length - 1;
         let t = s.text;
         if (first && t.length > PAD) t = "… " + t.slice(-PAD).replace(/^\S*\s/, "");
         else if (last && t.length > PAD) t = t.slice(0, PAD).replace(/\s\S*$/, "") + " …";
         else if (!first && !last && t.length > PAD * 2) t = t.slice(0, PAD).replace(/\s\S*$/, "") + " … " + t.slice(-PAD).replace(/^\S*\s/, "");
-        return <span key={i}>{t}</span>;
+        return <span key={i}><Linked text={t} /></span>;
       })}
     </p>
   );

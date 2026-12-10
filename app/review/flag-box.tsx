@@ -15,8 +15,8 @@
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
-  isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, type DecisionKind, type Review, type SampleProps,
+  DECISION_LABEL, DISMISS_REASONS, Excerpt, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
+  isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, unnumbered, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
 
@@ -139,6 +139,11 @@ function passedLine(r: RuleResult) {
 
 // ---------- The contract's words (Queue's card) ----------
 
+/** A neighbouring clause as one line: its number, heading and words; a Preamble or a Note, no number. */
+function peek(c: Clause) {
+  return `${unnumbered(c) ? "" : `${ref(c.id)} `}${c.heading} · ${c.text}`;
+}
+
 /** Cited clauses in contract order, each with its neighbours. */
 function citedClauses(r: RuleResult, sample: SampleProps) {
   const out: { file: string; clause: Clause; prev?: Clause; next?: Clause }[] = [];
@@ -158,7 +163,6 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
       <div className="space-y-1">
         <div className="font-semibold">No matching clause</div>
         <p className="text-muted">{notFoundLine(r, sample.documents)}</p>
-        <MissingDocs run={sample.run} className="type-small" />
       </div>
     );
   }
@@ -168,13 +172,14 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
     <div className="space-y-3">
       {cited.map(({ file, clause, prev, next }, k) => (
         <div key={clause.id}>
-          {prev && k === 0 && <p className="truncate type-peek text-doc-faint">{ref(prev.id)} {prev.heading} · {prev.text}</p>}
+          {prev && k === 0 && <p className="truncate type-peek text-doc-faint">{peek(prev)}</p>}
+          {/* A Preamble or a Note has no number here either: its heading alone (Dec 10). */}
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="shrink-0 type-ref type-ref-cited text-doc-ink">{ref(clause.id)}</span>
+            {!unnumbered(clause) && <span className="shrink-0 type-ref type-ref-cited text-doc-ink">{ref(clause.id)}</span>}
             <span className="type-clause-head text-doc-ink">{clause.heading}</span>
           </div>
           <div className="mt-(--clause-head-gap-tight)"><Excerpt clause={clause} file={file} r={r} /></div>
-          {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-peek text-doc-faint">{ref(next.id)} {next.heading} · {next.text}</p>}
+          {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-peek text-doc-faint">{peek(next)}</p>}
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-x-3">
@@ -190,15 +195,21 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
 /** Beside the contract (Margin), what the Contract row would say beyond "matches word for word", or null when
  *  that's all there is: the words are already highlighted in the contract. */
 function contractNote(r: RuleResult, sample: SampleProps): React.ReactNode | null {
-  if (!r.quotes.length) return <p className="text-muted">{notFoundLine(r, sample.documents)}</p>;
+  if (!r.quotes.length) return <p>{notFoundLine(r, sample.documents)}</p>;
   const bad = r.quotes.find((q) => q.check !== "verified");
-  if (bad) return <QuoteCheck q={bad} />;
+  if (bad) return <QuoteCheck q={bad} size="body" />;
   const ids = [...new Set(r.quotes.map((q) => q.clauseId))];
-  if (ids.length > 1) return <p className="text-ink-2">Cites {ids.map(ref).join(" and ")}, each word for word.</p>;
+  if (ids.length > 1) return <p>Cites {ids.map(ref).join(" and ")}, each word for word.</p>;
   return null;
 }
 
 // ---------- The rows ----------
+
+/** The Finding row's state icon: weight 600, filled (Adi's pick, Dec 10, /proto/polish2), at its own size
+ *  (--state-icon-box, 1.15em). The notes list and Queue's strip draw StateIcon at weight 400. */
+function BoxIcon({ r }: { r: RuleResult }) {
+  return <span className="inline-flex [--state-icon:var(--state-icon-box)]"><StateIcon r={r} weight={600} /></span>;
+}
 
 /** A label beside the text, with a divider above every row (from the value text, but under the title, where it
  *  runs the box's width inside its padding) and 16px around each divider. A tag, if any, is the first line of the text. */
@@ -206,7 +217,8 @@ function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactN
   return (
     <div className={`grid gap-x-3 border-t border-line pt-(--box-pad-below) pb-(--box-pad-above) divider-from-value ${mode === "note" ? "grid-cols-[92px_minmax(0,1fr)] last:pb-0 [--value-at:var(--box-value-at-note)]" : "grid-cols-[88px_minmax(0,1fr)] first:border-t-0 [--value-at:var(--box-value-at-card)]"}`}>
       <dt className="pt-[3px] type-eyebrow text-faint">{label}</dt>
-      <dd className="min-w-0 space-y-1">
+      {/* Every value in the box in the same ink (Dec 10); labels, state labels and the quote check keep theirs. */}
+      <dd className="min-w-0 space-y-1 leading-(--box-leading) text-ink">
         {tag && <div className="flex flex-wrap items-center gap-x-2">{tag}</div>}
         {children}
       </dd>
@@ -226,23 +238,28 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         mode={mode}
         tag={
           <span className={`inline-flex items-center font-medium ${stateKind(r) === "flag" ? "gap-(--state-gap-box-flag)" : "gap-(--state-gap-box)"} ${STATE_INK[stateKind(r)]}`}>
-            <StateIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
+            <BoxIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
           </span>
         }
       >
         <p className="text-pretty">{withoutRestatement(r.reason)}</p>
       </Row>
       <Row label="Rule" mode={mode}>
-        <p className="text-ink-2">{f.rule.text}</p>
+        <p>{f.rule.text}</p>
       </Row>
       {deps.length > 0 && (
         <Row label="Depends on" mode={mode}>
-          {deps.map((d) => (
-            <div key={d.doc}>
-              <p className="text-ink">{d.doc}, not uploaded.</p>
-              {d.why && <p className="text-pretty type-small text-muted">{d.why}</p>}
-            </div>
-          ))}
+          {/* One entry per document, --dep-entry-gap apart; in each, the name and its reason --dep-gap apart. */}
+          <div className="flex flex-col gap-(--dep-entry-gap)">
+            {deps.map((d) => (
+              <div key={d.doc} className="flex flex-col gap-(--dep-gap)">
+                {/* The document's name alone, in the Suggestion's action weight; the row lists only documents that
+                    weren't uploaded (Adi, Dec 10). Its reason at the box's body size. */}
+                <p className="font-semibold">{d.doc}</p>
+                {d.why && <p className="text-pretty">{d.why}</p>}
+              </div>
+            ))}
+          </div>
         </Row>
       )}
       <Row label="Impact" mode={mode}>
@@ -250,18 +267,20 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
       </Row>
       {f.flag && (
         <Row label="Counter" mode={mode}>
-          {r.standardFix ? <p className="text-pretty text-ink-2">{r.standardFix}</p> : <p className="text-muted">The playbook has no standard fix for this rule.</p>}
+          {r.standardFix ? <p className="text-pretty">{r.standardFix}</p> : <p>The playbook has no standard fix for this rule.</p>}
         </Row>
       )}
       {f.passed ? (
         <Row label="Decision" mode={mode}>
-          <p className="text-ink-2">{passedLine(r)}</p>
+          <p>{passedLine(r)}</p>
         </Row>
       ) : f.d ? null : (
         <Row label="Suggestion" mode={mode}>
-          <p className="text-pretty text-ink-2">
-            <span className="font-semibold text-ink">{DECISION_LABEL[f.suggested ?? "counsel"]}.</span> {f.why}
-          </p>
+          {/* The action as a title on its own line, no period; the reason under it, --suggest-gap below (Adi, Dec 10). */}
+          <div className="flex flex-col gap-(--suggest-gap)">
+            <p className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}</p>
+            <p className="text-pretty">{f.why}</p>
+          </div>
         </Row>
       )}
     </dl>
@@ -287,10 +306,13 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
   if (mode === "note") {
     return (
       <div>
-        <div className="flex items-start justify-between gap-3 pb-(--box-pad-above)">
-          <h2 className="text-balance type-box-title">{r.ruleTitle}</h2>
-          <span className="mt-[3px] shrink-0"><Chevron up /></span>
-        </div>
+        {/* The header collapses the note (Dec 10): no rule open, nothing underlined. */}
+        <h2 className="pb-(--box-pad-above) type-box-title">
+          <button type="button" aria-expanded onClick={review.close} className="flex w-full cursor-pointer items-start justify-between gap-3 text-left text-balance">
+            <span data-note-line>{r.ruleTitle}</span>
+            <span className="mt-[3px] shrink-0"><Chevron up /></span>
+          </button>
+        </h2>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
         {r.state !== "passed" && (
           <div className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
@@ -302,9 +324,13 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
   }
   return (
     <>
-      <div className="flex items-start justify-between gap-3 p-4">
-        <h1 className="text-balance type-box-title-lg">{r.ruleTitle}</h1>
-      </div>
+      {/* The header collapses the card back to the list of rules (Dec 10), as the note's does in Margin. */}
+      <h1 className="p-4 type-box-title-lg">
+        <button type="button" aria-expanded onClick={review.close} className="flex w-full cursor-pointer items-start justify-between gap-3 text-left text-balance pointer-coarse:min-h-11">
+          <span>{r.ruleTitle}</span>
+          <span className="mt-[5px] shrink-0"><Chevron up /></span>
+        </button>
+      </h1>
       <div className="border-y border-line bg-inset px-4 py-4">
         <div className="mb-1 type-eyebrow text-faint">Contract</div>
         <Evidence r={r} sample={sample} openSheet={openSheet} />

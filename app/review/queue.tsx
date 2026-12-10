@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AppHeader, ClauseText, DECISION_LABEL, MissingDocs, SHELL, StateIcon, clauseDomId, isFlag, ref, stateKind, useScrollToClause,
+  AppHeader, Chevron, ClauseText, DECISION_LABEL, SHELL, StateIcon, clauseDomId, clauseRuns, isFlag, ref, stateKind, unnumbered, useScrollToClause,
   type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
@@ -71,9 +71,9 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const flagNo = flags.indexOf(r) + 1;
+  const flagNo = r ? flags.indexOf(r) + 1 : 0;
   const allDone = review.decided === flags.length;
-  const passed = r.state === "passed";
+  const passed = r?.state === "passed";
 
   return (
     <div className={SHELL}>
@@ -82,7 +82,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         <div className="mx-auto max-w-[760px] px-3 pb-4 pt-3">
           <Strip review={review} />
           <div className="mt-1 flex items-center justify-between gap-3 type-small text-muted tabular-nums">
-            <span>{passed ? `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}` : `Flag ${flagNo} of ${flags.length}`}</span>
+            <span>{!r ? `${flags.length} flags · ${items.length - flags.length} passed` : passed ? `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}` : `Flag ${flagNo} of ${flags.length}`}</span>
             <button type="button" onClick={() => setDrawer(true)} className="inline-flex h-11 items-center rounded-md border border-line bg-surface px-3 text-[length:var(--ui-size)] font-medium text-ink active:bg-sunken">
               Full contract
             </button>
@@ -109,9 +109,30 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             </section>
           )}
 
-          <article key={r.ruleId} className="mt-5 rounded-card border border-card-edge bg-surface shadow-card">
-            <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" openSheet={() => setDrawer(true)} />
-          </article>
+          {r ? (
+            <article key={r.ruleId} className="mt-5 rounded-card border border-card-edge bg-surface shadow-card">
+              <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" openSheet={() => setDrawer(true)} />
+            </article>
+          ) : (
+            // Nothing open (Dec 10): Queue's "collapsed" state is the list of rules, each a row like Margin's collapsed
+            // notes; tapping one opens its card, and the card's header brings the list back.
+            <ul className="mt-5 space-y-1.5" aria-label="Rules">
+              {items.map((x, i) => (
+                <li key={x.ruleId}>
+                  <button
+                    type="button"
+                    aria-expanded={false}
+                    onClick={() => review.select(i)}
+                    className={`flex min-h-11 w-full cursor-pointer items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-3 py-2 text-left active:bg-sunken ${x.state === "passed" ? "text-muted" : ""}`}
+                  >
+                    <StateIcon r={x} />
+                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{x.ruleTitle}</span>
+                    <Chevron up={false} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </main>
 
@@ -140,20 +161,36 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           </button>
         </div>
         <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
-          <MissingDocs run={sample.run} className="type-small" />
-          {sample.documents.map((d) => (
-            <div key={d.file} className="mt-5 space-y-(--sheet-gap)">
-              {d.clauses.map((c) => (
-                <div key={c.id} id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                  <span className="type-ref type-ref-gutter text-doc-faint">{ref(c.id)}</span>
-                  <div>
-                    <div className="type-clause-head text-doc-ink">{c.heading}</div>
-                    <ClauseText clause={c} file={d.file} current={r} className="mt-(--clause-head-gap-tight) type-clause text-doc-text" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
+          {sample.documents.map((d, di) => {
+            const runs = clauseRuns(d.clauses);
+            return (
+              <div key={d.file} className={`${di ? "mt-5 " : ""}space-y-(--sheet-gap)`}>
+                {d.clauses.map((c, ci) => {
+                  const run = runs[ci];
+                  // As in Margin: a run's heading once above it ("§14 Definitions"), its clauses with their § numbers
+                  // alone; a Preamble or a Note, its heading with an empty gutter.
+                  const showHead = !run.inRun;
+                  return (
+                    <div key={c.id}>
+                      {run.inRun && run.first && (
+                        <div className="mb-(--sheet-gap) grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
+                          <span className="type-ref type-ref-gutter text-doc-faint">{run.section ? ref(run.section) : ""}</span>
+                          <div className="type-section-head text-doc-ink">{c.heading}</div>
+                        </div>
+                      )}
+                      <div id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
+                        <span className="type-ref type-ref-gutter text-doc-faint">{unnumbered(c) ? "" : ref(c.id)}</span>
+                        <div>
+                          {showHead && <div className="type-clause-head text-doc-ink">{c.heading}</div>}
+                          <ClauseText clause={c} file={d.file} current={r} className={`${showHead ? "mt-(--clause-head-gap-tight) " : ""}type-clause text-doc-text`} />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </aside>
     </div>
