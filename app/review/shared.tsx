@@ -455,11 +455,12 @@ export function BrandMark({ className = "" }: { className?: string }) {
  *  center is the page's; the sidebar sits at the inner edge of the left track and the notes at the inner edge of the
  *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */
 export const MARGIN_GRID =
-  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
+  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes-min)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
 /** Where the sidebar (and, in the header, the lockup) sits in Margin's left track from 1280. */
 export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-self-end";
-/** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280. */
-export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-(--col-notes) xl:justify-self-start";
+/** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280: at its inner edge, 352 wide
+ *  where the track has room, else the track less its gap (336 at its narrowest, Dec 10). */
+export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-[min(var(--col-notes),calc(100%-var(--col-gap-notes)))] xl:justify-self-start";
 
 function Lockup() {
   return (
