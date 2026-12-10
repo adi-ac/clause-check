@@ -327,6 +327,10 @@ body {
   /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
      the box's gap between lines of one value). */
   --suggest-gap: 1px;
+  /* In the open box's Depends on row: a document's name to its reason (0, as they were two lines of one entry) and
+     one document's entry to the next (4px, the box's gap between lines of one value); roles since Dec 10, for
+     /proto/depends. */
+  --dep-gap: 0px; --dep-entry-gap: 4px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the

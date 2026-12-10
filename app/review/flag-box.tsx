@@ -249,14 +249,17 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
       </Row>
       {deps.length > 0 && (
         <Row label="Depends on" mode={mode}>
-          {deps.map((d) => (
-            <div key={d.doc}>
-              {/* The document's name alone, in the Suggestion's action weight; the row lists only documents that
-                  weren't uploaded (Adi, Dec 10). Its reason at the box's body size. */}
-              <p className="font-semibold">{d.doc}</p>
-              {d.why && <p className="text-pretty">{d.why}</p>}
-            </div>
-          ))}
+          {/* One entry per document, --dep-entry-gap apart; in each, the name and its reason --dep-gap apart. */}
+          <div className="flex flex-col gap-(--dep-entry-gap)">
+            {deps.map((d) => (
+              <div key={d.doc} className="flex flex-col gap-(--dep-gap)">
+                {/* The document's name alone, in the Suggestion's action weight; the row lists only documents that
+                    weren't uploaded (Adi, Dec 10). Its reason at the box's body size. */}
+                <p className="font-semibold">{d.doc}</p>
+                {d.why && <p className="text-pretty">{d.why}</p>}
+              </div>
+            ))}
+          </div>
         </Row>
       )}
       <Row label="Impact" mode={mode}>
