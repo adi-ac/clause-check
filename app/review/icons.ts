@@ -16,7 +16,7 @@ export const DEPENDS_RING = "M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t
 export const DEPENDS_DOT = "M692-692q-32-32-32-78t32-78q32-32 78-32t78 32q32 32 32 78t-32 78q-32 32-78 32t-78-32Z";
 
 /** The open box's state icons at weight 600 (Adi's pick, Dec 10, /proto/polish2), from @material-symbols/svg-600 0.50.0
- *  (Apache 2.0), filled; the notes and Queue's strip keep weight 400 above. Passed, depends is split the same way: the
+ *  (Apache 2.0), filled; the notes and Queue's strip keep weight 400 above. Partially Passed is split the same way: the
  *  dot's subpath began with a relative move from the ring's start (318.63, -98.22), written here as absolute. */
 export const STATE_PATHS_600 = {
   flag: "M265.09-414.87v269.39q0 16.71-11.5 28.16-11.51 11.45-28.29 11.45t-28.1-11.45q-11.33-11.45-11.33-28.16v-629.04q0-16.71 11.45-28.44 11.45-11.74 28.16-11.74h297.48q13.89 0 24.96 9.33 11.08 9.33 13.65 23.15l12.3 53.52h200.65q16.71 0 28.44 11.74 11.74 11.73 11.74 28.44v319.04q0 16.71-11.74 28.16-11.73 11.45-28.44 11.45H564.04q-13.89 0-24.96-8.54-11.08-8.55-13.65-22.37l-12.3-54.09H265.09Z",
@@ -35,3 +35,9 @@ export const SWITCH_PATHS = {
 } as const;
 
 export const MS_VIEWBOX = "0 -960 960 960";
+
+/** The header's contract picker (Dec 10, branch `button`), weight 400: description, filled, leading the collapsed
+ *  picker like a note's state icon, in its own blue. */
+export const PICKER_PATHS = {
+  contract: "M349-250h262q13 0 21.5-8.5T641-280q0-13-8.5-21.5T611-310H349q-13 0-21.5 8.5T319-280q0 13 8.5 21.5T349-250Zm0-170h262q13 0 21.5-8.5T641-450q0-13-8.5-21.5T611-480H349q-13 0-21.5 8.5T319-450q0 13 8.5 21.5T349-420ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h336q12 0 23.5 5t19.5 13l183 183q8 8 13 19.5t5 23.5v496q0 24-18 42t-42 18H220Zm331-584q0 13 8.5 21.5T581-634h159L551-820v156Z",
+} as const;

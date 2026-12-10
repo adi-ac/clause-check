@@ -52,6 +52,9 @@
      enough for text: oklch(0.5 0.2 260), 6.24:1 and Lc 80 on white. In dark the softer style can't reach |Lc| 75 at
      hue 260 below L 0.85, where sRGB holds only 0.074 chroma: a pale blue. Underlined 1px, 2px on hover. */
   --color-link: oklch(0.5 0.2 260);
+  /* The header's contract picker's description icon (Adi, Dec 10): a blue as intense as the brand orange and the
+     state icons, L 0.6 at the most chroma sRGB holds near 0.18 at hue 255, 4.00:1 on white (3:1 as a graphic). */
+  --color-picker-icon: oklch(0.6 0.18 255);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
@@ -67,10 +70,11 @@
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
-     strip). The chips and the Required tag went with the chevrons on Dec 8. */
-  --color-suggest-bg: oklch(0.945 0.002 80);
+     strip). The chips and the Required tag went with the chevrons on Dec 8. The suggestion's tint 0.955 and its hover
+     0.925 in light (Adi's pick, Dec 10, /proto/button; were 0.945 and 0.915). */
+  --color-suggest-bg: oklch(0.955 0.002 80);
   --color-suggest-fg: oklch(0.16 0.035 55);
-  --color-suggest-hover: oklch(0.915 0.002 80);
+  --color-suggest-hover: oklch(0.925 0.002 80);
   --color-suggest-border: oklch(0.28 0.035 55);
   --color-decided-bg: oklch(0.26 0.035 55);
   --color-decided-fg: oklch(0.985 0.001 80);
@@ -106,10 +110,14 @@
   --color-bar-shadow: oklch(0 0 0 / 0.25);
 
   /* The theme switch (Dec 10): a faint track on the inset ground and the chosen segment raised like the open note,
-     white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow; in dark a lighter gray, no
-     edge or shadow). */
+     white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow). In dark (Dec 10,
+     /proto/seg and /proto/seg2) oklch(0.245 0 0), a gray of its own between the pills' fill (0.219) and the earlier
+     0.285, with a 1px stroke of white at 0.1 drawn inward (seg-stroke), no edge or shadow, on the 0.183 track. */
   --color-seg-on: oklch(1 0 0);
   --color-seg-edge: oklch(0 0 0 / 0.05);
+  /* The chosen segment's stroke drawn inward (Adi's pick, Dec 10, /proto/seg): none in light; in dark 1px of white
+     at 0.1, the card edge's, so the circle keeps its size. */
+  --color-seg-stroke: oklch(1 0 0 / 0);
   --color-seg-shadow: oklch(0 0 0 / 0.04);
 
   /* The notes' chevrons (Adi's pick, Dec 8): lighter than the muted text, and the lightest gray that keeps an
@@ -127,7 +135,7 @@
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-bar: 0 -8px 24px -16px var(--color-bar-shadow);
-  --shadow-seg: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
+  --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --radius-note: 16px;
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
@@ -153,7 +161,8 @@
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
   --color-sunken: oklch(0.183 0 0);
-  --color-seg-on: oklch(0.285 0 0);
+  --color-seg-on: oklch(0.245 0 0);
+  --color-seg-stroke: oklch(1 0 0 / 0.1);
   --color-scrim: oklch(0 0 0 / 0.6);
   /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
      sit on, which is lighter than ChatGPT's #b4b4b4 and #8f8f8f (those are |Lc| 55 and 38 on #1b1b1b). */
@@ -168,6 +177,7 @@
   --color-doc-faint: oklch(0.85 0 0);
   --color-mark-ink: oklch(0.943 0 0);
   --color-link: oklch(0.85 0.074 260);
+  --color-picker-icon: oklch(0.74 0.12 255);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -184,7 +194,7 @@
   /* Selection and focus in the primary ink. */
   --color-selected: oklch(0.943 0 0);
   --color-focus: oklch(0.943 0 0);
-  /* The suggestion outlined on the chosen-segment gray, a decision filled in the primary ink. */
+  /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
   --color-suggest-bg: oklch(0.285 0 0);
   --color-suggest-fg: oklch(0.943 0 0);
   --color-suggest-hover: oklch(0.321 0 0);
@@ -225,7 +235,8 @@
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
     --color-sunken: oklch(0.183 0 0);
-    --color-seg-on: oklch(0.285 0 0);
+    --color-seg-on: oklch(0.245 0 0);
+    --color-seg-stroke: oklch(1 0 0 / 0.1);
     --color-scrim: oklch(0 0 0 / 0.6);
     /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
        sit on, which is lighter than ChatGPT's #b4b4b4 and #8f8f8f (those are |Lc| 55 and 38 on #1b1b1b). */
@@ -240,6 +251,7 @@
     --color-doc-faint: oklch(0.85 0 0);
     --color-mark-ink: oklch(0.943 0 0);
     --color-link: oklch(0.85 0.074 260);
+    --color-picker-icon: oklch(0.74 0.12 255);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -256,7 +268,7 @@
     /* Selection and focus in the primary ink. */
     --color-selected: oklch(0.943 0 0);
     --color-focus: oklch(0.943 0 0);
-    /* The suggestion outlined on the chosen-segment gray, a decision filled in the primary ink. */
+    /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
     --color-suggest-bg: oklch(0.285 0 0);
     --color-suggest-fg: oklch(0.943 0 0);
     --color-suggest-hover: oklch(0.321 0 0);
@@ -327,6 +339,12 @@ body {
   /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
      the box's gap between lines of one value). */
   --suggest-gap: 1px;
+  /* The suggested decision button's outline beyond its 1px border, drawn inward as an inset shadow so the button keeps
+     its size: 0.25px, 1.25px in all, in both themes (Adi's pick, Dec 10, /proto/button; was 1px). */
+  --suggest-edge-extra: 0.25px;
+  /* The header's contract picker: its icon to the company 6.5px (Adi's pick, Dec 10, /proto/picker; was 8, the notes'
+     gap), the company to the chevron 8px. */
+  --picker-icon-gap: 6.5px; --picker-chevron-gap: 8px;
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
@@ -439,6 +457,16 @@ body {
   --eyebrow-size: 11px; --eyebrow-weight: 600; --eyebrow-tracking: 0.06em; --eyebrow-transform: uppercase;
   --tag-size: 11px; --tag-tracking: 0.01em; --tag-transform: none;
   --button-weight: 600; --button-tracking: 0em;
+}
+
+/* Below 1280 the header also holds the contract picker, a note pill 34.3px tall (20.3px of text, 6px above and below,
+   a 1px edge), so the theme switch grows to match (Adi, Dec 10): every size × 1.1313, so its segments stay circles
+   (29.1px) and it's 94.76 × 34.3px. From 1280, with no picker beside it, it stays 83.76 × 30.32, and on phones (under
+   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  :root {
+    --switch-icon: 14.96px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
+  }
 }
 
 /* The base for everything the tool says; the review screen's frame (SHELL) carries it. */

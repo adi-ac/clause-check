@@ -16,7 +16,7 @@
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
   DECISION_LABEL, DISMISS_REASONS, Excerpt, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
-  isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, unnumbered, type DecisionKind, type Review, type SampleProps,
+  isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, unnumbered, useStateLabel, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
 
@@ -50,7 +50,9 @@ function facts(r: RuleResult, review: Review, playbook: Playbook) {
 // ---------- Decisions ----------
 
 const BTN = "inline-flex items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
-const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover`;
+/** The suggested button's outline: its 1px border, plus --suggest-edge-extra drawn inward as an inset shadow in the
+ *  border's color, so a heavier outline never changes the button's size (0 today; /proto/button tries more). */
+const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover shadow-[inset_0_0_0_var(--suggest-edge-extra)_var(--color-suggest-border)]`;
 const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-fg`;
 const BTN_OTHER = `${BTN} border-btn-border bg-btn-bg text-ink hover:border-btn-border-hover`;
 const H: Record<Mode, string> = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3 text-[14px]" };
@@ -227,6 +229,7 @@ function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactN
 }
 
 function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "review" | "playbook" | "sample" | "mode">) {
+  const stateLabel = useStateLabel();
   const f = facts(r, review, playbook);
   const note = mode === "note" ? contractNote(r, sample) : null;
   const deps = r.dependsOnMissing.map((doc) => ({ doc, why: r.missingDocumentChecks.find((m) => m.document === doc)?.reason }));
@@ -238,7 +241,7 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         mode={mode}
         tag={
           <span className={`inline-flex items-center font-medium ${stateKind(r) === "flag" ? "gap-(--state-gap-box-flag)" : "gap-(--state-gap-box)"} ${STATE_INK[stateKind(r)]}`}>
-            <BoxIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
+            <BoxIcon r={r} /> {stateLabel(r)}
           </span>
         }
       >

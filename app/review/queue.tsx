@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AppHeader, Chevron, ClauseText, DECISION_LABEL, SHELL, StateIcon, clauseDomId, clauseRuns, isFlag, ref, stateKind, unnumbered, useScrollToClause,
+  AppHeader, Chevron, ClauseText, DECISION_LABEL, SHELL, StateIcon, clauseDomId, clauseRuns, isFlag, ref, stateKind, unnumbered, useScrollToClause, useStateLabel,
   type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
@@ -16,6 +16,7 @@ const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 /** One icon per rule, in rule order: the state's icon in its ink, a decided flag in the decided ink (its decision is in
  *  its label), the open rule ringed. */
 function Strip({ review }: { review: Review }) {
+  const stateLabel = useStateLabel();
   return (
     <ol className="flex" aria-label="Rules">
       {review.items.map((x, i) => {
@@ -25,7 +26,7 @@ function Strip({ review }: { review: Review }) {
             <button
               type="button"
               onClick={() => review.select(i)}
-              aria-label={`${x.ruleTitle}: ${d ? DECISION_LABEL[d.kind] : x.label}`}
+              aria-label={`${x.ruleTitle}: ${d ? DECISION_LABEL[d.kind] : stateLabel(x)}`}
               aria-current={i === review.index || undefined}
               className="group grid w-full place-items-center py-1.5 pointer-coarse:py-[10px]"
             >
