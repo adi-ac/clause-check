@@ -228,8 +228,8 @@ export function useScrollToClause(container: React.RefObject<HTMLElement | null>
 
 // ---------- Sections (Adi's pick, Dec 10, /proto/sections) ----------
 
-/** A clause with no number (Schematic's and 1Password's Preamble, 1Password's version Note): the contract shows its
- *  text alone, with no label and no heading (Adi, Dec 10). */
+/** A clause with no number (Schematic's and 1Password's Preamble, 1Password's version Note): the contract shows no
+ *  label in the number's place, and nothing instead; its italic heading stays (Adi, Dec 10). */
 export function unnumbered(c: Clause) {
   return !/\d/.test(c.id);
 }

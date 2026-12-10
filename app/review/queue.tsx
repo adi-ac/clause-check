@@ -168,8 +168,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
                 {d.clauses.map((c, ci) => {
                   const run = runs[ci];
                   // As in Margin: a run's heading once above it ("§14 Definitions"), its clauses with their § numbers
-                  // alone; a Preamble or a Note, its text alone.
-                  const showHead = !run.inRun && !unnumbered(c);
+                  // alone; a Preamble or a Note, its heading with an empty gutter.
+                  const showHead = !run.inRun;
                   return (
                     <div key={c.id}>
                       {run.inRun && run.first && (

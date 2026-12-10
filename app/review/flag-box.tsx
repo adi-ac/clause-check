@@ -139,9 +139,9 @@ function passedLine(r: RuleResult) {
 
 // ---------- The contract's words (Queue's card) ----------
 
-/** A neighbouring clause as one line: its number, heading and words; a Preamble or a Note, its words alone. */
+/** A neighbouring clause as one line: its number, heading and words; a Preamble or a Note, no number. */
 function peek(c: Clause) {
-  return unnumbered(c) ? c.text : `${ref(c.id)} ${c.heading} · ${c.text}`;
+  return `${unnumbered(c) ? "" : `${ref(c.id)} `}${c.heading} · ${c.text}`;
 }
 
 /** Cited clauses in contract order, each with its neighbours. */
@@ -173,14 +173,12 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
       {cited.map(({ file, clause, prev, next }, k) => (
         <div key={clause.id}>
           {prev && k === 0 && <p className="truncate type-peek text-doc-faint">{peek(prev)}</p>}
-          {/* A Preamble or a Note has no number or heading here either: its text alone (Dec 10). */}
-          {!unnumbered(clause) && (
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="shrink-0 type-ref type-ref-cited text-doc-ink">{ref(clause.id)}</span>
-              <span className="type-clause-head text-doc-ink">{clause.heading}</span>
-            </div>
-          )}
-          <div className={unnumbered(clause) ? "mt-1.5" : "mt-(--clause-head-gap-tight)"}><Excerpt clause={clause} file={file} r={r} /></div>
+          {/* A Preamble or a Note has no number here either: its heading alone (Dec 10). */}
+          <div className="mt-1.5 flex items-baseline gap-2">
+            {!unnumbered(clause) && <span className="shrink-0 type-ref type-ref-cited text-doc-ink">{ref(clause.id)}</span>}
+            <span className="type-clause-head text-doc-ink">{clause.heading}</span>
+          </div>
+          <div className="mt-(--clause-head-gap-tight)"><Excerpt clause={clause} file={file} r={r} /></div>
           {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-peek text-doc-faint">{peek(next)}</p>}
         </div>
       ))}

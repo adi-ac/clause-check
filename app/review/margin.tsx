@@ -186,14 +186,13 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
                           <span className="type-section-head text-doc-ink">{c.heading}</span>
                         </div>
                       )}
-                      {/* A Preamble or a Note has no number: its text alone. In a run, the § number alone. */}
-                      {!unnumbered(c) && (
-                        <div data-clause-head className="flex items-baseline gap-2">
-                          <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
-                          {!run.inRun && <span className="type-clause-head text-doc-ink">{c.heading}</span>}
-                        </div>
-                      )}
-                      <ClauseText clause={c} file={d.file} current={r} className={`${unnumbered(c) ? "" : "mt-(--clause-head-gap)"} type-clause text-doc-text`} />
+                      {/* A Preamble or a Note has no number: its italic heading alone, nothing in the number's place. In a
+                          run, the § number alone. */}
+                      <div data-clause-head className="flex items-baseline gap-2">
+                        {!unnumbered(c) && <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>}
+                        {!run.inRun && <span className="type-clause-head text-doc-ink">{c.heading}</span>}
+                      </div>
+                      <ClauseText clause={c} file={d.file} current={r} className="mt-(--clause-head-gap) type-clause text-doc-text" />
                     </div>
                   );
                 });
