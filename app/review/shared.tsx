@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
-import { DEPENDS_DOT, DEPENDS_RING, MS_VIEWBOX, STATE_PATHS } from "./icons.ts";
+import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
 export interface SampleProps {
@@ -255,20 +255,20 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 /** A rule's state as a filled Material Symbols Rounded icon in the state's icon color (Dec 10): flag for Flagged,
  *  error for Not found, check_circle for Passed, check_circle_unread for Passed, depends, its ring and check in the
  *  passed color and its dot in the Flagged red; a quote that failed the check takes the flag. It's sized by
- *  --state-icon, in ems, so it follows the text beside it. Decorative: the words beside it (or the strip button's
+ *  --state-icon, in ems, so it follows the text beside it. Weight 400 everywhere but the open box, which asks for 600. Decorative: the words beside it (or the strip button's
  *  label) say the state. `className` recolors the whole icon (Queue's strip, a decided flag). */
-export function StateIcon({ r, className = "" }: { r: RuleResult; className?: string }) {
+export function StateIcon({ r, className = "", weight = 400 }: { r: RuleResult; className?: string; weight?: 400 | 600 }) {
   const needs = r.quotes.some((q) => q.check === "unverified");
   const kind = needs ? "flag" : stateKind(r);
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) shrink-0 ${className || STATE_ICON[kind]}`}>
       {kind === "depends" ? (
         <>
-          <path d={DEPENDS_RING} />
-          <path d={DEPENDS_DOT} className={className ? "" : "text-flag-icon"} />
+          <path d={weight === 600 ? DEPENDS_RING_600 : DEPENDS_RING} />
+          <path d={weight === 600 ? DEPENDS_DOT_600 : DEPENDS_DOT} className={className ? "" : "text-flag-icon"} />
         </>
       ) : (
-        <path d={STATE_PATHS[kind]} />
+        <path d={(weight === 600 ? STATE_PATHS_600 : STATE_PATHS)[kind]} />
       )}
     </svg>
   );
