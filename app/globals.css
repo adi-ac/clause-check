@@ -110,9 +110,9 @@
   --color-bar-shadow: oklch(0 0 0 / 0.25);
 
   /* The theme switch (Dec 10): a faint track on the inset ground and the chosen segment raised like the open note,
-     white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow). In dark, since Dec 10
-     (/proto/seg), the collapsed notes' and the contract picker's fill (surface's value, 0.219; was 0.285) with a 1px
-     stroke of white at 0.1 drawn inward (seg-stroke), no edge or shadow. */
+     white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow). In dark (Dec 10,
+     /proto/seg and /proto/seg2) oklch(0.245 0 0), a gray of its own between the pills' fill (0.219) and the earlier
+     0.285, with a 1px stroke of white at 0.1 drawn inward (seg-stroke), no edge or shadow, on the 0.183 track. */
   --color-seg-on: oklch(1 0 0);
   --color-seg-edge: oklch(0 0 0 / 0.05);
   /* The chosen segment's stroke drawn inward (Adi's pick, Dec 10, /proto/seg): none in light; in dark 1px of white
@@ -161,7 +161,7 @@
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
   --color-sunken: oklch(0.183 0 0);
-  --color-seg-on: oklch(0.219 0 0);
+  --color-seg-on: oklch(0.245 0 0);
   --color-seg-stroke: oklch(1 0 0 / 0.1);
   --color-scrim: oklch(0 0 0 / 0.6);
   /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
@@ -235,7 +235,7 @@
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
     --color-sunken: oklch(0.183 0 0);
-    --color-seg-on: oklch(0.219 0 0);
+    --color-seg-on: oklch(0.245 0 0);
     --color-seg-stroke: oklch(1 0 0 / 0.1);
     --color-scrim: oklch(0 0 0 / 0.6);
     /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
