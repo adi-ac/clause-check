@@ -3,11 +3,11 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ClauseText, ContractsNav,
-  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, markClass, notFoundLine, ref, ruleOf, useScrollToClause, type Props, type Review,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseCount, clauseDomId, markClass, ref, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
@@ -43,78 +43,27 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
   );
 }
 
-/** How the front box reads. Production's values are the defaults; /proto/polish (Dec 10) varies them through this
- *  context: whether "Referenced, not uploaded" shows, the not-found section's title, and how its body reads. */
-export type FrontBoxOptions = { docs: boolean; title: string; body: "sentence" | "list" | "rule" | "summary" };
-export const FrontBoxContext = createContext<FrontBoxOptions>({ docs: true, title: "Not in this contract", body: "sentence" });
-
-/** One panel on the inset ground above the clauses: "Referenced, not uploaded" and its documents, a divider, then
- *  "Not in this contract" and its rules. Either part alone shows without the divider; neither, no panel. A rule's
- *  line reads like the documents line until its note is open, then takes the cited-quote mark. */
-function FrontBox({ r, notFound, sample, review, playbook }: { r: RuleResult | undefined; notFound: RuleResult[]; review: Review } & Pick<Props, "sample" | "playbook">) {
-  const o = useContext(FrontBoxContext);
-  const docs = o.docs ? sample.run.missingDocuments : [];
-  if (!docs.length && !notFound.length) return null;
-  const mark = (x: RuleResult, text: string) =>
-    x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-mark-ink-2")}>{text}</mark> : text;
-  // A rule as a row that opens its note (or collapses it, if it's the open one).
-  const row = (x: RuleResult, children: React.ReactNode) => (
-    <button
-      type="button"
-      aria-expanded={x === r}
-      onClick={() => (x === r ? review.close() : review.select(review.items.indexOf(x)))}
-      className="flex w-full items-start gap-(--state-gap-note) rounded-md text-left text-ink-2 hover:text-ink"
-    >
-      <span className="mt-[2px] flex"><StateIcon r={x} /></span>
-      <span className="min-w-0">{children}</span>
-    </button>
-  );
+/** The front box (Adi's picks, Dec 10, /proto/polish): one panel on the inset ground above the clauses, "Missing
+ *  Clauses", one line per rule no clause addresses: the rule's title and a plain sentence. No icon, no documents
+ *  section (the documents the contract names but nobody uploaded show in a note's Depends on row, and on phones in
+ *  the full contract sheet). A rule's line takes the cited-quote mark, in its own gray, while its note is open. */
+function FrontBox({ r, notFound, sample }: { r: RuleResult | undefined; notFound: RuleResult[] } & Pick<Props, "sample">) {
+  if (!notFound.length) return null;
+  const n = clauseCount(sample.documents);
   return (
     <div className="mb-(--doc-section) rounded-[16px] bg-inset px-4 py-3.5">
-      {docs.length > 0 && (
-        <section>
-          <div className="font-semibold">Referenced, not uploaded</div>
-          <p className="mt-1 text-ink-2">
-            {docs.map((m, i) => (
-              <span key={m.name}>
-                {i > 0 && " · "}
-                {m.name} <span className="text-muted">({m.mentionedIn.slice(0, 3).map((x) => ref(x.clauseId)).join(", ")}{m.mentionedIn.length > 3 ? ", …" : ""})</span>
-              </span>
-            ))}
-          </p>
-        </section>
-      )}
-      {docs.length > 0 && notFound.length > 0 && <div className="my-3.5 border-t border-front-rule" />}
-      {notFound.length > 0 && (
-        <section data-anchor="not-found" className="space-y-1">
-          <div className="font-semibold">{o.title}</div>
-          {o.body === "summary" && (
-            <p className="text-ink-2">
-              {notFound.length === 1 ? "1 playbook rule isn't addressed by any clause." : `${notFound.length} playbook rules aren't addressed by any clause.`}
+      <section data-anchor="not-found" className="space-y-1">
+        <div className="font-semibold">Missing Clauses</div>
+        {notFound.map((x) => {
+          const line = `${x.ruleTitle}: none of the contract's ${n} clauses covers it.`;
+          return (
+            <p key={x.ruleId} className="text-ink-2">
+              {/* Marked when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
+              {x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-mark-ink-2")}>{line}</mark> : line}
             </p>
-          )}
-          {notFound.map((x) =>
-            o.body === "sentence" ? (
-              <p key={x.ruleId} className="text-ink-2">
-                {/* Marked when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
-                {mark(x, `${x.ruleTitle}. ${notFoundLine(x, sample.documents)}`)}
-              </p>
-            ) : o.body === "rule" ? (
-              <div key={x.ruleId}>
-                {row(
-                  x,
-                  <>
-                    <span className="font-medium">{mark(x, x.ruleTitle)}</span>
-                    <span className="block text-muted">{ruleOf(playbook, x.ruleId).text}</span>
-                  </>,
-                )}
-              </div>
-            ) : (
-              <div key={x.ruleId}>{row(x, <span className="font-medium">{mark(x, x.ruleTitle)}</span>)}</div>
-            ),
-          )}
-        </section>
-      )}
+          );
+        })}
+      </section>
     </div>
   );
 }
@@ -133,7 +82,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   }, []);
 
   const notFound = items.filter((x) => !anchorOf(x));
-  const hasFront = sample.run.missingDocuments.length > 0 || notFound.length > 0;
+  const hasFront = notFound.length > 0;
   const anchored = items.filter((x) => anchorOf(x));
 
   // Place each note beside its clause, Docs-style: in contract order, pushed down past the one above.
@@ -181,7 +130,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
               </header>
 
               {/* What the contract leaves out: documents it names that weren't uploaded, and rules no clause addresses */}
-              <FrontBox r={r} notFound={notFound} sample={sample} review={review} playbook={playbook} />
+              <FrontBox r={r} notFound={notFound} sample={sample} />
 
               {sample.documents.map((d) =>
                 d.clauses.map((c, ci) => {

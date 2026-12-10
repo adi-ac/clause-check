@@ -190,11 +190,11 @@ function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "ope
 /** Beside the contract (Margin), what the Contract row would say beyond "matches word for word", or null when
  *  that's all there is: the words are already highlighted in the contract. */
 function contractNote(r: RuleResult, sample: SampleProps): React.ReactNode | null {
-  if (!r.quotes.length) return <p className="text-muted">{notFoundLine(r, sample.documents)}</p>;
+  if (!r.quotes.length) return <p>{notFoundLine(r, sample.documents)}</p>;
   const bad = r.quotes.find((q) => q.check !== "verified");
   if (bad) return <QuoteCheck q={bad} />;
   const ids = [...new Set(r.quotes.map((q) => q.clauseId))];
-  if (ids.length > 1) return <p className="text-ink-2">Cites {ids.map(ref).join(" and ")}, each word for word.</p>;
+  if (ids.length > 1) return <p>Cites {ids.map(ref).join(" and ")}, each word for word.</p>;
   return null;
 }
 
@@ -206,7 +206,8 @@ function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactN
   return (
     <div className={`grid gap-x-3 border-t border-line pt-(--box-pad-below) pb-(--box-pad-above) divider-from-value ${mode === "note" ? "grid-cols-[92px_minmax(0,1fr)] last:pb-0 [--value-at:var(--box-value-at-note)]" : "grid-cols-[88px_minmax(0,1fr)] first:border-t-0 [--value-at:var(--box-value-at-card)]"}`}>
       <dt className="pt-[3px] type-eyebrow text-faint">{label}</dt>
-      <dd className="min-w-0 space-y-1">
+      {/* Every value in the box in the same ink (Dec 10); labels, state labels and the quote check keep theirs. */}
+      <dd className="min-w-0 space-y-1 text-ink">
         {tag && <div className="flex flex-wrap items-center gap-x-2">{tag}</div>}
         {children}
       </dd>
@@ -233,14 +234,14 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         <p className="text-pretty">{withoutRestatement(r.reason)}</p>
       </Row>
       <Row label="Rule" mode={mode}>
-        <p className="text-ink-2">{f.rule.text}</p>
+        <p>{f.rule.text}</p>
       </Row>
       {deps.length > 0 && (
         <Row label="Depends on" mode={mode}>
           {deps.map((d) => (
             <div key={d.doc}>
-              <p className="text-ink">{d.doc}, not uploaded.</p>
-              {d.why && <p className="text-pretty type-small text-muted">{d.why}</p>}
+              <p>{d.doc}, not uploaded.</p>
+              {d.why && <p className="text-pretty type-small">{d.why}</p>}
             </div>
           ))}
         </Row>
@@ -250,17 +251,17 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
       </Row>
       {f.flag && (
         <Row label="Counter" mode={mode}>
-          {r.standardFix ? <p className="text-pretty text-ink-2">{r.standardFix}</p> : <p className="text-muted">The playbook has no standard fix for this rule.</p>}
+          {r.standardFix ? <p className="text-pretty">{r.standardFix}</p> : <p>The playbook has no standard fix for this rule.</p>}
         </Row>
       )}
       {f.passed ? (
         <Row label="Decision" mode={mode}>
-          <p className="text-ink-2">{passedLine(r)}</p>
+          <p>{passedLine(r)}</p>
         </Row>
       ) : f.d ? null : (
         <Row label="Suggestion" mode={mode}>
-          <p className="text-pretty text-ink-2">
-            <span className="font-semibold text-ink">{DECISION_LABEL[f.suggested ?? "counsel"]}.</span> {f.why}
+          <p className="text-pretty">
+            <span className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}.</span> {f.why}
           </p>
         </Row>
       )}

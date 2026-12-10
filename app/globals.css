@@ -377,8 +377,8 @@ body {
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
-  /* The sidebar: the gap between a company's name and its contract's title (0 today, the lines' own leading). */
-  --side-title-gap: 0px;
+  /* The sidebar: the gap between a company's name and its contract's title (Adi's pick, Dec 10, /proto/polish). */
+  --side-title-gap: 2px;
   /* The header's height (the sticky bar; the sidebar sticks under it) and the state icons' size, in ems so an icon
      follows the text beside it. */
   --header-h: 48px;
