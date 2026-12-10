@@ -178,6 +178,25 @@ Adi's pick from `/proto/head` (on the real screen behind a picker and a Tune pan
 - **Cost: the dark labels are easier to read past.** At |Lc| 53–55 they're well under the floor for 14px text, and secondary in weight to the white text beside them.
 - **Cost: the phone header is tighter still.** The larger lockup and switch leave the contract select less room at 390.
 
+## Vivid light icons, the switch's spacing and square segments, the header's top space (Dec 10, /proto/head2)
+
+Adi's picks from `/proto/head2` (on the real screen behind a picker and a Tune panel; the prototype is in commit f5af4a8, now deleted):
+
+| What | Was | Now | In the code |
+|---|---|---|---|
+| Light state icons, Flagged and Not found | oklch(0.5 0.13 32), the ink | **oklch(0.6 0.18 32)**, 4.29:1 on white | `flag-icon`, `notfound-icon` |
+| Light state icons, Passed and Passed, depends | oklch(0.46 0.09 160), the ink | **oklch(0.6 0.136 160)**, 3.70:1 | `pass-icon`, `depends-icon` |
+| Light state labels (the open box) | the inks | unchanged: oklch(0.5 0.13 32), 0.46 0.09 160 | `*-ink` |
+| Between the switch's segments | 0 | **1px** | `--switch-gap` |
+| Extra width on each segment | 0 | 0 | `--switch-widen` |
+| The chosen segment's edge, light | black 8% | **black 5%** | `--color-seg-edge` |
+| The chosen segment's shadow, light | black 8% | **black 4%** | `--color-seg-shadow` |
+| Space above the header's row | 0 | **12px** (the bar 60px) | `--header-pad-top` |
+
+- **The vivid icons** are at about the orange's chroma, 0.18. At hue 160 that light, sRGB holds only 0.136. They sit near the orange's lightness. The color report holds them to 3:1 as graphics. The labels beside them stay the inks, which pass as text.
+- **The sidebar** sticks under the taller bar (`--header-h` + `--header-pad-top`). The glass fade below the bar is unchanged at 48px.
+- **Square segments (Adi's decision on top of his picks).** Each segment is now a perfect square, so the chosen segment's pill is a circle. It was 26.73 × 24.73; the 2px of extra width is gone and the padding goes from 5.75 to 6.25px. That gives each segment **25.72 × 25.72px**: the 13.22px icon with 6.25px around it. The switch is **83.76 × 30.32px**, against 84.78 × 29.33 before, about the same size: 1px narrower and 1px taller.
+
 ## What it costs
 
 - **Dark is still unpicked by Adi.** These values come from his brief and the contrast floors, not from a round.

@@ -80,12 +80,13 @@
   --color-notfound-ink: oklch(0.5 0.13 32);
   --color-pass-ink: oklch(0.46 0.09 160);
   --color-depends-ink: oklch(0.46 0.09 160);
-  /* The state icons' colors. In light they're the inks; in dark the icons are as intense as the orange (chroma 0.12)
-     while the inks, which color text, stay light enough for |Lc| 75. Passed, depends draws its dot in flag-icon. */
-  --color-flag-icon: oklch(0.5 0.13 32);
-  --color-notfound-icon: oklch(0.5 0.13 32);
-  --color-pass-icon: oklch(0.46 0.09 160);
-  --color-depends-icon: oklch(0.46 0.09 160);
+  /* The state icons' colors. In light, vivid (Adi's pick, Dec 10, /proto/head2): about the orange's chroma (0.18; sRGB
+     holds 0.136 at hue 160 that light) near its lightness, held to 3:1 as graphics (4.29:1, 3.70:1); the labels keep
+     the inks above. In dark, as intense as the orange (chroma 0.12). Passed, depends draws its dot in flag-icon. */
+  --color-flag-icon: oklch(0.6 0.18 32);
+  --color-notfound-icon: oklch(0.6 0.18 32);
+  --color-pass-icon: oklch(0.6 0.136 160);
+  --color-depends-icon: oklch(0.6 0.136 160);
 
   /* The quote check. A quote that fails the check is an error, not a state; its words say so,
      since its red currently shares the flag's hue. */
@@ -106,8 +107,8 @@
      white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow; in dark a lighter gray, no
      edge or shadow). */
   --color-seg-on: oklch(1 0 0);
-  --color-seg-edge: oklch(0 0 0 / 0.08);
-  --color-seg-shadow: oklch(0 0 0 / 0.08);
+  --color-seg-edge: oklch(0 0 0 / 0.05);
+  --color-seg-shadow: oklch(0 0 0 / 0.04);
 
   /* The notes' chevrons (Adi's pick, Dec 8): lighter than the muted text, and the lightest gray that keeps an
      icon's 3:1 on white (3.36:1). */
@@ -364,12 +365,13 @@ body {
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 19.55px; --logo-gap: 6.9px;
-  /* The theme switch (Adi's pick, Dec 10, /proto/head at 1.15): 13.22px icons with 5.75px around them in each segment
-     (24.73px tall, 26.73 wide), on a 2.3px track: 84.78 × 29.33px in all. */
-  --switch-icon: 13.22px; --switch-pad: 5.75px; --switch-track: 2.3px;
-  /* Space between the switch's segments and extra width on each (0 today), and extra space above the header's row (0
-     today; the header is --header-h plus this). */
-  --switch-gap: 0px; --switch-widen: 0px; --header-pad-top: 0px;
+  /* The theme switch (Adi's picks, Dec 10, /proto/head at 1.15 and /proto/head2): 13.22px icons with 6.25px around
+     them, so each segment is a 25.72px square and the chosen one's pill a circle; 1px between segments, on a 2.3px
+     track: 83.76 × 30.32px in all (it was 84.78 × 29.33 with 26.73 × 24.73 segments). */
+  --switch-icon: 13.22px; --switch-pad: 6.25px; --switch-track: 2.3px;
+  /* Space between the switch's segments (1px), extra width on each (0, so they stay square), and extra space above the
+     header's row (12px, Adi's pick from /proto/head2; the header is --header-h plus this, 60px). */
+  --switch-gap: 1px; --switch-widen: 0px; --header-pad-top: 12px;
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;

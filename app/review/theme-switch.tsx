@@ -122,7 +122,7 @@ export function ThemeSwitch() {
             aria-label={o.label}
             tabIndex={on ? 0 : -1}
             onClick={() => pick(o.id)}
-            className={`group/tip relative grid h-[calc(var(--switch-icon)+2*var(--switch-pad))] w-[calc(var(--switch-icon)+2*var(--switch-pad)+2px+var(--switch-widen))] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 pointer-coarse:w-7 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
+            className={`group/tip relative grid h-[calc(var(--switch-icon)+2*var(--switch-pad))] w-[calc(var(--switch-icon)+2*var(--switch-pad)+var(--switch-widen))] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 pointer-coarse:w-7 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
               on ? "bg-seg-on text-ink shadow-seg" : "text-muted hover:text-ink"
             }`}
           >
