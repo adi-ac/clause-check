@@ -15,7 +15,7 @@
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateDot, Chevron,
+  DECISION_LABEL, DISMISS_REASONS, Excerpt, MissingDocs, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
   isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
@@ -226,7 +226,7 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
         mode={mode}
         tag={
           <span className={`inline-flex items-center gap-1.5 font-medium ${STATE_INK[stateKind(r)]}`}>
-            <StateDot r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
+            <StateIcon r={r} /> {r.state === "passed" && r.dependsOnMissing.length ? "Passed, depends" : r.label}
           </span>
         }
       >

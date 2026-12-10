@@ -24,11 +24,11 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  // The header's background, --color-surface, in each theme: oklch(1 0 0) and, dark, oklch(0.235 0.006 60). The
+  // The header's background, --color-page, in each theme: white and, dark, black (oklch(0 0 0)). The
   // theme switch (app/review/theme-switch.tsx) repoints both when the reader overrides the system.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#201d1b" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 

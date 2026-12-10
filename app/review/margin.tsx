@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ClauseText, ContractsNav,
-  SHELL, StateDot, clauseDomId, markClass, notFoundLine, ref, useScrollToClause, type Props, type Review,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, markClass, notFoundLine, ref, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
@@ -29,7 +29,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
           passed ? "text-muted" : ""
         }`}
       >
-        <StateDot r={r} />
+        <StateIcon r={r} />
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{r.ruleTitle}</span>
         <Chevron up={false} />
       </button>
@@ -128,13 +128,10 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
 
   return (
     <div className={SHELL} data-ready={ready || undefined}>
-      <AppHeader sample={sample} samples={samples} review={review} sidebar />
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {/* One grid for the row. From 1280: three tracks, the contract in the middle at most --col-contract wide and
-            the two outer tracks sharing what's left (each at least its column plus its gap), so on a wide screen the
-            contract's center is the page's; the sidebar sits at the inner edge of the left track and the notes at the
-            inner edge of the right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */}
-        <div ref={content} className="relative grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0">
+        <AppHeader sample={sample} samples={samples} layout="margin" />
+        {/* Margin's row (MARGIN_GRID in shared.tsx): the header above is laid out on the same grid. */}
+        <div ref={content} className={`relative ${MARGIN_GRID}`}>
             {/* The contracts, sticky; only where there's width for a third column */}
             <ContractsNav sample={sample} samples={samples} />
 
@@ -166,7 +163,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
               <div className="h-[40vh]" />
             </div>
 
-            <div className="relative xl:ml-(--col-gap-notes) xl:w-(--col-notes) xl:justify-self-start">
+            <div className={`relative ${NOTES_CELL}`}>
               {[...notFound, ...anchored].map((x) => (
                 <div key={x.ruleId} data-note={anchorOf(x) ?? "not-found"} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />

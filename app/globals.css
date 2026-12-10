@@ -60,9 +60,8 @@
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
-  /* Selection, progress and focus. */
+  /* Selection and focus. */
   --color-selected: oklch(0.3 0.035 55);
-  --color-progress: oklch(0.3 0.035 55);
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
@@ -74,19 +73,13 @@
   --color-decided-bg: oklch(0.26 0.035 55);
   --color-decided-fg: oklch(0.985 0.001 80);
 
-  /* Rule states. Each has a mark (dots, rings, bars) and a text color; the open note's edge, Queue's strip and
-     the Not-in-this-contract box can take them too. Flagged and not found share a color, as do the two passed
-     states: shape (filled dot or ring) and the words tell them apart. */
-  --color-flag: oklch(0.6 0.15 32);
+  /* Rule states: each state's ink, for its label and its icon (since Dec 10 a filled Material Symbols icon, not a
+     dot: flag, error, check_circle, check_circle_unread). Flagged and not found share a color, as do the two passed
+     states: the icons' shapes and the words tell them apart. */
   --color-flag-ink: oklch(0.5 0.13 32);
-  --color-notfound: oklch(0.6 0.15 32);
   --color-notfound-ink: oklch(0.5 0.13 32);
-  --color-pass: oklch(0.6 0.1 160);
   --color-pass-ink: oklch(0.46 0.09 160);
-  --color-depends: oklch(0.6 0.1 160);
   --color-depends-ink: oklch(0.46 0.09 160);
-  --color-strip-flag: oklch(0.62 0.001 80);
-  --color-strip-notfound: oklch(0.62 0.001 80);
 
   /* The quote check. A quote that fails the check is an error, not a state; its words say so,
      since its red currently shares the flag's hue. */
@@ -103,6 +96,13 @@
   --color-sheet-shadow: oklch(0 0 0 / 0.2);
   --color-bar-shadow: oklch(0 0 0 / 0.25);
 
+  /* The theme switch (Dec 10): a faint track on the inset ground and the chosen segment raised like the open note,
+     white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow; in dark a lighter gray, no
+     edge or shadow). */
+  --color-seg-on: oklch(1 0 0);
+  --color-seg-edge: oklch(0 0 0 / 0.08);
+  --color-seg-shadow: oklch(0 0 0 / 0.08);
+
   /* The notes' chevrons (Adi's pick, Dec 8): lighter than the muted text, and the lightest gray that keeps an
      icon's 3:1 on white (3.36:1). */
   --color-chevron: oklch(0.64 0 0);
@@ -118,6 +118,7 @@
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-bar: 0 -8px 24px -16px var(--color-bar-shadow);
+  --shadow-seg: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --radius-note: 16px;
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
@@ -134,136 +135,134 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Grounds: a dark warm ground for the contract (hue 55, not pure black), what sits on it a step lighter (elevation reads as light on dark), recessed things a step darker. */
-  --color-page: oklch(0.2 0.008 55);
-  --color-doc-bg: oklch(0.2 0.008 55);
-  --color-surface: oklch(0.235 0.006 60);
-  --color-btn-bg: oklch(0.235 0.006 60);
-  --color-sunken: oklch(0.185 0.006 60);
-  --color-inset: oklch(0.22 0.007 55);
-  --color-scrim: oklch(0 0 0 / 0.55);
-  /* The tool's graphite, mirrored (hue 80, chroma 0.001). APCA's reverse polarity is stricter than its normal one, so muted and faint need L 0.85 or more to keep |Lc| 75: the four steps sit closer than in light. */
-  --color-ink: oklch(0.96 0.001 80);
-  --color-ink-2: oklch(0.9 0.001 80);
-  --color-muted: oklch(0.86 0.001 80);
-  --color-faint: oklch(0.85 0.001 80);
-  --color-verified: oklch(0.9 0.001 80);
-  /* The contract's ink, mirrored to a warm paper-white (hue 70, a touch of chroma). */
-  --color-doc-ink: oklch(0.95 0.014 70);
-  --color-doc-text: oklch(0.91 0.014 70);
-  --color-doc-faint: oklch(0.85 0.018 65);
-  --color-mark-ink: oklch(0.95 0.014 70);
-  --color-mark-ink-2: oklch(0.9 0.001 80);
-  /* The cited words' underlines. The brand orange already keeps 3:1 on the dark grounds (5.4:1), so the solid line is unchanged; the dotted one stays quiet, a dark orange at 2.45:1 (decorative, as in light). */
-  --color-mark-line: oklch(0.66 0.185 45);
-  --color-mark-line-other: oklch(0.46 0.09 45);
-  /* Dividers and borders. */
-  --color-line: oklch(0.32 0.004 60);
-  --color-line-2: oklch(0.42 0.004 60);
-  --color-hairline: oklch(0.3 0.006 55);
-  --color-front-rule: oklch(0.31 0.006 55);
-  --color-btn-border: oklch(0.45 0.004 60);
-  --color-btn-border-hover: oklch(0.82 0.02 60);
-  /* Selection, progress and focus: the contract's light ink. */
-  --color-selected: oklch(0.88 0.02 60);
-  --color-progress: oklch(0.88 0.02 60);
-  --color-focus: oklch(0.88 0.02 60);
-  /* Suggested vs decided, inverted: the suggestion a light outline on a lifted tint, the decision filled in light ink. */
-  --color-suggest-bg: oklch(0.285 0.005 60);
-  --color-suggest-fg: oklch(0.96 0.01 70);
-  --color-suggest-hover: oklch(0.32 0.005 60);
-  --color-suggest-border: oklch(0.85 0.02 60);
-  --color-decided-bg: oklch(0.9 0.014 70);
-  --color-decided-fg: oklch(0.2 0.008 55);
-  /* Rule states, re-picked on their hues: text at the lowest L that keeps |Lc| 75 on a card, dots lifted to stay well over 3:1. The error red still shares hue 32 (the open item in the Paper record). */
-  --color-flag: oklch(0.68 0.15 32);
-  --color-flag-ink: oklch(0.86 0.076 32);
-  --color-notfound: oklch(0.68 0.15 32);
-  --color-notfound-ink: oklch(0.86 0.076 32);
-  --color-pass: oklch(0.68 0.11 160);
-  --color-pass-ink: oklch(0.84 0.1 160);
-  --color-depends: oklch(0.68 0.11 160);
-  --color-depends-ink: oklch(0.84 0.1 160);
-  --color-strip-flag: oklch(0.58 0.001 80);
-  --color-strip-notfound: oklch(0.58 0.001 80);
-  --color-error: oklch(0.865 0.07 32);
-  /* Cards: a light hairline for an edge, shadows softened to near nothing. */
+  /* Grounds, after ChatGPT's dark mode: the page and the contract pure black; everything else neutral gray with no
+     tint, lighter for elevation instead of shadows: cards and the open note #1b1b1b, the inset ground (the front
+     box, Queue's excerpt) and recessed rows #141414, the switch's chosen segment #2a2a2a. */
+  --color-page: oklch(0 0 0);
+  --color-doc-bg: oklch(0 0 0);
+  --color-surface: oklch(0.219 0 0);
+  --color-btn-bg: oklch(0.219 0 0);
+  --color-inset: oklch(0.183 0 0);
+  --color-sunken: oklch(0.183 0 0);
+  --color-seg-on: oklch(0.285 0 0);
+  --color-scrim: oklch(0 0 0 / 0.6);
+  /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
+     sit on, which is lighter than ChatGPT's #b4b4b4 and #8f8f8f (those are |Lc| 55 and 38 on #1b1b1b). */
+  --color-ink: oklch(0.943 0 0);
+  --color-ink-2: oklch(0.88 0 0);
+  --color-muted: oklch(0.86 0 0);
+  --color-faint: oklch(0.85 0 0);
+  --color-verified: oklch(0.88 0 0);
+  /* The contract's ink, neutral too: no warm tint in dark. */
+  --color-doc-ink: oklch(0.943 0 0);
+  --color-doc-text: oklch(0.91 0 0);
+  --color-doc-faint: oklch(0.85 0 0);
+  --color-mark-ink: oklch(0.943 0 0);
+  --color-mark-ink-2: oklch(0.88 0 0);
+  /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
+     underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
+  --color-brand: oklch(0.74 0.12 45);
+  --color-mark-line: oklch(0.74 0.12 45);
+  --color-mark-line-other: oklch(0.45 0.06 45);
+  /* Dividers #262626, card edges white at 10%. */
+  --color-line: oklch(0.269 0 0);
+  --color-line-2: oklch(0.321 0 0);
+  --color-hairline: oklch(0.269 0 0);
+  --color-front-rule: oklch(0.269 0 0);
+  --color-btn-border: oklch(0.37 0 0);
+  --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
-  --color-card-shadow: oklch(0 0 0 / 0.12);
-  --color-card-shadow-near: oklch(0 0 0 / 0.1);
   --color-sheet-edge: oklch(1 0 0 / 0.08);
-  --color-sheet-shadow: oklch(0 0 0 / 0.3);
-  --color-bar-shadow: oklch(0 0 0 / 0.35);
-  /* The chevron (3:1 on a card) and the brand: the mark and the favicon stay the brand orange. */
-  --color-chevron: oklch(0.6 0 0);
-  --color-brand: oklch(0.66 0.185 45);
+  /* Selection and focus in the primary ink. */
+  --color-selected: oklch(0.943 0 0);
+  --color-focus: oklch(0.943 0 0);
+  /* The suggestion outlined on the chosen-segment gray, a decision filled in the primary ink. */
+  --color-suggest-bg: oklch(0.285 0 0);
+  --color-suggest-fg: oklch(0.943 0 0);
+  --color-suggest-hover: oklch(0.321 0 0);
+  --color-suggest-border: oklch(0.8 0 0);
+  --color-decided-bg: oklch(0.943 0 0);
+  --color-decided-fg: oklch(0 0 0);
+  /* Status inks, softened like the orange: their hues kept, chroma lower. */
+  --color-flag-ink: oklch(0.86 0.06 32);
+  --color-notfound-ink: oklch(0.86 0.06 32);
+  --color-pass-ink: oklch(0.85 0.07 160);
+  --color-depends-ink: oklch(0.85 0.07 160);
+  --color-error: oklch(0.86 0.065 32);
+  /* Shadows off. */
+  --color-card-shadow: oklch(0 0 0 / 0);
+  --color-card-shadow-near: oklch(0 0 0 / 0);
+  --color-sheet-shadow: oklch(0 0 0 / 0);
+  --color-bar-shadow: oklch(0 0 0 / 0);
+  --color-seg-edge: oklch(0 0 0 / 0);
+  --color-seg-shadow: oklch(0 0 0 / 0);
+  --color-chevron: oklch(0.58 0 0);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    /* Grounds: a dark warm ground for the contract (hue 55, not pure black), what sits on it a step lighter (elevation reads as light on dark), recessed things a step darker. */
-    --color-page: oklch(0.2 0.008 55);
-    --color-doc-bg: oklch(0.2 0.008 55);
-    --color-surface: oklch(0.235 0.006 60);
-    --color-btn-bg: oklch(0.235 0.006 60);
-    --color-sunken: oklch(0.185 0.006 60);
-    --color-inset: oklch(0.22 0.007 55);
-    --color-scrim: oklch(0 0 0 / 0.55);
-    /* The tool's graphite, mirrored (hue 80, chroma 0.001). APCA's reverse polarity is stricter than its normal one, so muted and faint need L 0.85 or more to keep |Lc| 75: the four steps sit closer than in light. */
-    --color-ink: oklch(0.96 0.001 80);
-    --color-ink-2: oklch(0.9 0.001 80);
-    --color-muted: oklch(0.86 0.001 80);
-    --color-faint: oklch(0.85 0.001 80);
-    --color-verified: oklch(0.9 0.001 80);
-    /* The contract's ink, mirrored to a warm paper-white (hue 70, a touch of chroma). */
-    --color-doc-ink: oklch(0.95 0.014 70);
-    --color-doc-text: oklch(0.91 0.014 70);
-    --color-doc-faint: oklch(0.85 0.018 65);
-    --color-mark-ink: oklch(0.95 0.014 70);
-    --color-mark-ink-2: oklch(0.9 0.001 80);
-    /* The cited words' underlines. The brand orange already keeps 3:1 on the dark grounds (5.4:1), so the solid line is unchanged; the dotted one stays quiet, a dark orange at 2.45:1 (decorative, as in light). */
-    --color-mark-line: oklch(0.66 0.185 45);
-    --color-mark-line-other: oklch(0.46 0.09 45);
-    /* Dividers and borders. */
-    --color-line: oklch(0.32 0.004 60);
-    --color-line-2: oklch(0.42 0.004 60);
-    --color-hairline: oklch(0.3 0.006 55);
-    --color-front-rule: oklch(0.31 0.006 55);
-    --color-btn-border: oklch(0.45 0.004 60);
-    --color-btn-border-hover: oklch(0.82 0.02 60);
-    /* Selection, progress and focus: the contract's light ink. */
-    --color-selected: oklch(0.88 0.02 60);
-    --color-progress: oklch(0.88 0.02 60);
-    --color-focus: oklch(0.88 0.02 60);
-    /* Suggested vs decided, inverted: the suggestion a light outline on a lifted tint, the decision filled in light ink. */
-    --color-suggest-bg: oklch(0.285 0.005 60);
-    --color-suggest-fg: oklch(0.96 0.01 70);
-    --color-suggest-hover: oklch(0.32 0.005 60);
-    --color-suggest-border: oklch(0.85 0.02 60);
-    --color-decided-bg: oklch(0.9 0.014 70);
-    --color-decided-fg: oklch(0.2 0.008 55);
-    /* Rule states, re-picked on their hues: text at the lowest L that keeps |Lc| 75 on a card, dots lifted to stay well over 3:1. The error red still shares hue 32 (the open item in the Paper record). */
-    --color-flag: oklch(0.68 0.15 32);
-    --color-flag-ink: oklch(0.86 0.076 32);
-    --color-notfound: oklch(0.68 0.15 32);
-    --color-notfound-ink: oklch(0.86 0.076 32);
-    --color-pass: oklch(0.68 0.11 160);
-    --color-pass-ink: oklch(0.84 0.1 160);
-    --color-depends: oklch(0.68 0.11 160);
-    --color-depends-ink: oklch(0.84 0.1 160);
-    --color-strip-flag: oklch(0.58 0.001 80);
-    --color-strip-notfound: oklch(0.58 0.001 80);
-    --color-error: oklch(0.865 0.07 32);
-    /* Cards: a light hairline for an edge, shadows softened to near nothing. */
+    /* Grounds, after ChatGPT's dark mode: the page and the contract pure black; everything else neutral gray with no
+       tint, lighter for elevation instead of shadows: cards and the open note #1b1b1b, the inset ground (the front
+       box, Queue's excerpt) and recessed rows #141414, the switch's chosen segment #2a2a2a. */
+    --color-page: oklch(0 0 0);
+    --color-doc-bg: oklch(0 0 0);
+    --color-surface: oklch(0.219 0 0);
+    --color-btn-bg: oklch(0.219 0 0);
+    --color-inset: oklch(0.183 0 0);
+    --color-sunken: oklch(0.183 0 0);
+    --color-seg-on: oklch(0.285 0 0);
+    --color-scrim: oklch(0 0 0 / 0.6);
+    /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
+       sit on, which is lighter than ChatGPT's #b4b4b4 and #8f8f8f (those are |Lc| 55 and 38 on #1b1b1b). */
+    --color-ink: oklch(0.943 0 0);
+    --color-ink-2: oklch(0.88 0 0);
+    --color-muted: oklch(0.86 0 0);
+    --color-faint: oklch(0.85 0 0);
+    --color-verified: oklch(0.88 0 0);
+    /* The contract's ink, neutral too: no warm tint in dark. */
+    --color-doc-ink: oklch(0.943 0 0);
+    --color-doc-text: oklch(0.91 0 0);
+    --color-doc-faint: oklch(0.85 0 0);
+    --color-mark-ink: oklch(0.943 0 0);
+    --color-mark-ink-2: oklch(0.88 0 0);
+    /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
+       underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
+    --color-brand: oklch(0.74 0.12 45);
+    --color-mark-line: oklch(0.74 0.12 45);
+    --color-mark-line-other: oklch(0.45 0.06 45);
+    /* Dividers #262626, card edges white at 10%. */
+    --color-line: oklch(0.269 0 0);
+    --color-line-2: oklch(0.321 0 0);
+    --color-hairline: oklch(0.269 0 0);
+    --color-front-rule: oklch(0.269 0 0);
+    --color-btn-border: oklch(0.37 0 0);
+    --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
-    --color-card-shadow: oklch(0 0 0 / 0.12);
-    --color-card-shadow-near: oklch(0 0 0 / 0.1);
     --color-sheet-edge: oklch(1 0 0 / 0.08);
-    --color-sheet-shadow: oklch(0 0 0 / 0.3);
-    --color-bar-shadow: oklch(0 0 0 / 0.35);
-    /* The chevron (3:1 on a card) and the brand: the mark and the favicon stay the brand orange. */
-    --color-chevron: oklch(0.6 0 0);
-    --color-brand: oklch(0.66 0.185 45);
+    /* Selection and focus in the primary ink. */
+    --color-selected: oklch(0.943 0 0);
+    --color-focus: oklch(0.943 0 0);
+    /* The suggestion outlined on the chosen-segment gray, a decision filled in the primary ink. */
+    --color-suggest-bg: oklch(0.285 0 0);
+    --color-suggest-fg: oklch(0.943 0 0);
+    --color-suggest-hover: oklch(0.321 0 0);
+    --color-suggest-border: oklch(0.8 0 0);
+    --color-decided-bg: oklch(0.943 0 0);
+    --color-decided-fg: oklch(0 0 0);
+    /* Status inks, softened like the orange: their hues kept, chroma lower. */
+    --color-flag-ink: oklch(0.86 0.06 32);
+    --color-notfound-ink: oklch(0.86 0.06 32);
+    --color-pass-ink: oklch(0.85 0.07 160);
+    --color-depends-ink: oklch(0.85 0.07 160);
+    --color-error: oklch(0.86 0.065 32);
+    /* Shadows off. */
+    --color-card-shadow: oklch(0 0 0 / 0);
+    --color-card-shadow-near: oklch(0 0 0 / 0);
+    --color-sheet-shadow: oklch(0 0 0 / 0);
+    --color-bar-shadow: oklch(0 0 0 / 0);
+    --color-seg-edge: oklch(0 0 0 / 0);
+    --color-seg-shadow: oklch(0 0 0 / 0);
+    --color-chevron: oklch(0.58 0 0);
   }
 }
 
@@ -345,6 +344,10 @@ body {
   /* The header's logo lockup (Adi's pick, Dec 9): the mark (Crossed) 17px tall, the drawing's height, 6px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 17px; --logo-gap: 6px;
+  /* The header's height (the sticky bar; the sidebar sticks under it) and the state icons' size, in ems so an icon
+     follows the text beside it. */
+  --header-h: 48px;
+  --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */
   --cite-thick: 1.5px; --cite-offset: 3px; --cite-other-thick: 1px;

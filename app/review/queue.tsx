@@ -6,32 +6,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AppHeader, ClauseText, DECISION_LABEL, MissingDocs, SHELL, clauseDomId, isFlag, ref, stateKind, useScrollToClause,
+  AppHeader, ClauseText, DECISION_LABEL, MissingDocs, SHELL, StateIcon, clauseDomId, isFlag, ref, stateKind, useScrollToClause,
   type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 
+/** One icon per rule, in rule order: the state's icon in its ink, a decided flag in the decided ink (its decision is in
+ *  its label), the open rule ringed. */
 function Strip({ review }: { review: Review }) {
   return (
     <ol className="flex" aria-label="Rules">
       {review.items.map((x, i) => {
         const d = review.decisions[x.ruleId];
-        const flag = isFlag(x);
-        const color = !flag
-          ? stateKind(x) === "depends" ? "bg-depends/40" : "bg-pass/40"
-          : d ? "bg-decided-bg" : x.state === "not_found" ? "bg-strip-notfound" : "bg-strip-flag";
         return (
-          <li key={x.ruleId} className="flex-1">
+          <li key={x.ruleId} className="flex flex-1 justify-center">
             <button
               type="button"
               onClick={() => review.select(i)}
               aria-label={`${x.ruleTitle}: ${d ? DECISION_LABEL[d.kind] : x.label}`}
               aria-current={i === review.index || undefined}
-              className="group block w-full px-0.5 py-2 pointer-coarse:py-[19px]"
+              className="group grid w-full place-items-center py-1.5 pointer-coarse:py-[10px]"
             >
-              <span className={`block h-1.5 rounded-full ${color} ${i === review.index ? "outline-2 outline-offset-2 outline-selected" : "group-hover:opacity-70"}`} />
+              <span className={`grid size-6 place-items-center rounded-full type-ui ${i === review.index ? "outline-2 outline-offset-0 outline-selected" : "group-hover:opacity-70"}`}>
+                <StateIcon r={x} className={d && isFlag(x) ? "text-decided-bg" : ""} />
+              </span>
             </button>
           </li>
         );
@@ -77,8 +77,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
 
   return (
     <div className={SHELL}>
-      <AppHeader sample={sample} samples={samples} review={review} />
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <AppHeader sample={sample} samples={samples} layout="queue" />
         <div className="mx-auto max-w-[760px] px-3 pb-4 pt-3">
           <Strip review={review} />
           <div className="mt-1 flex items-center justify-between gap-3 type-small text-muted tabular-nums">

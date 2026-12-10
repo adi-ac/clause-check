@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
+import { MS_VIEWBOX, STATE_PATHS } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
 export interface SampleProps {
@@ -238,13 +239,18 @@ export function ClauseText({ clause, file, current, className = "" }: { clause: 
 // ---------- Small pieces ----------
 
 
-/** A dot for the state: flag, not found, passed, needs judgment. */
-export function StateDot({ r }: { r: RuleResult }) {
+/** A rule's state as a filled Material Symbols Rounded icon in the state's ink (Dec 10): flag for Flagged, error for
+ *  Not found, check_circle for Passed, check_circle_unread for Passed, depends; a quote that failed the check takes
+ *  the flag. It's sized by --state-icon, in ems, so it follows the text beside it. Decorative: the words beside it
+ *  (or the strip button's label) say the state. */
+export function StateIcon({ r, className = "" }: { r: RuleResult; className?: string }) {
   const needs = r.quotes.some((q) => q.check === "unverified");
-  const cls = needs
-    ? "border-2 border-flag"
-    : { flag: "bg-flag", notfound: "border-2 border-notfound", pass: "bg-pass", depends: "border-2 border-depends" }[stateKind(r)];
-  return <span aria-hidden className={`inline-block size-2 shrink-0 rounded-full ${cls}`} />;
+  const kind = needs ? "flag" : stateKind(r);
+  return (
+    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) shrink-0 ${className || STATE_INK[kind]}`}>
+      <path d={STATE_PATHS[kind]} />
+    </svg>
+  );
 }
 
 export function routeReason(r: RuleResult) {
@@ -309,7 +315,7 @@ const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Poly
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
   return (
-    <nav aria-label="Contracts" className="sticky top-0 w-(--col-side) flex-none self-start py-8 max-xl:hidden xl:mr-(--col-gap-side) xl:justify-self-end">
+    <nav aria-label="Contracts" className={`sticky top-(--header-h) flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">Contracts</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
@@ -355,30 +361,60 @@ export function BrandMark({ className = "" }: { className?: string }) {
   );
 }
 
-/** The app header. With `sidebar` (Margin), the contract switch hides from 1280 up, where the sidebar lists the contracts. */
-export function AppHeader({ sample, samples, review, sidebar = false }: Pick<Props, "sample" | "samples"> & { review: Review; sidebar?: boolean }) {
-  const total = review.flags.length;
+/** Margin's row: one grid for the header and the page, so the header's lockup and switch line up with the page's
+ *  columns at every width. From 1280: three tracks, the contract in the middle at most --col-contract wide and the
+ *  two outer tracks sharing what's left (each at least its column plus its gap), so on a wide screen the contract's
+ *  center is the page's; the sidebar sits at the inner edge of the left track and the notes at the inner edge of the
+ *  right one. Below 1280 the sidebar is hidden and the contract and notes are two tracks. */
+export const MARGIN_GRID =
+  "grid px-6 grid-cols-[minmax(0,1fr)_280px] gap-x-(--col-gap-notes-md) lg:grid-cols-[minmax(0,640px)_340px] lg:gap-x-(--col-gap-notes) xl:grid-cols-[minmax(calc(var(--col-side)_+_var(--col-gap-side)),1fr)_minmax(0,var(--col-contract))_minmax(calc(var(--col-notes)_+_var(--col-gap-notes)),1fr)] xl:gap-x-0";
+/** Where the sidebar (and, in the header, the lockup) sits in Margin's left track from 1280. */
+export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-self-end";
+/** Where the notes (and, in the header, the switch) sit in Margin's right track from 1280. */
+export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-(--col-notes) xl:justify-self-start";
+
+function Lockup() {
   return (
-    <header className="flex min-h-12 flex-none items-center gap-2 border-b border-line bg-surface py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.375rem,env(safe-area-inset-top))] md:gap-3 md:pl-4 md:pr-4">
-      <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
-        <BrandMark className="text-brand" />
-        <span className="type-wordmark">ClauseCheck</span>
-      </a>
-      <div className={`flex min-w-0 flex-1 items-center gap-2 md:gap-3 ${sidebar ? "xl:hidden" : ""}`}>
-        <span className="text-line-2 max-md:hidden">/</span>
-        <RunSwitch sample={sample} samples={samples} />
-      </div>
-      <div className="flex-1 max-lg:hidden" />
-      <div className="flex flex-none items-center gap-2">
-        <div className="h-1 w-24 overflow-hidden rounded-full bg-line max-lg:hidden">
-          <div className="h-full origin-left rounded-full bg-progress transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${review.decided / Math.max(total, 1)})` }} />
+    <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+      <BrandMark className="text-brand" />
+      <span className="type-wordmark">ClauseCheck</span>
+    </a>
+  );
+}
+
+/** The app header (Dec 10): the lockup and the theme switch, nothing else, except that where there's no sidebar
+ *  (below 1280) the contract switch follows the lockup, since it's the only way to change contracts there. It sits at
+ *  the top of the view's scroll area (sticky), so it shares the page's width, scrollbar or not. In Margin it's laid
+ *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
+ *  the switch's right edge on the notes'. In Queue it's on Queue's page padding. */
+export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "samples"> & { layout: "margin" | "queue" }) {
+  const bar = "app-bar sticky top-0 z-30 border-b border-line bg-page";
+  if (layout === "queue") {
+    return (
+      <header className={`${bar} pt-[env(safe-area-inset-top,0px)]`}>
+        <div className="mx-auto flex h-[calc(var(--header-h)-1px)] max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+          <Lockup />
+          <RunSwitch sample={sample} samples={samples} />
+          <ThemeSwitch />
         </div>
-        <span className="text-muted tabular-nums">
-          {review.decided}<span className="max-md:hidden"> of </span><span className="md:hidden">/</span>{total}<span className="max-md:hidden"> flags decided</span>
-          <span className="sr-only md:hidden"> flags decided</span>
-        </span>
+      </header>
+    );
+  }
+  return (
+    <header className={bar}>
+      <div className={`${MARGIN_GRID} h-[calc(var(--header-h)-1px)] items-center`}>
+        <div className={`flex min-w-0 items-center gap-3 ${SIDE_CELL}`}>
+          <Lockup />
+          <div className="flex min-w-0 flex-1 items-center gap-3 xl:hidden">
+            <span className="text-line-2">/</span>
+            <RunSwitch sample={sample} samples={samples} />
+          </div>
+        </div>
+        <div className="max-xl:hidden" />
+        <div className={`flex justify-end ${NOTES_CELL}`}>
+          <ThemeSwitch />
+        </div>
       </div>
-      <ThemeSwitch />
     </header>
   );
 }

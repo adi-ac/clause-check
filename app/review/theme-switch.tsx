@@ -4,12 +4,13 @@
 // own); Light or Dark is an override, kept in localStorage and set on <html> as data-theme; picking System clears
 // it. The script in app/layout.tsx applies a kept override before first paint, so there's no flash.
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { MS_VIEWBOX, SWITCH_PATHS } from "./icons.ts";
 
 export type Theme = "system" | "light" | "dark";
 export const THEME_KEY = "clausecheck-theme";
-// The header's background in each theme (--color-surface), for the browser chrome (<meta name="theme-color">).
-const CHROME = { light: "#ffffff", dark: "#201d1b" };
+// The header's background in each theme (--color-page), for the browser chrome (<meta name="theme-color">).
+const CHROME = { light: "#ffffff", dark: "#000000" };
 
 const OPTIONS: { id: Theme; label: string; icon: React.ReactNode }[] = [
   {
@@ -65,7 +66,12 @@ function applyTheme(t: Theme) {
   }
 }
 
+/** Which icons the switch draws: "line" (production's, drawn for it) or "material" (Material Symbols Rounded,
+ *  desktop_windows, light_mode and dark_mode, as /proto/nav tries them). */
+export const SwitchIcons = createContext<"line" | "material">("line");
+
 export function ThemeSwitch() {
+  const icons = useContext(SwitchIcons);
   // The server can't know the reader's choice: start on System and read it after mount (the page itself is
   // already in the right theme, from the head script).
   const [theme, setTheme] = useState<Theme>("system");
@@ -96,8 +102,12 @@ export function ThemeSwitch() {
     pick(OPTIONS[next].id, true);
   };
 
+  // Sized to the lockup (Crossed 17px, the wordmark 16.5px): 12px icons, about the wordmark's cap height, in 20px
+  // segments on a 2px faint track, 24px in all. No stroke on the track: the inset ground, like the front box. The
+  // chosen segment is raised like the open note (seg-on, the card's faint edge, a soft shadow; in dark a lighter
+  // gray, no edge or shadow). On a touch screen each segment's hit area grows to 44px tall (::before).
   return (
-    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-0.5 rounded-full border border-btn-border bg-btn-bg p-0.5">
+    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center rounded-full bg-inset p-0.5">
       {OPTIONS.map((o, i) => {
         const on = o.id === theme;
         return (
@@ -112,13 +122,19 @@ export function ThemeSwitch() {
             aria-label={o.label}
             tabIndex={on ? 0 : -1}
             onClick={() => pick(o.id)}
-            className={`group/tip relative grid size-7 place-items-center rounded-full transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
-              on ? "bg-decided-bg text-decided-fg" : "text-muted hover:bg-suggest-hover hover:text-ink"
+            className={`group/tip relative grid h-5 w-[22px] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 pointer-coarse:w-7 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
+              on ? "bg-seg-on text-ink shadow-seg" : "text-muted hover:text-ink"
             }`}
           >
-            <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" className="size-4">
-              {o.icon}
-            </svg>
+            {icons === "material" ? (
+              <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-3">
+                <path d={SWITCH_PATHS[o.id]} />
+              </svg>
+            ) : (
+              <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="size-3">
+                {o.icon}
+              </svg>
+            )}
             {/* The tooltip: the option's name, after a short pause on hover or at once on keyboard focus; none on touch. */}
             <span
               aria-hidden

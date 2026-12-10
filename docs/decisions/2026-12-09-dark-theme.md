@@ -1,111 +1,156 @@
-# The dark theme and the header's theme switch
+# The header, the theme switch, the state icons and the dark theme
 
-**Decided:** Dec 9, 2026, on Adi's brief (straight into production, no prototype round). **Status:** in production on the `brand` branch (not merged yet). The values are in `app/globals.css`; the switch is `app/review/theme-switch.tsx`.
+**Decided:** Dec 9, 2026, then reworked on Dec 10 after Adi disliked the first switch and dark theme. Both times it went straight into production on his brief, with no prototype round. **Status:** in production on the `brand` branch (not merged yet). The first version (a warm dark theme, a larger switch with a bordered track, the decided-flags progress in the header) is in commit db1a3cb. Its values are kept at the end of this record.
 
-## The header
+## The header (Dec 10)
 
-- **"Playbook: SaaS vendor · 10 rules" is gone** from the header. It was its own element, so nothing else moved with it.
-- **On the right now:** the decided-flags progress (the bar from 1024 wide, then "0 of 7 flags decided", "0/7" on phones), then the theme switch.
+- **Only the lockup and the theme switch.**
+  - The decided-flags progress bar and "0 of 7 flags decided" are gone, as "Playbook: SaaS vendor · 10 rules" went on Dec 9.
+  - Below 1280 there's no sidebar, so the contract select still follows the lockup there. It's the only way to change contracts in those views, so taking it out would strand them.
+- **On the page's grid.** The header now sits at the top of each view's scroll area (`sticky`), so it shares the page's width whether or not a scrollbar takes space. In Margin it's laid out on Margin's own grid (`MARGIN_GRID` in `shared.tsx`, used by the page too):
+  - **From 1280:** the lockup is in the sidebar's cell (`SIDE_CELL`), so its left edge is the "Contracts" heading's. The switch is in the notes' cell (`NOTES_CELL`), so its right edge is the note boxes'.
+  - **From 768 to 1279:** the lockup starts on the contract column's left edge, and the switch ends on the notes column's right edge.
+  - **Phones (Queue):** both sit on Queue's page padding, the card's edges.
+  - **Measured:** 0px off at 1440, 1280, 1024, 768 and 390, on all four contracts, in both themes.
+- **Height:** 48px with its hairline (`--header-h`). The sidebar sticks under it.
+- **Ground:** the page's color (`bg-page`), white or black. It was the card surface; in light the two are the same white.
 
 ## The theme switch
 
-- **Three icon pills:** System (a monitor), Light (a sun) and Dark (a moon), in a pill-shaped track. The track uses the decision buttons' border and ground (`btn-border`, `btn-bg`), and the chosen pill is filled like a decision (`decided-bg`, `decided-fg`). The pills are 28px in a 34px track, icons only at every width.
-- **Semantics.** It's a `radiogroup` labelled "Theme", each pill a `radio` with an `aria-label` ("System theme", "Light theme", "Dark theme"). Tab stops once, on the chosen pill. The arrow keys move and choose, and wrap; Home and End go to the ends.
-- **Tooltips.** Each pill shows its name below it after half a second of hover with a fine pointer, at once on keyboard focus, and never on touch. It's `aria-hidden`, since the label already names it.
-- **System is the default** and follows `prefers-color-scheme` live: the CSS does that by itself, so a system change applies at once.
-- **Light or Dark overrides it.** The choice goes on `<html>` as `data-theme` and is kept in `localStorage` (`clausecheck-theme`), wrapped in try/catch: with storage blocked, the choice holds for the page only. Picking System clears both.
-- **No flash.** A one-line script in `<head>` (`app/layout.tsx`) sets a kept choice before first paint. With the app's JavaScript blocked, a kept Dark choice still paints dark. `<html>` has `suppressHydrationWarning` for that attribute.
-- **Browser chrome.** `<meta name="theme-color">` is given per scheme (#ffffff light, #201d1b dark, the header's `surface`), and the switch repoints both tags when the reader overrides the system. `color-scheme` follows the theme, so the contract select and the scrollbars turn dark too.
+**Behaviour (unchanged from Dec 9).**
 
-## The dark values
+- **Semantics:** a `radiogroup` labelled "Theme", each segment a `radio` with an `aria-label`.
+- **Keyboard:** one tab stop. The arrow keys move and choose, and wrap; Home and End go to the ends.
+- **Tooltips:** after half a second of hover with a fine pointer, at once on keyboard focus, never on touch.
+- **System:** the default. It follows `prefers-color-scheme` live.
+- **Light or Dark:** an override, kept in `localStorage` (`clausecheck-theme`, in try/catch). A head script in `app/layout.tsx` sets it on `<html>` as `data-theme` before first paint, so there's no flash. Picking System clears it.
+- **Browser chrome:** `theme-color` follows the theme, now white or black (the page).
 
-Every `--color-*` role has a dark value, in two blocks that must hold the same declarations: `:root[data-theme="dark"]` (the override) and `:root:not([data-theme="light"])` inside `@media (prefers-color-scheme: dark)` (System). `npm run color-report` parses the light `@theme` block and the dark block separately and checks all 59 pairs in each. It fails on any pair under its target in either theme, a value outside sRGB, a light role with no dark value, or any difference between the two dark blocks.
+**Look (Dec 10).** Small, optically matched to the lockup (Crossed 17px, the wordmark 16.5px):
 
-The method followed Paper's own notes on dark mode (`docs/decisions/2026-12-07-color-paper.md`, "Light mode only"):
+- **Size:** 12px icons, about the wordmark's cap height, in 20 × 22px segments on a 2px track: 24px tall and 70px wide in all.
+- **The track:** no stroke, just the faint inset ground (`inset`), like the front box.
+- **The chosen segment in light:** raised like the open note. It's white (`seg-on`) with the card's faint 1px edge (`seg-edge`, black 8%) and a soft shadow (`seg-shadow`, together `shadow-seg`).
+- **The chosen segment in dark:** a lighter gray than the track, #2a2a2a, with no edge or shadow.
+- **Icons:** the unchosen icons are `muted`, the chosen one `ink`.
+- **Touch:** each segment's hit area grows to 44px tall (a `::before`), and the segments widen to 28px.
+- **Icon set:** the icons come through a `SwitchIcons` context, so `/proto/nav` can swap in Material Symbols.
 
-- **Grounds.** A dark warm ground for the contract, not black: `page` and `doc-bg` oklch(0.2 0.008 55), #191513, on the contract's hue. Elevation reads as light on dark, so what sits on the page (cards, notes, the header, buttons: `surface`, `btn-bg`) is a step lighter, 0.235. What's recessed (`sunken`) is a step darker, 0.185. The inset ground (the front box, Queue's excerpt) sits between them, 0.22.
-- **The tool's graphite is mirrored, keeping hue 80 and chroma 0.001:** ink 0.96, ink-2 0.9, muted 0.86, faint 0.85.
-  - APCA's reverse polarity (light on dark) is stricter than its normal one. Muted and faint need L 0.85 or more to keep |Lc| 75 on every ground, so the four steps sit closer than in light (0.25–0.45 there).
-  - Each text role is at the lowest L that passes all its pairs, solved in steps of 0.005.
-- **The contract's ink is mirrored to a warm paper-white,** hue 70 with a little chroma: doc-ink 0.95, doc-text 0.91, doc-faint 0.85. The cited words (`mark-ink`) are doc-ink. The front box's cited gray line (`mark-ink-2`) is 0.9, ink-2's value.
-- **The brand orange and the underlines, on hue 45.** The brand orange as it is, oklch(0.66 0.185 45), is 4.99:1 on a dark card and 5.42:1 on the page, well over a graphic's 3:1. So `brand` and the solid underline (`mark-line`) keep their light value, and the mark and the favicon stay exactly the brand orange. The other quotes' dotted underline (`mark-line-other`) is re-picked darker on hue 45, oklch(0.46 0.09 45). That makes it 2.45:1 on the page, decorative as in light (1.94:1 there).
-- **Suggested and decided, inverted.** The suggestion is a light outline (`suggest-border` 0.85) on a lifted tint (`suggest-bg` 0.285) with light text. A decision, the strip's decided step and the switch's chosen pill are filled in the contract's light ink (`decided-bg` 0.9) with the dark ground's color on it.
-- **Status hues re-picked on the same hues.** Flag and not found stay on 32, passed and depends on 160. Text is at the lowest L that keeps |Lc| 75 on a card: `flag-ink` 0.86 0.076 32 and `pass-ink` 0.84 0.1 160, which is 10.6:1, Lc 75.3. Dots are lifted to 0.68 to stay well over 3:1 (5.4:1 and 6.6:1). The error red is 0.865 0.07 32, a little stronger than the flag text and as close to it as in light (still the open item in the Paper record).
-- **Selection, progress and focus** are the contract's light ink (0.88 0.02 60).
-- **Cards.**
-  - The card edge becomes a light hairline, white at 10% (`card-edge`, 1.32:1 over the page).
-  - The shadows soften to near nothing: `card-shadow` and `card-shadow-near` are black at 12% and 10%, nearly invisible on a dark ground.
-  - Queue's sheet and the sticky decision bar had literal `rgba` shadows. They're now roles too, `shadow-sheet` (`sheet-edge`, `sheet-shadow`) and `shadow-bar` (`bar-shadow`), so their edge and shadow change with the theme; light keeps its values.
-- **The chevron** is 0.6 gray, 4.23:1 on a card. **The strip's undecided step** is 0.58 gray, 4.23:1.
+## The state icons (Dec 10)
+
+- **What replaced the dots.** The state dots are gone everywhere: the notes list, the box's Finding row, and Queue's strip (which drew bars, not dots). In their place are filled Material Symbols Rounded icons, in each state's ink (`StateIcon` in `shared.tsx`):
+  - `flag` for Flagged.
+  - `error` for Not found.
+  - `check_circle` for Passed.
+  - `check_circle_unread` for Passed, depends.
+  - A quote that failed the check takes the flag.
+- **Where they come from.** The path data is copied from `@material-symbols/svg-400` 0.50.0 (Apache 2.0) into `app/review/icons.ts`. There's no icon font and no new dependency.
+- **Size:** `--state-icon`, 1.15em, so an icon follows the text beside it.
+- **Queue's strip:** one icon per rule. A decided flag takes the decided ink, and the open rule is ringed.
+- **Roles removed.** The dot and bar roles nothing paints any more (`flag`, `notfound`, `pass`, `depends`, `strip-flag`, `strip-notfound`, `progress`) are gone. The icons use the state inks, held to 3:1 as graphics; as text they already pass 4.5:1.
+- **Color blindness.** Flagged and passed now differ in shape (a flag against a check in a circle), not only in hue. That settles the color-blindness item in the Paper record. Flagged and not found (flag, error) and the two passed states (check_circle, check_circle_unread) also differ in shape now, where the dots told them apart only by filled against ring.
+
+## The dark theme, redone (Dec 10)
+
+After ChatGPT's dark mode, which Adi looked at on Mobbin.
+
+- **Grounds.**
+  - The page and the contract are pure black, #000.
+  - Everything else is neutral gray with no tint, stepping lighter for elevation instead of using shadows.
+  - Cards and the open note are #1a1a1a (`surface`, oklch 0.219).
+  - The inset ground (the front box, Queue's excerpt) and recessed rows are #121212 (0.183).
+  - The switch's chosen segment and the suggestion's tint are #2a2a2a (0.285).
+- **Lines.** Dividers are #262626 (`line`, `hairline`, `front-rule`, 0.269). Card edges are white at 10%, and the sheet's edge white at 8%.
+- **Text, neutral, no warm tint (the contract's ink included).**
+  - Primary text (`ink`, `doc-ink`, `mark-ink`) is #ececec.
+  - Every lighter step is at the lowest lightness that keeps |Lc| 75 on every ground it sits on: `ink-2` 0.88 (#d7d7d7), `muted` 0.86, `faint` and `doc-faint` 0.85, `doc-text` 0.91.
+  - **This departs from the brief's "about" values.** ChatGPT's secondary #b4b4b4 and tertiary #8f8f8f are |Lc| 55 and 38 on a #1a1a1a card, well under the text floor that holds in both themes. Holding the floor brings the three lighter steps close to primary, so hierarchy rests more on size and weight than on gray.
+- **The orange, less saturated on black.** Hue 45 is kept, chroma lowered and lightness raised: `brand` and `mark-line` are oklch(0.74 0.12 45), #e99169. That's 7.2:1 on a card and 8.75:1 on the page, well over a graphic's 3:1.
+  - So in dark the header's mark is this softer orange. The favicon and touch icon are files and stay the brand orange of light.
+  - The dotted underline is a dim orange, oklch(0.45 0.06 45), decorative at 2.76:1 (light's is 1.94:1).
+- **Status inks, softened the same way.** Hues are kept and chroma lowered: flag and not found oklch(0.86 0.06 32), passed and depends 0.85 0.07 160. That's |Lc| 76–77 on a card. The error red is 0.86 0.065 32, still on the flag's hue (the Paper record's open item).
+- **Decisions.** A decision is filled in the primary ink with black text. The suggestion is outlined (`suggest-border` 0.8) on #2a2a2a.
+- **Selection and focus** are in the primary ink.
+- **Shadows off.** `card-shadow`, `card-shadow-near`, `sheet-shadow`, `bar-shadow`, `seg-edge` and `seg-shadow` are fully transparent.
+- **The chevron** is 0.58 gray, 4.05:1 on a card.
+
+**Checks.**
+
+- **Color report:** all 58 pairs pass in both themes (`npm run color-report`). It fails on any pair under its target in either theme, a value outside sRGB, a light role with no dark value, or any difference between the two dark blocks (`[data-theme="dark"]` and the `prefers-color-scheme` copy).
+- **Views:** light, dark, and System on a light and on a dark system, at 1440, 1280, 1024, 768 and 390 on all four contracts, with Queue's sheet and the front box. No overflow, a 48px header, no progress, the right theme, and the lockup and switch on their edges.
 
 | Role | Light | Dark |
 |---|---|---|
-| `page` | oklch(1 0 0) | oklch(0.2 0.008 55) |
-| `doc-bg` | oklch(1 0 0) | oklch(0.2 0.008 55) |
-| `surface` | oklch(1 0 0) | oklch(0.235 0.006 60) |
-| `btn-bg` | oklch(1 0 0) | oklch(0.235 0.006 60) |
-| `sunken` | oklch(0.952 0.001 80) | oklch(0.185 0.006 60) |
-| `inset` | oklch(0.985 0 0) | oklch(0.22 0.007 55) |
-| `scrim` | oklch(0.2 0.035 55 / 0.28) | oklch(0 0 0 / 0.55) |
-| `ink` | oklch(0.25 0.001 80) | oklch(0.96 0.001 80) |
-| `ink-2` | oklch(0.37 0.001 80) | oklch(0.9 0.001 80) |
-| `muted` | oklch(0.44 0.001 80) | oklch(0.86 0.001 80) |
-| `faint` | oklch(0.45 0.001 80) | oklch(0.85 0.001 80) |
-| `verified` | oklch(0.37 0.001 80) | oklch(0.9 0.001 80) |
-| `doc-ink` | oklch(0.2 0.035 55) | oklch(0.95 0.014 70) |
-| `doc-text` | oklch(0.26 0.03 55) | oklch(0.91 0.014 70) |
-| `doc-faint` | oklch(0.47 0.021 55) | oklch(0.85 0.018 65) |
-| `mark-ink` | oklch(0.2 0.035 55) | oklch(0.95 0.014 70) |
-| `mark-ink-2` | oklch(0.3 0.001 80) | oklch(0.9 0.001 80) |
-| `mark-line` | oklch(0.66 0.185 45) | oklch(0.66 0.185 45) |
-| `mark-line-other` | oklch(0.8 0.122 45) | oklch(0.46 0.09 45) |
-| `line` | oklch(0.9 0.001 80) | oklch(0.32 0.004 60) |
-| `line-2` | oklch(0.8 0.001 80) | oklch(0.42 0.004 60) |
-| `hairline` | oklch(0.922 0 0) | oklch(0.3 0.006 55) |
-| `front-rule` | oklch(0.93 0 0) | oklch(0.31 0.006 55) |
-| `btn-border` | oklch(0.78 0.001 80) | oklch(0.45 0.004 60) |
-| `btn-border-hover` | oklch(0.35 0.035 55) | oklch(0.82 0.02 60) |
-| `selected` | oklch(0.3 0.035 55) | oklch(0.88 0.02 60) |
-| `progress` | oklch(0.3 0.035 55) | oklch(0.88 0.02 60) |
-| `focus` | oklch(0.3 0.035 55) | oklch(0.88 0.02 60) |
-| `suggest-bg` | oklch(0.945 0.002 80) | oklch(0.285 0.005 60) |
-| `suggest-fg` | oklch(0.16 0.035 55) | oklch(0.96 0.01 70) |
-| `suggest-hover` | oklch(0.915 0.002 80) | oklch(0.32 0.005 60) |
-| `suggest-border` | oklch(0.28 0.035 55) | oklch(0.85 0.02 60) |
-| `decided-bg` | oklch(0.26 0.035 55) | oklch(0.9 0.014 70) |
-| `decided-fg` | oklch(0.985 0.001 80) | oklch(0.2 0.008 55) |
-| `flag` | oklch(0.6 0.15 32) | oklch(0.68 0.15 32) |
-| `flag-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.076 32) |
-| `notfound` | oklch(0.6 0.15 32) | oklch(0.68 0.15 32) |
-| `notfound-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.076 32) |
-| `pass` | oklch(0.6 0.1 160) | oklch(0.68 0.11 160) |
-| `pass-ink` | oklch(0.46 0.09 160) | oklch(0.84 0.1 160) |
-| `depends` | oklch(0.6 0.1 160) | oklch(0.68 0.11 160) |
-| `depends-ink` | oklch(0.46 0.09 160) | oklch(0.84 0.1 160) |
-| `strip-flag` | oklch(0.62 0.001 80) | oklch(0.58 0.001 80) |
-| `strip-notfound` | oklch(0.62 0.001 80) | oklch(0.58 0.001 80) |
-| `error` | oklch(0.47 0.178 32) | oklch(0.865 0.07 32) |
+| `page` | oklch(1 0 0) | oklch(0 0 0) |
+| `doc-bg` | oklch(1 0 0) | oklch(0 0 0) |
+| `surface` | oklch(1 0 0) | oklch(0.219 0 0) |
+| `btn-bg` | oklch(1 0 0) | oklch(0.219 0 0) |
+| `inset` | oklch(0.985 0 0) | oklch(0.183 0 0) |
+| `sunken` | oklch(0.952 0.001 80) | oklch(0.183 0 0) |
+| `seg-on` | oklch(1 0 0) | oklch(0.285 0 0) |
+| `scrim` | oklch(0.2 0.035 55 / 0.28) | oklch(0 0 0 / 0.6) |
+| `ink` | oklch(0.25 0.001 80) | oklch(0.943 0 0) |
+| `ink-2` | oklch(0.37 0.001 80) | oklch(0.88 0 0) |
+| `muted` | oklch(0.44 0.001 80) | oklch(0.86 0 0) |
+| `faint` | oklch(0.45 0.001 80) | oklch(0.85 0 0) |
+| `verified` | oklch(0.37 0.001 80) | oklch(0.88 0 0) |
+| `doc-ink` | oklch(0.2 0.035 55) | oklch(0.943 0 0) |
+| `doc-text` | oklch(0.26 0.03 55) | oklch(0.91 0 0) |
+| `doc-faint` | oklch(0.47 0.021 55) | oklch(0.85 0 0) |
+| `mark-ink` | oklch(0.2 0.035 55) | oklch(0.943 0 0) |
+| `mark-ink-2` | oklch(0.3 0.001 80) | oklch(0.88 0 0) |
+| `brand` | oklch(0.66 0.185 45) | oklch(0.74 0.12 45) |
+| `mark-line` | oklch(0.66 0.185 45) | oklch(0.74 0.12 45) |
+| `mark-line-other` | oklch(0.8 0.122 45) | oklch(0.45 0.06 45) |
+| `line` | oklch(0.9 0.001 80) | oklch(0.269 0 0) |
+| `line-2` | oklch(0.8 0.001 80) | oklch(0.321 0 0) |
+| `hairline` | oklch(0.922 0 0) | oklch(0.269 0 0) |
+| `front-rule` | oklch(0.93 0 0) | oklch(0.269 0 0) |
+| `btn-border` | oklch(0.78 0.001 80) | oklch(0.37 0 0) |
+| `btn-border-hover` | oklch(0.35 0.035 55) | oklch(0.65 0 0) |
 | `card-edge` | oklch(0 0 0 / 0.08) | oklch(1 0 0 / 0.1) |
-| `card-shadow` | oklch(0 0 0 / 0.05) | oklch(0 0 0 / 0.12) |
-| `card-shadow-near` | oklch(0 0 0 / 0.04) | oklch(0 0 0 / 0.1) |
 | `sheet-edge` | oklch(0 0 0 / 0.06) | oklch(1 0 0 / 0.08) |
-| `sheet-shadow` | oklch(0 0 0 / 0.2) | oklch(0 0 0 / 0.3) |
-| `bar-shadow` | oklch(0 0 0 / 0.25) | oklch(0 0 0 / 0.35) |
-| `chevron` | oklch(0.64 0 0) | oklch(0.6 0 0) |
-| `brand` | oklch(0.66 0.185 45) | oklch(0.66 0.185 45) |
+| `selected` | oklch(0.3 0.035 55) | oklch(0.943 0 0) |
+| `focus` | oklch(0.3 0.035 55) | oklch(0.943 0 0) |
+| `suggest-bg` | oklch(0.945 0.002 80) | oklch(0.285 0 0) |
+| `suggest-fg` | oklch(0.16 0.035 55) | oklch(0.943 0 0) |
+| `suggest-hover` | oklch(0.915 0.002 80) | oklch(0.321 0 0) |
+| `suggest-border` | oklch(0.28 0.035 55) | oklch(0.8 0 0) |
+| `decided-bg` | oklch(0.26 0.035 55) | oklch(0.943 0 0) |
+| `decided-fg` | oklch(0.985 0.001 80) | oklch(0 0 0) |
+| `flag-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.06 32) |
+| `notfound-ink` | oklch(0.5 0.13 32) | oklch(0.86 0.06 32) |
+| `pass-ink` | oklch(0.46 0.09 160) | oklch(0.85 0.07 160) |
+| `depends-ink` | oklch(0.46 0.09 160) | oklch(0.85 0.07 160) |
+| `error` | oklch(0.47 0.178 32) | oklch(0.86 0.065 32) |
+| `card-shadow` | oklch(0 0 0 / 0.05) | oklch(0 0 0 / 0) |
+| `card-shadow-near` | oklch(0 0 0 / 0.04) | oklch(0 0 0 / 0) |
+| `sheet-shadow` | oklch(0 0 0 / 0.2) | oklch(0 0 0 / 0) |
+| `bar-shadow` | oklch(0 0 0 / 0.25) | oklch(0 0 0 / 0) |
+| `seg-edge` | oklch(0 0 0 / 0.08) | oklch(0 0 0 / 0) |
+| `seg-shadow` | oklch(0 0 0 / 0.08) | oklch(0 0 0 / 0) |
+| `chevron` | oklch(0.64 0 0) | oklch(0.58 0 0) |
 
-## Checks
+## In /proto/nav (not yet decided)
 
-- **Color report:** all 59 pairs in both themes. Light gained three, for the switch's icons, its chosen pill and the chosen icon.
-- **Widths:** light (kept), dark (kept), System on a dark system and System on a light system, at 1440, 1280, 768 and 390, on all four contracts. Queue's sheet and the front box are included. There's no horizontal overflow anywhere, the header stays 48px tall, and the playbook line is gone.
-- **The switch:** arrow keys, wrap, Home/End, the single tab stop, the kept choice across a reload, clearing on System, and a live system change all work.
+Two choices are on the real screen behind a picker and a Tune panel, on top of the above:
+
+- **The switch's icons:** today's line icons against Material Symbols Rounded, outlined (`desktop_windows`, `light_mode`, `dark_mode`).
+- **The bar:** today's solid bar with its hairline, against an iOS 26-style glass bar.
+  - The glass bar is the page's color (white, black in dark) at the top, fading to nothing over the bar and a fade below it, over a backdrop blur that fades out with it. What scrolls under it blends into the blur, and there's no hairline.
+  - Tune sets the blur radius (16px), the fade length (24px) and the opacity at the top (80%).
+  - With Reduce transparency on, it's solid with its hairline again (checked by emulating the media feature).
 
 ## What it costs
 
-- **A dark theme no one has picked yet.** These values come from Paper's notes and the contrast floors, not from a round with Adi. A `/proto` round could tune the ground's warmth, the step between page and card, and the status colors.
-- **The tool's grays are compressed in dark.** With |Lc| 75 as the floor for all text, ink-2, muted and faint land between 0.85 and 0.9, so secondary text reads close to primary. Lowering the floor for the 11px eyebrows, or using weight for hierarchy, are the ways out.
-- **The inset ground is faint in dark** (1.05:1 against the page, as in light). The front box is set apart by its corners and spacing more than by its ground.
-- **The phone header is tighter.** At 390 the switch takes 94px, so the contract select shows "Try the …" instead of more of the name. It's still a native select and opens in full.
-- **The switch's pills are 28px.** That's over WCAG 2.2's 24px minimum but under the 44px touch guideline; the header has no room for three 44px targets beside the lockup and the select.
-- **The open items from Paper carry over:** the error red shares the flag hue (both themes), and flagged and passed dots are close under deuteranopia (dark ΔE 0.061).
-- **Two dark blocks to keep in step.** CSS can't share one declaration list between a selector and a media query without a build step. The color report fails if they drift.
+- **Dark is still unpicked by Adi.** These values come from his brief and the contrast floors, not from a round.
+- **The gray steps are compressed in dark.** See above.
+- **The switch is small.** At 20 × 22px a segment is under WCAG 2.2's 24px minimum on a fine pointer. On touch it grows to 28 × 44px.
+- **The chosen segment barely differs from its track** (1.04:1 in light, 1.30:1 in dark). The chosen state shows through the raised segment's edge and shadow in light, the lighter gray in dark, and the icon's ink against muted. It's below a graphic's 3:1 as a fill; the color report prints it as decorative.
+- **The dark mark isn't the favicon's orange.** Header and favicon differ in dark.
+- **The phone header is tight.** The contract select shows "Try the Northwin…".
+- **The decided count is gone from the header.** Queue's strip still marks decided flags (the icon in the decided ink, and its label), and the all-decided summary still appears. Margin has no count until the handoff.
+
+## The first version (Dec 9, db1a3cb)
+
+A warm dark theme: a dark warm ground oklch(0.2 0.008 55) for the page and the contract, cards a step lighter (0.235 0.006 60), the graphite and the contract's ink mirrored, the brand orange unchanged, statuses at L 0.84–0.86, decisions filled in light ink, a white-10% card edge and near-invisible shadows. The switch was three 28px pills in a bordered track, the chosen one filled in ink. Adi disliked both.
