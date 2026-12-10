@@ -24,6 +24,9 @@
   --color-page: oklch(1 0 0);
   --color-surface: oklch(1 0 0);
   --color-sunken: oklch(0.952 0.001 80);
+  /* The highlighted row in the contract picker's menu on tablet (Adi's pick, Dec 10, /proto/tab): sunken in light;
+     in dark lighter than the menu (0.285 on the menu's 0.219), where phones keep sunken (0.183, darker). */
+  --color-menu-active-tab: oklch(0.952 0.001 80);
   --color-inset: oklch(0.985 0 0);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
@@ -119,6 +122,11 @@
      at 0.1, the card edge's, so the circle keeps its size. */
   --color-seg-stroke: oklch(1 0 0 / 0);
   --color-seg-shadow: oklch(0 0 0 / 0.04);
+  /* On tablet (768 to 1279) the chosen segment's ring and shadow in light (Adi's picks, Dec 10, /proto/tab): ring
+     black at 6.5%, shadow 2% at 0 0 24px with the 0 1px 2px layer, through shadow-seg-tab; none in dark, where the
+     inward stroke does the work. Desktop and phones keep seg-edge and seg-shadow. */
+  --color-seg-edge-tab: oklch(0 0 0 / 0.065);
+  --color-seg-shadow-tab: oklch(0 0 0 / 0.02);
 
   /* The notes' chevrons (Adi's pick, Dec 8): lighter than the muted text, and the lightest gray that keeps an
      icon's 3:1 on white (3.36:1). */
@@ -136,6 +144,7 @@
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-bar: 0 -8px 24px -16px var(--color-bar-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
+  --shadow-seg-tab: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge-tab), 0 1px 2px var(--color-seg-shadow-tab), 0 0 24px var(--color-seg-shadow-tab);
   --radius-note: 16px;
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
@@ -161,7 +170,10 @@
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
   --color-sunken: oklch(0.183 0 0);
+  --color-menu-active-tab: oklch(0.285 0 0);
   --color-seg-on: oklch(0.245 0 0);
+  --color-seg-edge-tab: oklch(0 0 0 / 0);
+  --color-seg-shadow-tab: oklch(0 0 0 / 0);
   --color-seg-stroke: oklch(1 0 0 / 0.1);
   --color-scrim: oklch(0 0 0 / 0.6);
   /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
@@ -235,7 +247,10 @@
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
     --color-sunken: oklch(0.183 0 0);
+    --color-menu-active-tab: oklch(0.285 0 0);
     --color-seg-on: oklch(0.245 0 0);
+    --color-seg-edge-tab: oklch(0 0 0 / 0);
+    --color-seg-shadow-tab: oklch(0 0 0 / 0);
     --color-seg-stroke: oklch(1 0 0 / 0.1);
     --color-scrim: oklch(0 0 0 / 0.6);
     /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
