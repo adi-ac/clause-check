@@ -210,3 +210,8 @@ Adi's picks from `/proto/head2` (on the real screen behind a picker and a Tune p
 ## The first version (Dec 9, db1a3cb)
 
 A warm dark theme: a dark warm ground oklch(0.2 0.008 55) for the page and the contract, cards a step lighter (0.235 0.006 60), the graphite and the contract's ink mirrored, the brand orange unchanged, statuses at L 0.84–0.86, decisions filled in light ink, a white-10% card edge and near-invisible shadows. The switch was three 28px pills in a bordered track, the chosen one filled in ink. Adi disliked both.
+
+## The switch's chosen segment in dark (Dec 10, branch `button`)
+
+- **Picked (Adi, from `/proto/seg`; the prototype is in commit 820de8f, now deleted):** in dark the chosen segment takes the collapsed notes' and the contract picker's fill, `seg-on` oklch(0.219 0 0), the same value as `surface` (was 0.285, a lighter gray), and a 1px stroke of white at 0.1, the card edge's, drawn inward (`seg-stroke` in an inset shadow in `--shadow-seg`; transparent in light), so the circle keeps its size (25.72px, 29.09 from 768 to 1279). Light unchanged. The slider's other strengths (0 to 0.5) were set aside.
+- **Contrast** (the color report): the chosen icon on the new fill 14.69:1, Lc 94 (held to 3:1 as a graphic; was 12.15:1 on 0.285). The fill against the track (inset, 0.183) is 1.08:1 (was 1.30:1); the stroke against the track 1.44:1. So in dark the chosen segment reads by its stroke and its brighter icon (the others are `muted`), not by its fill; the fill only matches the pills'.

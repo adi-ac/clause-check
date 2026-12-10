@@ -151,6 +151,7 @@ export function reportDividers(r: Roles) {
     { fg: "mark-line-other" as Paint, bg: "doc-bg" as Paint, what: "Other quotes' dotted underline (under 3:1 by Adi's choice)" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Theme switch track against the header" },
     { fg: "seg-on" as Paint, bg: "inset" as Paint, what: "Theme switch's chosen segment on its track" },
+    { fg: { top: "seg-stroke", under: "seg-on" } as Paint, bg: "inset" as Paint, what: "Chosen segment's inward stroke against the track" },
   ].map((p) => {
     const f = paint(r, p.fg), b = paint(r, p.bg);
     return { ...p, lc: apca(f, b), ratio: wcag(f, b) };
