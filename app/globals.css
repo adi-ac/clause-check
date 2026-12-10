@@ -336,9 +336,9 @@ body {
   /* The suggested decision button's outline beyond its 1px border, drawn inward as an inset shadow so the button keeps
      its size: 0.25px, 1.25px in all, in both themes (Adi's pick, Dec 10, /proto/button; was 1px). */
   --suggest-edge-extra: 0.25px;
-  /* The header's contract picker: its icon to the company, and the company to the chevron, 8px each, the notes' gap
-     (--state-gap-note); roles since Dec 10, for /proto/picker. */
-  --picker-icon-gap: 8px; --picker-chevron-gap: 8px;
+  /* The header's contract picker: its icon to the company 6.5px (Adi's pick, Dec 10, /proto/picker; was 8, the notes'
+     gap), the company to the chevron 8px. */
+  --picker-icon-gap: 6.5px; --picker-chevron-gap: 8px;
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
