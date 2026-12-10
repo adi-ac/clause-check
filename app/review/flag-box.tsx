@@ -296,7 +296,7 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
         {/* The header collapses the note (Dec 10): no rule open, nothing underlined. */}
         <h2 className="pb-(--box-pad-above) type-box-title">
           <button type="button" aria-expanded onClick={review.close} className="flex w-full items-start justify-between gap-3 text-left text-balance">
-            <span>{r.ruleTitle}</span>
+            <span data-note-line>{r.ruleTitle}</span>
             <span className="mt-[3px] shrink-0"><Chevron up /></span>
           </button>
         </h2>

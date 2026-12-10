@@ -226,27 +226,46 @@ export function useScrollToClause(container: React.RefObject<HTMLElement | null>
   }, [r, container, offset, when]);
 }
 
-/** One clause, with the current rule's quotes highlighted. */
+/** One clause, with the current rule's quotes highlighted. Each paragraph (the text's "\n\n" breaks) is its own
+ *  block, `--para-gap` below the one before (a line, as the blank line was) and `--para-indent` in on its first line,
+ *  and carries `data-at`, where it starts in the clause's text, so Margin can find a quote's first line. */
 export function ClauseText({ clause, file, current, className = "" }: { clause: Clause; file: string; current?: RuleResult; className?: string }) {
   const qs = quotesIn(current, file, clause.id).map((q) => ({ text: q.text, mark: q.role === "primary" ? ("primary" as const) : ("other" as const) }));
-  const segs = segments(clause.text, qs);
+  const paras = paragraphs(segments(clause.text, qs));
   return (
-    <p className={`whitespace-pre-line break-words ${className}`}>
-      {segs.map((s, i) =>
-        s.mark ? (
-          <mark
-            key={i}
-            data-primary={s.mark === "primary" ? "" : undefined}
-            className={markClass(current, s.mark)}
-          >
-            {s.text}
-          </mark>
-        ) : (
-          <span key={i}>{s.text}</span>
-        ),
-      )}
+    <p data-clause-text className={`break-words ${className}`}>
+      {paras.map((p, pi) => (
+        <span key={pi} data-at={p.at} className={`block whitespace-pre-line ${pi ? "mt-(--para-gap) indent-(--para-indent)" : ""}`}>
+          {p.segs.map((s, i) =>
+            s.mark ? (
+              <mark key={i} data-primary={s.mark === "primary" ? "" : undefined} className={markClass(current, s.mark)}>
+                {s.text}
+              </mark>
+            ) : (
+              <span key={i}>{s.text}</span>
+            ),
+          )}
+        </span>
+      ))}
     </p>
   );
+}
+
+/** Split runs at the paragraph breaks ("\n\n" or more), keeping where each paragraph starts in the text. A quote
+ *  that spans a break is marked on both sides. */
+export function paragraphs(segs: Segment[]) {
+  const out: { at: number; segs: Segment[] }[] = [{ at: 0, segs: [] }];
+  let pos = 0;
+  for (const s of segs) {
+    const parts = s.text.split(/(\n\s*\n)/);
+    for (let k = 0; k < parts.length; k++) {
+      const t = parts[k];
+      if (k % 2) out.push({ at: pos + t.length, segs: [] });
+      else if (t) out[out.length - 1].segs.push({ text: t, mark: s.mark });
+      pos += t.length;
+    }
+  }
+  return out;
 }
 
 // ---------- Small pieces ----------

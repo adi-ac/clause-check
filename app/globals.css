@@ -19,7 +19,7 @@
   /* Surfaces, after ChatGPT's web app (Adi's pick, Dec 8; docs/decisions/2026-12-08-surfaces.md): the page and
      the contract white; what sits on it (notes, cards, header) white too, set apart by the card's shadow and edge
      below; what's recessed inside those (the decided row, pressed states); the inset ground for panels inside the
-     page or a card (the front box above the clauses, Queue's excerpt); the full-contract sheet's ground; and the
+     page or a card (Queue's excerpt; the front box above the clauses until Dec 10); the full-contract sheet's ground; and the
      scrim behind the sheet. */
   --color-page: oklch(1 0 0);
   --color-surface: oklch(1 0 0);
@@ -44,20 +44,16 @@
      light, since Dec 10 (/proto/tone), both are a step lighter than the brand orange, apart from the red state icons:
      mark-line oklch(0.715 0.185 45), 2.70:1 on white and 2.59:1 on the inset ground, and mark-line-other 0.832 0.099
      45, 1.73:1 (decorative): under 3:1 by Adi's choice, printed by the color report, not failed. The logo keeps the
-     brand orange (brand). The words stay the contract's ink (mark-ink); the front box's not-found line keeps the darker
-     gray it took on the highlight (mark-ink-2). The lines' widths are --cite-*. */
+     brand orange (brand). The words stay the contract's ink (mark-ink). The lines' widths are --cite-*. */
   --color-mark-line: oklch(0.715 0.185 45);
   --color-mark-line-other: oklch(0.832 0.099 45);
   --color-mark-ink: oklch(0.2 0.035 55);
-  --color-mark-ink-2: oklch(0.3 0.001 80);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
-  /* The divider inside the front box, between its two parts, on the inset ground (Adi's pick, Dec 8, /proto/rule). */
-  --color-front-rule: oklch(0.93 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
@@ -167,7 +163,6 @@
   --color-doc-text: oklch(0.91 0 0);
   --color-doc-faint: oklch(0.85 0 0);
   --color-mark-ink: oklch(0.943 0 0);
-  --color-mark-ink-2: oklch(0.88 0 0);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -177,7 +172,6 @@
   --color-line: oklch(0.269 0 0);
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
-  --color-front-rule: oklch(0.269 0 0);
   --color-btn-border: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
@@ -240,7 +234,6 @@
     --color-doc-text: oklch(0.91 0 0);
     --color-doc-faint: oklch(0.85 0 0);
     --color-mark-ink: oklch(0.943 0 0);
-    --color-mark-ink-2: oklch(0.88 0 0);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -250,7 +243,6 @@
     --color-line: oklch(0.269 0 0);
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
-    --color-front-rule: oklch(0.269 0 0);
     --color-btn-border: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
@@ -338,12 +330,16 @@ body {
   --sheet-title-weight: 400;
 
   /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 28px (17.5 × 1.6). In Margin:
-     24px above and 24 below each divider between clauses, 28 (a line) under the title block and under the
-     Not-in-this-contract box, 32 above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
-  --clause-above: 24px; --clause-below: 24px; --doc-section: 28px; --doc-page-top: 32px; --sheet-gap: 32px;
+     24px above and 24 below each divider between clauses, the first one under the parties line (since Dec 10, when
+     the Missing Clauses box and the 28px under it, --doc-section, went), 32 above the title. Queue's full-contract
+     sheet has gaps, not dividers: 32. */
+  --clause-above: 24px; --clause-below: 24px; --doc-page-top: 32px; --sheet-gap: 32px;
   /* Between a clause's heading and its body: 8px in Margin, 6 in Queue's excerpt and sheet; between the title and
      the parties line: 8 (Adi's pick, Dec 8). */
   --clause-head-gap: 8px; --clause-head-gap-tight: 6px; --doc-parties-gap: 8px;
+  /* Between the paragraphs of a clause (Schematic's Effect of Termination, 1Password's Grant of Rights): a line, as
+     the blank line in the text was, and no first-line indent. */
+  --para-gap: 28px; --para-indent: 0px;
   /* Margin's columns from 1280 (Adi's pick, Dec 8): the contracts sidebar 216, the contract at most 624, the notes
      352; with 32px gaps and 24px page padding each side the row is 1304 wide. Below 1280 the sidebar is hidden and
      the columns are as before (contract at most 640 beside notes of 340 from 1024, 280 below). */

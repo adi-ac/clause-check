@@ -3,17 +3,67 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ClauseText, ContractsNav,
-  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseCount, clauseDomId, markClass, ref, useScrollToClause, type Props, type Review,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseDomId, locate, ref, useScrollToClause, type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 
 function anchorOf(r: RuleResult) {
   const q = r.quotes.find((x) => x.role === "primary") ?? r.quotes[0];
   return q ? `${q.file}#${q.clauseId}` : null;
+}
+
+/** The vertical center of the first line of text in `el` from offset `at` on (skipping white space), in viewport
+ *  pixels: a one-character range's box, whose middle is the line's middle, since the leading is split evenly. */
+function lineCenter(el: HTMLElement, at: number) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let left = at;
+  for (let t = walk.nextNode() as Text | null; t; t = walk.nextNode() as Text | null) {
+    const n = t.data.length;
+    if (left >= n) { left -= n; continue; }
+    let i = left;
+    while (i < n && /\s/.test(t.data[i])) i++;
+    if (i < n) {
+      const range = document.createRange();
+      range.setStart(t, i);
+      range.setEnd(t, i + 1);
+      const rect = range.getClientRects()[0] ?? range.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    }
+    left = 0;
+  }
+  const r = el.getBoundingClientRect();
+  return r.top + Math.min(r.height, 24) / 2;
+}
+
+/** The line a rule's note sits on (viewport pixels): its cited quote's first line, the clause's heading line, or the
+ *  parties line (else the title) for a rule no clause addresses. */
+function targetLine(box: HTMLElement, x: RuleResult | undefined) {
+  if (!x) return null;
+  const q = x.quotes.find((y) => y.role === "primary") ?? x.quotes[0];
+  if (!q) {
+    const p = box.querySelector<HTMLElement>("[data-parties]") ?? box.querySelector<HTMLElement>("h1");
+    return p ? lineCenter(p, 0) : null;
+  }
+  const clause = box.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(`${q.file}#${q.clauseId}`)}"]`);
+  if (!clause) return null;
+  const text = clause.querySelector<HTMLElement>("[data-clause-text]");
+  const at = text ? locate(textOf(text), q.text) : null;
+  if (!text || !at) return lineCenter(clause.querySelector<HTMLElement>("[data-clause-head]") ?? clause, 0);
+  // The paragraph the quote starts in, then the offset within it.
+  const paras = [...text.querySelectorAll<HTMLElement>("[data-at]")];
+  const para = paras.filter((p) => Number(p.dataset.at) <= at[0]).pop() ?? paras[0];
+  return lineCenter(para, at[0] - Number(para.dataset.at));
+}
+
+/** A clause's text as the data has it: its paragraphs' text, rejoined at their offsets (the breaks aren't in the page). */
+function textOf(text: HTMLElement) {
+  let out = "";
+  for (const p of text.querySelectorAll<HTMLElement>("[data-at]")) out = out.padEnd(Number(p.dataset.at), "\n") + (p.textContent ?? "");
+  return out;
 }
 
 function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review } & Pick<Props, "playbook" | "sample">) {
@@ -31,7 +81,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
         }`}
       >
         <StateIcon r={r} />
-        <span className="min-w-0 flex-1 truncate font-medium text-ink">{r.ruleTitle}</span>
+        <span data-note-line className="min-w-0 flex-1 truncate font-medium text-ink">{r.ruleTitle}</span>
         <Chevron up={false} />
       </button>
     );
@@ -39,35 +89,6 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
   return (
     <div className={`relative rounded-note border border-card-edge bg-surface p-3.5 shadow-card ${passed ? "pb-(--note-pad-end)" : ""}`}>
       <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="note" />
-    </div>
-  );
-}
-
-/** The front box (Adi's picks, Dec 10, /proto/polish): one panel on the inset ground above the clauses, "Missing
- *  Clauses", one line per rule no clause addresses: the rule's title, an em dash and a plain sentence. No icon, no
- *  documents section: a document the contract names but nobody uploaded shows only in the Depends on row of a rule
- *  that depends on it (BRIEF.md, Uploads). A rule's line takes the cited-quote mark, in its own gray, while its note is open. */
-/** Whether the page shows the Missing Clauses box: production yes; /proto/front (Dec 10) tries the page without it. */
-export const FrontBoxShown = createContext(true);
-
-function FrontBox({ r, notFound, sample }: { r: RuleResult | undefined; notFound: RuleResult[] } & Pick<Props, "sample">) {
-  if (!notFound.length) return null;
-  const n = clauseCount(sample.documents);
-  return (
-    <div className="mb-(--doc-section) rounded-[16px] bg-inset px-4 py-3.5">
-      <section data-anchor="not-found" className="space-y-1">
-        <div className="font-semibold">Missing Clauses</div>
-        {notFound.map((x) => {
-          // The rule's title, an em dash, a plain sentence (Adi's pick, Dec 10, /proto/missing).
-          const line = `${x.ruleTitle} — None of the contract's ${n} clauses covers it.`;
-          return (
-            <p key={x.ruleId} className="text-ink-2">
-              {/* Marked when its note is open, but in its own gray ink, not the contract's (Adi, Dec 8). */}
-              {x === r ? <mark className={markClass(x, "primary").replace("text-mark-ink", "text-mark-ink-2")}>{line}</mark> : line}
-            </p>
-          );
-        })}
-      </section>
     </div>
   );
 }
@@ -86,22 +107,23 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   }, []);
 
   const notFound = items.filter((x) => !anchorOf(x));
-  const showFront = useContext(FrontBoxShown);
-  // Without the box, the first clause takes the hairline every clause has, under the parties line; a not-found
-  // rule's note has no line to sit beside, so it sits at the top of the notes column (placement's fallback, 0).
-  const hasFront = showFront && notFound.length > 0;
   const anchored = items.filter((x) => anchorOf(x));
 
-  // Place each note beside its clause, Docs-style: in contract order, pushed down past the one above.
+  // Place each note beside the line it belongs to, Docs-style, in contract order, pushed down past the one above
+  // (Adi, Dec 10): the first line of its title, collapsed or open, centered on the first line of its cited quote
+  // (where the underline starts), or on the clause's heading line if the quote can't be found in the text; a rule no
+  // clause addresses on the parties line under the title.
   useLayoutEffect(() => {
     const box = content.current;
     if (!box) return;
+    const byRule = new Map(items.map((x) => [x.ruleId, x]));
     const place = () => {
-      const base = box.getBoundingClientRect().top;
       const notes = [...box.querySelectorAll<HTMLElement>("[data-note]")];
       const wanted = notes.map((n) => {
-        const a = box.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(n.dataset.note!)}"]`);
-        return a ? a.getBoundingClientRect().top - base : 0;
+        const own = n.querySelector<HTMLElement>("[data-note-line]");
+        const offset = own ? lineCenter(own, 0) - n.getBoundingClientRect().top : 0;
+        const line = targetLine(box, byRule.get(n.dataset.note!));
+        return line === null ? 0 : line - n.parentElement!.getBoundingClientRect().top - offset;
       });
       const order = notes.map((_, i) => i).sort((a, b) => wanted[a] - wanted[b]);
       let floor = 0;
@@ -131,22 +153,19 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             <ContractsNav sample={sample} samples={samples} />
 
             <div className="min-w-0">
-              <header className={`${hasFront ? "pb-(--doc-section)" : "pb-(--clause-above)"} pt-(--doc-page-top)`}>
+              {/* The hairline under the parties line is the first clause's, as every clause has one (Dec 10: the
+                  Missing Clauses box is gone; a rule no clause addresses is a note beside the parties line). */}
+              <header className="pb-(--clause-above) pt-(--doc-page-top)">
                 <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
-                {sample.documents[0].parties && <p className="mt-(--doc-parties-gap) text-[14px] text-muted">{sample.documents[0].parties}</p>}
+                {sample.documents[0].parties && <p data-parties className="mt-(--doc-parties-gap) text-[14px] text-muted">{sample.documents[0].parties}</p>}
               </header>
 
-              {/* What the contract leaves out: documents it names that weren't uploaded, and rules no clause addresses */}
-              {hasFront && <FrontBox r={r} notFound={notFound} sample={sample} />}
-
               {sample.documents.map((d) =>
-                d.clauses.map((c, ci) => {
+                d.clauses.map((c) => {
                   const cited = !!r?.quotes.some((q) => q.file === d.file && q.clauseId === c.id);
-                  // Under the front box the contract starts with its first clause: no divider above it.
-                  const first = hasFront && d === sample.documents[0] && ci === 0;
                   return (
-                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className={`scroll-mt-4 pb-(--clause-above) ${first ? "" : `border-t pt-(--clause-below) border-hairline`}`}>
-                      <div className="flex items-baseline gap-2">
+                    <div key={d.file + c.id} id={clauseDomId(d.file, c.id)} data-anchor={`${d.file}#${c.id}`} className="scroll-mt-4 border-t border-hairline pt-(--clause-below) pb-(--clause-above)">
+                      <div data-clause-head className="flex items-baseline gap-2">
                         <span className={`shrink-0 type-ref ${cited ? "type-ref-cited text-doc-ink" : "text-doc-faint"}`}>{ref(c.id)}</span>
                         <span className="type-clause-head text-doc-ink">{c.heading}</span>
                       </div>
@@ -160,7 +179,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
 
             <div className={`relative ${NOTES_CELL}`}>
               {[...notFound, ...anchored].map((x) => (
-                <div key={x.ruleId} data-note={anchorOf(x) ?? "not-found"} className="absolute inset-x-0 top-0 pt-3">
+                <div key={x.ruleId} data-note={x.ruleId} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />
                 </div>
               ))}
