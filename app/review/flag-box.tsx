@@ -218,7 +218,7 @@ function Row({ label, tag, mode, children }: { label: string; tag?: React.ReactN
     <div className={`grid gap-x-3 border-t border-line pt-(--box-pad-below) pb-(--box-pad-above) divider-from-value ${mode === "note" ? "grid-cols-[92px_minmax(0,1fr)] last:pb-0 [--value-at:var(--box-value-at-note)]" : "grid-cols-[88px_minmax(0,1fr)] first:border-t-0 [--value-at:var(--box-value-at-card)]"}`}>
       <dt className="pt-[3px] type-eyebrow text-faint">{label}</dt>
       {/* Every value in the box in the same ink (Dec 10); labels, state labels and the quote check keep theirs. */}
-      <dd className="min-w-0 space-y-1 text-ink">
+      <dd className="min-w-0 space-y-1 leading-(--box-leading) text-ink">
         {tag && <div className="flex flex-wrap items-center gap-x-2">{tag}</div>}
         {children}
       </dd>

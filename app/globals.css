@@ -321,6 +321,9 @@ body {
   --font-meta: "acumin-variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* labels, tags */
 
   --ui-size: 14px; --ui-leading: 1.45; --ui-weight: 400; --ui-features: normal;
+  /* Line heights with their own role (Dec 10, for /proto/leading), today the tool's 1.45 (20.3px at 14px): the
+     parties line under the contract's title, and every text in the open box's value column. */
+  --parties-leading: 1.45; --box-leading: 1.45;
 
   /* The contract body: Drummond Regular at 17.5px / 1.6. Its line in Margin's 568px column at 1280 is well over
      75 characters: the layout step is to narrow the column, not the type (see the decision). */
