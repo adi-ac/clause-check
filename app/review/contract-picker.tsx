@@ -10,7 +10,7 @@
 // focus goes back to the button. Choosing a contract loads it as the sidebar does: at the top, every note collapsed.
 // On a phone (Dec 11, branch mobile) it's in the bottom bar instead (place="bar"): 44px tall (--bar-h), no leading
 // icon, a trailing expand_all when closed and collapse_all when open (Material Symbols Rounded, sized and filled like
-// the state icons), and its menu opens upward, centred on it.
+// the state icons), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";
@@ -124,8 +124,12 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-label="Contracts"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className={`absolute z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card outline-none ${
-            bar ? "bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2" : "right-0 top-[calc(100%+6px)]"
+          className={`z-40 border border-card-edge bg-surface p-1.5 shadow-card outline-none ${
+            bar
+              ? // On a phone (Adi's pick, Dec 11, /proto/phone3): as wide as the note, at its side margins, its bottom on the
+                // note's bottom just above the bar, and the note's corners (rounded-card, 24px).
+                "fixed left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] rounded-card"
+              : "absolute right-0 top-[calc(100%+6px)] w-max min-w-full max-w-[calc(100vw-24px)] rounded-note"
           }`}
         >
           {samples.map((s, i) => (

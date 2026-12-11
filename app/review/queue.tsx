@@ -220,7 +220,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           key={r.ruleId}
           ref={note}
           aria-labelledby={`note-${r.ruleId}`}
-          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note-phone"
+          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-card"
         >
           <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" />
         </article>
@@ -229,7 +229,9 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       </main>
 
       {/* The bottom bar: no ground, edge or shadow, on the page; every control 44px and fully round. */}
-      <nav aria-label="Contract and rules" className={`grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
+      {/* Above the note in the stacking order (its own stacking context, z-10), so the note's shadow passes under the
+          buttons, not over them; the open drawer (z-30 and z-40, outside it) still covers it. */}
+      <nav aria-label="Contract and rules" className={`relative z-10 grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
         <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
           <BarIcon d={BAR_PATHS.contract} />
         </button>
