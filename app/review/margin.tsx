@@ -82,7 +82,7 @@ function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review }
         type="button"
         aria-expanded={false}
         onClick={() => review.select(i)}
-        className={`flex w-full cursor-pointer items-center gap-(--state-gap-note) rounded-full border border-card-edge bg-surface px-2.5 py-1.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken pointer-coarse:min-h-11 ${
+        className={`flex w-full cursor-pointer items-center gap-(--state-gap-note) h-(--pill-h) rounded-full border border-card-edge bg-surface px-2.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken ${
           passed ? "text-muted" : ""
         }`}
       >
