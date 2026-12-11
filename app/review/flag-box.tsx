@@ -5,7 +5,7 @@
 //   the decision buttons.
 // - The Contract row only when there is something to say: no clause found, a quote that failed the check, or
 //   other clauses cited. A quote that matches word for word needs no row (on a phone the cited clause is shown
-//   in context above the rows, with the check line only when a quote failed).
+//   above the rows, with the check line only when a quote failed).
 // - The finding without its sentence that only restates the rule (restatement.ts): the Rule row says it.
 // - "Rule", "Impact" (the explanation) and "Counter" (the standard fix, plain text) always shown; there is no
 //   Explain toggle. "Suggestion" for the suggested decision.
@@ -15,12 +15,12 @@
 
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
-  DECISION_LABEL, DISMISS_REASONS, Excerpt, PrevNext, QuoteCheck, SAFE_BOTTOM, STATE_INK, StateIcon, Chevron,
+  DECISION_LABEL, DISMISS_REASONS, Excerpt, QuoteCheck, STATE_INK, StateIcon, Chevron,
   isFlag, notFoundLine, ref, routeReason, ruleOf, stateKind, unnumbered, useStateLabel, type DecisionKind, type Review, type SampleProps,
 } from "./shared.tsx";
 import { withoutRestatement } from "./restatement.ts";
 
-/** "note": Margin's open note beside the clause. "card": Queue's card on a phone. */
+/** "note": Margin's open note beside the clause. "card": Queue's note on a phone. */
 type Mode = "note" | "card";
 interface BoxProps {
   r: RuleResult;
@@ -28,8 +28,6 @@ interface BoxProps {
   playbook: Playbook;
   sample: SampleProps;
   mode: Mode;
-  /** Queue only: open the full-contract sheet. */
-  openSheet?: () => void;
 }
 
 const KINDS: DecisionKind[] = ["counsel", "handle", "dismiss"];
@@ -139,57 +137,37 @@ function passedLine(r: RuleResult) {
   return `No decision needed. Ask the vendor for ${named.join(" and ")} to confirm it.`;
 }
 
-// ---------- The contract's words (Queue's card) ----------
+// ---------- The contract's words (Queue's note) ----------
 
-/** A neighbouring clause as one line: its number, heading and words; a Preamble or a Note, no number. */
-function peek(c: Clause) {
-  return `${unnumbered(c) ? "" : `${ref(c.id)} `}${c.heading} · ${c.text}`;
-}
-
-/** Cited clauses in contract order, each with its neighbours. */
+/** The clauses a result cites, in contract order. */
 function citedClauses(r: RuleResult, sample: SampleProps) {
-  const out: { file: string; clause: Clause; prev?: Clause; next?: Clause }[] = [];
+  const out: { file: string; clause: Clause }[] = [];
   for (const d of sample.documents) {
-    d.clauses.forEach((c, i) => {
-      if (r.quotes.some((q) => q.file === d.file && q.clauseId === c.id)) out.push({ file: d.file, clause: c, prev: d.clauses[i - 1], next: d.clauses[i + 1] });
-    });
+    for (const c of d.clauses) if (r.quotes.some((q) => q.file === d.file && q.clauseId === c.id)) out.push({ file: d.file, clause: c });
   }
   return out;
 }
 
-/** On a phone: the cited clause in context, its neighbours as one line each, the check line when a quote failed,
- *  and the way into the full contract. A rule with no clause says what was searched. */
-function Evidence({ r, sample, openSheet }: Pick<BoxProps, "r" | "sample" | "openSheet">) {
-  if (!r.quotes.length) {
-    return (
-      <div className="space-y-1">
-        <div className="font-semibold">No matching clause</div>
-        <p className="text-muted">{notFoundLine(r, sample.documents)}</p>
-      </div>
-    );
-  }
+/** On a phone (Dec 11, branch mobile): the cited clause alone, its number, heading and words with the quote
+ *  underlined; no label, no neighbouring clauses and no link to the full contract (the bottom bar's description
+ *  button opens it). The check line stays when a quote failed, since a failed quote is never shown as matching. A rule
+ *  with no clause has no box: its Finding says Not found. */
+function Evidence({ r, sample }: Pick<BoxProps, "r" | "sample">) {
   const cited = citedClauses(r, sample);
   const bad = r.quotes.find((q) => q.check !== "verified");
   return (
     <div className="space-y-3">
-      {cited.map(({ file, clause, prev, next }, k) => (
-        <div key={clause.id}>
-          {prev && k === 0 && <p className="truncate type-peek text-doc-faint">{peek(prev)}</p>}
+      {cited.map(({ file, clause }) => (
+        <div key={`${file}-${clause.id}`}>
           {/* A Preamble or a Note has no number here either: its heading alone (Dec 10). */}
-          <div className="mt-1.5 flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2">
             {!unnumbered(clause) && <span className="shrink-0 type-ref type-ref-cited text-doc-ink">{ref(clause.id)}</span>}
             <span className="type-clause-head text-doc-ink">{clause.heading}</span>
           </div>
           <div className="mt-(--clause-head-gap-tight)"><Excerpt clause={clause} file={file} r={r} /></div>
-          {next && k === cited.length - 1 && <p className="mt-1.5 truncate type-peek text-doc-faint">{peek(next)}</p>}
         </div>
       ))}
-      <div className="flex flex-wrap items-center gap-x-3">
-        {bad && <QuoteCheck q={bad} />}
-        <button type="button" onClick={openSheet} className="ml-auto type-small font-medium text-ink-2 underline underline-offset-2 hover:text-ink pointer-coarse:min-h-11">
-          Read it in the full contract
-        </button>
-      </div>
+      {bad && <QuoteCheck q={bad} />}
     </div>
   );
 }
@@ -290,22 +268,7 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
   );
 }
 
-/** Queue's bottom edge: where you are, previous and next, and the decisions under the thumb. */
-function StickyBar({ r, review, children }: { r: RuleResult; review: Review; children?: React.ReactNode }) {
-  const { flags, items, index } = review;
-  const count = isFlag(r) ? `Flag ${flags.indexOf(r) + 1} of ${flags.length}` : `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}`;
-  return (
-    <div className={`sticky bottom-0 space-y-2 rounded-b-[calc(var(--radius-card)-1px)] border-t border-line bg-surface px-3 pt-1.5 shadow-bar ${SAFE_BOTTOM}`}>
-      <div className="flex items-center justify-between">
-        <span className="type-small text-muted tabular-nums">{count}</span>
-        <PrevNext review={review} className="-mr-1.5" />
-      </div>
-      {children}
-    </div>
-  );
-}
-
-export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxProps) {
+export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
   if (mode === "note") {
     return (
       <div>
@@ -325,25 +288,29 @@ export function FlagBox({ r, review, playbook, sample, mode, openSheet }: BoxPro
       </div>
     );
   }
+  // Queue's note on a phone (Dec 11, branch mobile): always open, filling the height between the header and the bottom
+  // bar. The heading and the decision bar stay put; only what's between them scrolls. The heading has no button and
+  // no chevron (nothing collapses), and as much space under it as above. The decision bar has no shadow, count or
+  // chevrons: the bottom bar moves between notes.
+  const passed = r.state === "passed";
   return (
-    <>
-      {/* The header collapses the card back to the list of rules (Dec 10), as the note's does in Margin. */}
-      <h1 className="p-4 type-box-title-lg">
-        <button type="button" aria-expanded onClick={review.close} className="flex w-full cursor-pointer items-start justify-between gap-3 text-left text-balance pointer-coarse:min-h-11">
-          <span>{r.ruleTitle}</span>
-          <span className="mt-[5px] shrink-0"><Chevron up /></span>
-        </button>
-      </h1>
-      <div className="border-y border-line bg-inset px-4 py-4">
-        <div className="mb-1 type-eyebrow text-faint">Contract</div>
-        <Evidence r={r} sample={sample} openSheet={openSheet} />
+    <div className="flex h-full flex-col">
+      <h1 id={`note-${r.ruleId}`} className="flex-none border-b border-line p-4 type-box-title-lg text-balance">{r.ruleTitle}</h1>
+      <div data-note-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {r.quotes.length > 0 && (
+          <div className="border-b border-line bg-inset px-4 py-4">
+            <Evidence r={r} sample={sample} />
+          </div>
+        )}
+        <div className={`px-4 ${passed ? "pb-(--card-pad-end)" : "pb-1"}`}>
+          <Rows r={r} review={review} playbook={playbook} sample={sample} mode="card" />
+        </div>
       </div>
-      <div className={`px-4 ${r.state === "passed" ? "pb-(--card-pad-end)" : "pb-1"}`}>
-        <Rows r={r} review={review} playbook={playbook} sample={sample} mode="card" />
-      </div>
-      <StickyBar r={r} review={review}>
-        <Buttons r={r} review={review} playbook={playbook} size="card" />
-      </StickyBar>
-    </>
+      {!passed && (
+        <div className="flex-none border-t border-line px-3 py-3">
+          <Buttons r={r} review={review} playbook={playbook} size="card" />
+        </div>
+      )}
+    </div>
   );
 }

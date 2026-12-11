@@ -124,7 +124,6 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "flag-icon", bg: "page", what: "Partially Passed icon's dot, Flagged red (Queue's strip)", kind: "nontext" },
   { fg: "focus", bg: "page", what: "Focus ring on the page", kind: "nontext" },
   { fg: "focus", bg: "surface", what: "Focus ring on a surface", kind: "nontext" },
-  { fg: "selected", bg: "page", what: "Selected rule in Queue's strip", kind: "nontext" },
 ];
 
 function role(r: Roles, name: string): Lch {

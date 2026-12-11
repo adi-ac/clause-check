@@ -68,8 +68,7 @@
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
-  /* Selection and focus. */
-  --color-selected: oklch(0.3 0.035 55);
+  /* Focus (Queue's strip's selected ring, `selected`, went with the strip on Dec 11). */
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
@@ -107,10 +106,10 @@
   --color-card-edge: oklch(0 0 0 / 0.08);
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
-  /* Queue's sheet (its edge and the shadow it casts to the left) and the sticky decision bar's upward shadow. */
+  /* Queue's sheet (its edge and the shadow it casts to the left). The decision bar's upward shadow (bar-shadow,
+     shadow-bar) went on Dec 11 (branch mobile). */
   --color-sheet-edge: oklch(0 0 0 / 0.06);
   --color-sheet-shadow: oklch(0 0 0 / 0.2);
-  --color-bar-shadow: oklch(0 0 0 / 0.25);
 
   /* The theme switch (Dec 10): a faint track on the inset ground and the chosen segment raised like the open note,
      white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow). In dark (Dec 10,
@@ -141,7 +140,6 @@
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
-  --shadow-bar: 0 -8px 24px -16px var(--color-bar-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --shadow-seg-tab: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge-tab);
   --radius-note: 16px;
@@ -202,7 +200,6 @@
   --color-card-edge: oklch(1 0 0 / 0.1);
   --color-sheet-edge: oklch(1 0 0 / 0.08);
   /* Selection and focus in the primary ink. */
-  --color-selected: oklch(0.943 0 0);
   --color-focus: oklch(0.943 0 0);
   /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
   --color-suggest-bg: oklch(0.285 0 0);
@@ -228,7 +225,6 @@
   --color-card-shadow: oklch(0 0 0 / 0);
   --color-card-shadow-near: oklch(0 0 0 / 0);
   --color-sheet-shadow: oklch(0 0 0 / 0);
-  --color-bar-shadow: oklch(0 0 0 / 0);
   --color-seg-edge: oklch(0 0 0 / 0);
   --color-seg-shadow: oklch(0 0 0 / 0);
   --color-chevron: oklch(0.58 0 0);
@@ -278,7 +274,6 @@
     --color-card-edge: oklch(1 0 0 / 0.1);
     --color-sheet-edge: oklch(1 0 0 / 0.08);
     /* Selection and focus in the primary ink. */
-    --color-selected: oklch(0.943 0 0);
     --color-focus: oklch(0.943 0 0);
     /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
     --color-suggest-bg: oklch(0.285 0 0);
@@ -304,7 +299,6 @@
     --color-card-shadow: oklch(0 0 0 / 0);
     --color-card-shadow-near: oklch(0 0 0 / 0);
     --color-sheet-shadow: oklch(0 0 0 / 0);
-    --color-bar-shadow: oklch(0 0 0 / 0);
     --color-seg-edge: oklch(0 0 0 / 0);
     --color-seg-shadow: oklch(0 0 0 / 0);
     --color-chevron: oklch(0.58 0 0);
@@ -433,6 +427,9 @@ body {
      do inside them. 34.3px with a mouse, the pill as it was (20.3px of text, 6px above and below, a 1px edge); 44px on
      a touch screen (below). --pill-h-fine stays 34.3 for the picker on phones, which reaches 44 through ::before. */
   --pill-h-fine: 34.3px; --pill-h: var(--pill-h-fine);
+  /* On a phone (under 768, Dec 11, branch mobile): the height of the bottom bar's buttons and contract picker and of
+     the theme switch, 44px with a mouse or on touch. */
+  --bar-h: 44px;
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
@@ -502,6 +499,12 @@ body {
   :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); }
 }
 
+/* On a phone (under 768, Dec 11, branch mobile) the theme switch is the bottom bar's height (--bar-h, 44px), mouse or
+   touch: each segment that less the track above and below, a 39.4px circle, the icons at their size. */
+@media (max-width: 767px) {
+  :root { --switch-seg: calc(var(--bar-h) - 2 * var(--switch-track)); }
+}
+
 /* The base for everything the tool says; the review screen's frame (SHELL) carries it. */
 @utility type-ui {
   font-family: var(--font-ui);
@@ -548,11 +551,6 @@ body {
 /* Clause numbers in a fixed-width gutter (the full-contract sheet), smaller so "§13.10" fits. */
 @utility type-ref-gutter {
   --ref-size: var(--ref-gutter-size);
-}
-/* A neighbouring clause shown as one truncated line for context (Queue). The contract's words, small. */
-@utility type-peek {
-  font-family: var(--font-read);
-  font-size: var(--small-size);
 }
 /* The contract's title in the full-contract sheet's bar (Queue). Size comes from the bar. */
 @utility type-sheet-title {

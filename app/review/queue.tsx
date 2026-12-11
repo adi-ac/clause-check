@@ -1,49 +1,160 @@
 "use client";
-// Queue, the review screen below 768 wide (review-screen.tsx picks it). One decision at a time: a single
-// rule fills the screen as the flag box's card (flag-box.tsx), with the cited clause in context and the
-// decisions stuck to the bottom of the card while you read; the full contract is a sheet from the bottom.
+// Queue, the review screen below 768 wide (review-screen.tsx picks it). Adi's redesign (Dec 11, branch mobile;
+// docs/decisions/2026-12-11-mobile.md): three parts filling the visible height, and the page itself never scrolls:
+// 1. the header (the lockup and the theme switch, on the page's ground);
+// 2. one note, always open, filling the height between them: every rule in turn, in the review's order, starting
+//    with the first on load and on a contract change; its heading and decision bar stay put and only what's between
+//    them scrolls; a swipe left or right moves to the next or previous note;
+// 3. the bottom bar: the full contract (a sheet from the bottom, as before), the contract picker, previous and next.
 // From 768 up the screen is Margin instead.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  AppHeader, Chevron, ClauseText, DECISION_LABEL, SHELL, StateIcon, clauseDomId, clauseRuns, isFlag, ref, stateKind, unnumbered, useScrollToClause, useStateLabel,
+  AppHeader, ClauseText, PHONE_SHELL, SAFE_BOTTOM, clauseDomId, clauseRuns, ref, unnumbered, useScrollToClause,
   type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
+import { ContractPicker } from "./contract-picker.tsx";
+import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+/** Ease-out for what enters or settles. */
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/** One icon per rule, in rule order: the state's icon in its ink, a decided flag in the decided ink (its decision is in
- *  its label), the open rule ringed. */
-function Strip({ review }: { review: Review }) {
-  const stateLabel = useStateLabel();
+/** A round icon button in the bottom bar: 44px (--bar-h), the picker's white pill with its card edge. */
+const ICON_BTN =
+  "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-card-edge bg-surface text-ink-2 transition-[border-color,background-color] duration-150 ease-out hover:border-line-2 hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:hover:border-card-edge disabled:active:bg-surface";
+
+function BarIcon({ d, className = "" }: { d: string; className?: string }) {
+  // Sized and filled like the notes' state icons (Material Symbols Rounded, weight 400, --state-icon).
   return (
-    <ol className="flex" aria-label="Rules">
-      {review.items.map((x, i) => {
-        const d = review.decisions[x.ruleId];
-        return (
-          <li key={x.ruleId} className="flex flex-1 justify-center">
-            <button
-              type="button"
-              onClick={() => review.select(i)}
-              aria-label={`${x.ruleTitle}: ${d ? DECISION_LABEL[d.kind] : stateLabel(x)}`}
-              aria-current={i === review.index || undefined}
-              className="group grid w-full place-items-center py-1.5 pointer-coarse:py-[10px]"
-            >
-              <span className={`grid size-6 place-items-center rounded-full type-ui ${i === review.index ? "outline-2 outline-offset-0 outline-selected" : "group-hover:opacity-70"}`}>
-                <StateIcon r={x} className={d && isFlag(x) ? "text-decided-bg" : ""} />
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ol>
+    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) ${className}`}>
+      <path d={d} />
+    </svg>
   );
+}
+
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Swipe the note left for the next one, right for the previous. Touch and pen only (a mouse drags to select text and
+ *  has the chevrons): horizontal only, decided after 10px of travel; the note follows the finger, and goes when it
+ *  has travelled a quarter of its width or is flicked (0.4px/ms over the last 100ms); otherwise it springs back. At
+ *  either end it gives (a quarter of the travel) and springs back. Vertical travel is the note's own scroll: the
+ *  note is touch-action: pan-y, so the browser keeps vertical panning and leaves horizontal to this. A swipe that
+ *  moved swallows the click it ends with. Under reduced motion the note doesn't move; a swipe past the threshold
+ *  just swaps it. */
+function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (dir: 1 | -1) => boolean, commit: (dir: 1 | -1) => void) {
+  useEffect(() => {
+    const node = el.current;
+    if (!node) return;
+    let id: number | null = null;
+    let x0 = 0;
+    let y0 = 0;
+    let dx = 0;
+    let axis: "x" | "y" | null = null;
+    let moved = false;
+    let samples: { t: number; x: number }[] = [];
+
+    const settle = () => {
+      const from = node.style.transform;
+      node.style.transform = "";
+      if (from && !reduced()) node.animate([{ transform: from }, { transform: "translate3d(0,0,0)" }], { duration: 320, easing: EASE_OUT });
+    };
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || id !== null) return;
+      id = e.pointerId;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      dx = 0;
+      axis = null;
+      moved = false;
+      samples = [{ t: e.timeStamp, x: e.clientX }];
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      const ddx = e.clientX - x0;
+      const ddy = e.clientY - y0;
+      if (!axis) {
+        if (Math.hypot(ddx, ddy) < 10) return;
+        axis = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
+        if (axis === "y") {
+          id = null;
+          return;
+        }
+        moved = true;
+        try {
+          node.setPointerCapture(e.pointerId);
+        } catch {
+          // A pointer the browser no longer knows: the moves still reach the note while the finger stays on it.
+        }
+      }
+      dx = ddx;
+      samples.push({ t: e.timeStamp, x: e.clientX });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+      if (reduced()) return;
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      node.style.transform = `translate3d(${can(dir) ? dx : dx / 4}px,0,0)`;
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (axis !== "x") return;
+      const a = samples[0];
+      const b = samples[samples.length - 1];
+      const v = (b.x - a.x) / Math.max(1, b.t - a.t);
+      const dir: 1 | -1 = dx < 0 ? 1 : -1;
+      const far = Math.abs(dx) > node.offsetWidth / 4;
+      const flick = Math.abs(v) > 0.4 && Math.sign(v) === Math.sign(dx) && Math.abs(dx) > 24;
+      if (!can(dir) || !(far || flick)) return settle();
+      if (reduced()) {
+        node.style.transform = "";
+        return commit(dir);
+      }
+      // Out the way it was going, at least as fast as the finger, then the next note comes in (Queue's enter).
+      const from = node.style.transform;
+      const out = node.animate(
+        [{ transform: from, opacity: 1 }, { transform: `translate3d(${-dir * node.offsetWidth}px,0,0)`, opacity: 0 }],
+        { duration: 180, easing: "cubic-bezier(0.33, 1, 0.68, 1)", fill: "forwards" },
+      );
+      out.onfinish = () => commit(dir);
+    };
+    const cancel = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (axis === "x") settle();
+    };
+    const click = (e: MouseEvent) => {
+      if (!moved) return;
+      moved = false;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    node.addEventListener("pointerdown", down);
+    node.addEventListener("pointermove", move);
+    node.addEventListener("pointerup", up);
+    node.addEventListener("pointercancel", cancel);
+    node.addEventListener("click", click, true);
+    return () => {
+      node.removeEventListener("pointerdown", down);
+      node.removeEventListener("pointermove", move);
+      node.removeEventListener("pointerup", up);
+      node.removeEventListener("pointercancel", cancel);
+      node.removeEventListener("click", click, true);
+    };
+  }, [el, key, can, commit]);
 }
 
 /** On a review held by the caller (review-screen.tsx), so it carries over to Margin and back. */
 export function Queue({ sample, samples, playbook, review }: Props & { review: Review }) {
-  const { items, flags, current: r, index } = review;
+  const { items, index, select } = review;
+  // Always a note open (Dec 11): the first on load and on a contract change (the page reloads with the new contract).
+  // Until the effect below has run, show the first.
+  const at = index >= 0 ? index : 0;
+  const r = items[at];
+  useEffect(() => {
+    if (index < 0) select(0);
+  }, [index, select]);
+
   const [drawer, setDrawerState] = useState(false);
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -72,70 +183,63 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const flagNo = r ? flags.indexOf(r) + 1 : 0;
-  const allDone = review.decided === flags.length;
-  const passed = r?.state === "passed";
+  // Previous and next stop at the ends (no wrap): the first note has no previous, the last no next.
+  const can = useCallback((dir: 1 | -1) => at + dir >= 0 && at + dir < items.length, [at, items.length]);
+  const go = useCallback((dir: 1 | -1) => {
+    if (can(dir)) select(at + dir);
+  }, [at, can, select]);
+
+  // A new note comes in from the side it's on (the next from the right, the previous from the left), whatever moved
+  // to it: a swipe, a chevron, or a decision moving on to the next undecided flag. None under reduced motion.
+  const note = useRef<HTMLElement>(null);
+  const shown = useRef(at);
+  useLayoutEffect(() => {
+    const was = shown.current;
+    shown.current = at;
+    const el = note.current;
+    if (was === at || !el || reduced()) return;
+    const dir = at > was ? 1 : -1;
+    el.animate(
+      [{ transform: `translate3d(${dir * Math.min(96, el.offsetWidth * 0.3)}px,0,0)`, opacity: 0 }, { transform: "translate3d(0,0,0)", opacity: 1 }],
+      { duration: 240, easing: EASE_OUT },
+    );
+  }, [at]);
+  useSwipe(note, r?.ruleId ?? "", can, go);
+
+  if (!r) return <div className={PHONE_SHELL}><AppHeader sample={sample} samples={samples} layout="queue" /></div>;
 
   return (
-    <div className={SHELL}>
-      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <AppHeader sample={sample} samples={samples} layout="queue" />
-        <div className="mx-auto max-w-[760px] px-3 pb-4 pt-3">
-          <Strip review={review} />
-          <div className="mt-1 flex items-center justify-between gap-3 type-small text-muted tabular-nums">
-            <span>{!r ? `${flags.length} flags · ${items.length - flags.length} passed` : passed ? `Passed rule ${index - flags.length + 1} of ${items.length - flags.length}` : `Flag ${flagNo} of ${flags.length}`}</span>
-            <button type="button" onClick={() => setDrawer(true)} className="inline-flex h-11 items-center rounded-md border border-line bg-surface px-3 text-[length:var(--ui-size)] font-medium text-ink active:bg-sunken">
-              Full contract
-            </button>
-          </div>
-
-          {allDone && (
-            <section className="mt-5 rounded-lg border border-line bg-surface p-4">
-              <h2 className="font-semibold">All {flags.length} flags decided</h2>
-              <ul className="mt-2 divide-y divide-line">
-                {flags.map((f) => {
-                  const d = review.decisions[f.ruleId]!;
-                  return (
-                    <li key={f.ruleId} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5">
-                      <span>{f.ruleTitle}</span>
-                      <span className="text-muted">
-                        <span className="font-medium text-ink">{DECISION_LABEL[d.kind]}</span>
-                        {d.reason ? `: ${d.reason}` : ""}
-                        {d.kind !== f.suggestedRoute && f.suggestedRoute ? " · overridden" : ""}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          {r ? (
-            <article key={r.ruleId} className="mt-5 rounded-card border border-card-edge bg-surface shadow-card">
-              <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" openSheet={() => setDrawer(true)} />
-            </article>
-          ) : (
-            // Nothing open (Dec 10): Queue's "collapsed" state is the list of rules, each a row like Margin's collapsed
-            // notes; tapping one opens its card, and the card's header brings the list back.
-            <ul className="mt-5 space-y-1.5" aria-label="Rules">
-              {items.map((x, i) => (
-                <li key={x.ruleId}>
-                  <button
-                    type="button"
-                    aria-expanded={false}
-                    onClick={() => review.select(i)}
-                    className={`flex min-h-11 w-full cursor-pointer items-center gap-(--state-gap-note) rounded-note border border-card-edge bg-surface px-3 py-2 text-left active:bg-sunken ${x.state === "passed" ? "text-muted" : ""}`}
-                  >
-                    <StateIcon r={x} />
-                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{x.ruleTitle}</span>
-                    <Chevron up={false} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+    <div className={PHONE_SHELL}>
+      <AppHeader sample={sample} samples={samples} layout="queue" />
+      <main className="flex min-h-0 flex-1 flex-col pt-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+        {/* The note fills the height whatever it holds; it's keyed by rule, so a new note starts at its top. */}
+        <article
+          key={r.ruleId}
+          ref={note}
+          aria-labelledby={`note-${r.ruleId}`}
+          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-card"
+        >
+          <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" />
+        </article>
+        {/* Says which note is showing after a move: its title and where it is in the review. */}
+        <p aria-live="polite" className="sr-only">{`${r.ruleTitle}, ${at + 1} of ${items.length}`}</p>
       </main>
+
+      {/* The bottom bar: no ground, edge or shadow, on the page; every control 44px and fully round. */}
+      <nav aria-label="Contract and rules" className={`grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
+        <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
+          <BarIcon d={PICKER_PATHS.contract} className="text-picker-icon" />
+        </button>
+        <ContractPicker sample={sample} samples={samples} place="bar" />
+        <div className="flex gap-2 justify-self-end">
+          <button type="button" aria-label="Previous rule" disabled={!can(-1)} onClick={() => go(-1)} className={ICON_BTN}>
+            <BarIcon d={BAR_PATHS.prev} />
+          </button>
+          <button type="button" aria-label="Next rule" disabled={!can(1)} onClick={() => go(1)} className={ICON_BTN}>
+            <BarIcon d={BAR_PATHS.next} />
+          </button>
+        </div>
+      </nav>
 
       {/* Full contract: a sheet from the bottom */}
       <div

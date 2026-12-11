@@ -107,9 +107,10 @@ export function ThemeSwitch() {
   // chosen segment is raised like the open note (seg-on, the card's faint edge, a soft shadow; in dark a lighter
   // gray, no edge or shadow). On tablet the switch is exactly the pill's height
   // (--pill-h, the picker's and the notes'; 34.3px with a mouse, 44 on touch) and each segment is that less the track
-  // (--switch-seg), a circle; elsewhere on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
+  // (--switch-seg), a circle; on a phone (Dec 11) it's the bottom bar's 44px (--bar-h) the same way, mouse or touch;
+  // from 1280 on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
   return (
-    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h)">
+    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--bar-h)">
       {OPTIONS.map((o, i) => {
         const on = o.id === theme;
         return (

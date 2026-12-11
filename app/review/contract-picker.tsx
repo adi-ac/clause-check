@@ -8,10 +8,13 @@
 // padding, the chosen one's company in 600 (Dec 10; a check marked it before). A button with aria-haspopup="listbox" and aria-expanded; in
 // the list, the arrow keys, Home and End move, Enter or Space chooses, Escape, Tab or a click outside close it, and
 // focus goes back to the button. Choosing a contract loads it as the sidebar does: at the top, every note collapsed.
+// On a phone (Dec 11, branch mobile) it's in the bottom bar instead (place="bar"): 44px tall (--bar-h), no leading
+// icon, a trailing expand_all when closed and collapse_all when open (Material Symbols Rounded, sized and filled like
+// the state icons), and its menu opens upward, centred on it.
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";
-import { MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
+import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 
 function go(id: string) {
   const url = new URL(location.href);
@@ -19,7 +22,8 @@ function go(id: string) {
   location.href = url.toString();
 }
 
-export function ContractPicker({ sample, samples, className = "" }: Pick<Props, "sample" | "samples"> & { className?: string }) {
+export function ContractPicker({ sample, samples, className = "", place = "header" }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar" }) {
+  const bar = place === "bar";
   const [open, setOpen] = useState(false);
   const chosen = Math.max(0, samples.findIndex((s) => s.id === sample.id));
   const [active, setActive] = useState(chosen);
@@ -78,13 +82,20 @@ export function ContractPicker({ sample, samples, className = "" }: Pick<Props, 
             setOpen(true);
           }
         }}
-        className="flex h-(--pill-h) max-md:h-(--pill-h-fine) max-w-full cursor-pointer items-center rounded-full border border-card-edge bg-surface px-2.5 text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken relative max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]"
+        className={`flex max-w-full cursor-pointer items-center rounded-full border border-card-edge bg-surface text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken ${
+          bar
+            ? "h-(--bar-h) pl-4 pr-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            : "h-(--pill-h) max-md:h-(--pill-h-fine) px-2.5 relative max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]"
+        }`}
       >
         {/* In its own blue (picker-icon, Dec 10). Not on phones (under 768): with the lockup and the switch the header
-            would be 27px wider than a 390 screen. */}
-        <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="mr-(--picker-icon-gap) size-(--state-icon) shrink-0 text-picker-icon max-md:hidden">
-          <path d={PICKER_PATHS.contract} />
-        </svg>
+            would be 27px wider than a 390 screen. Never in the phone's bottom bar, where a button of its own opens the
+            full contract with it. */}
+        {!bar && (
+          <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="mr-(--picker-icon-gap) size-(--state-icon) shrink-0 text-picker-icon max-md:hidden">
+            <path d={PICKER_PATHS.contract} />
+          </svg>
+        )}
         <span className="sr-only">Contract: </span>
         {/* As wide as the longest company: every name in one grid cell, all but the chosen one invisible. */}
         {/* On a narrow phone (under about 382 wide) the name gives way, with an ellipsis, before the header overflows. */}
@@ -95,7 +106,13 @@ export function ContractPicker({ sample, samples, className = "" }: Pick<Props, 
             </span>
           ))}
         </span>
-        <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
+        {bar ? (
+          <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="ml-(--picker-chevron-gap) size-(--state-icon) shrink-0 text-chevron">
+            <path d={open ? BAR_PATHS.collapse : BAR_PATHS.expand} />
+          </svg>
+        ) : (
+          <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
+        )}
       </button>
       {open && (
         <ul
@@ -106,7 +123,9 @@ export function ContractPicker({ sample, samples, className = "" }: Pick<Props, 
           aria-label="Contracts"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className="absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card outline-none"
+          className={`absolute z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card outline-none ${
+            bar ? "bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2" : "right-0 top-[calc(100%+6px)]"
+          }`}
         >
           {samples.map((s, i) => (
             <li
