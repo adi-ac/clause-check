@@ -15,7 +15,7 @@ import {
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
-import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
+import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
 
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 /** Ease-out for what enters or settles. */
@@ -28,7 +28,8 @@ const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
-  // Filled like the notes' state icons (Material Symbols Rounded, weight 400), 19px (--bar-icon, Dec 11).
+  // Material Symbols Rounded at weight 400 like the notes' state icons, 19px (--bar-icon), in the button's ink; the
+  // description outlined (fill 0, Dec 11), the chevrons alike filled or not.
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
       <path d={d} />
@@ -230,7 +231,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       {/* The bottom bar: no ground, edge or shadow, on the page; every control 44px and fully round. */}
       <nav aria-label="Contract and rules" className={`grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
         <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
-          <BarIcon d={PICKER_PATHS.contract} className="text-picker-icon" />
+          <BarIcon d={BAR_PATHS.contract} />
         </button>
         <ContractPicker sample={sample} samples={samples} place="bar" />
         <div className="flex gap-2 justify-self-end">

@@ -426,13 +426,13 @@ body {
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 19.55px; --logo-gap: 6.9px;
-  /* The theme switch (Adi's picks, Dec 10, /proto/head at 1.15 and /proto/head2): 13.22px icons with 6.25px around
-     them, so each segment is a 25.72px square and the chosen one's pill a circle; 1px between segments, on a 2.3px
-     track: 83.76 × 30.32px in all (it was 84.78 × 29.33 with 26.73 × 24.73 segments). */
-  --switch-icon: 13.22px; --switch-pad: 6.25px; --switch-track: 2.3px;
-  /* Space between the switch's segments (1px), extra width on each (0, so they stay square), and extra space above the
+  /* The theme switch (Adi's picks, Dec 10, /proto/head at 1.15 and /proto/head2; it was 84.78 × 29.33 before). From 1280 since Dec 11 (Adi's picks from /proto/sizes): 31px tall, 13.52px icons, 6.39px round them, so each
+     segment is a 26.3px circle, on a 2.35px track, the segments 2.25px apart: 88.1px wide (was 30.32 tall, 13.22px
+     icons, 6.25 round them, a 2.3 track, 1px apart, 83.76 wide). Tablet and phones set their own (below). */
+  --switch-icon: 13.52px; --switch-pad: 6.39px; --switch-track: 2.35px;
+  /* Space between the switch's segments (2.25px from 1280 since Dec 11; tablet and phones set theirs), extra width on each (0, so they stay square), and extra space above the
      header's row (12px, Adi's pick from /proto/head2; the header is --header-h plus this, 60px). */
-  --switch-gap: 1px; --switch-widen: 0px; --header-pad-top: 12px;
+  --switch-gap: 2.25px; --switch-widen: 0px; --header-pad-top: 12px;
   /* A switch segment's side: the icon with its padding round it (a circle when chosen); on tablet it's set from the
      pill's height instead (below). */
   --switch-seg: calc(var(--switch-icon) + 2 * var(--switch-pad));
@@ -478,8 +478,9 @@ body {
      (the contract body's size) and 22px in Queue's card, with the headings' line heights and tracking. */
   --box-title-font: "drummond-variable", Georgia, "Times New Roman", serif; --box-title-weight: 600;
   --box-title-size: 17.5px; --box-title-leading: 1.3; --box-title-tracking: -0.005em;
-  /* The phone note's heading: 18px (Adi's pick, Dec 11, /proto/phone; 22 before). */
-  --box-title-lg-size: 18px; --box-title-lg-leading: 1.2; --box-title-lg-tracking: -0.015em;
+  /* The phone note's heading: the wordmark's size, 18.97px (Adi's pick, Dec 11, /proto/sizes; 18 from /proto/phone,
+     22 before). */
+  --box-title-lg-size: var(--wordmark-size); --box-title-lg-leading: 1.2; --box-title-lg-tracking: -0.015em;
   /* The flag box's sections (Adi's pick, Dec 8; docs/decisions/2026-12-08-box-dividers.md): 16px above and 16
      below each of its dividers, on the 4px scale, in Margin's note and Queue's card. The dividers between rows
      start where the value text starts: the label column (92px in the note, 88 in the card) plus the 12px gap. */
@@ -500,10 +501,11 @@ body {
 /* Below 1280 the header also holds the contract picker, a note pill 34.3px tall (20.3px of text, 6px above and below,
    a 1px edge), so the theme switch grows to match (Adi, Dec 10): every size × 1.1313, so its segments stay circles
    (29.1px) and it's 94.76 × 34.3px. From 1280, with no picker beside it, it stays 83.76 × 30.32, and on phones (under
-   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. */
+   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. Its icons are
+   13.5px since Dec 11 (Adi's pick, /proto/sizes; 14.96 before). */
 @media (min-width: 768px) and (max-width: 1279px) {
   :root {
-    --switch-icon: 14.96px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
+    --switch-icon: 13.5px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
     /* Since Dec 11 the switch is the pill's height exactly (its group is set to --pill-h): each segment is that less
        the track above and below, so the chosen one stays a circle (29.1px with a mouse, 38.8 on touch). */
     --switch-seg: calc(var(--pill-h) - 2 * var(--switch-track));
