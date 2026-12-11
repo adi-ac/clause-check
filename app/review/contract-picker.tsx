@@ -82,10 +82,11 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
             setOpen(true);
           }
         }}
-        className={`flex max-w-full cursor-pointer items-center rounded-full border border-card-edge bg-surface text-left hover:border-line-2 transition-[border-color,background-color] duration-150 ease-out active:bg-sunken ${
+        className={`flex max-w-full cursor-pointer items-center rounded-full border bg-surface text-left transition-[border-color,background-color] duration-150 ease-out active:bg-sunken ${
           bar
-            ? "h-(--bar-h) pl-4 pr-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            : "h-(--pill-h) max-md:h-(--pill-h-fine) px-2.5 relative max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]"
+            ? // On a phone, the bar's buttons' edge (Adi's pick, Dec 11): the switch's chosen segment's (shadow-seg).
+              "h-(--bar-h) border-transparent pl-4 pr-3 shadow-seg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            : "h-(--pill-h) max-md:h-(--pill-h-fine) border-card-edge px-2.5 hover:border-line-2 relative max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]"
         }`}
       >
         {/* In its own blue (picker-icon, Dec 10). Not on phones (under 768): with the lockup and the switch the header

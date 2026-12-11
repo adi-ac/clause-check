@@ -298,7 +298,7 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
       <h1 id={`note-${r.ruleId}`} className="flex-none border-b border-line p-4 type-box-title-lg text-balance">{r.ruleTitle}</h1>
       <div data-note-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {r.quotes.length > 0 && (
-          <div className="border-b border-line bg-inset px-4 py-4">
+          <div data-note-excerpt className="border-b border-line bg-excerpt px-4 py-4">
             <Evidence r={r} sample={sample} />
           </div>
         )}
@@ -307,7 +307,7 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
         </div>
       </div>
       {!passed && (
-        <div className="flex-none border-t border-line px-3 py-3">
+        <div data-note-bar className="flex-none border-t border-line px-3 py-3">
           <Buttons r={r} review={review} playbook={playbook} size="card" />
         </div>
       )}

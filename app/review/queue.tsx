@@ -21,9 +21,11 @@ const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 /** Ease-out for what enters or settles. */
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 
-/** A round icon button in the bottom bar: 44px (--bar-h), the picker's white pill with its card edge. */
+/** A round icon button in the bottom bar: 44px (--bar-h), white, with the theme switch's chosen segment's edge and
+ *  shadow (shadow-seg; Adi's pick, Dec 11, /proto/phone): in light a 5% ring and a 4% shadow, in dark the 1px inward
+ *  stroke of white at 0.1. Its 1px border is kept, transparent, so its size doesn't change. */
 const ICON_BTN =
-  "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-card-edge bg-surface text-ink-2 transition-[border-color,background-color] duration-150 ease-out hover:border-line-2 hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:hover:border-card-edge disabled:active:bg-surface";
+  "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   // Sized and filled like the notes' state icons (Material Symbols Rounded, weight 400, --state-icon).
