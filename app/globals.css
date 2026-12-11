@@ -437,6 +437,9 @@ body {
 
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
+  /* The title in the phone's contract sheet (Adi's pick, Dec 11, /proto/phone9): 30px, its leading 1.1 (33px); one
+     line at 393 wide, two at 375. The sheet sets --title-size to it; Margin's stays 34. */
+  --sheet-title-size: 30px;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
