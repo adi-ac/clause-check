@@ -316,7 +316,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] overflow-hidden rounded-t-card ${
+        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] overflow-hidden rounded-t-card ${
           drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
         }`}
         style={{
@@ -337,7 +337,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
               note's contract box's (excerpt), with its hairline (sheet-hairline; Adi's pick, Dec 11, /proto/phone8), and the
-              title's size (--sheet-title-size, 30px; /proto/phone9). */}
+              title's size (--sheet-title-size, 30px; /proto/phone9) and its gap to the parties line (--sheet-parties-gap,
+              12px; /proto/phone10). */}
           <div className="px-4 pb-5">
             <ContractDocument sample={sample} />
           </div>
