@@ -446,6 +446,11 @@ body {
      state icons'; the picker's expand_all and collapse_all keep 16.1), and the gaps above and below the note: 10px
      from the header, 16px to the bottom bar (were 8 and 12). */
   --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
+  /* The phone's picker menu (Adi's picks, Dec 11, /proto/phone4): its 1px edge, its rows 5px inside it (the menu's
+     padding), each row's text 15px further in (20px inside the edge in all), and the rows' corners concentric with the
+     menu's (rounded-card, 24px): its radius less the row's distance from its outer edge, 24 - 1 - 5 = 18px. */
+  --menu-bar-edge: 1px; --menu-bar-gap: 5px; --menu-bar-row-x: 15px;
+  --menu-bar-row-radius: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap));
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;

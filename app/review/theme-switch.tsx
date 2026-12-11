@@ -5,14 +5,15 @@
 // it. The script in app/layout.tsx applies a kept override before first paint, so there's no flash.
 
 import { useEffect, useRef, useState } from "react";
-import { MS_VIEWBOX, SWITCH_PATHS } from "./icons.ts";
+import { MS_VIEWBOX, SWITCH_PATHS, SWITCH_PATHS_400 } from "./icons.ts";
 
 export type Theme = "system" | "light" | "dark";
 export const THEME_KEY = "clausecheck-theme";
 // The header's background in each theme (--color-page), for the browser chrome (<meta name="theme-color">).
 const CHROME = { light: "#ffffff", dark: "#000000" };
 
-// Each option's icon is SWITCH_PATHS[id] (icons.ts): Material Symbols Rounded, outlined, at weight 600, at every width.
+// Each option's icon is SWITCH_PATHS[id] (icons.ts): Material Symbols Rounded, outlined, at weight 600 from 768 up, and
+// SWITCH_PATHS_400[id], weight 400, on a phone (Dec 11).
 const OPTIONS: { id: Theme; label: string }[] = [
   { id: "system", label: "System theme" },
   { id: "light", label: "Light theme" },
@@ -103,10 +104,14 @@ export function ThemeSwitch() {
               on ? "bg-seg-on text-ink shadow-seg md:max-xl:shadow-seg-tab" : "text-muted hover:text-ink"
             }`}
           >
-            {/* desktop_windows, light_mode or dark_mode, outlined, weight 600, at every width (Adi, Dec 11), at each
-                width's --switch-icon (13.22px from 1280, 14.96 on tablet, 12.02 on a phone). */}
-            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
+            {/* desktop_windows, light_mode or dark_mode, outlined (Adi, Dec 11), at each width's --switch-icon: weight 600
+                from 768 up (13.52px from 1280, 13.5 on tablet), weight 400 on a phone (15px), below. */}
+            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon) max-md:hidden">
               <path d={SWITCH_PATHS[o.id]} />
+            </svg>
+            {/* On a phone, weight 400 (Adi's pick, Dec 11, /proto/phone4). */}
+            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon) md:hidden">
+              <path d={SWITCH_PATHS_400[o.id]} />
             </svg>
             {/* The tooltip: the option's name, after a short pause on hover or at once on keyboard focus; none on touch. */}
             <span

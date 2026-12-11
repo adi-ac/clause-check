@@ -124,12 +124,13 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-label="Contracts"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className={`z-40 border border-card-edge bg-surface p-1.5 shadow-card outline-none ${
+          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${
             bar
-              ? // On a phone (Adi's pick, Dec 11, /proto/phone3): as wide as the note, at its side margins, its bottom on the
-                // note's bottom just above the bar, and the note's corners (rounded-card, 24px).
-                "fixed left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] rounded-card"
-              : "absolute right-0 top-[calc(100%+6px)] w-max min-w-full max-w-[calc(100vw-24px)] rounded-note"
+              ? // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
+                // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows
+                // --menu-bar-gap inside its edge.
+                "fixed left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] rounded-card border-(length:--menu-bar-edge) p-(--menu-bar-gap)"
+              : "absolute right-0 top-[calc(100%+6px)] w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border p-1.5"
           }`}
         >
           {samples.map((s, i) => (
@@ -140,7 +141,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
               aria-selected={i === chosen}
               onPointerEnter={() => setActive(i)}
               onClick={() => (i === chosen ? close(true) : go(s.id))}
-              className={`block cursor-pointer rounded-[10px] px-2.5 py-2 ${i === active ? "bg-sunken md:bg-menu-active-tab" : ""}`}
+              className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-sunken md:bg-menu-active-tab" : ""}`}
             >
               {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
               <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
