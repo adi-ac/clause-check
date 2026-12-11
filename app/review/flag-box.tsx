@@ -33,6 +33,28 @@ interface BoxProps {
 
 const KINDS: DecisionKind[] = ["counsel", "handle", "dismiss"];
 
+/** The box's fixed words: its row labels and the lines it writes itself (the decisions' labels and the dismissal
+ *  reasons are DECISION_LABEL and DISMISS_REASONS in shared.tsx). /system and DESIGN.md read them from here. */
+export const ROW_LABELS = {
+  contract: "Contract",
+  finding: "Finding",
+  rule: "Rule",
+  depends: "Depends on",
+  impact: "Impact",
+  counter: "Counter",
+  decision: "Decision",
+  suggestion: "Suggestion",
+} as const;
+export const BOX_WORDS = {
+  dismissPrompt: "Why dismiss this flag?",
+  cancel: "Cancel",
+  undo: "Undo",
+  confirmed: " · confirmed suggestion",
+  overrides: " · overrides the suggestion",
+  noDecision: "No decision needed.",
+  noFix: "The playbook has no standard fix for this rule.",
+} as const;
+
 /** The facts the box reads. */
 function facts(r: RuleResult, review: Review, playbook: Playbook) {
   return {
@@ -77,7 +99,7 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
 function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; size: Mode }) {
   return (
     <div className="space-y-1.5">
-      <div className="font-semibold">Why dismiss this flag?</div>
+      <div className="font-semibold">{BOX_WORDS.dismissPrompt}</div>
       {DISMISS_REASONS.map((reason) => (
         <button
           key={reason}
@@ -89,7 +111,7 @@ function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; si
         </button>
       ))}
       <button type="button" onClick={() => review.setDismissing(false)} className="h-8 px-1 text-muted hover:text-ink pointer-coarse:h-11">
-        Cancel
+        {BOX_WORDS.cancel}
       </button>
     </div>
   );
@@ -105,10 +127,10 @@ function DecidedLine({ r, review, className = "" }: { r: RuleResult; review: Rev
       <span>
         <span className="font-semibold">{DECISION_LABEL[d.kind]}</span>
         {d.reason ? `: ${d.reason}` : ""}
-        <span className="text-muted">{d.kind === s ? " · confirmed suggestion" : s ? ` · overrides the suggestion (${DECISION_LABEL[s]})` : ""}</span>
+        <span className="text-muted">{d.kind === s ? BOX_WORDS.confirmed : s ? `${BOX_WORDS.overrides} (${DECISION_LABEL[s]})` : ""}</span>
       </span>
       <button type="button" onClick={() => review.decide(r.ruleId, null)} className="-my-1 shrink-0 px-1 font-medium text-ink underline underline-offset-2 pointer-coarse:-my-3 pointer-coarse:min-h-11 pointer-coarse:px-2">
-        Undo
+        {BOX_WORDS.undo}
       </button>
     </div>
   );
@@ -133,9 +155,9 @@ function Buttons({ r, review, playbook, size }: Pick<BoxProps, "r" | "review" | 
 /** What a passed rule says instead of decisions. */
 function passedLine(r: RuleResult) {
   const docs = r.dependsOnMissing;
-  if (!docs.length) return "No decision needed.";
+  if (!docs.length) return BOX_WORDS.noDecision;
   const named = docs.map((d) => (/^(Exhibit|Schedule|Appendix|Annex) /.test(d) ? d : `the ${d}`));
-  return `No decision needed. Ask the vendor for ${named.join(" and ")} to confirm it.`;
+  return `${BOX_WORDS.noDecision} Ask the vendor for ${named.join(" and ")} to confirm it.`;
 }
 
 // ---------- The contract's words (Queue's note) ----------
@@ -214,9 +236,9 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
   const deps = r.dependsOnMissing.map((doc) => ({ doc, why: r.missingDocumentChecks.find((m) => m.document === doc)?.reason }));
   return (
     <dl>
-      {note && <Row label="Contract" mode={mode}>{note}</Row>}
+      {note && <Row label={ROW_LABELS.contract} mode={mode}>{note}</Row>}
       <Row
-        label="Finding"
+        label={ROW_LABELS.finding}
         mode={mode}
         tag={
           <span className={`inline-flex items-center font-medium ${stateKind(r) === "flag" ? "gap-(--state-gap-box-flag)" : "gap-(--state-gap-box)"} ${STATE_INK[stateKind(r)]}`}>
@@ -226,11 +248,11 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
       >
         <p className="text-pretty">{withoutRestatement(r.reason)}</p>
       </Row>
-      <Row label="Rule" mode={mode}>
+      <Row label={ROW_LABELS.rule} mode={mode}>
         <p>{f.rule.text}</p>
       </Row>
       {deps.length > 0 && (
-        <Row label="Depends on" mode={mode}>
+        <Row label={ROW_LABELS.depends} mode={mode}>
           {/* One entry per document, --dep-entry-gap apart; in each, the name and its reason --dep-gap apart. */}
           <div className="flex flex-col gap-(--dep-entry-gap)">
             {deps.map((d) => (
@@ -244,20 +266,20 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
           </div>
         </Row>
       )}
-      <Row label="Impact" mode={mode}>
+      <Row label={ROW_LABELS.impact} mode={mode}>
         <p className="text-pretty">{r.explain}</p>
       </Row>
       {f.flag && (
-        <Row label="Counter" mode={mode}>
-          {r.standardFix ? <p className="text-pretty">{r.standardFix}</p> : <p>The playbook has no standard fix for this rule.</p>}
+        <Row label={ROW_LABELS.counter} mode={mode}>
+          {r.standardFix ? <p className="text-pretty">{r.standardFix}</p> : <p>{BOX_WORDS.noFix}</p>}
         </Row>
       )}
       {f.passed ? (
-        <Row label="Decision" mode={mode}>
+        <Row label={ROW_LABELS.decision} mode={mode}>
           <p>{passedLine(r)}</p>
         </Row>
       ) : f.d ? null : (
-        <Row label="Suggestion" mode={mode}>
+        <Row label={ROW_LABELS.suggestion} mode={mode}>
           {/* The action as a title on its own line, no period; the reason under it, --suggest-gap below (Adi, Dec 10). */}
           <div className="flex flex-col gap-(--suggest-gap)">
             <p className="font-semibold">{DECISION_LABEL[f.suggested ?? "counsel"]}</p>

@@ -452,7 +452,7 @@ export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-se
  *  where the track has room, else the track less its gap (336 at its narrowest, Dec 10). */
 export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-[min(var(--col-notes),calc(100%-var(--col-gap-notes)))] xl:justify-self-start";
 
-function Lockup() {
+export function Lockup() {
   return (
     <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
       <BrandMark className="text-brand" />

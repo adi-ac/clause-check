@@ -1,0 +1,38 @@
+# ClauseCheck design system
+
+ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, and what ClauseCheck says sits beside it in Acumin, white on white, separated by space and a 1px edge, not boxes. Every value is a named role in `app/globals.css` with a light and a dark value. The rendered system, generated from the code, is `/system` (`app/system/`); this file and `docs/design/` are the same system as rules for building UI.
+
+## Rules that apply to every change
+
+1. **Roles only.** Color: a `--color-*` role through its utility (`bg-surface`, `text-doc-text`, `border-line`). Type: a `type-*` utility. Spacing and sizes: a named variable (`mt-(--clause-head-gap)`, `h-(--bar-h)`). Corners: `rounded-full`, `rounded-note`, `rounded-card`, `rounded-contract`. Shadows: `shadow-card`, `shadow-note`, `shadow-seg`, `shadow-seg-tab`, `shadow-sheet`. Never a hex, `rgb()`, a Tailwind palette color (`text-gray-500`), or a one-off size (`text-[15px]`): a value that isn't a role is a decision nobody made.
+2. **A new value is a new role.** Add it to the `@theme` block with a light value, and to both dark blocks (`:root[data-theme="dark"]` and the `prefers-color-scheme` copy) with the same value. Add every pair it paints to `PAIRS` in `lib/color/roles.ts`, then run `npm run color-report`: it fails on a missing dark value, the two dark blocks differing, or a pair under target.
+3. **Contrast:** text |Lc| 75 and 4.5:1 on its ground; icons, rings and bars 3:1. A pair under target exists only as Adi's choice (`choice: "light"` or `"dark"` in `PAIRS`), and text keeps 4.5:1 even then. Never mark a pair as a choice yourself.
+4. **The contract's words in Drummond, the tool's in Acumin.** Contract text takes `doc-*` colors and `type-clause`, `type-clause-head`, `type-section-head`, `type-ref`, `type-title`. Everything ClauseCheck says takes `ink`…`faint` and `type-ui`, `type-eyebrow`, `type-small`, `type-button`. Never mix: a tool label in Drummond reads as contract text.
+5. **Use the component that exists.** Every component is listed in `docs/design/components.md` with its closed set of variants. An unlisted variant is a bug, not an option. Change the component, never restyle a copy.
+6. **Space before containers.** Separate with the spacing roles first. Add an edge (`card-edge`) only to something that is a card, and a shadow only to something raised (an open note, a menu, the sheet). Never a box around a section of the contract.
+7. **Three widths.** Under 768 is Queue (`queue.tsx`), 768 to 1279 Margin without the sidebar, 1280 and up Margin with it. A change at one width must leave the other two pixel-identical unless the brief says otherwise. Check with a pixel compare.
+8. **Words are fixed.** Decisions, dismissal reasons, row labels and states come from their constants (`DECISION_LABEL`, `DISMISS_REASONS`, `ROW_LABELS`, `BOX_WORDS`, the pipeline's labels). Never retype them.
+9. **The model never writes legal wording.** Suggested wording is the playbook's `standardFix`; Impact cites only the contract or the playbook.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Color, type, spacing and size roles | `app/globals.css` |
+| Pairs and their targets | `lib/color/roles.ts` (`npm run color-report`) |
+| Review screen components | `app/review/` (`shared.tsx`, `flag-box.tsx`, `margin.tsx`, `queue.tsx`, `contract-picker.tsx`, `theme-switch.tsx`, `contract-document.tsx`) |
+| Icons (path data, no font) | `app/review/icons.ts` |
+| The system, rendered from the code | `/system` (`app/system/`, `lib/system/source.ts`) |
+| Why each value is what it is | `docs/decisions/` |
+
+## Topics
+
+- `docs/design/color.md`: which role for which ground, text, line and state; the dark theme.
+- `docs/design/type.md`: which type role for which text; the two families.
+- `docs/design/space-and-surfaces.md`: spacing and size roles, radii (the concentric rule), elevation, the glass bar, layout.
+- `docs/design/components.md`: every component, when to use it, its variants, examples.
+- `docs/design/content-and-access.md`: voice, the fixed words, focus, tap targets, motion.
+
+## Known exceptions (don't copy)
+
+These predate the rules and are listed so they aren't taken as patterns: `text-[14px]` on the parties line (`contract-document.tsx`) and the phone's decision buttons (`flag-box.tsx`); `rounded-[10px]` on the tablet menu's rows (`contract-picker.tsx`); `rounded-md` on the decided line (`flag-box.tsx`) and the switch's tooltip (`theme-switch.tsx`); the home page's literal sizes and radii (`app/page.tsx`). The roles `--color-doc-bg`, `type-heading`, `type-heading-lg`, `type-lede` and `type-tag` are defined but set by no component today.

@@ -1,0 +1,312 @@
+"use client";
+// /system's live pieces: the real components, rendered with a saved run, in light and dark side by side (the .ds-light
+// and .ds-dark scopes, generated from app/globals.css by lib/system/source.ts), and the real review screen in frames at
+// each breakpoint where a component only exists there (the phone's note, bottom bar and sheet; the tablet header).
+// Nothing here restyles a component: what shows is what the app draws.
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { RuleResult } from "../../lib/pipeline/types.ts";
+import {
+  Chevron, Linked, Lockup, QuoteCheck, StateIcon, ClauseText, DECISION_LABEL, DISMISS_REASONS, MARGIN_GRID, NOTES_CELL, PHONE_SHELL, SHELL, SIDE_CELL,
+  STATE_INK, stateKind, useReview, type Props, type SampleProps, type StateKind,
+} from "../review/shared.tsx";
+import { BOX_WORDS, ROW_LABELS } from "../review/flag-box.tsx";
+import { ThemeSwitch } from "../review/theme-switch.tsx";
+import { ContractPicker } from "../review/contract-picker.tsx";
+import { FlagBox } from "../review/flag-box.tsx";
+import { Note } from "../review/margin.tsx";
+import { ContractDocument } from "../review/contract-document.tsx";
+
+type Theme = "light" | "dark";
+
+/** The page's own header: the lockup, the page's name and the app's theme switch (the real one: it sets the theme
+ *  for this page and for the app). */
+export function SystemHeader() {
+  return (
+    <header className="app-bar sticky top-0 z-30 pt-(--header-pad-top)">
+      <div className="mx-auto flex h-(--header-h) max-w-[1240px] items-center justify-between gap-4 px-6">
+        <div className="flex items-center gap-3">
+          <Lockup />
+          <span className="text-muted">/</span>
+          <span className="font-medium text-ink">Design system</span>
+        </div>
+        <ThemeSwitch />
+      </div>
+    </header>
+  );
+}
+
+// ---------- Rules from the saved run ----------
+
+function pick(sample: SampleProps, want: StateKind | "flag-handle" | "flag-counsel") {
+  const rs = sample.run.results;
+  if (want === "flag-handle") return rs.find((r) => r.state === "flagged" && r.suggestedRoute === "handle")!;
+  if (want === "flag-counsel") return rs.find((r) => r.state === "flagged" && r.suggestedRoute === "counsel")!;
+  return rs.find((r) => stateKind(r) === want)!;
+}
+
+/** A failed quote, constructed for the demo: no saved run has one. A real flagged rule with its quote marked as the
+ *  quote check marks a failure, and the label the pipeline gives it (lib/pipeline/run.ts: "Needs your judgment"). */
+function failed(r: RuleResult): RuleResult {
+  return {
+    ...r,
+    label: "Needs your judgment",
+    suggestedRoute: "counsel",
+    quotes: r.quotes.map((q, i) => (i === 0 ? { ...q, check: "unverified" as const, failure: "the words differ from the clause" } : q)),
+  } as RuleResult;
+}
+
+export type BoxState = "suggested-handle" | "suggested-counsel" | "decided" | "overridden" | "dismissing" | "dismissed" | "passed" | "depends" | "notfound" | "failed";
+
+/** One rule's open box (Margin's note), in a given state, from its own review so states don't leak between demos. */
+export function BoxDemo({ data, state }: { data: Pick<Props, "sample" | "playbook">; state: BoxState }) {
+  const review = useReview(data.sample);
+  const r0 =
+    state === "passed" ? pick(data.sample, "pass")
+    : state === "depends" ? pick(data.sample, "depends")
+    : state === "notfound" ? pick(data.sample, "notfound")
+    : state === "suggested-counsel" || state === "failed" ? pick(data.sample, "flag-counsel")
+    : pick(data.sample, "flag-handle");
+  const r = state === "failed" ? failed(r0) : r0;
+  const i = review.items.findIndex((x) => x.ruleId === r0.ruleId);
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    review.select(i);
+    if (state === "decided") review.decide(r.ruleId, { kind: r.suggestedRoute ?? "handle" });
+    if (state === "overridden") review.decide(r.ruleId, { kind: r.suggestedRoute === "counsel" ? "handle" : "counsel" });
+    if (state === "dismissed") review.decide(r.ruleId, { kind: "dismiss", reason: "Acceptable for this vendor" });
+    if (state === "dismissing") setTimeout(() => review.setDismissing(true));
+  });
+  return (
+    <div className="relative max-w-[352px] rounded-note border border-card-edge bg-surface p-3.5 shadow-card">
+      <FlagBox r={r} review={review} playbook={data.playbook} sample={data.sample} mode="note" />
+    </div>
+  );
+}
+
+/** Margin's notes column: every rule's note, collapsed, with one open. */
+export function NotesDemo({ data, open }: { data: Pick<Props, "sample" | "playbook">; open: number }) {
+  const review = useReview(data.sample);
+  useEffect(() => {
+    if (open >= 0) review.select(open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="space-y-1.5">
+      {review.items.slice(0, 4).map((x) => (
+        <Note key={x.ruleId} r={x} review={review} playbook={data.playbook} sample={data.sample} />
+      ))}
+    </div>
+  );
+}
+
+/** The four state icons, at the notes' weight (400) and the open box's (600), with the state's words. */
+export function StatesDemo({ sample }: { sample: SampleProps }) {
+  const kinds: { k: StateKind; words: string }[] = [
+    { k: "flag", words: "Flagged" },
+    { k: "notfound", words: "Not found" },
+    { k: "pass", words: "Passed" },
+    { k: "depends", words: "Partially Passed" },
+  ];
+  return (
+    <div className="grid grid-cols-[auto_auto_1fr] items-center gap-x-4 gap-y-2">
+      {kinds.map(({ k, words }) => {
+        const r = pick(sample, k);
+        return (
+          <div key={k} className="contents">
+            <StateIcon r={r} />
+            <span className="inline-flex [--state-icon:var(--state-icon-box)]"><StateIcon r={r} weight={600} /></span>
+            <span className={`font-medium ${STATE_INK[k]}`}>{words}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ChevronDemo() {
+  return (
+    <div className="flex items-center gap-4">
+      <Chevron up={false} /> <span className="text-muted">collapsed</span>
+      <Chevron up /> <span className="text-muted">open</span>
+    </div>
+  );
+}
+
+export function PickerDemo({ data }: { data: Pick<Props, "sample" | "samples"> }) {
+  return <ContractPicker sample={data.sample} samples={data.samples} />;
+}
+
+export function QuoteChecks({ sample }: { sample: SampleProps }) {
+  const q = pick(sample, "flag-handle").quotes[0];
+  return (
+    <div className="space-y-2">
+      <div><QuoteCheck q={q} size="body" /></div>
+      <div><QuoteCheck q={{ ...q, check: "unverified", failure: "the words differ from the clause" }} size="body" /></div>
+    </div>
+  );
+}
+
+/** The cited words in a clause: the open rule's quote (solid) and, where a rule cites more than one, the other
+ *  (dotted). */
+export function CitedDemo({ sample }: { sample: SampleProps }) {
+  const r = pick(sample, "flag-handle");
+  const q = r.quotes[0];
+  const doc = sample.documents.find((d) => d.file === q.file)!;
+  const clause = doc.clauses.find((c) => c.id === q.clauseId)!;
+  const other: RuleResult = { ...r, quotes: r.quotes.map((x) => ({ ...x, role: "conflicting" as const })) } as RuleResult;
+  return (
+    <div className="space-y-4">
+      <div>
+        <div className="mb-1 type-eyebrow text-faint">The open rule&apos;s quote</div>
+        <ClauseText clause={clause} file={doc.file} current={r} className="type-clause text-doc-text" />
+      </div>
+      <div>
+        <div className="mb-1 type-eyebrow text-faint">Its other quotes (a conflicting document, the order of precedence)</div>
+        <ClauseText clause={clause} file={doc.file} current={other} className="type-clause text-doc-text" />
+      </div>
+    </div>
+  );
+}
+
+export function LinkDemo() {
+  return (
+    <p className="type-clause text-doc-text">
+      <Linked text="Notices go to legal@northwind.example or as posted at https://northwind.example/legal." />
+    </p>
+  );
+}
+
+/** The contract document, as Margin and the phone's sheet draw it, in a window. */
+export function DocDemo({ sample, cited }: { sample: SampleProps; cited: boolean }) {
+  const r = cited ? pick(sample, "flag-handle") : undefined;
+  return (
+    <div className="max-h-[520px] overflow-y-auto overscroll-contain bg-doc-bg px-4 pb-6">
+      <ContractDocument sample={sample} current={r} />
+    </div>
+  );
+}
+
+export function DecisionWords() {
+  return <>{Object.values(DECISION_LABEL).join(" · ")}</>;
+}
+
+/** The layout's class strings, read from shared.tsx (client constants, so read here, not on the server). */
+export function LayoutStrings() {
+  return (
+    <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
+      {[["MARGIN_GRID", MARGIN_GRID], ["SIDE_CELL", SIDE_CELL], ["NOTES_CELL", NOTES_CELL], ["SHELL", SHELL], ["PHONE_SHELL", PHONE_SHELL]].map(([k, v]) => (
+        <div key={k} className="grid gap-2 px-4 py-2 md:grid-cols-[150px_minmax(0,1fr)]">
+          <code className="font-mono text-[12.5px] text-ink">{k}</code>
+          <span className="break-all font-mono text-[12px] text-ink-2">{v}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The app's fixed words, from the constants the components use (plus the pipeline's state labels, read on the
+ *  server from lib/pipeline/run.ts). */
+export function FixedWords({ pipeline }: { pipeline: string[] }) {
+  const rows = [
+    ["Decisions", Object.values(DECISION_LABEL).join(" · "), "DECISION_LABEL, shared.tsx"],
+    ["Dismissal reasons", DISMISS_REASONS.join(" · "), "DISMISS_REASONS, shared.tsx"],
+    ["Row labels", Object.values(ROW_LABELS).join(" · "), "ROW_LABELS, flag-box.tsx"],
+    ["States (pipeline)", pipeline.join(" · "), "lib/pipeline/run.ts"],
+    ["Passed, depending on a missing document", "Partially Passed", "DependsLabel, shared.tsx"],
+    ["Box lines", Object.values(BOX_WORDS).map((w) => w.replace(/^ · /, "")).join(" · "), "BOX_WORDS, flag-box.tsx"],
+    ["Quote check", "Matches the contract word for word · Not found word for word in §…", "QuoteCheck, shared.tsx"],
+    ["Not found", "Searched all N clauses. None addresses this rule.", "notFoundLine, shared.tsx"],
+  ];
+  return (
+    <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
+      {rows.map((r) => (
+        <div key={r[0]} className="grid gap-2 px-4 py-2 md:grid-cols-[200px_minmax(0,1fr)_200px]">
+          <span className="font-medium text-ink">{r[0]}</span>
+          <span className="text-ink">{r[1]}</span>
+          <span className="type-small text-muted">{r[2]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------- The real screen, in frames ----------
+
+export type FrameAction = "none" | "drawer" | "drawer-scrolled" | "picker" | "decide" | "dismiss" | "open-note" | "menu";
+
+/** The review screen at a given size, in a given theme, optionally after a few taps (open the sheet, the picker, a
+ *  decision). Same origin, so the frame's theme is set on its <html> and held there (the app's switch would reset it
+ *  to System on load). Scaled to fit its column (never up); not in the tab order. */
+export function Frame({ w, h, theme, action = "none", run = "northwind", label }: { w: number; h: number; theme: Theme; action?: FrameAction; run?: string; scale?: number; label: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const src = useMemo(() => `/review?run=${run}`, [run]);
+  const [ready, setReady] = useState(false);
+  const [scale, setScale] = useState(0.4);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / w));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w]);
+  useEffect(() => {
+    const f = ref.current;
+    if (!f) return;
+    let obs: MutationObserver | null = null;
+    const onLoad = () => {
+      const doc = f.contentDocument;
+      if (!doc) return;
+      const hold = () => {
+        if (doc.documentElement.dataset.theme !== theme) doc.documentElement.dataset.theme = theme;
+      };
+      hold();
+      obs = new MutationObserver(hold);
+      obs.observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      const q = <T extends Element>(s: string) => doc.querySelector<T>(s);
+      setTimeout(() => {
+        const click = (s: string) => q<HTMLElement>(s)?.click();
+        if (action === "drawer" || action === "drawer-scrolled") {
+          click('nav[aria-label="Contract and rules"] button[aria-label="Full contract"]');
+          if (action === "drawer-scrolled") setTimeout(() => { const b = q<HTMLElement>('aside[aria-label="Full contract"] > div.overflow-y-auto'); if (b) b.scrollTop = 900; }, 400);
+        }
+        if (action === "picker") click('nav[aria-label="Contract and rules"] button[aria-haspopup="listbox"]');
+        if (action === "menu") click('header button[aria-haspopup="listbox"]');
+        if (action === "decide") click('[data-note-bar] button[aria-pressed]');
+        if (action === "dismiss") [...doc.querySelectorAll<HTMLButtonElement>("[data-note-bar] button")].find((b) => b.textContent === "Dismiss")?.click();
+        if (action === "open-note") q<HTMLElement>('[data-note] button[aria-expanded="false"]')?.click();
+        setTimeout(() => setReady(true), 250);
+      }, 700);
+    };
+    f.addEventListener("load", onLoad);
+    return () => {
+      f.removeEventListener("load", onLoad);
+      obs?.disconnect();
+    };
+  }, [theme, action]);
+  return (
+    <figure className="min-w-0" style={{ maxWidth: w }}>
+      <div ref={box} className="w-full">
+        <div className="overflow-hidden rounded-note border border-card-edge bg-page" style={{ height: h * scale }}>
+          <iframe
+            ref={ref}
+            src={src}
+            title={label}
+            loading="lazy"
+            tabIndex={-1}
+            width={w}
+            height={h}
+            className={`origin-top-left border-0 transition-opacity duration-150 ${ready ? "opacity-100" : "opacity-0"}`}
+            style={{ transform: `scale(${scale})` }}
+          />
+        </div>
+      </div>
+      <figcaption className="mt-2 type-small text-muted">{label}</figcaption>
+    </figure>
+  );
+}
