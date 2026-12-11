@@ -377,7 +377,6 @@ body {
      number's font, size and baseline. */
   --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-gutter-size: 13px; --ref-tracking: 0em;
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
-  --sheet-title-weight: 400;
 
   /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 30.1px (17.5 × 1.72). In Margin:
      32px above and 32 below each divider between clauses (Adi's pick, Dec 10, /proto/space; 24 and 24 before), 32
@@ -580,11 +579,6 @@ body {
 /* Clause numbers in a fixed-width gutter (the full-contract sheet), smaller so "§13.10" fits. */
 @utility type-ref-gutter {
   --ref-size: var(--ref-gutter-size);
-}
-/* The contract's title in the full-contract sheet's bar (Queue). Size comes from the bar. */
-@utility type-sheet-title {
-  font-family: var(--font-doc-head);
-  font-weight: var(--sheet-title-weight);
 }
 /* The contract's title. */
 @utility type-title {

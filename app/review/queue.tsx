@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  AppHeader, ClauseText, PHONE_SHELL, SAFE_BOTTOM, clauseDomId, clauseRuns, ref, unnumbered, useScrollToClause,
+  AppHeader, ClauseText, PHONE_SHELL, SAFE_BOTTOM, clauseDomId, clauseRuns, ref, unnumbered,
   type Props, type Review,
 } from "./shared.tsx";
 import { FlagBox } from "./flag-box.tsx";
@@ -161,7 +161,35 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  useScrollToClause(drawerBody, drawer ? r : undefined, 120);
+  // The sheet shows the contract as it is (no underlines) and doesn't scroll to the note's clause (Dec 11). It opens at
+  // the top the first time; after that where the reader left it, for this contract, for the session (sessionStorage,
+  // so a contract switch, which reloads the page, keeps each contract's place).
+  const scrollKey = `clausecheck-sheet-scroll:${sample.id}`;
+  useEffect(() => {
+    const el = drawerBody.current;
+    if (!el) return;
+    try {
+      el.scrollTop = Number(sessionStorage.getItem(scrollKey)) || 0;
+    } catch {
+      // Storage blocked: it opens at the top.
+    }
+    let frame = 0;
+    const keep = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        try {
+          sessionStorage.setItem(scrollKey, String(Math.round(el.scrollTop)));
+        } catch {
+          // Storage blocked: the place holds while the page is open (the sheet stays mounted).
+        }
+      });
+    };
+    el.addEventListener("scroll", keep, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", keep);
+      cancelAnimationFrame(frame);
+    };
+  }, [scrollKey]);
 
   // Focus goes into the drawer when it opens and back to what opened it when it closes.
   const setDrawer = (open: boolean | ((v: boolean) => boolean)) => {
@@ -263,43 +291,46 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         style={{ transitionDuration: drawer ? "280ms" : "180ms", transitionTimingFunction: EASE }}
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-2" />
-        <div className="flex h-12 flex-none items-center gap-3 border-b border-line pl-4 pr-2">
-          <span className="min-w-0 truncate type-sheet-title text-doc-ink">{sample.documents[0].title}</span>
-          <button ref={closeBtn} type="button" onClick={() => setDrawer(false)} className="ml-auto inline-flex h-8 flex-none items-center gap-2 rounded-md px-2 text-muted hover:text-ink active:bg-sunken pointer-coarse:h-11 pointer-coarse:px-3">
-            Close
-          </button>
-        </div>
-        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
-          {sample.documents.map((d, di) => {
-            const runs = clauseRuns(d.clauses);
-            return (
-              <div key={d.file} className={`${di ? "mt-5 " : ""}space-y-(--sheet-gap)`}>
-                {d.clauses.map((c, ci) => {
-                  const run = runs[ci];
-                  // As in Margin: a run's heading once above it ("§14 Definitions"), its clauses with their § numbers
-                  // alone; a Preamble or a Note, its heading with an empty gutter.
-                  const showHead = !run.inRun;
-                  return (
-                    <div key={c.id}>
-                      {run.inRun && run.first && (
-                        <div className="mb-(--sheet-gap) grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                          <span className="type-ref type-ref-gutter text-doc-faint">{run.section ? ref(run.section) : ""}</span>
-                          <div className="type-section-head text-doc-ink">{c.heading}</div>
-                        </div>
-                      )}
-                      <div id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                        <span className="type-ref type-ref-gutter text-doc-faint">{unnumbered(c) ? "" : ref(c.id)}</span>
-                        <div>
-                          {showHead && <div className="type-clause-head text-doc-ink">{c.heading}</div>}
-                          <ClauseText clause={c} file={d.file} current={r} className={`${showHead ? "mt-(--clause-head-gap-tight) " : ""}type-clause text-doc-text`} />
+        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
+          {/* The sheet's header (Dec 11): only a close button like the bottom bar's, on a glass bar like the header's on
+              tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade away. */}
+          <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-doc-bg)]">
+            <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={ICON_BTN}>
+              <BarIcon d={BAR_PATHS.close} />
+            </button>
+          </div>
+          <div className="px-4 pb-5 pt-1">
+            {sample.documents.map((d, di) => {
+              const runs = clauseRuns(d.clauses);
+              return (
+                <div key={d.file} className={`${di ? "mt-5 " : ""}space-y-(--sheet-gap)`}>
+                  {d.clauses.map((c, ci) => {
+                    const run = runs[ci];
+                    // As in Margin: a run's heading once above it ("§14 Definitions"), its clauses with their § numbers
+                    // alone; a Preamble or a Note, its heading with an empty gutter.
+                    const showHead = !run.inRun;
+                    return (
+                      <div key={c.id}>
+                        {run.inRun && run.first && (
+                          <div className="mb-(--sheet-gap) grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
+                            <span className="type-ref type-ref-gutter text-doc-faint">{run.section ? ref(run.section) : ""}</span>
+                            <div className="type-section-head text-doc-ink">{c.heading}</div>
+                          </div>
+                        )}
+                        <div id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
+                          <span className="type-ref type-ref-gutter text-doc-faint">{unnumbered(c) ? "" : ref(c.id)}</span>
+                          <div>
+                            {showHead && <div className="type-clause-head text-doc-ink">{c.heading}</div>}
+                            <ClauseText clause={c} file={d.file} className={`${showHead ? "mt-(--clause-head-gap-tight) " : ""}type-clause text-doc-text`} />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </aside>
     </div>
