@@ -10,9 +10,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  AppHeader, ClauseText, PHONE_SHELL, SAFE_BOTTOM, clauseDomId, clauseRuns, ref, unnumbered,
+  AppHeader, PHONE_SHELL, SAFE_BOTTOM,
   type Props, type Review,
 } from "./shared.tsx";
+import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
@@ -164,6 +165,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   const [drawer, setDrawerState] = useState(false);
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   // The sheet shows the contract as it is (no underlines) and doesn't scroll to the note's clause (Dec 11). It opens at
   // the top the first time; after that where the reader left it, for this contract, for the session (sessionStorage,
@@ -208,6 +210,21 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
     if (drawer) closeBtn.current?.focus({ preventScroll: true });
   }, [drawer]);
 
+  // A tap outside the open sheet closes it, as the scrim's did. On window, so a control that stops a click's
+  // propagation keeps the sheet open; added after the click that opened the sheet has finished (React runs this
+  // effect during that click, which would otherwise reach the listener and close the sheet at once).
+  useEffect(() => {
+    if (!drawer) return;
+    function onClick(e: MouseEvent) {
+      if (!sheet.current?.contains(e.target as Node)) setDrawer(false);
+    }
+    const id = setTimeout(() => window.addEventListener("click", onClick));
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("click", onClick);
+    };
+  }, [drawer]);
+
   // Escape closes the sheet, as any dialog does. There are no other keyboard shortcuts (Adi, Dec 8).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -244,6 +261,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
 
   return (
     <div className={PHONE_SHELL}>
+      {/* While the sheet is open everything behind it is inert: a tap there lands on the shell and closes the sheet. */}
+      <div className="contents" inert={drawer || undefined}>
       <AppHeader sample={sample} samples={samples} layout="queue" />
       <main className="flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {/* The note fills the height whatever it holds; it's keyed by rule, so a new note starts at its top. */}
@@ -278,23 +297,26 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           </button>
         </div>
       </nav>
+      </div>
 
-      {/* Full contract: a sheet from the bottom */}
-      <div
-        aria-hidden
-        onClick={() => setDrawer(false)}
-        className={`fixed inset-0 z-30 bg-scrim transition-opacity motion-reduce:transition-none ${drawer ? "opacity-100" : "pointer-events-none opacity-0"}`}
-        style={{ transitionDuration: drawer ? "240ms" : "160ms" }}
-      />
+      {/* Full contract: a sheet from the bottom. The page behind it is dimmed by the sheet's own shadow, spread over
+          the whole screen (scrim, fading in and out), not by a fixed scrim element: Safari 26 tints the status bar from
+          a fixed element's background at the top of the screen, and kept the scrim's gray there after the sheet closed
+          (Dec 11). With no such element the status bar stays the page's color, open or closed. A tap outside the sheet
+          closes it (the page behind is inert meanwhile, so the tap lands on the shell). */}
       <aside
+        ref={sheet}
         aria-label="Full contract"
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-doc-bg shadow-sheet transition-[translate] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
-          drawer ? "" : "translate-y-[calc(100%+64px)]"
+        className={`fixed z-40 flex flex-col bg-doc-bg transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
+          drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
         }`}
-        style={{ transitionDuration: drawer ? "280ms" : "180ms", transitionTimingFunction: EASE }}
+        style={{
+          transitionDuration: drawer ? "280ms, 240ms" : "180ms, 160ms",
+          transitionTimingFunction: `${EASE}, linear`,
+        }}
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-2" />
         <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
@@ -305,37 +327,11 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
               <BarIcon d={BAR_PATHS.close} />
             </button>
           </div>
-          <div className="px-4 pb-5 pt-1">
-            {sample.documents.map((d, di) => {
-              const runs = clauseRuns(d.clauses);
-              return (
-                <div key={d.file} className={`${di ? "mt-5 " : ""}space-y-(--sheet-gap)`}>
-                  {d.clauses.map((c, ci) => {
-                    const run = runs[ci];
-                    // As in Margin: a run's heading once above it ("§14 Definitions"), its clauses with their § numbers
-                    // alone; a Preamble or a Note, its heading with an empty gutter.
-                    const showHead = !run.inRun;
-                    return (
-                      <div key={c.id}>
-                        {run.inRun && run.first && (
-                          <div className="mb-(--sheet-gap) grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                            <span className="type-ref type-ref-gutter text-doc-faint">{run.section ? ref(run.section) : ""}</span>
-                            <div className="type-section-head text-doc-ink">{c.heading}</div>
-                          </div>
-                        )}
-                        <div id={clauseDomId(d.file, c.id)} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-2">
-                          <span className="type-ref type-ref-gutter text-doc-faint">{unnumbered(c) ? "" : ref(c.id)}</span>
-                          <div>
-                            {showHead && <div className="type-clause-head text-doc-ink">{c.heading}</div>}
-                            <ClauseText clause={c} file={d.file} className={`${showHead ? "mt-(--clause-head-gap-tight) " : ""}type-clause text-doc-text`} />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+          {/* The contract exactly as Margin draws it (contract-document.tsx): title, parties line, then the clauses with
+              their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
+              underlines. Only the side padding is the sheet's own (16px; Margin's column sits in its grid). */}
+          <div className="px-4 pb-5">
+            <ContractDocument sample={sample} />
           </div>
         </div>
       </aside>

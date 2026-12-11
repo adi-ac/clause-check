@@ -20,7 +20,7 @@
      the contract white; what sits on it (notes, cards, header) white too, set apart by the card's shadow and edge
      below; what's recessed inside those (the decided row, pressed states); the inset ground for panels inside the
      page or a card (Queue's excerpt; the front box above the clauses until Dec 10); the full-contract sheet's ground; and the
-     scrim behind the sheet. */
+     scrim behind the sheet (since Dec 11 the sheet's spread shadow, not an element). */
   --color-page: oklch(1 0 0);
   --color-surface: oklch(1 0 0);
   --color-sunken: oklch(0.952 0.001 80);
@@ -387,15 +387,15 @@ body {
   /* Clause headings: Drummond Semibold Italic, the body's size. */
   --clause-head-font: "drummond-variable", Georgia, "Times New Roman", serif; --clause-head-size: 17.5px; --clause-head-weight: 600; --clause-head-style: italic;
   /* § numbers: Drummond Medium at the body's size, proportional lining figures; the one the open rule cites is
-     one step heavier. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. The § sign takes the
-     number's font, size and baseline. */
-  --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-gutter-size: 13px; --ref-tracking: 0em;
+     one step heavier (the phone's contract sheet draws them as Margin does since Dec 11: no 13px gutter column). The
+     § sign takes the number's font, size and baseline. */
+  --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-tracking: 0em;
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
 
   /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 30.1px (17.5 × 1.72). In Margin:
      32px above and 32 below each divider between clauses (Adi's pick, Dec 10, /proto/space; 24 and 24 before), 32
-     above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
-  --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px; --sheet-gap: 32px;
+     above the title. The phone's contract sheet uses the same (contract-document.tsx, Dec 11). */
+  --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px;
   /* Sections (Adi's pick, Dec 10, /proto/sections): no divider under the parties line, 40px from it to the first
      clause; a run of clauses that repeat one heading has it once above, as a section heading, then its clauses
      24px apart with no divider between them, as the section heading is from its first clause. */
@@ -589,10 +589,6 @@ body {
 }
 @utility type-ref-cited {
   --ref-w: var(--ref-cited-weight);
-}
-/* Clause numbers in a fixed-width gutter (the full-contract sheet), smaller so "§13.10" fits. */
-@utility type-ref-gutter {
-  --ref-size: var(--ref-gutter-size);
 }
 /* The contract's title. */
 @utility type-title {
