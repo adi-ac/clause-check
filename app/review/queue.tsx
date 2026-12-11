@@ -28,6 +28,11 @@ const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
+/** The contract sheet's close button (Adi's pick, Dec 11, /proto/phone7): the bar button at 40px (--sheet-close),
+ *  its icon still 19px, its tap area still 44px (--bar-h) through a transparent ::before 2px around it. */
+const CLOSE_BTN =
+  "relative grid size-(--sheet-close) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out before:absolute before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)] before:rounded-full hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
 /** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them). */
 const CHEVRON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-transparent";
@@ -323,7 +328,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           {/* The sheet's header (Dec 11): only a close button like the bottom bar's, on a glass bar like the header's on
               tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade away. */}
           <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-doc-bg)]">
-            <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={ICON_BTN}>
+            <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={CLOSE_BTN}>
               <BarIcon d={BAR_PATHS.close} />
             </button>
           </div>

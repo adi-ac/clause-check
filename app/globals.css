@@ -453,6 +453,8 @@ body {
   /* On a phone (under 768, Dec 11, branch mobile): the height of the bottom bar's buttons and contract picker and of
      the theme switch, 44px with a mouse or on touch. */
   --bar-h: 44px;
+  /* The contract sheet's close button: 40px (Adi's pick, Dec 11, /proto/phone7), its tap area --bar-h's 44. */
+  --sheet-close: 40px;
   /* On a phone the theme switch is 40px tall (Adi's pick, Dec 11, /proto/phone): below. */
   --switch-h-phone: 40px;
   /* The bottom bar's icons (description, previous, next) 19px (Adi's pick, Dec 11, /proto/phone2; were 16.1, the
