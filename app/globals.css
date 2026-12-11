@@ -31,6 +31,9 @@
   /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
      and lighter than the card in dark. */
   --color-excerpt: oklch(0.99 0 0);
+  /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2): line's
+     value in light; in dark 0.3, lighter than line's 0.269. */
+  --color-excerpt-rule: oklch(0.9 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
@@ -144,6 +147,10 @@
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
+  /* The phone's note (Adi, Dec 11): in light exactly the bottom bar's buttons' shadow (shadow-seg there: a 5% ring, a
+     4% shadow at 0 1px 2px and 0 2px 8px), without its inward stroke, which is transparent in light and would be the
+     white stroke in dark; in dark, where seg-edge and seg-shadow are transparent, nothing, as the card's shadow was. */
+  --shadow-note-phone: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --shadow-seg-tab: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge-tab);
   --radius-note: 16px;
   --radius-card: 24px;
@@ -170,6 +177,7 @@
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
   --color-excerpt: oklch(0.245 0 0);
+  --color-excerpt-rule: oklch(0.3 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
   --color-seg-on: oklch(0.245 0 0);
@@ -245,6 +253,7 @@
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
     --color-excerpt: oklch(0.245 0 0);
+    --color-excerpt-rule: oklch(0.3 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
     --color-seg-on: oklch(0.245 0 0);
@@ -437,6 +446,10 @@ body {
   --bar-h: 44px;
   /* On a phone the theme switch is 40px tall (Adi's pick, Dec 11, /proto/phone): below. */
   --switch-h-phone: 40px;
+  /* The bottom bar's icons (description, previous, next) 19px (Adi's pick, Dec 11, /proto/phone2; were 16.1, the
+     state icons'; the picker's expand_all and collapse_all keep 16.1), and the gaps above and below the note: 10px
+     from the header, 16px to the bottom bar (were 8 and 12). */
+  --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
@@ -508,12 +521,12 @@ body {
 }
 
 /* On a phone (under 768) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
-   bar's 44 before), mouse or touch, its icons, track and gaps scaled from the desktop's at 44 (12.02px icons, a
-   2.09px track, 0.91px gaps): each segment the height less the track above and below, a 35.82px circle, 113.45px
+   bar's 44 before), mouse or touch, its track and gaps scaled from the desktop's at 44 (a 2.09px track, 0.91px gaps;
+   its icons 15px since /proto/phone2, were 12.02): each segment the height less the track above and below, a 35.82px circle, 113.45px
    wide in all. Each segment's tap area reaches 10px above and below (::before): 55.82px tall, 35.82 wide. */
 @media (max-width: 767px) {
   :root {
-    --switch-icon: 12.02px; --switch-track: 2.09px; --switch-gap: 0.91px;
+    --switch-icon: 15px; --switch-track: 2.09px; --switch-gap: 0.91px;
     --switch-seg: calc(var(--switch-h-phone) - 2 * var(--switch-track));
   }
 }

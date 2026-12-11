@@ -295,10 +295,10 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
   const passed = r.state === "passed";
   return (
     <div className="flex h-full flex-col">
-      <h1 id={`note-${r.ruleId}`} className="flex-none border-b border-line p-4 type-box-title-lg text-balance">{r.ruleTitle}</h1>
+      <h1 id={`note-${r.ruleId}`} className="flex-none border-b border-excerpt-rule p-4 type-box-title-lg text-balance">{r.ruleTitle}</h1>
       <div data-note-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {r.quotes.length > 0 && (
-          <div data-note-excerpt className="border-b border-line bg-excerpt px-4 py-4">
+          <div data-note-excerpt className="border-b border-excerpt-rule bg-excerpt px-4 py-4">
             <Evidence r={r} sample={sample} />
           </div>
         )}

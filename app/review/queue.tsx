@@ -28,9 +28,9 @@ const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
-  // Sized and filled like the notes' state icons (Material Symbols Rounded, weight 400, --state-icon).
+  // Filled like the notes' state icons (Material Symbols Rounded, weight 400), 19px (--bar-icon, Dec 11).
   return (
-    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--state-icon) ${className}`}>
+    <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
       <path d={d} />
     </svg>
   );
@@ -213,13 +213,13 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   return (
     <div className={PHONE_SHELL}>
       <AppHeader sample={sample} samples={samples} layout="queue" />
-      <main className="flex min-h-0 flex-1 flex-col pt-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+      <main className="flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {/* The note fills the height whatever it holds; it's keyed by rule, so a new note starts at its top. */}
         <article
           key={r.ruleId}
           ref={note}
           aria-labelledby={`note-${r.ruleId}`}
-          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-card"
+          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note-phone"
         >
           <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" />
         </article>
@@ -228,7 +228,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       </main>
 
       {/* The bottom bar: no ground, edge or shadow, on the page; every control 44px and fully round. */}
-      <nav aria-label="Contract and rules" className={`grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
+      <nav aria-label="Contract and rules" className={`grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
         <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
           <BarIcon d={PICKER_PATHS.contract} className="text-picker-icon" />
         </button>
