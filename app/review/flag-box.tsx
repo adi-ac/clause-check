@@ -298,7 +298,9 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
       <h1 id={`note-${r.ruleId}`} className="flex-none border-b border-excerpt-rule p-4 type-box-title-lg text-balance">{r.ruleTitle}</h1>
       <div data-note-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {r.quotes.length > 0 && (
-          <div data-note-excerpt className="border-b border-excerpt-rule bg-excerpt px-4 py-4">
+          // The box's ground also hangs above it, out of sight at rest (a scroller can't scroll above its top), so pulling
+          // the content down at the top (iOS's rubber band) shows the box's ground there, not the card's (Dec 11).
+          <div data-note-excerpt className="relative border-b border-excerpt-rule bg-excerpt px-4 py-4 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-dvh before:bg-excerpt">
             <Evidence r={r} sample={sample} />
           </div>
         )}
