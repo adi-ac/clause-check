@@ -27,6 +27,10 @@ const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
+/** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them). */
+const CHEVRON_BTN =
+  "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-transparent";
+
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   // Material Symbols Rounded, outlined, at weight 600 like the theme switch (Dec 11), 19px (--bar-icon), in the button's ink.
   return (
@@ -247,7 +251,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           key={r.ruleId}
           ref={note}
           aria-labelledby={`note-${r.ruleId}`}
-          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-card"
+          className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note [--color-line:var(--color-note-rule)]"
         >
           <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" />
         </article>
@@ -263,11 +267,13 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           <BarIcon d={BAR_PATHS.contract} />
         </button>
         <ContractPicker sample={sample} samples={samples} place="bar" />
-        <div className="flex gap-2 justify-self-end">
-          <button type="button" aria-label="Previous rule" disabled={!can(-1)} onClick={() => go(-1)} className={ICON_BTN}>
+        {/* Previous and next share one pill (Adi's pick, Dec 11, /proto/phone5): the pill has the bar buttons' ground,
+            round and shadow, and each half is its own 44px button that presses as a half-pill. No divider. */}
+        <div className="flex justify-self-end rounded-full bg-surface shadow-seg">
+          <button type="button" aria-label="Previous rule" disabled={!can(-1)} onClick={() => go(-1)} className={`${CHEVRON_BTN} rounded-l-full`}>
             <BarIcon d={BAR_PATHS.prev} />
           </button>
-          <button type="button" aria-label="Next rule" disabled={!can(1)} onClick={() => go(1)} className={ICON_BTN}>
+          <button type="button" aria-label="Next rule" disabled={!can(1)} onClick={() => go(1)} className={`${CHEVRON_BTN} rounded-r-full`}>
             <BarIcon d={BAR_PATHS.next} />
           </button>
         </div>

@@ -31,9 +31,12 @@
   /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
      and lighter than the card in dark. */
   --color-excerpt: oklch(0.99 0 0);
-  /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2): line's
-     value in light; in dark 0.3, lighter than line's 0.269. */
-  --color-excerpt-rule: oklch(0.9 0.001 80);
+  /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2; in light
+     the note's dividers' value since /proto/phone5); in dark 0.3, lighter than line's 0.269. */
+  --color-excerpt-rule: oklch(0.935 0.001 80);
+  /* Every other divider inside the phone note: between the rows and over the decision bar (Adi's pick, Dec 11,
+     /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. */
+  --color-note-rule: oklch(0.935 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
@@ -112,6 +115,10 @@
   --color-card-edge: oklch(0 0 0 / 0.08);
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
+  /* The phone note's own shadow, 60% of the card's (Adi's pick, Dec 11, /proto/phone5); the picker's menu keeps
+     shadow-card. */
+  --color-note-shadow: oklch(0 0 0 / 0.03);
+  --color-note-shadow-near: oklch(0 0 0 / 0.024);
   /* Queue's sheet (its edge and the shadow it casts to the left). The decision bar's upward shadow (bar-shadow,
      shadow-bar) went on Dec 11 (branch mobile). */
   --color-sheet-edge: oklch(0 0 0 / 0.06);
@@ -142,9 +149,10 @@
   --color-brand: oklch(0.66 0.185 45);
 
 
-  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note, the picker's menu and Queue's rule rows; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
+  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note and the picker's menu; the phone note has its own shadow-note since Dec 11; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
+  --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --shadow-seg-tab: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge-tab);
@@ -174,6 +182,7 @@
   --color-inset: oklch(0.183 0 0);
   --color-excerpt: oklch(0.245 0 0);
   --color-excerpt-rule: oklch(0.3 0 0);
+  --color-note-rule: oklch(0.32 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
   --color-seg-on: oklch(0.245 0 0);
@@ -232,6 +241,8 @@
   /* Shadows off. */
   --color-card-shadow: oklch(0 0 0 / 0);
   --color-card-shadow-near: oklch(0 0 0 / 0);
+  --color-note-shadow: oklch(0 0 0 / 0);
+  --color-note-shadow-near: oklch(0 0 0 / 0);
   --color-sheet-shadow: oklch(0 0 0 / 0);
   --color-seg-edge: oklch(0 0 0 / 0);
   --color-seg-shadow: oklch(0 0 0 / 0);
@@ -250,6 +261,7 @@
     --color-inset: oklch(0.183 0 0);
     --color-excerpt: oklch(0.245 0 0);
     --color-excerpt-rule: oklch(0.3 0 0);
+    --color-note-rule: oklch(0.32 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
     --color-seg-on: oklch(0.245 0 0);
@@ -308,6 +320,8 @@
     /* Shadows off. */
     --color-card-shadow: oklch(0 0 0 / 0);
     --color-card-shadow-near: oklch(0 0 0 / 0);
+    --color-note-shadow: oklch(0 0 0 / 0);
+    --color-note-shadow-near: oklch(0 0 0 / 0);
     --color-sheet-shadow: oklch(0 0 0 / 0);
     --color-seg-edge: oklch(0 0 0 / 0);
     --color-seg-shadow: oklch(0 0 0 / 0);
