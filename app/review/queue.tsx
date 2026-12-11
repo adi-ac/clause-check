@@ -32,7 +32,7 @@ const CHEVRON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-transparent";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
-  // Material Symbols Rounded, outlined, at weight 600 like the theme switch (Dec 11), 19px (--bar-icon), in the button's ink.
+  // Material Symbols Rounded, outlined, at weight 400 (Dec 11; 600 drew it heavier than the switch), 19px (--bar-icon), in the button's ink.
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
       <path d={d} />
