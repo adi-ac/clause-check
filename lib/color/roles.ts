@@ -89,6 +89,13 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "doc-text", bg: "excerpt", what: "Contract body in the phone note's contract box (excerpt)", kind: "body" },
   { fg: "doc-ink", bg: "excerpt", what: "Clause heading and § number in the phone note's contract box (excerpt)", kind: "ui" },
   { fg: "error", bg: "excerpt", what: "Failed quote check in the phone note's contract box (excerpt)", kind: "small" },
+  // The phone's contract sheet, on the note's contract box's ground since Dec 11 (Adi's pick, /proto/phone8). In dark
+  // the § numbers and links sit just under Lc 75 there (74.4 and 74.5, 10.26:1): his choice.
+  { fg: "doc-text", bg: "excerpt", what: "Contract body in the phone's contract sheet (excerpt)", kind: "body" },
+  { fg: "doc-ink", bg: "excerpt", what: "Title and clause and section headings in the phone's contract sheet (excerpt)", kind: "body" },
+  { fg: "doc-faint", bg: "excerpt", what: "§ numbers in the phone's contract sheet (excerpt)", kind: "body", choice: "dark" },
+  { fg: "muted", bg: "excerpt", what: "Parties line in the phone's contract sheet (excerpt)", kind: "ui" },
+  { fg: "link", bg: "excerpt", what: "Links in the phone's contract sheet (excerpt)", kind: "body", choice: "dark" },
   { fg: "picker-icon", bg: "surface", what: "Contract picker's description icon", kind: "nontext" },
   { fg: "ink", bg: "menu-active-tab", what: "Picker menu's highlighted company (tablet)", kind: "ui" },
   { fg: "muted", bg: "menu-active-tab", what: "Picker menu's highlighted title (tablet)", kind: "small", choice: "dark" },
@@ -149,6 +156,7 @@ export function reportDividers(r: Roles) {
     { fg: "excerpt" as Paint, bg: "surface" as Paint, what: "Phone note's contract box against the card" },
     { fg: "excerpt-rule" as Paint, bg: "surface" as Paint, what: "Lines above and below the phone note's contract box, on the card" },
     { fg: "excerpt-rule" as Paint, bg: "excerpt" as Paint, what: "The line under the phone note's contract box, against the box" },
+    { fg: "sheet-hairline" as Paint, bg: "excerpt" as Paint, what: "Hairline between clauses in the phone's contract sheet (excerpt)" },
     { fg: "note-rule" as Paint, bg: "surface" as Paint, what: "Phone note's dividers (rows, over the decision bar), on the card" },
     { fg: "brand" as Paint, bg: "page" as Paint, what: "Brand orange as text (needs 4.5:1, Lc 75)" },
     { fg: "mark-line-other" as Paint, bg: "doc-bg" as Paint, what: "Other quotes' dotted underline (under 3:1 by Adi's choice)" },

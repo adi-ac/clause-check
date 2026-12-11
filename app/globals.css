@@ -73,6 +73,10 @@
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
+  /* The hairline between clauses in the phone's contract sheet, on its ground (excerpt, the note's contract box's;
+     Adi's pick, Dec 11, /proto/phone8): hairline's value in light (1.22:1 on 0.99); in dark 0.32, where hairline's
+     0.269 nearly vanished on 0.245 (1.07:1; 0.32 is 1.28:1). The sheet sets hairline to it. */
+  --color-sheet-hairline: oklch(0.922 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
@@ -212,6 +216,7 @@
   --color-line: oklch(0.269 0 0);
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
+  --color-sheet-hairline: oklch(0.32 0 0);
   --color-btn-border: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
@@ -291,6 +296,7 @@
     --color-line: oklch(0.269 0 0);
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
+    --color-sheet-hairline: oklch(0.32 0 0);
     --color-btn-border: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);

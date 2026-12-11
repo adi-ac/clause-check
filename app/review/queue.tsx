@@ -315,7 +315,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-doc-bg transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
+        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
           drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
         }`}
         style={{
@@ -327,14 +327,15 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
           {/* The sheet's header (Dec 11): only a close button like the bottom bar's, on a glass bar like the header's on
               tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade away. */}
-          <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-doc-bg)]">
+          <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-excerpt)]">
             <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={CLOSE_BTN}>
               <BarIcon d={BAR_PATHS.close} />
             </button>
           </div>
           {/* The contract exactly as Margin draws it (contract-document.tsx): title, parties line, then the clauses with
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
-              underlines. Only the side padding is the sheet's own (16px; Margin's column sits in its grid). */}
+              underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
+              note's contract box's (excerpt), with its hairline (sheet-hairline; Adi's pick, Dec 11, /proto/phone8). */}
           <div className="px-4 pb-5">
             <ContractDocument sample={sample} />
           </div>
