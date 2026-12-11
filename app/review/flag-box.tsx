@@ -13,6 +13,7 @@
 //   its basis; what the reader needs from the basis shows in the Depends on, Contract and Suggestion rows.
 // - No keyboard shortcuts or key hints.
 
+import { useLayoutEffect, useRef } from "react";
 import type { Clause, Playbook, RuleResult } from "../../lib/pipeline/types.ts";
 import {
   DECISION_LABEL, DISMISS_REASONS, Excerpt, QuoteCheck, STATE_INK, StateIcon, Chevron,
@@ -268,6 +269,44 @@ function Rows({ r, review, playbook, sample, mode }: Pick<BoxProps, "r" | "revie
   );
 }
 
+/** The phone note's scrolling middle. Pulling it down past the top (iOS's rubber band) moves the content down and shows
+ *  what's behind it: the scroller's own ground, which stays put while the content moves. While the scroller is at its
+ *  top, that ground is a strip in the contract box's ground (excerpt), exactly as tall as the box, so at rest the box
+ *  covers it and a pull shows the box's ground above the box instead of the card's. Scrolled down at all, the strip goes,
+ *  so it never shows through the rows, which stay clear. Nothing opaque is added near the card's rounded corners, so
+ *  nothing changes at rest. With no box (Not found) there's no strip: the card's ground shows (Dec 11; an earlier
+ *  ::before hung above the box didn't paint on iOS, which draws only a scroller's scrollable area while it bounces). */
+function NoteScroll({ box, children }: { box: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const boxEl = el?.querySelector<HTMLElement>("[data-note-excerpt]");
+    if (!el || !box || !boxEl) return;
+    // Rounded down, so the strip never shows below the box when its height is fractional.
+    const size = () => el.style.setProperty("--note-box-h", `${Math.floor(boxEl.getBoundingClientRect().height)}px`);
+    const top = () => el.toggleAttribute("data-at-top", el.scrollTop <= 0);
+    size();
+    top();
+    const ro = new ResizeObserver(size);
+    ro.observe(boxEl);
+    el.addEventListener("scroll", top, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", top);
+      el.removeAttribute("data-at-top");
+    };
+  }, [box]);
+  return (
+    <div
+      ref={ref}
+      data-note-scroll
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain data-at-top:bg-[linear-gradient(var(--color-excerpt),var(--color-excerpt))] data-at-top:bg-[length:100%_var(--note-box-h,0px)] data-at-top:bg-top data-at-top:bg-no-repeat"
+    >
+      {children}
+    </div>
+  );
+}
+
 export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
   if (mode === "note") {
     return (
@@ -293,21 +332,20 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
   // no chevron (nothing collapses), and as much space under it as above. The decision bar has no shadow, count or
   // chevrons: the bottom bar moves between notes.
   const passed = r.state === "passed";
+  const box = r.quotes.length > 0;
   return (
     <div className="flex h-full flex-col">
       <h1 id={`note-${r.ruleId}`} className="flex-none border-b border-excerpt-rule p-4 type-box-title-lg text-balance">{r.ruleTitle}</h1>
-      <div data-note-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {r.quotes.length > 0 && (
-          // The box's ground also hangs above it, out of sight at rest (a scroller can't scroll above its top), so pulling
-          // the content down at the top (iOS's rubber band) shows the box's ground there, not the card's (Dec 11).
-          <div data-note-excerpt className="relative border-b border-excerpt-rule bg-excerpt px-4 py-4 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-dvh before:bg-excerpt">
+      <NoteScroll box={box}>
+        {box && (
+          <div data-note-excerpt className="border-b border-excerpt-rule bg-excerpt px-4 py-4">
             <Evidence r={r} sample={sample} />
           </div>
         )}
         <div className={`px-4 ${passed ? "pb-(--card-pad-end)" : "pb-1"}`}>
           <Rows r={r} review={review} playbook={playbook} sample={sample} mode="card" />
         </div>
-      </div>
+      </NoteScroll>
       {!passed && (
         <div data-note-bar className="flex-none border-t border-line px-3 py-3">
           <Buttons r={r} review={review} playbook={playbook} size="card" />
