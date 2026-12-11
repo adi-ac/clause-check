@@ -137,7 +137,7 @@
   --color-brand: oklch(0.66 0.185 45);
 
 
-  /* Card elevation and corners. shadow-card, rounded-note (Margin's notes, open or collapsed), rounded-card
+  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note, the picker's menu and Queue's rule rows; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
@@ -425,6 +425,14 @@ body {
   /* Space between the switch's segments (1px), extra width on each (0, so they stay square), and extra space above the
      header's row (12px, Adi's pick from /proto/head2; the header is --header-h plus this, 60px). */
   --switch-gap: 1px; --switch-widen: 0px; --header-pad-top: 12px;
+  /* A switch segment's side: the icon with its padding round it (a circle when chosen); on tablet it's set from the
+     pill's height instead (below). */
+  --switch-seg: calc(var(--switch-icon) + 2 * var(--switch-pad));
+  /* The pill's height (Dec 11, branch ipad): the collapsed notes and the header's contract picker are set to exactly
+     this, and on tablet so is the theme switch, so they can't drift apart whatever the font, the icons or the browser
+     do inside them. 34.3px with a mouse, the pill as it was (20.3px of text, 6px above and below, a 1px edge); 44px on
+     a touch screen (below). --pill-h-fine stays 34.3 for the picker on phones, which reaches 44 through ::before. */
+  --pill-h-fine: 34.3px; --pill-h: var(--pill-h-fine);
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
@@ -478,7 +486,20 @@ body {
 @media (min-width: 768px) and (max-width: 1279px) {
   :root {
     --switch-icon: 14.96px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
+    /* Since Dec 11 the switch is the pill's height exactly (its group is set to --pill-h): each segment is that less
+       the track above and below, so the chosen one stays a circle (29.1px with a mouse, 38.8 on touch). */
+    --switch-seg: calc(var(--pill-h) - 2 * var(--switch-track));
   }
+}
+
+/* On a touch screen (a coarse pointer) the pill is 44px tall (--pill-h): the collapsed notes, and on tablet (768 to
+   1279) the contract picker and the theme switch beside it, all fully rounded, the switch's segments 38.8px circles.
+   From 1280 (no picker) and on phones each segment is a 28px circle, the width the touch targets had; on phones the
+   picker keeps its 34.3px pill (--pill-h-fine) and reaches 44px through ::before, since a 44px switch would leave the
+   company's name 84px. Fixed Dec 11 (branch ipad): on Adi's iPad the pills were rounded rectangles, the switch
+   shorter than the picker and its chosen segment an oval (28px wide, 29.1 tall). */
+@media (pointer: coarse) {
+  :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); }
 }
 
 /* The base for everything the tool says; the review screen's frame (SHELL) carries it. */
