@@ -5,7 +5,7 @@
 // it. The script in app/layout.tsx applies a kept override before first paint, so there's no flash.
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { MS_VIEWBOX, SWITCH_PATHS, SWITCH_PATHS_FILL } from "./icons.ts";
+import { MS_VIEWBOX, SWITCH_PATHS } from "./icons.ts";
 
 export type Theme = "system" | "light" | "dark";
 export const THEME_KEY = "clausecheck-theme";
@@ -108,7 +108,7 @@ export function ThemeSwitch() {
   // gray, no edge or shadow). On tablet the switch is exactly the pill's height
   // (--pill-h, the picker's and the notes'; 34.3px with a mouse, 44 on touch) and each segment is that less the track
   // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way, mouse or touch, with
-  // Material Symbols Rounded icons, filled, at weight 400 like the notes' state icons;
+  // Material Symbols Rounded icons, outlined (fill 0), at weight 400 like the notes' state icons;
   // from 1280 on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
   return (
     <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--switch-h-phone)">
@@ -139,9 +139,9 @@ export function ThemeSwitch() {
                 <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="size-(--switch-icon) max-md:hidden">
                   {o.icon}
                 </svg>
-                {/* On a phone (Dec 11): desktop_windows, light_mode and dark_mode, filled, weight 400. */}
+                {/* On a phone (Dec 11): desktop_windows, light_mode and dark_mode, outlined (fill 0), weight 400. */}
                 <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon) md:hidden">
-                  <path d={SWITCH_PATHS_FILL[o.id]} />
+                  <path d={SWITCH_PATHS[o.id]} />
                 </svg>
               </>
             )}
