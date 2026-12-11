@@ -4,7 +4,7 @@
 // own); Light or Dark is an override, kept in localStorage and set on <html> as data-theme; picking System clears
 // it. The script in app/layout.tsx applies a kept override before first paint, so there's no flash.
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MS_VIEWBOX, SWITCH_PATHS } from "./icons.ts";
 
 export type Theme = "system" | "light" | "dark";
@@ -12,32 +12,11 @@ export const THEME_KEY = "clausecheck-theme";
 // The header's background in each theme (--color-page), for the browser chrome (<meta name="theme-color">).
 const CHROME = { light: "#ffffff", dark: "#000000" };
 
-const OPTIONS: { id: Theme; label: string; icon: React.ReactNode }[] = [
-  {
-    id: "system",
-    label: "System theme",
-    icon: (
-      <>
-        <rect x="2" y="3" width="12" height="8.5" rx="1.5" />
-        <path d="M6 14h4M8 11.5V14" />
-      </>
-    ),
-  },
-  {
-    id: "light",
-    label: "Light theme",
-    icon: (
-      <>
-        <circle cx="8" cy="8" r="2.75" />
-        <path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" />
-      </>
-    ),
-  },
-  {
-    id: "dark",
-    label: "Dark theme",
-    icon: <path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" />,
-  },
+// Each option's icon is SWITCH_PATHS[id] (icons.ts): Material Symbols Rounded, outlined, at weight 600, at every width.
+const OPTIONS: { id: Theme; label: string }[] = [
+  { id: "system", label: "System theme" },
+  { id: "light", label: "Light theme" },
+  { id: "dark", label: "Dark theme" },
 ];
 
 function readTheme(): Theme {
@@ -66,12 +45,7 @@ function applyTheme(t: Theme) {
   }
 }
 
-/** Which icons the switch draws: "line" (production's, drawn for it) or "material" (Material Symbols Rounded,
- *  desktop_windows, light_mode and dark_mode, as /proto/nav tries them). */
-export const SwitchIcons = createContext<"line" | "material">("line");
-
 export function ThemeSwitch() {
-  const icons = useContext(SwitchIcons);
   // The server can't know the reader's choice: start on System and read it after mount (the page itself is
   // already in the right theme, from the head script).
   const [theme, setTheme] = useState<Theme>("system");
@@ -107,8 +81,7 @@ export function ThemeSwitch() {
   // chosen segment is raised like the open note (seg-on, the card's faint edge, a soft shadow; in dark a lighter
   // gray, no edge or shadow). On tablet the switch is exactly the pill's height
   // (--pill-h, the picker's and the notes'; 34.3px with a mouse, 44 on touch) and each segment is that less the track
-  // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way, mouse or touch, with
-  // Material Symbols Rounded icons, outlined (fill 0), at weight 400 like the notes' state icons;
+  // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way, mouse or touch;
   // from 1280 on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
   return (
     <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--switch-h-phone)">
@@ -130,21 +103,11 @@ export function ThemeSwitch() {
               on ? "bg-seg-on text-ink shadow-seg md:max-xl:shadow-seg-tab" : "text-muted hover:text-ink"
             }`}
           >
-            {icons === "material" ? (
-              <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
-                <path d={SWITCH_PATHS[o.id]} />
-              </svg>
-            ) : (
-              <>
-                <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="size-(--switch-icon) max-md:hidden">
-                  {o.icon}
-                </svg>
-                {/* On a phone (Dec 11): desktop_windows, light_mode and dark_mode, outlined (fill 0), weight 400. */}
-                <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon) md:hidden">
-                  <path d={SWITCH_PATHS[o.id]} />
-                </svg>
-              </>
-            )}
+            {/* desktop_windows, light_mode or dark_mode, outlined, weight 600, at every width (Adi, Dec 11), at each
+                width's --switch-icon (13.22px from 1280, 14.96 on tablet, 12.02 on a phone). */}
+            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
+              <path d={SWITCH_PATHS[o.id]} />
+            </svg>
             {/* The tooltip: the option's name, after a short pause on hover or at once on keyboard focus; none on touch. */}
             <span
               aria-hidden
