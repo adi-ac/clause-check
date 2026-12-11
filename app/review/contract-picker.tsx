@@ -9,8 +9,8 @@
 // the list, the arrow keys, Home and End move, Enter or Space chooses, Escape, Tab or a click outside close it, and
 // focus goes back to the button. Choosing a contract loads it as the sidebar does: at the top, every note collapsed.
 // On a phone (Dec 11, branch mobile) it's in the bottom bar instead (place="bar"): 44px tall (--bar-h), no leading
-// icon, a trailing expand_all when closed and collapse_all when open (Material Symbols Rounded, sized and filled like
-// the state icons), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
+// icon, a trailing expand_all when closed and collapse_all when open (Material Symbols Rounded, outlined, weight 600
+// like the theme switch, at the state icons' size), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";

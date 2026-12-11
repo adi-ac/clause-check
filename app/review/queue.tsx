@@ -28,8 +28,7 @@ const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
-  // Material Symbols Rounded at weight 400 like the notes' state icons, 19px (--bar-icon), in the button's ink; the
-  // description outlined (fill 0, Dec 11), the chevrons alike filled or not.
+  // Material Symbols Rounded, outlined, at weight 600 like the theme switch (Dec 11), 19px (--bar-icon), in the button's ink.
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
       <path d={d} />
