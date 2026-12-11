@@ -308,14 +308,15 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           the whole screen (scrim, fading in and out), not by a fixed scrim element: Safari 26 tints the status bar from
           a fixed element's background at the top of the screen, and kept the scrim's gray there after the sheet closed
           (Dec 11). With no such element the status bar stays the page's color, open or closed. A tap outside the sheet
-          closes it (the page behind is inert meanwhile, so the tap lands on the shell). */}
+          closes it (the page behind is inert meanwhile, so the tap lands on the shell). Its top corners are the note's
+          (rounded-card, 24px; Adi, Dec 11), and it clips what's inside (the glass header, the scrolling contract) to them. */}
       <aside
         ref={sheet}
         aria-label="Full contract"
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] rounded-t-2xl ${
+        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] overflow-hidden rounded-t-card ${
           drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
         }`}
         style={{
