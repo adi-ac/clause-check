@@ -137,7 +137,7 @@
   --color-brand: oklch(0.66 0.185 45);
 
 
-  /* Card elevation and corners. shadow-card, rounded-note (Margin's notes, open or collapsed), rounded-card
+  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note, the picker's menu and Queue's rule rows; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
@@ -479,6 +479,20 @@ body {
   :root {
     --switch-icon: 14.96px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
   }
+}
+
+/* On a touch screen (a coarse pointer) the note pills are 44px tall (pointer-coarse:min-h-11) and fully rounded, so
+   they stay pills. On tablet (768 to 1279) the contract picker is too, and the theme switch beside it grows to the
+   same 44px: the icons and the track keep their size and the padding round each icon grows, so each segment is a
+   38.8px circle. From 1280 (no picker) and on phones each segment is a 28px circle, the width the touch targets had;
+   on phones the picker keeps its 34.3px pill and reaches 44px through ::before, since a 44px switch would leave the
+   company's name 84px. Fixed Dec 11 (branch ipad): on Adi's iPad the pills were rounded rectangles, the switch
+   shorter than the picker and its chosen segment an oval (28px wide, 29.1 tall). */
+@media (pointer: coarse) {
+  :root { --switch-pad: calc((28px - var(--switch-icon)) / 2); }
+}
+@media (pointer: coarse) and (min-width: 768px) and (max-width: 1279px) {
+  :root { --switch-pad: calc((44px - 2 * var(--switch-track) - var(--switch-icon)) / 2); }
 }
 
 /* The base for everything the tool says; the review screen's frame (SHELL) carries it. */

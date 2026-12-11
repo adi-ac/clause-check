@@ -105,7 +105,9 @@ export function ThemeSwitch() {
   // Sized to the lockup (Crossed 17px, the wordmark 16.5px): 12px icons (--switch-icon), about the wordmark's cap
   // height, with 4px around them (--switch-pad) in each segment, on a 2px faint track (--switch-track), 24px in all. No stroke on the track: the inset ground, like the front box. The
   // chosen segment is raised like the open note (seg-on, the card's faint edge, a soft shadow; in dark a lighter
-  // gray, no edge or shadow). On a touch screen each segment's hit area grows to 44px tall (::before).
+  // gray, no edge or shadow). On a touch screen (a coarse pointer) the segments grow
+  // with the switch (--switch-pad in globals.css), still circles: on tablet the switch is the picker's 44px, elsewhere
+  // each segment is 28px; each hit area also reaches 10px above and below (::before).
   return (
     <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track)">
       {OPTIONS.map((o, i) => {
@@ -122,7 +124,7 @@ export function ThemeSwitch() {
             aria-label={o.label}
             tabIndex={on ? 0 : -1}
             onClick={() => pick(o.id)}
-            className={`group/tip relative grid cursor-pointer h-[calc(var(--switch-icon)+2*var(--switch-pad))] w-[calc(var(--switch-icon)+2*var(--switch-pad)+var(--switch-widen))] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 pointer-coarse:w-7 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
+            className={`group/tip relative grid cursor-pointer h-[calc(var(--switch-icon)+2*var(--switch-pad))] w-[calc(var(--switch-icon)+2*var(--switch-pad)+var(--switch-widen))] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
               on ? "bg-seg-on text-ink shadow-seg md:max-xl:shadow-seg-tab" : "text-muted hover:text-ink"
             }`}
           >
