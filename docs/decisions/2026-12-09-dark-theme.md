@@ -137,7 +137,7 @@ After ChatGPT's dark mode, which Adi looked at on Mobbin.
 
 ## The glass bar (Dec 10, /proto/nav)
 
-Adi's pick from `/proto/nav` (on the real screen behind a picker and a Tune panel; the prototype is in commit 1b29ce1, now deleted): **Glass bar**, with today's line icons in the switch.
+Adi's pick from `/proto/nav` (on the real screen behind a picker and a Tune panel; the prototype is in commit 1b29ce1, now deleted): **Glass bar**, with today's line icons in the switch. (Since Dec 11 the switch's icons are Material Symbols Rounded outlined at weight 600 at every width: `docs/decisions/2026-12-11-mobile.md`.)
 
 - **What it is.** The header (`.app-bar` in `app/globals.css`) has no ground and no hairline of its own. A layer behind its content reaches 48px below it (`--nav-fade`). That layer carries the page's color (white, black in dark) at 100% at the top (`--nav-top`), fading to nothing, over a 40px backdrop blur (`--nav-blur`) that fades out with it through a mask. What scrolls under the bar blends into the blur.
 - **Reduce transparency.** With `prefers-reduced-transparency: reduce`, the bar is solid in the page's color with a 1px hairline (`line`, drawn as an inset shadow so the bar stays 48px). Checked by emulating the media feature.

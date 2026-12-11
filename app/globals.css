@@ -20,7 +20,7 @@
      the contract white; what sits on it (notes, cards, header) white too, set apart by the card's shadow and edge
      below; what's recessed inside those (the decided row, pressed states); the inset ground for panels inside the
      page or a card (Queue's excerpt; the front box above the clauses until Dec 10); the full-contract sheet's ground; and the
-     scrim behind the sheet. */
+     scrim behind the sheet (since Dec 11 the sheet's spread shadow, not an element). */
   --color-page: oklch(1 0 0);
   --color-surface: oklch(1 0 0);
   --color-sunken: oklch(0.952 0.001 80);
@@ -28,6 +28,15 @@
      in dark lighter than the menu (0.285 on the menu's 0.219), where phones keep sunken (0.183, darker). */
   --color-menu-active-tab: oklch(0.952 0.001 80);
   --color-inset: oklch(0.985 0 0);
+  /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
+     and lighter than the card in dark. */
+  --color-excerpt: oklch(0.99 0 0);
+  /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2; in light
+     the note's dividers' value since /proto/phone5); in dark 0.3, lighter than line's 0.269. */
+  --color-excerpt-rule: oklch(0.935 0.001 80);
+  /* Every other divider inside the phone note: between the rows and over the decision bar (Adi's pick, Dec 11,
+     /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. */
+  --color-note-rule: oklch(0.935 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
@@ -64,12 +73,18 @@
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
+  /* The hairline between clauses in the phone's contract sheet, on its ground (excerpt, the note's contract box's;
+     Adi's pick, Dec 11, /proto/phone8): hairline's value in light (1.22:1 on 0.99); in dark 0.32, where hairline's
+     0.269 nearly vanished on 0.245 (1.07:1; 0.32 is 1.28:1). The sheet sets hairline to it. */
+  --color-sheet-hairline: oklch(0.922 0 0);
+  /* The phone's contract sheet's close button: surface's white in light; in dark 0.285, lighter than the sheet behind
+     it (excerpt, 0.245; 1.13:1), where surface's 0.219 was darker (Adi's pick, Dec 11, /proto/phone11). */
+  --color-sheet-close: oklch(1 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
-  /* Selection and focus. */
-  --color-selected: oklch(0.3 0.035 55);
+  /* Focus (Queue's strip's selected ring, `selected`, went with the strip on Dec 11). */
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
@@ -107,10 +122,14 @@
   --color-card-edge: oklch(0 0 0 / 0.08);
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
-  /* Queue's sheet (its edge and the shadow it casts to the left) and the sticky decision bar's upward shadow. */
+  /* The phone note's own shadow, 60% of the card's (Adi's pick, Dec 11, /proto/phone5); the picker's menu keeps
+     shadow-card. */
+  --color-note-shadow: oklch(0 0 0 / 0.03);
+  --color-note-shadow-near: oklch(0 0 0 / 0.024);
+  /* Queue's sheet (its edge and the shadow it casts to the left). The decision bar's upward shadow (bar-shadow,
+     shadow-bar) went on Dec 11 (branch mobile). */
   --color-sheet-edge: oklch(0 0 0 / 0.06);
   --color-sheet-shadow: oklch(0 0 0 / 0.2);
-  --color-bar-shadow: oklch(0 0 0 / 0.25);
 
   /* The theme switch (Dec 10): a faint track on the inset ground and the chosen segment raised like the open note,
      white with the card's faint edge and a soft shadow (seg-on, seg-edge, seg-shadow). In dark (Dec 10,
@@ -137,11 +156,11 @@
   --color-brand: oklch(0.66 0.185 45);
 
 
-  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note, the picker's menu and Queue's rule rows; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
+  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note and the picker's menu; the phone note has its own shadow-note since Dec 11; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
+  --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
-  --shadow-bar: 0 -8px 24px -16px var(--color-bar-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --shadow-seg-tab: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge-tab);
   --radius-note: 16px;
@@ -168,6 +187,9 @@
   --color-surface: oklch(0.219 0 0);
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
+  --color-excerpt: oklch(0.245 0 0);
+  --color-excerpt-rule: oklch(0.3 0 0);
+  --color-note-rule: oklch(0.32 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
   --color-seg-on: oklch(0.245 0 0);
@@ -197,12 +219,13 @@
   --color-line: oklch(0.269 0 0);
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
+  --color-sheet-hairline: oklch(0.32 0 0);
+  --color-sheet-close: oklch(0.285 0 0);
   --color-btn-border: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
   --color-sheet-edge: oklch(1 0 0 / 0.08);
   /* Selection and focus in the primary ink. */
-  --color-selected: oklch(0.943 0 0);
   --color-focus: oklch(0.943 0 0);
   /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
   --color-suggest-bg: oklch(0.285 0 0);
@@ -227,8 +250,9 @@
   /* Shadows off. */
   --color-card-shadow: oklch(0 0 0 / 0);
   --color-card-shadow-near: oklch(0 0 0 / 0);
+  --color-note-shadow: oklch(0 0 0 / 0);
+  --color-note-shadow-near: oklch(0 0 0 / 0);
   --color-sheet-shadow: oklch(0 0 0 / 0);
-  --color-bar-shadow: oklch(0 0 0 / 0);
   --color-seg-edge: oklch(0 0 0 / 0);
   --color-seg-shadow: oklch(0 0 0 / 0);
   --color-chevron: oklch(0.58 0 0);
@@ -244,6 +268,9 @@
     --color-surface: oklch(0.219 0 0);
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
+    --color-excerpt: oklch(0.245 0 0);
+    --color-excerpt-rule: oklch(0.3 0 0);
+    --color-note-rule: oklch(0.32 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
     --color-seg-on: oklch(0.245 0 0);
@@ -273,12 +300,13 @@
     --color-line: oklch(0.269 0 0);
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
+    --color-sheet-hairline: oklch(0.32 0 0);
+    --color-sheet-close: oklch(0.285 0 0);
     --color-btn-border: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
     --color-sheet-edge: oklch(1 0 0 / 0.08);
     /* Selection and focus in the primary ink. */
-    --color-selected: oklch(0.943 0 0);
     --color-focus: oklch(0.943 0 0);
     /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
     --color-suggest-bg: oklch(0.285 0 0);
@@ -303,8 +331,9 @@
     /* Shadows off. */
     --color-card-shadow: oklch(0 0 0 / 0);
     --color-card-shadow-near: oklch(0 0 0 / 0);
+    --color-note-shadow: oklch(0 0 0 / 0);
+    --color-note-shadow-near: oklch(0 0 0 / 0);
     --color-sheet-shadow: oklch(0 0 0 / 0);
-    --color-bar-shadow: oklch(0 0 0 / 0);
     --color-seg-edge: oklch(0 0 0 / 0);
     --color-seg-shadow: oklch(0 0 0 / 0);
     --color-chevron: oklch(0.58 0 0);
@@ -369,16 +398,15 @@ body {
   /* Clause headings: Drummond Semibold Italic, the body's size. */
   --clause-head-font: "drummond-variable", Georgia, "Times New Roman", serif; --clause-head-size: 17.5px; --clause-head-weight: 600; --clause-head-style: italic;
   /* § numbers: Drummond Medium at the body's size, proportional lining figures; the one the open rule cites is
-     one step heavier. In the sheet's fixed 40px column (type-ref-gutter) they stay 13px. The § sign takes the
-     number's font, size and baseline. */
-  --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-gutter-size: 13px; --ref-tracking: 0em;
+     one step heavier (the phone's contract sheet draws them as Margin does since Dec 11: no 13px gutter column). The
+     § sign takes the number's font, size and baseline. */
+  --ref-font: "drummond-variable", Georgia, "Times New Roman", serif; --ref-size: 17.5px; --ref-tracking: 0em;
   --ref-weight: 500; --ref-cited-weight: 600; --ref-numeric: lining-nums proportional-nums;
-  --sheet-title-weight: 400;
 
   /* The contract's spacing (Adi's pick, Dec 8), on a 4px scale; one body line is 30.1px (17.5 × 1.72). In Margin:
      32px above and 32 below each divider between clauses (Adi's pick, Dec 10, /proto/space; 24 and 24 before), 32
-     above the title. Queue's full-contract sheet has gaps, not dividers: 32. */
-  --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px; --sheet-gap: 32px;
+     above the title. The phone's contract sheet uses the same (contract-document.tsx, Dec 11). */
+  --clause-above: 32px; --clause-below: 32px; --doc-page-top: 32px;
   /* Sections (Adi's pick, Dec 10, /proto/sections): no divider under the parties line, 40px from it to the first
      clause; a run of clauses that repeat one heading has it once above, as a section heading, then its clauses
      24px apart with no divider between them, as the section heading is from its first clause. */
@@ -414,17 +442,23 @@ body {
 
   /* The contract's title: Drummond Regular, upright. */
   --title-size: 34px; --title-leading: 1.1; --title-weight: 400; --title-tracking: -0.01em;
+  /* The title in the phone's contract sheet (Adi's pick, Dec 11, /proto/phone9): 30px, its leading 1.1 (33px); one
+     line at 393 wide, two at 375. The sheet sets --title-size to it; Margin's stays 34. */
+  --sheet-title-size: 30px;
+  /* And its gap to the parties line: 12px (Adi's pick, Dec 11, /proto/phone10). The sheet sets --doc-parties-gap to
+     it; Margin's stays 8. */
+  --sheet-parties-gap: 12px;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
   --logo-mark-size: 19.55px; --logo-gap: 6.9px;
-  /* The theme switch (Adi's picks, Dec 10, /proto/head at 1.15 and /proto/head2): 13.22px icons with 6.25px around
-     them, so each segment is a 25.72px square and the chosen one's pill a circle; 1px between segments, on a 2.3px
-     track: 83.76 × 30.32px in all (it was 84.78 × 29.33 with 26.73 × 24.73 segments). */
-  --switch-icon: 13.22px; --switch-pad: 6.25px; --switch-track: 2.3px;
-  /* Space between the switch's segments (1px), extra width on each (0, so they stay square), and extra space above the
+  /* The theme switch (Adi's picks, Dec 10, /proto/head at 1.15 and /proto/head2; it was 84.78 × 29.33 before). From 1280 since Dec 11 (Adi's picks from /proto/sizes): 31px tall, 13.52px icons, 6.39px round them, so each
+     segment is a 26.3px circle, on a 2.35px track, the segments 2.25px apart: 88.1px wide (was 30.32 tall, 13.22px
+     icons, 6.25 round them, a 2.3 track, 1px apart, 83.76 wide). Tablet and phones set their own (below). */
+  --switch-icon: 13.52px; --switch-pad: 6.39px; --switch-track: 2.35px;
+  /* Space between the switch's segments (2.25px from 1280 since Dec 11; tablet and phones set theirs), extra width on each (0, so they stay square), and extra space above the
      header's row (12px, Adi's pick from /proto/head2; the header is --header-h plus this, 60px). */
-  --switch-gap: 1px; --switch-widen: 0px; --header-pad-top: 12px;
+  --switch-gap: 2.25px; --switch-widen: 0px; --header-pad-top: 12px;
   /* A switch segment's side: the icon with its padding round it (a circle when chosen); on tablet it's set from the
      pill's height instead (below). */
   --switch-seg: calc(var(--switch-icon) + 2 * var(--switch-pad));
@@ -433,6 +467,22 @@ body {
      do inside them. 34.3px with a mouse, the pill as it was (20.3px of text, 6px above and below, a 1px edge); 44px on
      a touch screen (below). --pill-h-fine stays 34.3 for the picker on phones, which reaches 44 through ::before. */
   --pill-h-fine: 34.3px; --pill-h: var(--pill-h-fine);
+  /* On a phone (under 768, Dec 11, branch mobile): the height of the bottom bar's buttons and contract picker and of
+     the theme switch, 44px with a mouse or on touch. */
+  --bar-h: 44px;
+  /* The contract sheet's close button: 40px (Adi's pick, Dec 11, /proto/phone7), its tap area --bar-h's 44. */
+  --sheet-close: 40px;
+  /* On a phone the theme switch is 40px tall (Adi's pick, Dec 11, /proto/phone): below. */
+  --switch-h-phone: 40px;
+  /* The bottom bar's icons (description, previous, next) 19px (Adi's pick, Dec 11, /proto/phone2; were 16.1, the
+     state icons'; the picker's expand_all and collapse_all keep 16.1), and the gaps above and below the note: 10px
+     from the header, 16px to the bottom bar (were 8 and 12). */
+  --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
+  /* The phone's picker menu (Adi's picks, Dec 11, /proto/phone4): its 1px edge, its rows 5px inside it (the menu's
+     padding), each row's text 15px further in (20px inside the edge in all), and the rows' corners concentric with the
+     menu's (rounded-card, 24px): its radius less the row's distance from its outer edge, 24 - 1 - 5 = 18px. */
+  --menu-bar-edge: 1px; --menu-bar-gap: 5px; --menu-bar-row-x: 15px;
+  --menu-bar-row-radius: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap));
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
@@ -461,7 +511,9 @@ body {
      (the contract body's size) and 22px in Queue's card, with the headings' line heights and tracking. */
   --box-title-font: "drummond-variable", Georgia, "Times New Roman", serif; --box-title-weight: 600;
   --box-title-size: 17.5px; --box-title-leading: 1.3; --box-title-tracking: -0.005em;
-  --box-title-lg-size: 22px; --box-title-lg-leading: 1.2; --box-title-lg-tracking: -0.015em;
+  /* The phone note's heading: the wordmark's size, 18.97px (Adi's pick, Dec 11, /proto/sizes; 18 from /proto/phone,
+     22 before). */
+  --box-title-lg-size: var(--wordmark-size); --box-title-lg-leading: 1.2; --box-title-lg-tracking: -0.015em;
   /* The flag box's sections (Adi's pick, Dec 8; docs/decisions/2026-12-08-box-dividers.md): 16px above and 16
      below each of its dividers, on the 4px scale, in Margin's note and Queue's card. The dividers between rows
      start where the value text starts: the label column (92px in the note, 88 in the card) plus the 12px gap. */
@@ -482,10 +534,11 @@ body {
 /* Below 1280 the header also holds the contract picker, a note pill 34.3px tall (20.3px of text, 6px above and below,
    a 1px edge), so the theme switch grows to match (Adi, Dec 10): every size × 1.1313, so its segments stay circles
    (29.1px) and it's 94.76 × 34.3px. From 1280, with no picker beside it, it stays 83.76 × 30.32, and on phones (under
-   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. */
+   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. Its icons are
+   13.5px since Dec 11 (Adi's pick, /proto/sizes; 14.96 before). */
 @media (min-width: 768px) and (max-width: 1279px) {
   :root {
-    --switch-icon: 14.96px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
+    --switch-icon: 13.5px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
     /* Since Dec 11 the switch is the pill's height exactly (its group is set to --pill-h): each segment is that less
        the track above and below, so the chosen one stays a circle (29.1px with a mouse, 38.8 on touch). */
     --switch-seg: calc(var(--pill-h) - 2 * var(--switch-track));
@@ -500,6 +553,17 @@ body {
    shorter than the picker and its chosen segment an oval (28px wide, 29.1 tall). */
 @media (pointer: coarse) {
   :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); }
+}
+
+/* On a phone (under 768) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
+   bar's 44 before), mouse or touch, its track and gaps scaled from the desktop's at 44 (a 2.09px track, 0.91px gaps;
+   its icons 15px since /proto/phone2, were 12.02): each segment the height less the track above and below, a 35.82px circle, 113.45px
+   wide in all. Each segment's tap area reaches 10px above and below (::before): 55.82px tall, 35.82 wide. */
+@media (max-width: 767px) {
+  :root {
+    --switch-icon: 15px; --switch-track: 2.09px; --switch-gap: 0.91px;
+    --switch-seg: calc(var(--switch-h-phone) - 2 * var(--switch-track));
+  }
 }
 
 /* The base for everything the tool says; the review screen's frame (SHELL) carries it. */
@@ -544,20 +608,6 @@ body {
 }
 @utility type-ref-cited {
   --ref-w: var(--ref-cited-weight);
-}
-/* Clause numbers in a fixed-width gutter (the full-contract sheet), smaller so "§13.10" fits. */
-@utility type-ref-gutter {
-  --ref-size: var(--ref-gutter-size);
-}
-/* A neighbouring clause shown as one truncated line for context (Queue). The contract's words, small. */
-@utility type-peek {
-  font-family: var(--font-read);
-  font-size: var(--small-size);
-}
-/* The contract's title in the full-contract sheet's bar (Queue). Size comes from the bar. */
-@utility type-sheet-title {
-  font-family: var(--font-doc-head);
-  font-weight: var(--sheet-title-weight);
 }
 /* The contract's title. */
 @utility type-title {

@@ -462,7 +462,7 @@ function Lockup() {
 }
 
 /** The app header (Dec 10): the lockup and the theme switch, nothing else, except that where there's no sidebar
- *  (below 1280) the contract picker (contract-picker.tsx) sits left of the switch, since it's the only way to change
+ *  (768 to 1279; on a phone it's in the bottom bar since Dec 11) the contract picker (contract-picker.tsx) sits left of the switch, since it's the only way to change
  *  contracts there (a native select after the lockup until Dec 10). It sits at
  *  the top of the view's scroll area (sticky), so it shares the page's width, scrollbar or not. In Margin it's laid
  *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
@@ -471,11 +471,12 @@ function Lockup() {
 export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "samples"> & { layout: "margin" | "queue" }) {
   const bar = "app-bar sticky top-0 z-30";
   if (layout === "queue") {
+    // On a phone (Dec 11, branch mobile): the lockup and the theme switch only, on the page's own ground (no glass, no
+    // fade, no edge: nothing scrolls under it). The contract picker is in the bottom bar (queue.tsx).
     return (
-      <header className={`${bar} pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]`}>
-        <div className="mx-auto flex h-(--header-h) max-w-[760px] items-center gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+      <header className="flex-none bg-page pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]">
+        <div className="flex h-(--header-h) items-center justify-between gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
           <Lockup />
-          <ContractPicker sample={sample} samples={samples} className="ml-auto" />
           <ThemeSwitch />
         </div>
       </header>
@@ -548,22 +549,12 @@ export function Excerpt({ clause, file, r }: { clause: Clause; file: string; r: 
   );
 }
 
-/** Previous and next rule, 44px each. */
-export function PrevNext({ review, className = "" }: { review: Review; className?: string }) {
-  const btn = "inline-flex size-11 items-center justify-center rounded-md text-ink-2 active:bg-sunken disabled:text-line-2 hover:text-ink";
-  const chevron = (d: string) => (
-    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-  );
-  return (
-    <div className={`flex flex-none items-center ${className}`}>
-      <button type="button" aria-label="Previous rule" disabled={review.index === 0} onClick={() => review.select(review.index - 1)} className={btn}>{chevron("m15 18-6-6 6-6")}</button>
-      <button type="button" aria-label="Next rule" disabled={review.index === review.items.length - 1} onClick={() => review.select(review.index + 1)} className={btn}>{chevron("m9 18 6-6-6-6")}</button>
-    </div>
-  );
-}
-
 /** The app's frame: the visible height (dvh, not vh). */
 export const SHELL = "flex h-dvh min-h-[420px] flex-col type-ui";
 
 /** Bottom padding for a bar pinned at the bottom edge, clear of the home indicator. */
 export const SAFE_BOTTOM = "pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]";
+
+/** Queue's frame on a phone (Dec 11): exactly the visible height, and the page itself never scrolls; only the note's
+ *  content does. No minimum height, so a phone held sideways doesn't scroll the page either. */
+export const PHONE_SHELL = "flex h-dvh flex-col overflow-hidden type-ui";
