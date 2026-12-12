@@ -329,7 +329,10 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         }}
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-2" />
-        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
+        {/* The scroller ends with the bottom fade's room (--sheet-fade plus the safe area; was max(20px, the safe area)), so
+            the contract's last line scrolls clear of it, and shows no scrollbar (Adi, Dec 12); scrolling, momentum
+            and the remembered place are unchanged. */}
+        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* The sheet's header (Dec 11): only a close button like the bottom bar's, on a glass bar like the header's on
               tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade away. */}
           <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-excerpt)]">
@@ -347,6 +350,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             <ContractDocument sample={sample} />
           </div>
         </div>
+        {/* The bottom edge's fade, the glass header mirrored (.sheet-fade; Adi's pick, Dec 12, /proto/refine3). */}
+        <div aria-hidden className="sheet-fade" />
       </aside>
     </div>
   );

@@ -509,6 +509,10 @@ body {
   /* The header is a glass bar (Adi's pick, Dec 10, /proto/nav): the page's color at --nav-top at its top, fading to
      nothing over the bar and --nav-fade below it, over a backdrop blur of --nav-blur that fades out with it. */
   --nav-blur: 40px; --nav-fade: 48px; --nav-top: 100%;
+  /* On a phone, the contract sheet's bottom edge is that glass mirrored (Adi's pick, Dec 12, /proto/refine3): the
+     sheet's ground at 100% over the safe area and at the bottom, fading to nothing over --sheet-fade above it, on the
+     header's --nav-blur fading with it. The sheet's scroller ends with as much room. */
+  --sheet-fade: 40px;
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */
@@ -692,6 +696,21 @@ body {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--nav-fade)), transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--nav-fade)), transparent 100%);
 }
+/* The phone's contract sheet's bottom edge (.sheet-fade, a layer in the sheet): the glass above, mirrored. Over the
+   safe area (the home indicator's) the sheet's ground at 100%; above it, over --sheet-fade, the ground fading to
+   nothing upward on a backdrop blur that fades with it. It takes no taps. */
+.sheet-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: calc(var(--sheet-fade) + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-excerpt) 0, var(--color-excerpt) env(safe-area-inset-bottom, 0px), transparent 100%);
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  backdrop-filter: blur(var(--nav-blur));
+  -webkit-mask-image: linear-gradient(to top, #000 0, #000 env(safe-area-inset-bottom, 0px), transparent 100%);
+  mask-image: linear-gradient(to top, #000 0, #000 env(safe-area-inset-bottom, 0px), transparent 100%);
+}
 @media (prefers-reduced-transparency: reduce) {
   .app-bar {
     background: var(--color-page);
@@ -699,6 +718,15 @@ body {
   }
   .app-bar::before {
     display: none;
+  }
+  /* As the header: solid, no blur, a hairline at its edge. */
+  .sheet-fade {
+    background: var(--color-excerpt);
+    box-shadow: inset 0 1px 0 var(--color-line);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
