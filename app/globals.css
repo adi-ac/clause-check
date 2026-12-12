@@ -690,14 +690,17 @@ body {
 /* The header (.app-bar, sticky at the top of each view's scroll area): a glass bar, no ground and no hairline of its
    own. A layer behind its content, reaching --nav-fade below it, carries the page's color (white, black in dark) at
    --nav-top at the top, fading to nothing, over a backdrop blur that fades out with it (a mask), so what scrolls under
-   the bar blends into the blur. With Reduce transparency on it's solid, with a hairline. */
+   the bar blends into the blur. With Reduce transparency on it's solid, with a hairline. --app-bar-solid (0 unless set)
+   keeps the top that much solid before the fade starts (the phone sheet's handle strip). The layer takes the bar's
+   corners (the phone sheet's rounded top), so no ancestor has to clip it. */
 .app-bar::before {
   content: "";
   position: absolute;
   inset: 0 0 calc(-1 * var(--nav-fade)) 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) 0%, transparent 100%);
+  border-radius: inherit;
+  background: linear-gradient(to bottom, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) 0, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) var(--app-bar-solid, 0px), transparent 100%);
   -webkit-backdrop-filter: blur(var(--nav-blur));
   backdrop-filter: blur(var(--nav-blur));
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--nav-fade)), transparent 100%);
