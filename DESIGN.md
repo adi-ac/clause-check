@@ -27,8 +27,8 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 
 ## Topics
 
-- `docs/design/color.md`: which role for which ground, text, line and state; the dark theme.
 - `docs/design/type.md`: which type role for which text; the two families.
+- `docs/design/color.md`: which role for which ground, text, line and state; the dark theme.
 - `docs/design/space-and-surfaces.md`: spacing and size roles, radii (the concentric rule), elevation, the glass bar, layout.
 - `docs/design/components.md`: every component, when to use it, its variants, examples.
 - `docs/design/content-and-access.md`: voice, the fixed words, focus, tap targets, motion.
