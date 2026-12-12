@@ -109,7 +109,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           ))}
         </span>
         {bar ? (
-          <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="ml-(--picker-chevron-gap) size-(--state-icon) shrink-0 text-chevron">
+          <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="ml-(--picker-bar-icon-gap) size-(--state-icon) shrink-0 text-chevron">
             <path d={open ? BAR_PATHS.collapse : BAR_PATHS.expand} />
           </svg>
         ) : (

@@ -391,6 +391,9 @@ body {
   /* Its padding, left and right (Adi's picks, Dec 12, /proto/refine; both were 10, px-2.5). The header picker is on
      tablet only (768 to 1279); the phone's bar picker has its own (pl-4 pr-3). */
   --picker-pad-left: 11px; --picker-pad-right: 9.5px;
+  /* The phone's bar picker: the company to its unfold icon 6px (Adi's pick, Dec 12, /proto/refine2; was 8, the
+     tablet picker's --picker-chevron-gap, which stays). */
+  --picker-bar-icon-gap: 6px;
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
