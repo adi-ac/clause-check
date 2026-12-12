@@ -94,7 +94,9 @@
   --color-suggest-fg: oklch(0.16 0.035 55);
   --color-suggest-hover: oklch(0.925 0.002 80);
   --color-suggest-border: oklch(0.28 0.035 55);
-  --color-decided-bg: oklch(0.26 0.035 55);
+  /* The decision's ground in light is a pure gray at the brown's L (Adi's pick, Dec 12, /proto/refine: the contract's
+     brown, 0.26 0.035 55, read as an orange tint); the chosen button's border and the theme switch's tooltip take it too. */
+  --color-decided-bg: oklch(0.26 0 0);
   --color-decided-fg: oklch(0.985 0.001 80);
 
   /* Rule states: each state's ink, for its label in the open box (Finding row). Flagged and not found share a color,
@@ -386,6 +388,9 @@ body {
   /* The header's contract picker: its icon to the company 6.5px (Adi's pick, Dec 10, /proto/picker; was 8, the notes'
      gap), the company to the chevron 8px. */
   --picker-icon-gap: 6.5px; --picker-chevron-gap: 8px;
+  /* Its padding, left and right (Adi's picks, Dec 12, /proto/refine; both were 10, px-2.5). The header picker is on
+     tablet only (768 to 1279); the phone's bar picker has its own (pl-4 pr-3). */
+  --picker-pad-left: 11px; --picker-pad-right: 9.5px;
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
