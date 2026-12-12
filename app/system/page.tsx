@@ -157,7 +157,7 @@ export default function SystemPage() {
               <li key={n.id}>
                 <a href={`#${n.id}`} className="block py-1 font-medium text-ink hover:text-ink-2">{n.label}</a>
                 {"sub" in n && (
-                  <ul className="mb-2 space-y-0.5 border-l border-line pl-3">
+                  <ul className="mb-2 ml-3 space-y-0.5 border-l border-line pl-3">
                     {n.sub.map(([id, label]) => (
                       <li key={id}><a href={`#${id}`} className="block py-0.5 text-muted hover:text-ink">{label}</a></li>
                     ))}
