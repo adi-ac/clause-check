@@ -144,13 +144,20 @@ export default function SystemPage() {
       <style>{color.scopedCss}</style>
       <SystemHeader />
       <div className="mx-auto grid w-full max-w-[1240px] gap-10 px-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-        <nav aria-label="Sections" className="sticky top-24 hidden self-start py-6 lg:block">
-          <ul className="space-y-1">
+        {/* The contents list's first line has its cap height on the title's (Dec 12): the nav starts where main does
+            (sticky under the 60px header, so it never moves) with main's 40px above the title; in one grid cell an
+            invisible copy of the title and the list share a first baseline; then the list moves up by the title's
+            cap height less its own (1cap in each font), so the two cap tops meet whatever the fonts' metrics. */}
+        <nav aria-label="Sections" className="sticky top-[calc(var(--header-pad-top)+var(--header-h))] hidden self-start pt-10 pb-6 lg:block">
+          <div className="grid items-baseline">
+            <span aria-hidden className="invisible col-start-1 row-start-1 type-title">Design System</span>
+            <div className="relative col-start-1 row-start-1 top-[-1cap] type-title">
+          <ul className="relative top-[1cap] space-y-1 tracking-normal type-ui">
             {NAV.map((n) => (
               <li key={n.id}>
                 <a href={`#${n.id}`} className="block py-1 font-medium text-ink hover:text-ink-2">{n.label}</a>
                 {"sub" in n && (
-                  <ul className="mb-2 ml-3 space-y-0.5 border-l border-line pl-3">
+                  <ul className="mb-2 space-y-0.5 border-l border-line pl-3">
                     {n.sub.map(([id, label]) => (
                       <li key={id}><a href={`#${id}`} className="block py-0.5 text-muted hover:text-ink">{label}</a></li>
                     ))}
@@ -159,6 +166,8 @@ export default function SystemPage() {
               </li>
             ))}
           </ul>
+            </div>
+          </div>
         </nav>
 
         <main className="min-w-0 pb-24">
