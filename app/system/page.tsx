@@ -10,6 +10,7 @@ import {
   surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
 } from "../../lib/system/source.ts";
 import { ColorViews } from "./color-views.tsx";
+import { TuneText } from "./tune.tsx";
 import { BAR_PATHS, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
   BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
@@ -27,6 +28,11 @@ export const dynamic = "force-static";
 
 // ---------- Small pieces ----------
 
+/** The two kinds of body text the Tune card sets (app/system/tune.tsx). With no tune they're today's values:
+ *  a section's lede 16px (--lede-size) at 1.5 (--lede-leading); a subsection's text 14px (--ui-size) at 1.7 (--box-leading). */
+const LEDE = "text-(length:--lede-size) leading-[var(--sys-lede-leading,var(--lede-leading))]";
+const SUB_BODY = "text-[length:var(--sys-sub-size,var(--ui-size))] leading-[var(--sys-sub-leading,var(--box-leading))]";
+
 const NAV = [
   { id: "principles", label: "Principles" },
   { id: "foundations", label: "Foundations", sub: [["color", "Color"], ["type", "Type"], ["spacing", "Spacing and sizes"], ["radii", "Radii"], ["elevation", "Elevation and edges"], ["icons", "Icons"], ["layout", "Layout"], ["motion", "Motion"]] },
@@ -40,7 +46,7 @@ function Section({ id, title, lede, children }: { id: string; title: string; led
   return (
     <section id={id} className="scroll-mt-24 border-t border-hairline pt-12 pb-16 first:border-t-0 first:pt-4">
       <h2 className="type-title text-doc-ink">{title}</h2>
-      {lede && <p className="mt-3 text-(length:--lede-size) leading-(--lede-leading) text-ink-2">{lede}</p>}
+      {lede && <p className={`mt-3 ${LEDE} text-ink-2`}>{lede}</p>}
       <div className="mt-8 space-y-12">{children}</div>
     </section>
   );
@@ -50,7 +56,7 @@ function Sub({ id, title, children, note }: { id?: string; title: string; note?:
   return (
     <div id={id} className="scroll-mt-24">
       <h3 className="type-box-title-lg text-doc-ink">{title}</h3>
-      {note && <div className="mt-2 space-y-2 leading-(--box-leading) text-ink-2">{note}</div>}
+      {note && <div className={`mt-2 space-y-2 ${SUB_BODY} text-ink-2`}>{note}</div>}
       <div className="mt-5 space-y-5">{children}</div>
     </div>
   );
@@ -139,6 +145,7 @@ export default function SystemPage() {
     <div className="flex min-h-dvh flex-col type-ui">
       <style>{color.scopedCss}</style>
       <SystemHeader />
+      <TuneText />
       <div className="mx-auto grid w-full max-w-[1240px] gap-10 px-6 lg:grid-cols-[200px_minmax(0,1fr)]">
         <nav aria-label="Sections" className="sticky top-24 hidden self-start py-6 lg:block">
           <ul className="space-y-1">
@@ -160,7 +167,7 @@ export default function SystemPage() {
         <main className="min-w-0 pb-24">
           <div className="pt-10 pb-8">
             <h1 className="type-title text-doc-ink">Design system</h1>
-            <p className="mt-4 text-(length:--lede-size) leading-(--lede-leading) text-ink-2">
+            <p className={`mt-4 ${LEDE} text-ink-2`}>
               Every value on this page is read from the code at build time: the color roles and their pairs from <Code>app/globals.css</Code> and <Code>lib/color/roles.ts</Code>, the type, spacing and size variables, the class strings and the words from the review screen&apos;s components. Every component is the real one, with a saved run. Change the code and this page changes with it. For an agent, the same system is <Code>DESIGN.md</Code> at the repo root.
             </p>
             {(unusedColor.length > 0 || unusedType.length > 0) && (
@@ -334,7 +341,7 @@ export default function SystemPage() {
                   </div>
                 ))}
               </div>
-              <p className="leading-(--box-leading) text-ink-2"><span className="font-semibold">The brand mark,</span> Crossed (<Code>BrandMark</Code>, <Code>docs/brand/crossed.svg</Code>): stroked at 14 in its 600-unit artboard, 19.55px tall (<Code>--logo-mark-size</Code>), 6.9px from the wordmark, in <Code>brand</Code>. The favicon is the same mark at a stroke of 26, the lightest that reads at 16px.</p>
+              <p className={`${SUB_BODY} text-ink-2`}><span className="font-semibold">The brand mark,</span> Crossed (<Code>BrandMark</Code>, <Code>docs/brand/crossed.svg</Code>): stroked at 14 in its 600-unit artboard, 19.55px tall (<Code>--logo-mark-size</Code>), 6.9px from the wordmark, in <Code>brand</Code>. The favicon is the same mark at a stroke of 26, the lightest that reads at 16px.</p>
             </Sub>
 
             <Sub id="layout" title="Layout" note={<LayoutNote />}>
@@ -405,7 +412,7 @@ export default function SystemPage() {
             </Component>
 
             <Component name="Decision buttons" use="Three per flag, always in this order: Send to counsel, I'll handle it, Dismiss. Variants: suggested (outlined on a tint; exactly one, the pipeline's suggestion, until a decision), chosen (filled in ink, once decided), other. Never more than one suggested; never a primary that isn't the suggestion. Dismiss asks for a reason first." roles="suggest-bg, suggest-border, suggest-fg, suggest-hover; decided-bg, decided-fg; btn-bg, btn-border, btn-border-hover; type-button; h-9 in a note, h-11 on a phone and on touch" cls={`${classConst("app/review/flag-box.tsx", "BTN")} ${classConst("app/review/flag-box.tsx", "BTN_OTHER").replace("${BTN}", "")}`} file="app/review/flag-box.tsx">
-              <p className="leading-(--box-leading) text-ink-2">The three labels: <span className="font-semibold text-ink"><DecisionWords /></span>. Suggested and chosen look are shown in the flag box above.</p>
+              <p className={`${SUB_BODY} text-ink-2`}>The three labels: <span className="font-semibold text-ink"><DecisionWords /></span>. Suggested and chosen look are shown in the flag box above.</p>
             </Component>
 
             <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline; type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
@@ -476,6 +483,7 @@ export default function SystemPage() {
                 </div>
               ))}
             </div>
+            <div className="space-y-4">
             <div className="space-y-2">
               <Eyebrow>Adi&apos;s exceptions ({choices.length}), from lib/color/roles.ts</Eyebrow>
               <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
@@ -489,6 +497,7 @@ export default function SystemPage() {
               </div>
             </div>
             <WordTable rows={ariaLabels().map((a) => ["aria-label", a.label, short(a.file)])} />
+            </div>
           </Section>
         </main>
       </div>
@@ -545,9 +554,9 @@ function Component({ name, use, roles, cls, file, children }: { name: string; us
   return (
     <div className="space-y-4">
       <h3 className="type-box-title-lg text-doc-ink">{name}</h3>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <p className="leading-(--box-leading) text-ink">{use}</p>
-        <p className="type-small leading-snug text-muted"><span className="font-semibold text-ink-2">Roles:</span> {roles}</p>
+      <div className={`space-y-2 ${SUB_BODY}`}>
+        <p className="text-ink">{use}</p>
+        <p className="text-muted"><span className="font-semibold text-ink-2">Roles:</span> {roles}</p>
       </div>
       {children}
       {cls && file && <States cls={cls} file={file} />}
