@@ -16,7 +16,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
-import { MOTION, reducedMotion, useMotion } from "./motion.ts";
+import { useMotion } from "./motion.ts";
+import { menuMotion } from "./menu-motion.ts";
 
 function go(id: string) {
   const url = new URL(location.href);
@@ -35,10 +36,9 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   const id = useId();
   const name = (s: { id: string; label: string }) => SHORT[s.id] ?? s.label;
 
-  // The phone's menu (place="bar") in the refined motion (/proto/motion): it stays mounted while it leaves, so it can
-  // go the way it came. Enter: from the bar's side (transform-origin bottom), opacity 0 → 1, 6px up and 0.98 → 1, on
-  // MOTION.menu's curve and duration; exit faster, opacity → 0 and back to 0.98 and 4px down. Reduced motion: opacity
-  // only (150ms in, 100ms out). Today and on tablet the menu appears and goes in one frame, as before.
+  // The phone's menu (place="bar") in the refined motion (/proto/motion; menu-motion.ts): it stays mounted while it
+  // leaves, so it can go the way it came (a fade and rise, growing out of the pill, or the pill morphing into it).
+  // Today and on tablet the menu appears and goes in one frame, as before.
   const motion = useMotion();
   const animated = bar && motion.menu.refined;
   const [mounted, setMounted] = useState(false);
@@ -52,23 +52,14 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       setMounted(false);
       return;
     }
-    const reduce = reducedMotion();
-    const a = el.animate(
-      reduce ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translate3d(0,4px,0) scale(0.98)" }],
-      { duration: reduce ? 100 : MOTION.menu.exit, easing: reduce ? "ease-out" : MOTION.menu.curve, fill: "forwards" },
-    );
-    a.onfinish = () => setMounted(false);
-    return () => a.cancel();
+    const anims = menuMotion(el, button.current, false, () => setMounted(false));
+    return () => anims.forEach((x) => x.cancel());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useLayoutEffect(() => {
     const el = list.current;
     if (!open || !mounted || !animated || !el) return;
-    const reduce = reducedMotion();
-    el.animate(
-      reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translate3d(0,6px,0) scale(0.98)" }, { opacity: 1, transform: "none" }],
-      { duration: reduce ? 150 : MOTION.menu.enter, easing: reduce ? "ease-out" : MOTION.menu.curve },
-    );
+    menuMotion(el, button.current, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);
 
@@ -163,7 +154,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-label="Contracts"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${open ? "" : "pointer-events-none"} ${animated ? "origin-bottom" : ""} ${
+          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${open ? "" : "pointer-events-none"} ${
             bar
               ? // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
                 // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows

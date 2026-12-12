@@ -404,7 +404,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             bottom fade's room (--sheet-fade plus the safe area; was max(20px, the safe area)), so the contract's last
             line scrolls clear of it, and shows no scrollbar (Adi, Dec 12); scrolling, momentum and the remembered place
             are unchanged. */}
-        <div ref={drawerBody} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={drawerBody} data-sheet-content className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* The contract exactly as Margin draws it (contract-document.tsx): title, parties line, then the clauses with
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
@@ -421,8 +421,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             solid over the handle's strip (--app-bar-solid) and fades below the bar as before. It takes no taps or
             swipes but the close button's, so a swipe that starts on it scrolls the contract. */}
         <div className="app-bar pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-card [--app-bar-solid:0.75rem] [--color-page:var(--color-excerpt)]">
-          <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-2" />
-          <div className="flex h-14 items-center justify-end px-3">
+          <div aria-hidden data-sheet-content className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-2" />
+          <div data-sheet-content className="flex h-14 items-center justify-end px-3">
             <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={`${CLOSE_BTN} pointer-events-auto`}>
               <BarIcon d={BAR_PATHS.close} />
             </button>
