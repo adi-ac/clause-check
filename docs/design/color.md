@@ -1,0 +1,84 @@
+# Color
+
+Every color is a role in `app/globals.css`, set through its Tailwind utility. Values are plain `oklch()`. Light is the `@theme` block; dark overrides it in `:root[data-theme="dark"]` and in an identical `prefers-color-scheme` block. `/system#color` shows every role, its two values, where it's set and its pairs.
+
+## Which ground
+
+```
+Is it the contract's own page?
+ ├── Margin's page → bg-page (the page is the contract's ground)
+ ├── The phone's contract sheet, or the phone note's contract box → bg-excerpt
+ └── No
+      ├── Something that sits on the page (a note, a menu, a card, a pill, a button) → bg-surface
+      ├── Pressed, or the decided line → bg-sunken
+      ├── The theme switch's track → bg-inset
+      └── The phone sheet's close button → bg-sheet-close
+```
+
+Never put a ground behind a section of the contract. The phone's two `excerpt` grounds are the only exception, and both are whole surfaces.
+
+## Which text color
+
+```
+Is it the contract's words?
+ ├── Yes
+ │    ├── The title, a clause or section heading, a cited § number → text-doc-ink
+ │    ├── Body → text-doc-text
+ │    ├── A § number not cited → text-doc-faint
+ │    ├── Cited words → markClass(r, mark) (text-mark-ink and the underline)
+ │    └── A URL or an email → the Linked component (doc-link)
+ └── No (ClauseCheck's words)
+      ├── Text and values → text-ink
+      ├── Secondary text, icons in buttons → text-ink-2
+      ├── Muted text (the parties line, a contract's title under its company) → text-muted
+      ├── Labels in the eyebrow role → text-faint
+      ├── A state's word → STATE_INK[stateKind(r)]
+      ├── The quote check → text-verified or text-error
+      └── A disabled icon → text-line-2
+```
+
+## Lines and edges
+
+- Between the contract's clauses: `border-hairline`. In the phone's sheet it's `sheet-hairline` (the sheet sets `--color-hairline` to it).
+- Inside the flag box: `border-line`, between rows `divider-from-value`. Inside the phone note the note sets `--color-line` to `note-rule`; its contract box's edges are `excerpt-rule`.
+- A card's edge: `border-card-edge` (black 8% light, white 10% dark).
+- A control's border: `border-btn-border`, on hover `border-btn-border-hover`; a pill's hover `border-line-2`.
+
+## States
+
+A rule's state takes an icon color and a word color, never one for both:
+
+```tsx
+// Correct (flag-box.tsx): the icon in its icon role, the word in its ink role
+<span className={`inline-flex items-center font-medium ${STATE_INK[stateKind(r)]}`}>
+  <BoxIcon r={r} /> {stateLabel(r)}
+</span>
+
+// Incorrect: a literal red, and the icon's role used for text
+<span className="text-red-600"><StateIcon r={r} /> Flagged</span>
+<span className="text-flag-icon">Flagged</span>
+```
+
+Flagged and Not found share a hue (32); Passed and Partially Passed share one (160). The icon's shape and the word tell them apart. Never rely on color alone.
+
+## Decisions
+
+- Suggested: `bg-suggest-bg text-suggest-fg border-suggest-border`, hover `bg-suggest-hover`. Exactly one per flag, until a decision.
+- Chosen: `bg-decided-bg text-decided-fg border-decided-bg`.
+- Other: `bg-btn-bg text-ink border-btn-border`.
+
+## Dark
+
+Every role has a dark value. Grounds are neutral gray with no tint; the page and the contract are pure black; elevation is a lighter gray, and every shadow role is transparent. Never add `dark:` utilities: the role changes, the markup doesn't.
+
+```tsx
+// Correct: one role, two values in globals.css
+<div className="bg-surface text-ink" />
+
+// Incorrect: a per-component dark override
+<div className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100" />
+```
+
+## Adi's choices
+
+Pairs under target in one theme, marked `choice` in `PAIRS`: the cited words' solid underline in light (2.70:1 and 2.63:1); in dark the state labels (Lc 53 to 55, over 7:1), the links and § numbers on `excerpt` (Lc 74.4 to 74.5, 10.26:1) and the tablet menu's highlighted title. Only Adi adds a choice.

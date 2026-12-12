@@ -73,7 +73,7 @@ function textOf(text: HTMLElement) {
   return out;
 }
 
-function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review } & Pick<Props, "playbook" | "sample">) {
+export function Note({ r, review, playbook, sample }: { r: RuleResult; review: Review } & Pick<Props, "playbook" | "sample">) {
   const i = review.items.indexOf(r);
   const open = review.index === i;
   const passed = r.state === "passed";
