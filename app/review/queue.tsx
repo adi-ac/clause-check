@@ -310,14 +310,17 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           a fixed element's background at the top of the screen, and kept the scrim's gray there after the sheet closed
           (Dec 11). With no such element the status bar stays the page's color, open or closed. A tap outside the sheet
           closes it (the page behind is inert meanwhile, so the tap lands on the shell). Its top corners are the note's
-          (rounded-card, 24px; Adi, Dec 11), and it clips what's inside (the glass header, the scrolling contract) to them. */}
+          (rounded-card, 24px; Adi, Dec 11), and it clips what's inside (the glass header, the scrolling contract) to them.
+          Its top is the note's (Adi, Dec 12; was the safe area plus 40px): the safe area, the header (--header-pad-top and
+          --header-h, as AppHeader) and the gap to the note (--note-gap-top, as <main>), from the same roles; its bottom
+          is the screen's, so it holds at any height, with Safari's toolbar shown or hidden. */}
       <aside
         ref={sheet}
         aria-label="Full contract"
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+2.5rem)] overflow-hidden rounded-t-card ${
+        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] overflow-hidden rounded-t-card ${
           drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
         }`}
         style={{
@@ -326,7 +329,10 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         }}
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-2" />
-        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
+        {/* The scroller ends with the bottom fade's room (--sheet-fade plus the safe area; was max(20px, the safe area)), so
+            the contract's last line scrolls clear of it, and shows no scrollbar (Adi, Dec 12); scrolling, momentum
+            and the remembered place are unchanged. */}
+        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* The sheet's header (Dec 11): only a close button like the bottom bar's, on a glass bar like the header's on
               tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade away. */}
           <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-excerpt)]">
@@ -344,6 +350,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             <ContractDocument sample={sample} />
           </div>
         </div>
+        {/* The bottom edge's fade, the glass header mirrored (.sheet-fade; Adi's pick, Dec 12, /proto/refine3). */}
+        <div aria-hidden className="sheet-fade" />
       </aside>
     </div>
   );
