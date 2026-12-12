@@ -39,6 +39,7 @@
   --color-note-rule: oklch(0.935 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
+  --color-sheet-backdrop: oklch(0 0 0);
 
   /* Everything ClauseCheck says. */
   --color-ink: oklch(0.25 0.001 80);
@@ -201,6 +202,7 @@
   --color-seg-edge-tab: oklch(0 0 0 / 0);
   --color-seg-stroke: oklch(1 0 0 / 0.1);
   --color-scrim: oklch(0 0 0 / 0.6);
+  --color-sheet-backdrop: oklch(0 0 0);
   /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
      sit on, which is lighter than ChatGPT's #b4b4b4 and #8f8f8f (those are |Lc| 55 and 38 on #1b1b1b). */
   --color-ink: oklch(0.943 0 0);
@@ -282,6 +284,7 @@
     --color-seg-edge-tab: oklch(0 0 0 / 0);
     --color-seg-stroke: oklch(1 0 0 / 0.1);
     --color-scrim: oklch(0 0 0 / 0.6);
+    --color-sheet-backdrop: oklch(0 0 0);
     /* Text, neutral: primary #ececec; the lighter steps are at the lowest L that keeps |Lc| 75 on every ground they
        sit on, which is lighter than ChatGPT's #b4b4b4 and #8f8f8f (those are |Lc| 55 and 38 on #1b1b1b). */
     --color-ink: oklch(0.943 0 0);
@@ -520,6 +523,9 @@ body {
      sheet's ground at 100% over the safe area and at the bottom, fading to nothing over --sheet-fade above it, on the
      header's --nav-blur fading with it. The sheet's scroller ends with as much room. */
   --sheet-fade: 40px;
+  /* /proto/motion's iOS page sheet: the page behind the open sheet scales back to 0.92 (about 16px in at each side of a
+     393 screen), 10px down, with 10px corners, on sheet-backdrop (black, as iOS), as UIKit's page sheet does. */
+  --sheet-page-scale: 0.92; --sheet-page-shift: 10px; --sheet-page-radius: 10px;
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */
