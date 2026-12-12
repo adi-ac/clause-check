@@ -34,9 +34,13 @@ const ICON_BTN =
 const CLOSE_BTN =
   "relative grid size-(--sheet-close) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-sheet-close text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out before:absolute before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)] before:rounded-full hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them). */
+/** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them).
+ *  Pressed (Adi's pick, Dec 12, /proto/refine5; was the half filled with sunken as a half-pill, over the pill's
+ *  stroke): a sunken circle behind the icon (::before, --chevron-press, the pill's height), fading out over
+ *  --chevron-press-fade, none under Reduce motion; the disabled half shows none. The hover color is mouse-only
+ *  (Tailwind's hover: is under @media (hover: hover)), so nothing sticks after a tap. */
 const CHEVRON_BTN =
-  "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-transparent";
+  "relative grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 hover:text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--chevron-press) before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-sunken before:opacity-0 before:transition-opacity before:duration-(--chevron-press-fade) before:ease-out active:before:opacity-100 disabled:active:before:opacity-0 motion-reduce:before:transition-none [&>svg]:relative focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   // Material Symbols Rounded, outlined, at weight 400 (Dec 11; 600 drew it heavier than the switch), 19px (--bar-icon), in the button's ink.
@@ -293,8 +297,11 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         </button>
         <ContractPicker sample={sample} samples={samples} place="bar" />
         {/* Previous and next share one pill (Adi's pick, Dec 11, /proto/phone5): the pill has the bar buttons' ground,
-            round and shadow, and each half is its own 44px button that presses as a half-pill. No divider. */}
-        <div className="flex justify-self-end rounded-full bg-surface shadow-seg">
+            round and shadow, and each half is its own 44px button. No divider. A pressed half shows a circle as tall as the
+            pill (CHEVRON_BTN), which would cover shadow-seg's inward stroke (seg-stroke: white 10% in dark, none in light)
+            if the pill drew it on its own ground; so the pill takes shadow-seg-outer (the ring and shadows) and ::after
+            draws the stroke above the buttons (no taps). At rest it looks as before (Dec 12). */}
+        <div className="relative flex justify-self-end rounded-full bg-surface shadow-seg-outer after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-seg-stroke)]">
           <button type="button" aria-label="Previous rule" disabled={!can(-1)} onClick={() => go(-1)} className={`${CHEVRON_BTN} rounded-l-full`}>
             <BarIcon d={BAR_PATHS.prev} />
           </button>
@@ -310,7 +317,9 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           a fixed element's background at the top of the screen, and kept the scrim's gray there after the sheet closed
           (Dec 11). With no such element the status bar stays the page's color, open or closed. A tap outside the sheet
           closes it (the page behind is inert meanwhile, so the tap lands on the shell). Its top corners are the note's
-          (rounded-card, 24px; Adi, Dec 11), and it clips what's inside (the glass header, the scrolling contract) to them.
+          (rounded-card, 24px; Adi, Dec 11). It doesn't clip what's inside (no overflow: hidden): in desktop browsers a
+          backdrop blur under an ancestor's rounded overflow clip lost its mask and showed a hard edge (Dec 12), so the
+          glass header and the bottom fade are layers over the scroller with their own corners, and nothing needs clipping.
           Its top is the note's (Adi, Dec 12; was the safe area plus 40px): the safe area, the header (--header-pad-top and
           --header-h, as AppHeader) and the gap to the note (--note-gap-top, as <main>), from the same roles; its bottom
           is the screen's, so it holds at any height, with Safari's toolbar shown or hidden. */}
@@ -320,7 +329,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] overflow-hidden rounded-t-card ${
+        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card ${
           drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
         }`}
         style={{
@@ -328,18 +337,14 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
           transitionTimingFunction: `${EASE}, linear`,
         }}
       >
-        <div aria-hidden className="mx-auto mt-2 h-1 w-9 flex-none rounded-full bg-line-2" />
-        {/* The scroller ends with the bottom fade's room (--sheet-fade plus the safe area; was max(20px, the safe area)), so
-            the contract's last line scrolls clear of it, and shows no scrollbar (Adi, Dec 12); scrolling, momentum
-            and the remembered place are unchanged. */}
-        <div ref={drawerBody} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {/* The sheet's header (Dec 11): only a close button like the bottom bar's, on a glass bar like the header's on
-              tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade away. */}
-          <div className="app-bar sticky top-0 z-10 flex h-14 items-center justify-end px-3 [--color-page:var(--color-excerpt)]">
-            <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={CLOSE_BTN}>
-              <BarIcon d={BAR_PATHS.close} />
-            </button>
-          </div>
+        {/* The scroller starts under the handle's strip (0.75rem), as before, where the sheet's corner curve is 3px in and
+            the contract's text 16px in, so nothing it shows reaches outside the corners and it needs no clip of its own;
+            its first 3.5rem (the header's bar) is padding, so the contract starts where it did when the header was
+            sticky inside it. It ends with the
+            bottom fade's room (--sheet-fade plus the safe area; was max(20px, the safe area)), so the contract's last
+            line scrolls clear of it, and shows no scrollbar (Adi, Dec 12); scrolling, momentum and the remembered place
+            are unchanged. */}
+        <div ref={drawerBody} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* The contract exactly as Margin draws it (contract-document.tsx): title, parties line, then the clauses with
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
@@ -348,6 +353,19 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
               12px; /proto/phone10). */}
           <div className="px-4 pb-5">
             <ContractDocument sample={sample} />
+          </div>
+        </div>
+        {/* The sheet's header (Dec 11): the handle, then only a close button like the bottom bar's, on a glass bar like the
+            header's on tablet and desktop (.app-bar, on the contract's ground), so the words scrolling under it fade
+            away. A layer over the scroller (Dec 12; was sticky inside it) with the sheet's own top corners; its glass is
+            solid over the handle's strip (--app-bar-solid) and fades below the bar as before. It takes no taps or
+            swipes but the close button's, so a swipe that starts on it scrolls the contract. */}
+        <div className="app-bar pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-card [--app-bar-solid:0.75rem] [--color-page:var(--color-excerpt)]">
+          <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-2" />
+          <div className="flex h-14 items-center justify-end px-3">
+            <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={`${CLOSE_BTN} pointer-events-auto`}>
+              <BarIcon d={BAR_PATHS.close} />
+            </button>
           </div>
         </div>
         {/* The bottom edge's fade, the glass header mirrored (.sheet-fade; Adi's pick, Dec 12, /proto/refine3). */}

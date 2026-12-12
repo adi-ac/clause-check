@@ -165,6 +165,9 @@
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --shadow-seg-tab: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge-tab);
+  /* shadow-seg without its inward stroke, for the phone's chevron pill (Dec 12): its ::after draws that stroke above
+     the buttons, so a pressed half's circle doesn't cover it, and the pill still has it once. */
+  --shadow-seg-outer: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   --radius-note: 16px;
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
@@ -486,6 +489,10 @@ body {
      state icons'; the picker's unfold_more and unfold_less (expand_all and collapse_all until Dec 12) keep 16.1), and the gaps above and below the note: 10px
      from the header, 16px to the bottom bar (were 8 and 12). */
   --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
+  /* A tapped chevron (Adi's pick, Dec 12, /proto/refine5): a sunken circle behind its icon, the pill's height (so it
+     meets the pill's top and bottom and fills its round outer end), fading out over --chevron-press-fade after the
+     touch (none under Reduce motion); the pill's own ground and stroke don't change. */
+  --chevron-press: var(--bar-h); --chevron-press-fade: 150ms;
   /* The phone's picker menu (Adi's picks, Dec 11, /proto/phone4): its 1px edge, its rows 5px inside it (the menu's
      padding), each row's text 15px further in (20px inside the edge in all), and the rows' corners concentric with the
      menu's (rounded-card, 24px): its radius less the row's distance from its outer edge, 24 - 1 - 5 = 18px. */
@@ -683,14 +690,17 @@ body {
 /* The header (.app-bar, sticky at the top of each view's scroll area): a glass bar, no ground and no hairline of its
    own. A layer behind its content, reaching --nav-fade below it, carries the page's color (white, black in dark) at
    --nav-top at the top, fading to nothing, over a backdrop blur that fades out with it (a mask), so what scrolls under
-   the bar blends into the blur. With Reduce transparency on it's solid, with a hairline. */
+   the bar blends into the blur. With Reduce transparency on it's solid, with a hairline. --app-bar-solid (0 unless set)
+   keeps the top that much solid before the fade starts (the phone sheet's handle strip). The layer takes the bar's
+   corners (the phone sheet's rounded top), so no ancestor has to clip it. */
 .app-bar::before {
   content: "";
   position: absolute;
   inset: 0 0 calc(-1 * var(--nav-fade)) 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) 0%, transparent 100%);
+  border-radius: inherit;
+  background: linear-gradient(to bottom, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) 0, color-mix(in oklch, var(--color-page) var(--nav-top), transparent) var(--app-bar-solid, 0px), transparent 100%);
   -webkit-backdrop-filter: blur(var(--nav-blur));
   backdrop-filter: blur(var(--nav-blur));
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--nav-fade)), transparent 100%);
