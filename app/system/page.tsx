@@ -229,7 +229,11 @@ export default function SystemPage() {
                         <p className="mt-1 type-small text-muted">{uses.length ? `Used in ${uses.map(short).join(", ")}` : "Set by no component today"}</p>
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-ink" style={style}>{SPECIMEN[u.name] ?? "The quick brown fox"}</p>
+                        {/* One line, cut with an ellipsis (truncate: overflow hidden), so the box must hold the glyphs: a role's tight
+                            leading (the title's 1.1) leaves Drummond's descenders and italic overhangs outside its line box,
+                            where overflow hidden cut them. Padding in the role's own em gives them room; the negative side
+                            margins keep the text on the column's edge. */}
+                        <p className="-mx-[0.15em] truncate px-[0.15em] pt-[0.1em] pb-[0.25em] text-ink" style={style}>{SPECIMEN[u.name] ?? "The quick brown fox"}</p>
                         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 type-small text-muted">
                           {u.props.map((p) => <span key={p.prop}>{p.prop.replace("font-", "")}: {p.resolved.split(",")[0].replace(/"/g, "")}</span>)}
                         </p>
