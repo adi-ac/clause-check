@@ -17,6 +17,7 @@ import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
+import { MOTION, reducedMotion, rubberBand, startSlope, useMotion } from "./motion.ts";
 
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 /** Ease-out for what enters or settles. */
@@ -60,7 +61,19 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
  *  note is touch-action: pan-y, so the browser keeps vertical panning and leaves horizontal to this. A swipe that
  *  moved swallows the click it ends with. Under reduced motion the note doesn't move; a swipe past the threshold
  *  just swaps it. */
-function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (dir: 1 | -1) => boolean, commit: (dir: 1 | -1) => void) {
+/** Where an element sits along x right now, animated or not. */
+function currentX(el: HTMLElement) {
+  const t = getComputedStyle(el).transform;
+  return t && t !== "none" ? new DOMMatrixReadOnly(t).m41 : 0;
+}
+
+/*  Refined (MOTION.note.refined, /proto/motion): a swipe grabs a note that's still moving in (its animation stops
+ *  where it is); at either end the note rubber-bands (iOS's curve, not a quarter of the travel); on release it goes
+ *  when it has travelled MOTION.note.distance of its width or was flicked faster than MOTION.note.velocity (px/ms over
+ *  the last 100ms), unless the finger sat still for 90ms before letting go (then distance alone) or came back 10px from
+ *  the furthest it reached (then it goes back); going hands the release speed to the one note transition (Queue's go),
+ *  going back takes MOTION.note.back ms on the note curve. */
+function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (dir: 1 | -1) => boolean, commit: (dir: 1 | -1) => void, handoff?: React.RefObject<{ v: number } | null>) {
   useEffect(() => {
     const node = el.current;
     if (!node) return;
@@ -71,11 +84,16 @@ function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (di
     let axis: "x" | "y" | null = null;
     let moved = false;
     let samples: { t: number; x: number }[] = [];
+    let base = 0;
+    let furthest = 0;
+    const refined = () => MOTION.note.refined;
 
     const settle = () => {
       const from = node.style.transform;
       node.style.transform = "";
-      if (from && !reduced()) node.animate([{ transform: from }, { transform: "translate3d(0,0,0)" }], { duration: 320, easing: EASE_OUT });
+      if (!from || reduced()) return;
+      if (refined()) node.animate([{ transform: from }, { transform: "translate3d(0,0,0)" }], { duration: MOTION.note.back, easing: MOTION.note.curve });
+      else node.animate([{ transform: from }, { transform: "translate3d(0,0,0)" }], { duration: 320, easing: EASE_OUT });
     };
     const down = (e: PointerEvent) => {
       if (e.pointerType === "mouse" || id !== null) return;
@@ -86,6 +104,14 @@ function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (di
       axis = null;
       moved = false;
       samples = [{ t: e.timeStamp, x: e.clientX }];
+      base = 0;
+      furthest = 0;
+      // Refined: a note still coming in is caught where it is.
+      if (refined() && node.getAnimations().length) {
+        base = currentX(node);
+        node.getAnimations().forEach((a) => a.cancel());
+        node.style.transform = base ? `translate3d(${base}px,0,0)` : "";
+      }
     };
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
@@ -108,14 +134,30 @@ function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (di
       dx = ddx;
       samples.push({ t: e.timeStamp, x: e.clientX });
       while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+      if (refined()) dx = base + ddx;
+      furthest = Math.max(furthest, Math.abs(dx));
       if (reduced()) return;
       const dir: 1 | -1 = dx < 0 ? 1 : -1;
-      node.style.transform = `translate3d(${can(dir) ? dx : dx / 4}px,0,0)`;
+      if (refined()) node.style.transform = `translate3d(${can(dir) ? dx : rubberBand(dx, node.offsetWidth)}px,0,0)`;
+      else node.style.transform = `translate3d(${can(dir) ? dx : dx / 4}px,0,0)`;
     };
     const up = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
       id = null;
       if (axis !== "x") return;
+      if (refined()) {
+        const dir: 1 | -1 = dx < 0 ? 1 : -1;
+        // Speed over the last 100ms before the release; none if the finger sat still for 90ms (it placed, not threw).
+        const last = samples[samples.length - 1];
+        const recent = samples.filter((s) => e.timeStamp - s.t <= 100);
+        const v = e.timeStamp - last.t > 90 || recent.length < 2 ? 0 : (recent[recent.length - 1].x - recent[0].x) / Math.max(1, recent[recent.length - 1].t - recent[0].t);
+        const far = Math.abs(dx) > node.offsetWidth * MOTION.note.distance;
+        const flick = Math.abs(v) > MOTION.note.velocity && Math.sign(v) === Math.sign(dx);
+        const backedOff = furthest - Math.abs(dx) > 10;
+        if (!can(dir) || backedOff || !(far || flick)) return settle();
+        if (handoff) handoff.current = { v: Math.sign(v) === Math.sign(dx) ? Math.abs(v) : 0 };
+        return commit(dir);
+      }
       const a = samples[0];
       const b = samples[samples.length - 1];
       const v = (b.x - a.x) / Math.max(1, b.t - a.t);
@@ -164,6 +206,7 @@ function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (di
 /** On a review held by the caller (review-screen.tsx), so it carries over to Margin and back. */
 export function Queue({ sample, samples, playbook, review }: Props & { review: Review }) {
   const { items, index, select } = review;
+  const motion = useMotion();
   // Always a note open (Dec 11): the first on load and on a contract change (the page reloads with the new contract).
   // Until the effect below has run, show the first.
   const at = index >= 0 ? index : 0;
@@ -246,26 +289,96 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
 
   // Previous and next stop at the ends (no wrap): the first note has no previous, the last no next.
   const can = useCallback((dir: 1 | -1) => at + dir >= 0 && at + dir < items.length, [at, items.length]);
+  // Refined: the note's place when it leaves (a swipe's finger, or mid-transition) and the release speed, for the move.
+  const handoff = useRef<{ v: number } | null>(null);
+  const pending = useRef<{ fromX: number; v: number } | null>(null);
   const go = useCallback((dir: 1 | -1) => {
-    if (can(dir)) select(at + dir);
+    if (!can(dir)) return;
+    if (MOTION.note.refined) {
+      pending.current = { fromX: note.current ? currentX(note.current) : 0, v: handoff.current?.v ?? 0 };
+      handoff.current = null;
+    }
+    select(at + dir);
   }, [at, can, select]);
 
   // A new note comes in from the side it's on (the next from the right, the previous from the left), whatever moved
   // to it: a swipe, a chevron, or a decision moving on to the next undecided flag. None under reduced motion.
   const note = useRef<HTMLElement>(null);
   const shown = useRef(at);
+  // Refined: the note that's leaving, drawn again beside the new one while they move (its box, place, speed, scroll).
+  const [ghost, setGhost] = useState<{ at: number; dir: 1 | -1; fromX: number; v: number; scroll: number; box: { left: number; top: number; width: number; height: number } } | null>(null);
+  const ghostEl = useRef<HTMLElement>(null);
+  const lastScroll = useRef(0);
+  useEffect(() => {
+    const el = note.current;
+    if (!el) return;
+    const keep = (e: Event) => {
+      if ((e.target as HTMLElement).classList?.contains("overflow-y-auto")) lastScroll.current = (e.target as HTMLElement).scrollTop;
+    };
+    el.addEventListener("scroll", keep, { capture: true, passive: true });
+    return () => el.removeEventListener("scroll", keep, { capture: true });
+  }, [r?.ruleId]);
   useLayoutEffect(() => {
     const was = shown.current;
     shown.current = at;
     const el = note.current;
-    if (was === at || !el || reduced()) return;
+    if (was === at || !el) return;
+    if (MOTION.note.refined) {
+      const p = pending.current;
+      pending.current = null;
+      setGhost({ at: was, dir: at > was ? 1 : -1, fromX: p?.fromX ?? 0, v: p?.v ?? 0, scroll: lastScroll.current, box: { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight } });
+      lastScroll.current = 0;
+      return;
+    }
+    if (reduced()) return;
     const dir = at > was ? 1 : -1;
     el.animate(
       [{ transform: `translate3d(${dir * Math.min(96, el.offsetWidth * 0.3)}px,0,0)`, opacity: 0 }, { transform: "translate3d(0,0,0)", opacity: 1 }],
       { duration: 240, easing: EASE_OUT },
     );
   }, [at]);
-  useSwipe(note, r?.ruleId ?? "", can, go);
+  // Refined: the one transition between notes, whatever moved to the next (a chevron, a swipe, a decision): the two
+  // notes move as one strip, the old one out and the new one in, by the note's width plus the side padding, on
+  // MOTION.note's duration and curve. A swipe starts it from where the finger let go; if the finger was faster than
+  // the curve starts, the duration shortens so the notes leave at the finger's speed (never slower than it). Under
+  // reduced motion nothing moves: the notes cross-fade over 150ms.
+  useLayoutEffect(() => {
+    if (!ghost) return;
+    const g = ghostEl.current;
+    const el = note.current;
+    if (!g || !el) return;
+    const sc = g.querySelector<HTMLElement>(".overflow-y-auto");
+    if (sc) sc.scrollTop = ghost.scroll;
+    const done = () => setGhost((cur) => (cur === ghost ? null : cur));
+    if (reducedMotion()) {
+      el.style.opacity = "0";
+      const frame = requestAnimationFrame(() => {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+        el.style.opacity = "";
+        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-out", fill: "forwards" }).onfinish = done;
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    const { dir, fromX, v } = ghost;
+    const m = MOTION.note;
+    const D = el.offsetLeft + el.offsetWidth;
+    const R = D + dir * fromX;
+    const s0 = startSlope(m.curve);
+    const T = m.velocityAware && v > (s0 * R) / m.duration ? Math.max(120, (s0 * R) / v) : m.duration;
+    // Both start where they are on the next frame, not in this task: rendering two notes can take a while, and an
+    // animation created now would count that time and show up already partway (a jump from where the finger let go).
+    const from = `translate3d(${fromX}px,0,0)`;
+    const into = `translate3d(${fromX + dir * D}px,0,0)`;
+    g.style.transform = from;
+    el.style.transform = into;
+    const frame = requestAnimationFrame(() => {
+      g.animate([{ transform: from }, { transform: `translate3d(${-dir * D}px,0,0)` }], { duration: T, easing: m.curve, fill: "forwards" }).onfinish = done;
+      el.animate([{ transform: into }, { transform: "translate3d(0,0,0)" }], { duration: T, easing: m.curve });
+      el.style.transform = "";
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ghost]);
+  useSwipe(note, r?.ruleId ?? "", can, go, handoff);
 
   if (!r) return <div className={PHONE_SHELL}><AppHeader sample={sample} samples={samples} layout="queue" /></div>;
 
@@ -274,7 +387,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       {/* While the sheet is open everything behind it is inert: a tap there lands on the shell and closes the sheet. */}
       <div className="contents" inert={drawer || undefined}>
       <AppHeader sample={sample} samples={samples} layout="queue" />
-      <main className="flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+      <main className="relative flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {/* The note fills the height whatever it holds; it's keyed by rule, so a new note starts at its top. */}
         <article
           key={r.ruleId}
@@ -284,6 +397,19 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         >
           <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" />
         </article>
+        {/* Refined: the note leaving, beside the new one, until they've moved. */}
+        {ghost && items[ghost.at] && (
+          <article
+            key={`leaving-${items[ghost.at].ruleId}`}
+            ref={ghostEl}
+            aria-hidden
+            inert
+            style={ghost.box}
+            className="pointer-events-none absolute flex flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note [--color-line:var(--color-note-rule)]"
+          >
+            <FlagBox r={items[ghost.at]} review={review} playbook={playbook} sample={sample} mode="card" />
+          </article>
+        )}
         {/* Says which note is showing after a move: its title and where it is in the review. */}
         <p aria-live="polite" className="sr-only">{`${r.ruleTitle}, ${at + 1} of ${items.length}`}</p>
       </main>
@@ -329,14 +455,33 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card ${
-          drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
-        }`}
-        style={{
-          transitionDuration: drawer ? "280ms, 240ms" : "180ms, 160ms",
-          transitionTimingFunction: `${EASE}, linear`,
-        }}
+        className={
+          motion.sheet.refined
+            ? // Refined (/proto/motion): the sheet slides on MOTION.sheet's curve (enter, then a faster exit) and the scrim
+              // is its own layer below (opacity, composited), on the same duration and curve, so the two arrive and leave
+              // together. Under reduced motion neither moves: both fade over 200ms.
+              `fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card shadow-[var(--shadow-sheet)] transition-[translate,opacity] duration-(--sheet-t) ease-(--sheet-curve) motion-reduce:duration-200 motion-reduce:ease-out ${
+                drawer ? "" : "pointer-events-none translate-y-[calc(100%+64px)] motion-reduce:translate-y-0 motion-reduce:opacity-0"
+              }`
+            : `fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card ${
+                drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
+              }`
+        }
+        style={
+          motion.sheet.refined
+            ? ({ "--sheet-t": `${drawer ? motion.sheet.enter : motion.sheet.exit}ms`, "--sheet-curve": motion.sheet.curve } as React.CSSProperties)
+            : {
+                transitionDuration: drawer ? "280ms, 240ms" : "180ms, 160ms",
+                transitionTimingFunction: `${EASE}, linear`,
+              }
+        }
       >
+        {motion.sheet.refined && (
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-0 rounded-t-card shadow-[0_0_0_100vmax_var(--color-scrim)] transition-opacity duration-(--sheet-t) ease-(--sheet-curve) motion-reduce:duration-200 motion-reduce:ease-out ${drawer ? "opacity-100" : "opacity-0"}`}
+          />
+        )}
         {/* The scroller starts under the handle's strip (0.75rem), as before, where the sheet's corner curve is 3px in and
             the contract's text 16px in, so nothing it shows reaches outside the corners and it needs no clip of its own;
             its first 3.5rem (the header's bar) is padding, so the contract starts where it did when the header was
