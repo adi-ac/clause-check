@@ -34,9 +34,13 @@ const ICON_BTN =
 const CLOSE_BTN =
   "relative grid size-(--sheet-close) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-sheet-close text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out before:absolute before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)] before:rounded-full hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them). */
+/** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them).
+ *  Pressed (Adi's pick, Dec 12, /proto/refine5; was the half filled with sunken as a half-pill, over the pill's
+ *  stroke): a sunken circle behind the icon (::before, --chevron-press, the pill's height), fading out over
+ *  --chevron-press-fade, none under Reduce motion; the disabled half shows none. The hover color is mouse-only
+ *  (Tailwind's hover: is under @media (hover: hover)), so nothing sticks after a tap. */
 const CHEVRON_BTN =
-  "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-transparent";
+  "relative grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 hover:text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--chevron-press) before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-sunken before:opacity-0 before:transition-opacity before:duration-(--chevron-press-fade) before:ease-out active:before:opacity-100 disabled:active:before:opacity-0 motion-reduce:before:transition-none [&>svg]:relative focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2";
 
 function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   // Material Symbols Rounded, outlined, at weight 400 (Dec 11; 600 drew it heavier than the switch), 19px (--bar-icon), in the button's ink.
@@ -293,8 +297,11 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         </button>
         <ContractPicker sample={sample} samples={samples} place="bar" />
         {/* Previous and next share one pill (Adi's pick, Dec 11, /proto/phone5): the pill has the bar buttons' ground,
-            round and shadow, and each half is its own 44px button that presses as a half-pill. No divider. */}
-        <div className="flex justify-self-end rounded-full bg-surface shadow-seg">
+            round and shadow, and each half is its own 44px button. No divider. A pressed half shows a circle as tall as the
+            pill (CHEVRON_BTN), which would cover shadow-seg's inward stroke (seg-stroke: white 10% in dark, none in light)
+            if the pill drew it on its own ground; so the pill takes shadow-seg-outer (the ring and shadows) and ::after
+            draws the stroke above the buttons (no taps). At rest it looks as before (Dec 12). */}
+        <div className="relative flex justify-self-end rounded-full bg-surface shadow-seg-outer after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-seg-stroke)]">
           <button type="button" aria-label="Previous rule" disabled={!can(-1)} onClick={() => go(-1)} className={`${CHEVRON_BTN} rounded-l-full`}>
             <BarIcon d={BAR_PATHS.prev} />
           </button>
