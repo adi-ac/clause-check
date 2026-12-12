@@ -34,7 +34,7 @@ const SUB_BODY = "text-(length:--system-body-size) leading-(--system-body-leadin
 
 const NAV = [
   { id: "principles", label: "Principles" },
-  { id: "foundations", label: "Foundations", sub: [["color", "Color"], ["type", "Type"], ["spacing", "Spacing and sizes"], ["radii", "Radii"], ["elevation", "Elevation and edges"], ["icons", "Icons"], ["layout", "Layout"], ["motion", "Motion"]] },
+  { id: "foundations", label: "Foundations", sub: [["type", "Type"], ["color", "Color"], ["spacing", "Spacing and sizes"], ["radii", "Radii"], ["elevation", "Elevation and edges"], ["icons", "Icons"], ["layout", "Layout"], ["motion", "Motion"]] },
   { id: "components", label: "Components" },
   { id: "patterns", label: "Patterns" },
   { id: "content", label: "Content" },
@@ -185,19 +185,6 @@ export default function SystemPage() {
 
           <Section id="foundations" title="Foundations" lede="Roles, not literals: a component names a role (bg-surface, type-clause, --clause-above) and the role holds the value, in both themes.">
             <Sub
-              id="color"
-              title="Color"
-              note={
-                <>
-                  <p>{color.roles.length} roles, each with a light and a dark value (the dark block and its <Code>prefers-color-scheme</Code> copy {color.mismatch.length ? "differ: fix them" : "agree"}; {color.missing.length ? `${color.missing.length} roles have no dark value` : "every role has a dark value"}). Values are plain <Code>oklch()</Code>. The contract&apos;s words are a warm brown-black (hue 55); the tool&apos;s are near-neutral graphite (hue 80). Dark is neutral gray with no tint, lighter for elevation instead of shadows.</p>
-                  <p>Contrast is the color report&apos;s: |Lc| {color.targets.ui.lc} and {color.targets.ui.ratio}:1 for text, |Lc| {color.targets.nontext.lc} and {color.targets.nontext.ratio}:1 for icons, rings and bars. &ldquo;Adi&apos;s choice&rdquo; marks a pair he kept under its target in that theme; text keeps its ratio either way.</p>
-                </>
-              }
-            >
-              <ColorViews roles={color.roles} pairs={color.pairs} decorative={color.decorative} jobs={COLOR_JOBS.map(({ id, title, purpose }) => ({ id, title, purpose }))} />
-            </Sub>
-
-            <Sub
               id="type"
               title="Type"
               note={
@@ -243,6 +230,19 @@ export default function SystemPage() {
                 })}
               </div>
               <VarTable title="Type variables" rows={vars.type} />
+            </Sub>
+
+            <Sub
+              id="color"
+              title="Color"
+              note={
+                <>
+                  <p>{color.roles.length} roles, each with a light and a dark value (the dark block and its <Code>prefers-color-scheme</Code> copy {color.mismatch.length ? "differ: fix them" : "agree"}; {color.missing.length ? `${color.missing.length} roles have no dark value` : "every role has a dark value"}). Values are plain <Code>oklch()</Code>. The contract&apos;s words are a warm brown-black (hue 55); the tool&apos;s are near-neutral graphite (hue 80). Dark is neutral gray with no tint, lighter for elevation instead of shadows.</p>
+                  <p>Contrast is the color report&apos;s: |Lc| {color.targets.ui.lc} and {color.targets.ui.ratio}:1 for text, |Lc| {color.targets.nontext.lc} and {color.targets.nontext.ratio}:1 for icons, rings and bars. &ldquo;Adi&apos;s choice&rdquo; marks a pair he kept under its target in that theme; text keeps its ratio either way.</p>
+                </>
+              }
+            >
+              <ColorViews roles={color.roles} pairs={color.pairs} decorative={color.decorative} jobs={COLOR_JOBS.map(({ id, title, purpose }) => ({ id, title, purpose }))} />
             </Sub>
 
             <Sub id="spacing" title="Spacing and sizes" note={<p>On a 4px scale where a value was picked by eye on the 4px grid; the odd values (6.9, 34.3, 19.55…) are measured from Adi&apos;s picks and scaled lockups. One body line is 30.1px (17.5 × 1.72). Space does the work dividers did: a run&apos;s clauses are 24px apart with no line, the parties line 40px above the first clause with no line.</p>}>
