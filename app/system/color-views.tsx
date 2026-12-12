@@ -79,7 +79,7 @@ function TwoColumns({ groups, page, pairsOf }: { groups: Group[]; page: Pages; p
               <li key={p.what} className="leading-snug">
                 <span className="text-ink-2">{p.what}</span>
                 <br />
-                <Score x={t === "light" ? p.light : p.dark} choice={p.choiceTheme === t} />
+                <Score x={t === "light" ? p.light : p.dark} choice={p.choiceTheme === t || p.choiceTheme === "both"} />
               </li>
             ))}
           </ul>

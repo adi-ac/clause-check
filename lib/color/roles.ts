@@ -58,9 +58,9 @@ export const TARGET: Record<Kind, { lc: number; ratio: number; label: string }> 
 /** A role, or a role laid over another at some opacity (its own alpha if none is given). */
 type Paint = string | { top: string; alpha?: number; under: string };
 
-/** `choice`: a pair Adi chose to keep under its target in that theme. Text must still hold its WCAG ratio (it may sit
+/** `choice`: a pair Adi chose to keep under its target in that theme ("both": in light and dark). Text must still hold its WCAG ratio (it may sit
  *  under |Lc| 75); a graphic may sit under 3:1. The report prints it as his choice instead of failing. */
-export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "dark" | "light" }[] = [
+export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "dark" | "light" | "both" }[] = [
   { fg: "doc-text", bg: "page", what: "Contract body (Margin)", kind: "body" },
   { fg: "doc-text", bg: "doc-bg", what: "Contract body (Queue excerpt, sheet)", kind: "body" },
   { fg: "mark-ink", bg: "doc-bg", what: "Cited words, underlined (contract)", kind: "body" },
@@ -88,7 +88,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "muted", bg: "inset", what: "Front box clause refs (inset)", kind: "ui" },
   { fg: "doc-text", bg: "excerpt", what: "Contract body in the phone note's contract box (excerpt)", kind: "body" },
   { fg: "doc-ink", bg: "excerpt", what: "Clause heading and § number in the phone note's contract box (excerpt)", kind: "ui" },
-  { fg: "error", bg: "excerpt", what: "Failed quote check in the phone note's contract box (excerpt)", kind: "small" },
+  // The failed quote takes the flag's ink (Adi, Dec 12): on the phone box's excerpt ground it's Lc 73.4 in light, 5.34:1.
+  { fg: "flag-ink", bg: "excerpt", what: "Failed quote check in the phone note's contract box (excerpt), in the flag's ink", kind: "small", choice: "both" },
   // The phone's contract sheet, on the note's contract box's ground since Dec 11 (Adi's pick, /proto/phone8). In dark
   // the § numbers and links sit just under Lc 75 there (74.4 and 74.5, 10.26:1): his choice.
   { fg: "doc-text", bg: "excerpt", what: "Contract body in the phone's contract sheet (excerpt)", kind: "body" },
@@ -98,8 +99,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "link", bg: "excerpt", what: "Links in the phone's contract sheet (excerpt)", kind: "body", choice: "dark" },
   { fg: "ink-2", bg: "sheet-close", what: "The phone's contract sheet's close icon on its button", kind: "nontext" },
   { fg: "picker-icon", bg: "surface", what: "Contract picker's description icon", kind: "nontext" },
-  { fg: "ink", bg: "menu-active-tab", what: "Picker menu's highlighted company (tablet)", kind: "ui" },
-  { fg: "muted", bg: "menu-active-tab", what: "Picker menu's highlighted title (tablet)", kind: "small", choice: "dark" },
+  { fg: "ink", bg: "menu-active-tab", what: "Picker menu's highlighted company (tablet and phone)", kind: "ui" },
+  { fg: "muted", bg: "menu-active-tab", what: "Picker menu's highlighted title (tablet and phone)", kind: "small", choice: "dark" },
   { fg: "suggest-fg", bg: "suggest-bg", what: "Suggested decision button", kind: "ui" },
   { fg: "suggest-border", bg: "suggest-bg", what: "Suggested button's outline, on its tint", kind: "nontext" },
   { fg: "suggest-border", bg: "surface", what: "Suggested button's outline, on the note or card", kind: "nontext" },
@@ -115,8 +116,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "depends-ink", bg: "surface", what: "Partially Passed label (the open box)", kind: "ui", choice: "dark" },
   { fg: "verified", bg: "surface", what: "Quote check: verified (Margin)", kind: "small" },
   { fg: "verified", bg: "doc-bg", what: "Quote check: verified (Queue)", kind: "small" },
-  { fg: "error", bg: "surface", what: "Quote check: unverified", kind: "small" },
-  { fg: "error", bg: "doc-bg", what: "Quote check: unverified (Queue)", kind: "small" },
+  { fg: "flag-ink", bg: "surface", what: "Quote check: unverified, in the flag's ink", kind: "small", choice: "dark" },
+  { fg: "flag-ink", bg: "doc-bg", what: "Quote check: unverified (Queue), in the flag's ink", kind: "small", choice: "dark" },
   { fg: "flag-icon", bg: "surface", what: "Flagged icon (notes, the box)", kind: "nontext" },
   { fg: "notfound-icon", bg: "surface", what: "Not found icon (notes, the box)", kind: "nontext" },
   { fg: "pass-icon", bg: "surface", what: "Passed icon (notes, the box)", kind: "nontext" },
@@ -179,7 +180,7 @@ export function checkRoles(r: Roles, theme: "light" | "dark" = "light"): Check[]
     const apcaPass = Math.abs(lc) >= t.lc, wcagPass = ratio >= t.ratio;
     // Adi's choice: under its target on purpose in this theme. Text still has to hold the ratio; a graphic needn't.
     const short = !(apcaPass && wcagPass);
-    const choice = p.choice === theme && short && (p.kind === "nontext" || wcagPass);
+    const choice = (p.choice === theme || p.choice === "both") && short && (p.kind === "nontext" || wcagPass);
     return { what: p.what, kind: p.kind, fg: hex(f), bg: hex(b), lc, ratio, apcaPass, wcagPass, choice, pass: (apcaPass && wcagPass) || choice };
   });
 }

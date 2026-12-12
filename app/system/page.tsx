@@ -19,7 +19,7 @@ import { Lockup } from "../review/shared.tsx";
 import { ThemeSwitch } from "../review/theme-switch.tsx";
 
 export const metadata = {
-  title: "Design system · ClauseCheck",
+  title: "Design System · ClauseCheck",
   description: "ClauseCheck's design system, generated from the app's code.",
   robots: { index: false, follow: false },
 };
@@ -136,7 +136,8 @@ export default function SystemPage() {
   const icons = iconDocs();
   const typeRoles = type.utilities.filter((u) => u.name.startsWith("type-"));
   const otherUtils = type.utilities.filter((u) => !u.name.startsWith("type-"));
-  const choices = color.pairs.filter((p) => (p.choiceTheme === "light" && p.light.choice) || (p.choiceTheme === "dark" && p.dark.choice));
+  // One row per theme a pair is Adi's choice in ("both" gives two).
+  const choices = color.pairs.flatMap((p) => (["light", "dark"] as const).filter((t) => (p.choiceTheme === t || p.choiceTheme === "both") && p[t].choice).map((t) => ({ ...p, theme: t })));
 
   return (
     <div className="flex min-h-dvh flex-col type-ui">
@@ -162,7 +163,7 @@ export default function SystemPage() {
 
         <main className="min-w-0 pb-24">
           <div className="pt-10 pb-8">
-            <h1 className="type-title text-doc-ink">Design system</h1>
+            <h1 className="type-title text-doc-ink">Design System</h1>
             <p className={`mt-4 ${LEDE} text-ink-2`}>
               Every value on this page is read from the code at build time: the color roles and their pairs from <Code>app/globals.css</Code> and <Code>lib/color/roles.ts</Code>, the type, spacing and size variables, the class strings and the words from the review screen&apos;s components. Every component is the real one, with a saved run. Change the code and this page changes with it. For an agent, the same system is <Code>DESIGN.md</Code> at the repo root.
             </p>
@@ -374,7 +375,7 @@ export default function SystemPage() {
               <Both>{<ThemeSwitch />}</Both>
             </Component>
 
-            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, expand_all/collapse_all, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), sunken / menu-active-tab (highlighted row), picker-icon, rounded-note / rounded-card (menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
+            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), picker-icon, rounded-note / rounded-card (menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
               <Both>{<PickerDemo data={data} />}</Both>
               <div className="grid items-start gap-6 md:grid-cols-3">
                 <Frame w={900} h={420} theme="light" scale={0.46} action="menu" label="Tablet, open" />
@@ -479,10 +480,10 @@ export default function SystemPage() {
               <Eyebrow>Adi&apos;s exceptions ({choices.length}), from lib/color/roles.ts</Eyebrow>
               <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
                 {choices.map((p) => (
-                  <div key={p.what} className="grid gap-2 px-4 py-2 md:grid-cols-[minmax(0,1fr)_90px_220px]">
+                  <div key={`${p.what}-${p.theme}`} className="grid gap-2 px-4 py-2 md:grid-cols-[minmax(0,1fr)_90px_220px]">
                     <span className="text-ink">{p.what}</span>
-                    <span className="text-ink-2">{p.choiceTheme}</span>
-                    <Contrast x={p.choiceTheme === "dark" ? p.dark : p.light} choice />
+                    <span className="text-ink-2">{p.theme}</span>
+                    <Contrast x={p[p.theme]} choice />
                   </div>
                 ))}
               </div>
@@ -605,7 +606,7 @@ const PATTERNS = [
   { name: "Explain (the Impact row)", steps: ["Impact explains what the clause means for the reader, always shown, no toggle.", "It cites only the contract or the playbook."], note: "BRIEF.md calls it Explain; the box has shown it as the Impact row since Dec 8." },
   { name: "Not found", steps: ["The note sits beside the parties line (no clause to sit by).", "The Contract row says what was searched: \"Searched all N clauses. None addresses this rule.\"", "It's suggested for counsel."] },
   { name: "Partially Passed", steps: ["A passed rule that depends on a document that wasn't uploaded.", "The Depends on row names the document and why.", "The Decision row says which document to ask the vendor for. No decision needed."] },
-  { name: "A failed quote", steps: ["The state reads \"Needs your judgment\" with the flag icon.", "The Contract row (or the phone box's check line) shows the failure in the error color.", "It's suggested for counsel."] },
+  { name: "A failed quote", steps: ["The state reads \"Needs your judgment\" with the flag icon.", "The Contract row (or the phone box's check line) shows the failure in the flag's ink (flag-ink), the color of \"Needs your judgment\".", "It's suggested for counsel."] },
   { name: "Switching contracts", steps: ["From 1280: the sidebar. 768 to 1279: the header's picker. Under 768: the bottom bar's picker.", "Choosing one loads it at the top, every note collapsed (the phone opens its first)."] },
   { name: "The drawer (phone)", steps: ["The bottom bar's description button opens the full contract from the bottom.", "It opens at the top the first time, then where the reader left it, per contract, for the session.", "Close, a tap outside or Escape closes it; focus returns to the button."] },
 ];
