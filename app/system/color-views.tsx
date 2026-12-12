@@ -54,7 +54,7 @@ function GroupHead({ g }: { g: Group }) {
   return (
     <div>
       <h4 className="type-box-title text-doc-ink">{g.title} <span className="font-sans text-[14px] font-normal text-muted">{g.roles.length}</span></h4>
-      <p className="mt-1 text-[length:var(--sys-sub-size,var(--ui-size))] leading-[var(--sys-sub-leading,var(--ui-leading))] text-ink-2">{g.purpose}</p>
+      <p className="mt-1 text-(length:--system-body-size) leading-(--system-body-leading) text-ink-2">{g.purpose}</p>
     </div>
   );
 }

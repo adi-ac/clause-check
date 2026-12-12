@@ -10,7 +10,6 @@ import {
   surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
 } from "../../lib/system/source.ts";
 import { ColorViews } from "./color-views.tsx";
-import { TuneText } from "./tune.tsx";
 import { BAR_PATHS, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
   BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
@@ -28,10 +27,10 @@ export const dynamic = "force-static";
 
 // ---------- Small pieces ----------
 
-/** The two kinds of body text the Tune card sets (app/system/tune.tsx). With no tune they're today's values:
- *  a section's lede 16px (--lede-size) at 1.5 (--lede-leading); a subsection's text 14px (--ui-size) at 1.7 (--box-leading). */
-const LEDE = "text-(length:--lede-size) leading-[var(--sys-lede-leading,var(--lede-leading))]";
-const SUB_BODY = "text-[length:var(--sys-sub-size,var(--ui-size))] leading-[var(--sys-sub-leading,var(--box-leading))]";
+/** The page's two kinds of body text, in its own roles (app/globals.css; Adi's picks, Dec 12): a section's lede
+ *  16px at 1.6, a subsection's text (also in color-views.tsx) 15px at 1.6. The app's --ui-size and --box-leading stay. */
+const LEDE = "text-(length:--lede-size) leading-(--system-lede-leading)";
+const SUB_BODY = "text-(length:--system-body-size) leading-(--system-body-leading)";
 
 const NAV = [
   { id: "principles", label: "Principles" },
@@ -137,15 +136,12 @@ export default function SystemPage() {
   const icons = iconDocs();
   const typeRoles = type.utilities.filter((u) => u.name.startsWith("type-"));
   const otherUtils = type.utilities.filter((u) => !u.name.startsWith("type-"));
-  const unusedType = typeRoles.filter((u) => !utilityUses(u.name).length).map((u) => u.name);
-  const unusedColor = color.roles.filter((r) => !r.uses.length).map((r) => r.name);
   const choices = color.pairs.filter((p) => (p.choiceTheme === "light" && p.light.choice) || (p.choiceTheme === "dark" && p.dark.choice));
 
   return (
     <div className="flex min-h-dvh flex-col type-ui">
       <style>{color.scopedCss}</style>
       <SystemHeader />
-      <TuneText />
       <div className="mx-auto grid w-full max-w-[1240px] gap-10 px-6 lg:grid-cols-[200px_minmax(0,1fr)]">
         <nav aria-label="Sections" className="sticky top-24 hidden self-start py-6 lg:block">
           <ul className="space-y-1">
@@ -170,11 +166,6 @@ export default function SystemPage() {
             <p className={`mt-4 ${LEDE} text-ink-2`}>
               Every value on this page is read from the code at build time: the color roles and their pairs from <Code>app/globals.css</Code> and <Code>lib/color/roles.ts</Code>, the type, spacing and size variables, the class strings and the words from the review screen&apos;s components. Every component is the real one, with a saved run. Change the code and this page changes with it. For an agent, the same system is <Code>DESIGN.md</Code> at the repo root.
             </p>
-            {(unusedColor.length > 0 || unusedType.length > 0) && (
-              <p className="mt-4 type-small text-muted">
-                Defined but set by no component today: {[...unusedColor.map((n) => `--color-${n}`), ...unusedType].join(", ")}.
-              </p>
-            )}
           </div>
 
           <Section id="principles" title="Principles" lede="The few rules the app follows everywhere. Each is in the code and in a decision record.">

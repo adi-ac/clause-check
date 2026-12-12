@@ -523,6 +523,10 @@ body {
   --note-pad-end: 23px; --card-pad-end: 13px;
   --box-value-at-note: 104px; --box-value-at-card: 100px;
   --lede-size: 16px; --lede-leading: 1.5;
+  /* /system's own body text (Adi's picks, Dec 12, from the Tune card on /system; the review screen reads none of them):
+     a section's lede 16px (--lede-size) at 1.6 (25.6px; the app's --lede-leading stays 1.5); a subsection's text (its
+     note, the color groups' line, a component's text and Roles line) 15px at 1.6 (24px; was the app's 14px at 1.7). */
+  --system-lede-leading: 1.6; --system-body-size: 15px; --system-body-leading: 1.6;
 
   --small-size: 12px;
   /* Section labels, the flag box's label column among them: Acumin Semibold caps. */
