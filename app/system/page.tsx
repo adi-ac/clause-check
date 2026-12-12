@@ -203,7 +203,7 @@ export default function SystemPage() {
               title="Type"
               note={
                 <>
-                  <p>Two families from Adi&apos;s Adobe Fonts kit (key4hws). <span className="font-semibold">Drummond Variable carries the contract&apos;s words</span>: body, headings, § numbers, the title, and the rule titles in the boxes. <span className="font-semibold">Acumin Variable carries everything ClauseCheck says</span>: the box, buttons, labels, header. Whose words are whose shows without color or boxes. <Code>font-synthesis</Code> is off, so a missing weight or italic shows instead of being faked.</p>
+                  <p>Two families from Adi&apos;s Adobe Fonts web kit (ID key4hws), loaded in <Code>app/layout.tsx</Code>. <span className="font-semibold">Drummond Variable carries the contract&apos;s words</span>: body, headings, § numbers, the title, and the rule titles in the boxes. <span className="font-semibold">Acumin Variable carries everything ClauseCheck says</span>: the box, buttons, labels, header. Whose words are whose shows without color or boxes. <Code>font-synthesis</Code> is off, so a missing weight or italic shows instead of being faked.</p>
                   <p>Every text takes one role. Set the role in markup; change its value in the variables. Never a one-off size.</p>
                 </>
               }
