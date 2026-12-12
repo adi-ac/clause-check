@@ -23,13 +23,9 @@ type Theme = "light" | "dark";
  *  for this page and for the app). */
 export function SystemHeader() {
   return (
-    <header className="app-bar sticky top-0 z-30 pt-(--header-pad-top)">
+    <header className="app-bar sticky top-0 z-30 pt-(--header-pad-top) max-md:bg-page">
       <div className="mx-auto flex h-(--header-h) max-w-[1240px] items-center justify-between gap-4 px-6">
-        <div className="flex items-center gap-3">
-          <Lockup />
-          <span className="text-muted">/</span>
-          <span className="font-medium text-ink">Design system</span>
-        </div>
+        <Lockup />
         <ThemeSwitch />
       </div>
     </header>

@@ -7,8 +7,9 @@
 import { playbook, runDate, samples } from "../../lib/samples.ts";
 import {
   ariaLabels, classAfter, classConst, colorSystem, iconDocs, motionSystem, overrides, pipelineLabels, statesOf,
-  surfaceSystem, typeSystem, utilityUses, type ColorRole, type PairRow,
+  surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
 } from "../../lib/system/source.ts";
+import { ColorViews } from "./color-views.tsx";
 import { BAR_PATHS, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
   BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
@@ -39,7 +40,7 @@ function Section({ id, title, lede, children }: { id: string; title: string; led
   return (
     <section id={id} className="scroll-mt-24 border-t border-hairline pt-12 pb-16 first:border-t-0 first:pt-4">
       <h2 className="type-title text-doc-ink">{title}</h2>
-      {lede && <p className="mt-3 max-w-[62ch] text-(length:--lede-size) leading-(--lede-leading) text-ink-2">{lede}</p>}
+      {lede && <p className="mt-3 text-(length:--lede-size) leading-(--lede-leading) text-ink-2">{lede}</p>}
       <div className="mt-8 space-y-12">{children}</div>
     </section>
   );
@@ -49,7 +50,7 @@ function Sub({ id, title, children, note }: { id?: string; title: string; note?:
   return (
     <div id={id} className="scroll-mt-24">
       <h3 className="type-box-title-lg text-doc-ink">{title}</h3>
-      {note && <div className="mt-2 max-w-[70ch] space-y-2 leading-(--box-leading) text-ink-2">{note}</div>}
+      {note && <div className="mt-2 space-y-2 leading-(--box-leading) text-ink-2">{note}</div>}
       <div className="mt-5 space-y-5">{children}</div>
     </div>
   );
@@ -96,15 +97,6 @@ function Both({ children, pad = true }: { children: React.ReactNode; pad?: boole
   );
 }
 
-function Swatch({ value, alpha }: { value: string; alpha: boolean }) {
-  return (
-    <span
-      className="inline-block size-9 shrink-0 rounded-[10px] border border-card-edge"
-      style={{ background: alpha ? `linear-gradient(${value}, ${value}), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px` : value }}
-    />
-  );
-}
-
 function Contrast({ x, choice }: { x: PairRow["light"]; choice: boolean }) {
   return (
     <span className={`tabular-nums ${x.pass ? "text-ink-2" : "text-error"}`}>
@@ -135,7 +127,6 @@ export default function SystemPage() {
     samples: samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title })),
     playbook,
   };
-  const groups = groupRoles(color.roles);
   const vars = classifyVars(type.vars);
   const icons = iconDocs();
   const typeRoles = type.utilities.filter((u) => u.name.startsWith("type-"));
@@ -168,13 +159,12 @@ export default function SystemPage() {
 
         <main className="min-w-0 pb-24">
           <div className="pt-10 pb-8">
-            <Eyebrow>ClauseCheck</Eyebrow>
-            <h1 className="mt-2 type-title text-doc-ink">Design system</h1>
-            <p className="mt-4 max-w-[62ch] text-(length:--lede-size) leading-(--lede-leading) text-ink-2">
+            <h1 className="type-title text-doc-ink">Design system</h1>
+            <p className="mt-4 text-(length:--lede-size) leading-(--lede-leading) text-ink-2">
               Every value on this page is read from the code at build time: the color roles and their pairs from <Code>app/globals.css</Code> and <Code>lib/color/roles.ts</Code>, the type, spacing and size variables, the class strings and the words from the review screen&apos;s components. Every component is the real one, with a saved run. Change the code and this page changes with it. For an agent, the same system is <Code>DESIGN.md</Code> at the repo root.
             </p>
             {(unusedColor.length > 0 || unusedType.length > 0) && (
-              <p className="mt-4 max-w-[62ch] type-small text-muted">
+              <p className="mt-4 type-small text-muted">
                 Defined but set by no component today: {[...unusedColor.map((n) => `--color-${n}`), ...unusedType].join(", ")}.
               </p>
             )}
@@ -205,26 +195,7 @@ export default function SystemPage() {
                 </>
               }
             >
-              {groups.map((g) => (
-                <div key={g.note} className="space-y-3">
-                  <p className="max-w-[80ch] type-small leading-snug text-muted">{g.note}</p>
-                  <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
-                    {g.roles.map((r) => <RoleRow key={r.name} r={r} pairs={color.pairs.filter((p) => p.fg === r.name || p.bg === r.name)} />)}
-                  </div>
-                </div>
-              ))}
-              <div className="space-y-2">
-                <Eyebrow>Decorative pairs (printed, not held to a target)</Eyebrow>
-                <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
-                  {color.decorative.map((d) => (
-                    <div key={d.what} className="grid gap-2 px-4 py-2 md:grid-cols-[minmax(0,1fr)_160px_160px]">
-                      <span className="text-ink">{d.what}</span>
-                      <span className="tabular-nums text-ink-2">Light {d.light.ratio.toFixed(2)}:1</span>
-                      <span className="tabular-nums text-ink-2">Dark {d.dark.ratio.toFixed(2)}:1</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ColorViews roles={color.roles} pairs={color.pairs} decorative={color.decorative} jobs={COLOR_JOBS.map(({ id, title, purpose }) => ({ id, title, purpose }))} />
             </Sub>
 
             <Sub
@@ -363,7 +334,7 @@ export default function SystemPage() {
                   </div>
                 ))}
               </div>
-              <p className="max-w-[70ch] leading-(--box-leading) text-ink-2"><span className="font-semibold">The brand mark,</span> Crossed (<Code>BrandMark</Code>, <Code>docs/brand/crossed.svg</Code>): stroked at 14 in its 600-unit artboard, 19.55px tall (<Code>--logo-mark-size</Code>), 6.9px from the wordmark, in <Code>brand</Code>. The favicon is the same mark at a stroke of 26, the lightest that reads at 16px.</p>
+              <p className="leading-(--box-leading) text-ink-2"><span className="font-semibold">The brand mark,</span> Crossed (<Code>BrandMark</Code>, <Code>docs/brand/crossed.svg</Code>): stroked at 14 in its 600-unit artboard, 19.55px tall (<Code>--logo-mark-size</Code>), 6.9px from the wordmark, in <Code>brand</Code>. The favicon is the same mark at a stroke of 26, the lightest that reads at 16px.</p>
             </Sub>
 
             <Sub id="layout" title="Layout" note={<LayoutNote />}>
@@ -527,46 +498,6 @@ export default function SystemPage() {
 
 // ---------- Section pieces ----------
 
-function RoleRow({ r, pairs }: { r: ColorRole; pairs: PairRow[] }) {
-  return (
-    <div className="grid items-start gap-4 px-4 py-4 md:grid-cols-[250px_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-2">
-        <Code>{r.name}</Code>
-        <div className="flex gap-4">
-          {([["Light", r.light, r.lightHex], ["Dark", r.dark, r.darkHex]] as const).map(([t, v, h]) => (
-            <div key={t} className="flex items-center gap-2">
-              <Swatch value={v} alpha={r.alpha} />
-              <span className="type-small leading-snug text-ink-2">{t}<br />{h}</span>
-            </div>
-          ))}
-        </div>
-        <p className="type-small leading-snug text-muted">{r.light}<br />{r.dark}</p>
-        <p className="type-small leading-snug text-muted">{r.uses.length ? `Set in ${r.uses.map((u) => short(u.file)).join(", ")}` : "Set by no component"}</p>
-      </div>
-      <div className="min-w-0">
-        {pairs.length === 0 ? (
-          <p className="type-small text-muted">No checked pair: decorative, or part of another role (a shadow, a stroke).</p>
-        ) : (
-          <table className="w-full type-small">
-            <thead>
-              <tr className="text-left text-faint"><th className="pb-1 font-semibold">Pair (from lib/color/roles.ts)</th><th className="w-[170px] pb-1 font-semibold">Light</th><th className="w-[170px] pb-1 font-semibold">Dark</th></tr>
-            </thead>
-            <tbody className="align-top">
-              {pairs.map((p) => (
-                <tr key={p.what} className="border-t border-line">
-                  <td className="py-1 pr-3 text-ink">{p.what}<span className="text-muted"> · {p.fg} on {p.bg}</span></td>
-                  <td className="py-1"><Contrast x={p.light} choice={p.choiceTheme === "light"} /></td>
-                  <td className="py-1"><Contrast x={p.dark} choice={p.choiceTheme === "dark"} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function VarTable({ title, rows }: { title: string; rows: { name: string; value: string; note: string }[] }) {
   let last = "";
   return (
@@ -725,16 +656,6 @@ function short(file: string) {
 
 function camel(prop: string) {
   return prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-}
-
-function groupRoles(roles: ColorRole[]) {
-  const out: { note: string; roles: ColorRole[] }[] = [];
-  for (const r of roles) {
-    const last = out[out.length - 1];
-    if (last && last.note === r.note) last.roles.push(r);
-    else out.push({ note: r.note, roles: [r] });
-  }
-  return out;
 }
 
 function classifyVars(vars: { name: string; value: string; note: string }[]) {

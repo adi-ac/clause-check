@@ -52,8 +52,25 @@ const lchString = (x: Lch) => `oklch(${x.l} ${x.c} ${x.h}${x.a !== undefined ? `
 
 // ---------- Color ----------
 
+/** The jobs a color does, for /system's Color section. A role no job lists lands in "other", so a new role always shows. */
+export const COLOR_JOBS = [
+  { id: "grounds", title: "Grounds", purpose: "What everything sits on: the page, cards and pills, pressed and recessed rows, the phone's contract box and sheet, the scrim.", names: ["page", "surface", "sunken", "inset", "excerpt", "doc-bg", "menu-active-tab", "btn-bg", "sheet-close", "seg-on", "scrim"] },
+  { id: "tool-text", title: "The tool's words", purpose: "Everything ClauseCheck says, from primary text to labels, the quote check, the focus ring and the chevrons.", names: ["ink", "ink-2", "muted", "faint", "verified", "error", "focus", "chevron"] },
+  { id: "contract-text", title: "The contract's words", purpose: "The contract's title, headings, body and § numbers, the cited words and links: a warm brown-black in light, neutral in dark.", names: ["doc-ink", "doc-text", "doc-faint", "mark-ink", "link"] },
+  { id: "marks", title: "Cited words", purpose: "The underlines under the open rule's quote (solid) and its other quotes (dotted).", names: ["mark-line", "mark-line-other"] },
+  { id: "states", title: "States", purpose: "Each rule state's icon and its word: Flagged and Not found share a red, the two Passed states a green.", names: ["flag-icon", "flag-ink", "notfound-icon", "notfound-ink", "pass-icon", "pass-ink", "depends-icon", "depends-ink"] },
+  { id: "decisions", title: "Decisions", purpose: "The suggested button (outlined on a tint), the chosen one (filled in ink) and the others.", names: ["suggest-bg", "suggest-fg", "suggest-hover", "suggest-border", "decided-bg", "decided-fg", "btn-border", "btn-border-hover"] },
+  { id: "lines", title: "Lines and edges", purpose: "Dividers, hairlines between clauses, card edges and the theme switch's strokes.", names: ["line", "line-2", "hairline", "sheet-hairline", "excerpt-rule", "note-rule", "card-edge", "sheet-edge", "seg-edge", "seg-edge-tab", "seg-stroke"] },
+  { id: "brand", title: "Brand and accents", purpose: "The brand orange for the mark, and the picker's blue icon.", names: ["brand", "picker-icon"] },
+  { id: "shadows", title: "Shadows", purpose: "The colors inside the shadow roles; transparent in dark.", names: ["card-shadow", "card-shadow-near", "note-shadow", "note-shadow-near", "sheet-shadow", "seg-shadow"] },
+] as const;
+const jobOf = (name: string) => COLOR_JOBS.find((j) => (j.names as readonly string[]).includes(name))?.id ?? "other";
+
 export interface ColorRole {
   name: string;
+  /** Its job (COLOR_JOBS), or "other". */
+  job: string;
+  /** Its values written as CSS, alpha included. */
   light: string;
   dark: string;
   lightHex: string;
@@ -105,6 +122,7 @@ export function colorSystem() {
     const name = d.name.slice("--color-".length);
     return {
       name,
+      job: jobOf(name),
       light: lchString(light[name]),
       dark: lchString(dark[name]),
       lightHex: hex(toSrgb(light[name])),
