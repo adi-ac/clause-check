@@ -475,7 +475,7 @@ body {
   /* On a phone the theme switch is 40px tall (Adi's pick, Dec 11, /proto/phone): below. */
   --switch-h-phone: 40px;
   /* The bottom bar's icons (description, previous, next) 19px (Adi's pick, Dec 11, /proto/phone2; were 16.1, the
-     state icons'; the picker's expand_all and collapse_all keep 16.1), and the gaps above and below the note: 10px
+     state icons'; the picker's unfold_more and unfold_less (expand_all and collapse_all until Dec 12) keep 16.1), and the gaps above and below the note: 10px
      from the header, 16px to the bottom bar (were 8 and 12). */
   --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
   /* The phone's picker menu (Adi's picks, Dec 11, /proto/phone4): its 1px edge, its rows 5px inside it (the menu's

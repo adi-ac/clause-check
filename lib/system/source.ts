@@ -89,7 +89,7 @@ export interface PairRow {
   bg: string;
   light: { fg: string; bg: string; lc: number; ratio: number; pass: boolean; choice: boolean };
   dark: { fg: string; bg: string; lc: number; ratio: number; pass: boolean; choice: boolean };
-  choiceTheme?: "light" | "dark";
+  choiceTheme?: "light" | "dark" | "both";
 }
 
 const UI_FILES = () => [

@@ -512,7 +512,8 @@ export function QuoteCheck({ q, size = "small" }: { q: CheckedQuote; size?: "sma
       Matches the contract word for word
     </span>
   ) : (
-    <span className={`inline-flex items-center gap-1 ${t} text-error`}>Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
+    // A failed quote is in the flag's ink, the color of its "Needs your judgment" label (Adi, Dec 12; was error).
+    <span className={`inline-flex items-center gap-1 ${t} text-flag-ink`}>Not found word for word in {ref(q.clauseId)}{q.failure ? `: ${q.failure}` : ""}</span>
   );
 }
 

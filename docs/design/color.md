@@ -33,7 +33,7 @@ Is it the contract's words?
       ├── Muted text (the parties line, a contract's title under its company) → text-muted
       ├── Labels in the eyebrow role → text-faint
       ├── A state's word → STATE_INK[stateKind(r)]
-      ├── The quote check → text-verified or text-error
+      ├── The quote check → text-verified, or text-flag-ink when it fails (the flag's ink, like "Needs your judgment")
       └── A disabled icon → text-line-2
 ```
 

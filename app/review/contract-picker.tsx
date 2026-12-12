@@ -9,8 +9,9 @@
 // the list, the arrow keys, Home and End move, Enter or Space chooses, Escape, Tab or a click outside close it, and
 // focus goes back to the button. Choosing a contract loads it as the sidebar does: at the top, every note collapsed.
 // On a phone (Dec 11, branch mobile) it's in the bottom bar instead (place="bar"): 44px tall (--bar-h), no leading
-// icon, a trailing expand_all when closed and collapse_all when open (Material Symbols Rounded, outlined, weight 600
-// like the theme switch, at the state icons' size), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
+// icon, a trailing unfold_more when closed and unfold_less when open (Material Symbols Rounded, outlined, weight 400
+// since Dec 12, at the state icons' size); its menu's highlighted row is menu-active-tab, as on tablet (Dec 12; was
+// sunken, the same value in light), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";
@@ -141,7 +142,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
               aria-selected={i === chosen}
               onPointerEnter={() => setActive(i)}
               onClick={() => (i === chosen ? close(true) : go(s.id))}
-              className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-sunken md:bg-menu-active-tab" : ""}`}
+              className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
             >
               {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
               <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
