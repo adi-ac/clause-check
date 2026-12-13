@@ -14,7 +14,7 @@
 // sunken, the same value in light), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Chevron, SHORT, type Props } from "./shared.tsx";
+import { CONTRACTS_HEADING, Chevron, SHORT, type Props } from "./shared.tsx";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 import { motionRoles, reducedMotion } from "./motion.ts";
 
@@ -46,6 +46,8 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   const [active, setActive] = useState(chosen);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  // What moves: on a phone the menu's frame (the overline and the list), on tablet the list itself.
+  const menu = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const name = (s: { id: string; label: string }) => SHORT[s.id] ?? s.label;
@@ -61,7 +63,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       setMounted(true);
       return;
     }
-    const el = list.current;
+    const el = menu.current;
     if (!bar || !el || !mounted) {
       setMounted(false);
       return;
@@ -72,7 +74,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useLayoutEffect(() => {
-    const el = list.current;
+    const el = menu.current;
     if (!open || !mounted || !bar || !el) return;
     menuMotion(el, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,6 +113,46 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
     else return;
     if (e.key !== "Tab") e.preventDefault();
   };
+
+  // The listbox: on a phone inside the menu's frame, named by its overline; on tablet the menu itself.
+  const listbox = (labelledBy?: string) => (
+    <ul
+      ref={(el) => {
+        list.current = el;
+        if (!bar) menu.current = el;
+      }}
+      id={`${id}-list`}
+      role="listbox"
+      tabIndex={-1}
+      aria-label={labelledBy ? undefined : CONTRACTS_HEADING}
+      aria-labelledby={labelledBy}
+      aria-activedescendant={`${id}-${active}`}
+      onKeyDown={onListKey}
+      className={`outline-none ${
+        bar
+          ? // The keyboard's focus ring goes round the whole menu, as it did when the list was the menu (the frame
+            // draws it when the list has keyboard focus).
+            "mt-2 focus-visible:outline-none!"
+          : `absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card ${open ? "" : "pointer-events-none"}`
+      }`}
+    >
+      {samples.map((s, i) => (
+        <li
+          key={s.id}
+          id={`${id}-${i}`}
+          role="option"
+          aria-selected={i === chosen}
+          onPointerEnter={() => setActive(i)}
+          onClick={() => (i === chosen ? close(true) : go(s.id))}
+          className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
+        >
+          {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
+          <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
+          <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div ref={root} className={`relative min-w-0 ${className}`}>
@@ -160,41 +202,29 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
         )}
       </button>
-      {(open || (bar && mounted)) && (
-        <ul
-          ref={list}
-          id={`${id}-list`}
-          role="listbox"
-          tabIndex={-1}
-          aria-label="Contracts"
-          aria-activedescendant={`${id}-${active}`}
-          onKeyDown={onListKey}
-          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${open ? "" : "pointer-events-none"} ${bar ? "origin-bottom" : ""} ${
-            bar
-              ? // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
-                // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows
-                // --menu-bar-gap inside its edge.
-                "fixed left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] rounded-card border-(length:--menu-bar-edge) p-(--menu-bar-gap)"
-              : "absolute right-0 top-[calc(100%+6px)] w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border p-1.5"
-          }`}
-        >
-          {samples.map((s, i) => (
-            <li
-              key={s.id}
-              id={`${id}-${i}`}
-              role="option"
-              aria-selected={i === chosen}
-              onPointerEnter={() => setActive(i)}
-              onClick={() => (i === chosen ? close(true) : go(s.id))}
-              className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
-            >
-              {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
-              <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
-              <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {(open || (bar && mounted)) &&
+        (bar ? (
+          // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
+          // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows
+          // --menu-bar-gap inside its edge. Over the rows, an overline (Dec 13): the sidebar's "Contracts" heading (its
+          // role and ink, type-eyebrow in faint), 16px in like the rows' text (--menu-bar-row-x inside the menu's
+          // padding), 8px under the menu's padding (a row's own top padding, so it starts where a first row's text
+          // would) and 8px above the first row (the sidebar's gap from its heading to its list). It names the listbox
+          // (aria-labelledby); it isn't an option.
+          <div
+            ref={(el) => {
+              menu.current = el;
+            }}
+            className={`fixed z-40 left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] origin-bottom rounded-card border-(length:--menu-bar-edge) border-card-edge bg-surface p-(--menu-bar-gap) shadow-card has-[[role=listbox]:focus-visible]:outline-2 has-[[role=listbox]:focus-visible]:outline-offset-2 has-[[role=listbox]:focus-visible]:outline-focus ${open ? "" : "pointer-events-none"}`}
+          >
+            <div id={`${id}-heading`} className="px-(--menu-bar-row-x) pt-2 type-eyebrow text-faint">
+              {CONTRACTS_HEADING}
+            </div>
+            {listbox(`${id}-heading`)}
+          </div>
+        ) : (
+          listbox()
+        ))}
     </div>
   );
 }

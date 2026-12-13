@@ -386,6 +386,8 @@ body {
   /* Line heights with their own role (Adi's picks, Dec 10, /proto/leading; both were the tool's 1.45): the parties
      line under the contract's title 1.75 (24.5px at 14px), every text in the open box's value column 1.7 (23.8px). */
   --parties-leading: 1.75; --box-leading: 1.7;
+  /* The parties line's size: 14px (it was a literal, text-[14px], until Dec 13). */
+  --parties-size: 14px;
   /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
      the box's gap between lines of one value). */
   --suggest-gap: 1px;
@@ -460,9 +462,12 @@ body {
   /* The title in the phone's contract sheet (Adi's pick, Dec 11, /proto/phone9): 30px, its leading 1.1 (33px); one
      line at 393 wide, two at 375. The sheet sets --title-size to it; Margin's stays 34. */
   --sheet-title-size: 30px;
-  /* And its gap to the parties line: 12px (Adi's pick, Dec 11, /proto/phone10). The sheet sets --doc-parties-gap to
-     it; Margin's stays 8. */
-  --sheet-parties-gap: 12px;
+  /* And its gap to the parties line: 11px (Adi's pick, Dec 13, /proto/phone13; was 12, from /proto/phone10). The sheet
+     sets --doc-parties-gap to it; Margin's stays 8. */
+  --sheet-parties-gap: 11px;
+  /* And the parties line itself: 15px at 1.9, 28.5px (Adi's pick, Dec 13, /proto/phone12). The sheet sets
+     --parties-size and --parties-leading to them; Margin's stay 14px at 1.75 (24.5px). */
+  --sheet-parties-size: 15px; --sheet-parties-leading: 1.9;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
@@ -497,11 +502,14 @@ body {
      meets the pill's top and bottom and fills its round outer end), fading out over --chevron-press-fade after the
      touch (none under Reduce motion); the pill's own ground and stroke don't change. */
   --chevron-press: var(--bar-h); --chevron-press-fade: 150ms;
-  /* The phone's picker menu (Adi's picks, Dec 11, /proto/phone4): its 1px edge, its rows 5px inside it (the menu's
-     padding), each row's text 15px further in (20px inside the edge in all), and the rows' corners concentric with the
-     menu's (rounded-card, 24px): its radius less the row's distance from its outer edge, 24 - 1 - 5 = 18px. */
-  --menu-bar-edge: 1px; --menu-bar-gap: 5px; --menu-bar-row-x: 15px;
-  --menu-bar-row-radius: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap));
+  /* The phone's picker menu (Adi's picks, Dec 11, /proto/phone4; Dec 13, /proto/phone13): its 1px edge, its rows 5px
+     inside it (the menu's padding), each row's text 11px further in (16px inside the edge in all; was 15, 20), which
+     the Contracts overline follows too. The rows' corners (their highlight, hovered, active or chosen) 12px all round
+     (was the concentric 18px); the last row's bottom corners, which meet the menu's, stay concentric with them: the
+     menu's radius (rounded-card, 24px) less the row's distance from its outer edge, 24 - 1 - 5 = 18px. */
+  --menu-bar-edge: 1px; --menu-bar-gap: 5px; --menu-bar-row-x: 11px;
+  --menu-bar-row-radius: 12px;
+  --menu-bar-row-radius-end: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap));
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;

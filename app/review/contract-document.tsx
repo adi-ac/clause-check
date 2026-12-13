@@ -13,7 +13,7 @@ export function ContractDocument({ sample, current: r }: { sample: Props["sample
       {/* No divider under the parties line: 40px of space to the first clause (Adi's pick, Dec 10). */}
       <header className="pt-(--doc-page-top) pb-(--parties-space)">
         <h1 className="text-balance type-title text-doc-ink">{sample.documents[0].title}</h1>
-        {sample.documents[0].parties && <p data-parties className="mt-(--doc-parties-gap) text-[14px] leading-(--parties-leading) text-muted">{sample.documents[0].parties}</p>}
+        {sample.documents[0].parties && <p data-parties className="mt-(--doc-parties-gap) text-(length:--parties-size) leading-(--parties-leading) text-muted">{sample.documents[0].parties}</p>}
       </header>
 
       {sample.documents.map((d, di) => {

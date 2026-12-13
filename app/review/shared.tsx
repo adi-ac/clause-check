@@ -388,11 +388,14 @@ export function ruleOf(playbook: Playbook, id: string) {
 
 export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "1Password" };
 
+/** The contracts' heading: the sidebar's, and the phone's contract menu's overline. */
+export const CONTRACTS_HEADING = "Contracts";
+
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
 export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
   return (
-    <nav aria-label="Contracts" className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
-      <div className="type-eyebrow text-faint">Contracts</div>
+    <nav aria-label={CONTRACTS_HEADING} className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
+      <div className="type-eyebrow text-faint">{CONTRACTS_HEADING}</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
           const here = x.id === sample.id;
