@@ -28,7 +28,7 @@ Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1
 
 ## Note (`Note` in `margin.tsx`)
 
-One per rule in Margin's notes column. Collapsed: a pill (`h-(--pill-h) rounded-full border-card-edge`) with `StateIcon`, the title and `Chevron`. Open: the flag box in a raised card (`rounded-note shadow-card`). One open at a time; none at first. On a phone the note is the whole screen (`FlagBox mode="card"` in `queue.tsx`), not a `Note`.
+One per rule in Margin's notes column. Collapsed: a pill (`h-(--pill-h) rounded-full border-card-edge`) with `StateIcon`, the title and `Chevron`. Open: the flag box in a raised card (`shadow-card`; corners `rounded-t-note-top` 18px and `rounded-b-note-bottom` 24px over the decision buttons, `rounded-b-note-top` 18px for a Passed note, which has none). One open at a time; none at first. On a phone the note is the whole screen (`FlagBox mode="card"` in `queue.tsx`), not a `Note`.
 
 ## Flag box (`FlagBox` in `flag-box.tsx`)
 

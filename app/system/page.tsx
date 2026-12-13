@@ -401,7 +401,7 @@ export default function SystemPage() {
               </div>
             </Component>
 
-            <Component name="Notes (Margin)" use="One per rule in Margin's notes column, beside the line it belongs to. Collapsed: a pill with the state icon, the rule's title and a chevron. Open: the flag box in a card. One note open at a time; none at first." roles="surface, card-edge, line-2 (hover), sunken (pressed), shadow-card, rounded-full / rounded-note, chevron" cls={classAfter("app/review/margin.tsx", "aria-expanded={false}")} file="app/review/margin.tsx">
+            <Component name="Notes (Margin)" use="One per rule in Margin's notes column, beside the line it belongs to. Collapsed: a pill with the state icon, the rule's title and a chevron. Open: the flag box in a card. One note open at a time; none at first." roles="surface, card-edge, line-2 (hover), sunken (pressed), shadow-card, rounded-full / rounded-t-note-top with rounded-b-note-bottom (rounded-b-note-top when Passed), chevron" cls={classAfter("app/review/margin.tsx", "aria-expanded={false}")} file="app/review/margin.tsx">
               <Both>{<div className="max-w-[352px]"><NotesDemo data={data} open={1} /></div>}</Both>
             </Component>
 

@@ -94,7 +94,9 @@ export function Note({ r, review, playbook, sample }: { r: RuleResult; review: R
     );
   }
   return (
-    <div className={`relative rounded-note border border-card-edge bg-surface p-3.5 shadow-card ${passed ? "pb-(--note-pad-end)" : ""}`}>
+    // Its corners (Dec 13): 18px at the top, 24px at the bottom over the decision buttons; a Passed note has no buttons
+    // and takes the top's 18px at the bottom too.
+    <div className={`relative rounded-t-note-top border border-card-edge bg-surface p-3.5 shadow-card ${passed ? "rounded-b-note-top pb-(--note-pad-end)" : "rounded-b-note-bottom"}`}>
       <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="note" />
     </div>
   );
