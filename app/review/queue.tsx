@@ -98,9 +98,18 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   }, [scrollKey]);
 
   // Focus goes into the drawer when it opens and back to what opened it when it closes.
+  // From the moment a close starts, the aside itself is hidden and an inner layer paints its ground (below); once the
+  // close has finished, everything is. The closed sheet is hidden (visibility: hidden) from the first render too: Safari 26
+  // tints its bottom toolbar from a fixed element with a ground touching the screen's bottom edge, judging it by its
+  // layout box, not where its transform has moved it, so the closed sheet (bottom-0, on excerpt) kept the toolbar in the
+  // sheet's ground after the first close, and in the old theme's after a theme switch (Dec 13). Hidden, it isn't
+  // sampled and the toolbar takes the page's ground; it's shown again in the same render as it opens. It stays mounted,
+  // so the contract keeps its remembered place.
+  const [sheetShown, setSheetShown] = useState(false);
   const setDrawer = (open: boolean | ((v: boolean) => boolean)) => {
     setDrawerState((v) => {
       const next = typeof open === "function" ? open(v) : open;
+      if (next) setSheetShown(true);
       if (next && !v) opener.current = document.activeElement as HTMLElement | null;
       if (!next && v) requestAnimationFrame(() => opener.current?.focus?.());
       return next;
@@ -139,7 +148,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   // A chevron runs the carousel's snap, as a swipe does (carousel.tsx).
   const go = useCallback((dir: 1 | -1) => carousel.current?.snap(dir), []);
 
-  useSheetMotion(drawer, setDrawer, { sheet, scrim, body: drawerBody });
+  useSheetMotion(drawer, setDrawer, { sheet, scrim, body: drawerBody }, () => setSheetShown(false));
 
   if (!r) return <div className={PHONE_SHELL}><AppHeader sample={sample} samples={samples} layout="queue" /></div>;
 
@@ -212,9 +221,22 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         aria-modal={drawer || undefined}
         inert={!drawer}
         className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card shadow-[var(--shadow-sheet)] ${
-          drawer ? "" : "pointer-events-none translate-y-[calc(100%+64px)] motion-reduce:translate-y-0 motion-reduce:opacity-0"
-        }`}
+          drawer ? "" : "pointer-events-none translate-y-[calc(100%+64px)] motion-reduce:translate-y-0"
+        } ${drawer ? "" : sheetShown ? "invisible [&>*]:visible" : "invisible"}`}
       >
+        {/* Everything the sheet shows, in one layer of the aside's own box and layout: while the sheet closes this is
+            the visible element (the aside itself is hidden), and under Reduce motion the close fades it as one group,
+            as the aside's own fade did (WebKit doesn't carry a hidden element's animated opacity to what's visible in
+            it, and a hidden element's static opacity hides it all). */}
+        <div className="absolute inset-0 flex flex-col">
+        {/* The sheet's ground and shadow while it closes (Dec 13). Safari re-tints its bottom toolbar only when the fixed
+            element on the edge changes: the closed sheet's hiding at the end of its 0.5s spring left the toolbar in the
+            sheet's ground for about 0.75s on Adi's iPhone. So the moment a close starts (the button, a tap outside,
+            Escape, a drag let go), the aside itself goes visibility: hidden, its own ground and shadow with it, and its
+            children are visible again ([&>*]:visible); this layer, the same shape, ground and shadow, takes over the
+            painting, under the contract (z -10 in the sheet's own stacking context) and the scrim, so the close looks as
+            before. Open, it's hidden and the aside paints as it always has (the toolbar takes the sheet's ground). */}
+        <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 rounded-t-card bg-excerpt shadow-[var(--shadow-sheet)] ${!drawer && sheetShown ? "" : "invisible"}`} />
         {/* The scrim: a layer of the sheet's own shape whose shadow, spread 100vmax, dims the page; its opacity follows
             the sheet's place (sheet-motion.ts). */}
         <div
@@ -255,6 +277,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         </div>
         {/* The bottom edge's fade, the glass header mirrored (.sheet-fade; Adi's pick, Dec 12, /proto/refine3). */}
         <div aria-hidden className="sheet-fade" />
+        </div>
       </aside>
     </div>
   );

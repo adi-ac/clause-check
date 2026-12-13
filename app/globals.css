@@ -346,6 +346,10 @@
 }
 
 html {
+  /* The page's ground on html as well as body, in each theme (the role follows data-theme and the system's scheme):
+     Safari 26 tints its status bar and bottom toolbar from what touches the screen's edges, falling back to the
+     page's own ground, so that ground must be the page's from the root down (Dec 13). */
+  background: var(--color-page);
   -webkit-tap-highlight-color: transparent; /* every control has its own :active instead */
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none; /* the app scrolls in its own panes; no pull-to-refresh or page bounce */
