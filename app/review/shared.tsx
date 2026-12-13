@@ -432,7 +432,11 @@ const MARK_PATHS: { d: string; filled: boolean }[] = [
 ];
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="80.736 147.249 438.529 305.937" className={`h-(--logo-mark-size) w-auto shrink-0 ${className}`}>
+    // overflow-visible (Dec 13): the viewBox is the drawing plus half the stroke exactly, so the rings' outer edges
+    // touch its top and bottom, and Safari snaps an svg's own clip to whole device pixels: at 3x (iPhone) the last
+    // device-pixel row of the stroke was cut, flattening the rings' bottom curves. Nothing is drawn past the viewBox but
+    // the stroke's own edge, so letting it paint changes only those pixels.
+    <svg aria-hidden viewBox="80.736 147.249 438.529 305.937" className={`h-(--logo-mark-size) w-auto shrink-0 overflow-visible ${className}`}>
       {MARK_PATHS.map((p) => (
         <path key={p.d} d={p.d} fill={p.filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={MARK_WEIGHT} strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
       ))}
