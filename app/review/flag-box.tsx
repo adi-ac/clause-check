@@ -70,7 +70,8 @@ function facts(r: RuleResult, review: Review, playbook: Playbook) {
 
 // ---------- Decisions ----------
 
-const BTN = "inline-flex items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
+/** Every decision button, in every look: the hand cursor on hover (Adi, Dec 13). */
+const BTN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
 /** The suggested button's outline: its 1px border, plus --suggest-edge-extra drawn inward as an inset shadow in the
  *  border's color, so a heavier outline never changes the button's size (0 today; /proto/button tries more). */
 const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover shadow-[inset_0_0_0_var(--suggest-edge-extra)_var(--color-suggest-border)]`;
