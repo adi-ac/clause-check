@@ -520,6 +520,29 @@ body {
      sheet's ground at 100% over the safe area and at the bottom, fading to nothing over --sheet-fade above it, on the
      header's --nav-blur fading with it. The sheet's scroller ends with as much room. */
   --sheet-fade: 40px;
+  /* ---------- Motion roles (phones; Adi's picks, Dec 13, from /proto/motion; docs/decisions/2026-12-12-motion.md) ----------
+     Springs are critically damped unless a bounce is given: response is the spring's period (SwiftUI's and UIKit's
+     response; stiffness (2π/response)², damping ratio 1 − bounce), sampled once a frame into keyframes
+     (app/review/motion.ts, read through motionRoles()). Under Reduce motion nothing slides: the fades below.
+     The contract sheet: up on a 0.3s spring, down on a 0.5s one, the scrim on the same spring; a drag that lets go
+     short springs back on 0.3s; Reduce motion, a 200ms fade. */
+  --motion-sheet-in: 0.3s; --motion-sheet-out: 0.5s; --motion-sheet-back: 0.3s; --motion-sheet-fade: 200ms;
+  /* The contract menu (the bottom bar's picker): it rises 6px from the bar's side while it fades in and grows from
+     0.98, over 300ms on the Drawer curve; it leaves faster, 200ms, back to 0.98 and 4px down; Reduce motion, a fade
+     150ms in and 100ms out. */
+  --motion-menu-in: 300ms; --motion-menu-out: 200ms; --motion-menu-rise: 6px; --motion-menu-sink: 4px; --motion-menu-scale: 0.98;
+  --motion-menu-fade-in: 150ms; --motion-menu-fade-out: 100ms;
+  /* Ease-out for what enters or settles (Vaul's Drawer curve): fast start, long soft landing. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Between notes: the notes are full-width cards on one track, --note-card-gap apart. A release goes to the card
+     nearest where it would come to rest, iOS paging's way: its velocity (over the last 80ms of moves) carried
+     --motion-snap-projection ahead, one card at most; or on, as fallbacks, past --motion-snap-distance of a card or
+     on a flick faster than --motion-snap-velocity px/ms the way it was dragged. The snap is a 0.45s spring, landing
+     with a 0.1 bounce after a swipe and none after a chevron or a decision; a swipe that doesn't go springs back on
+     0.3s, no bounce. Reduce motion, a 150ms cross-fade. */
+  --note-card-gap: 14px;
+  --motion-snap-projection: 200ms; --motion-snap-distance: 0.3; --motion-snap-velocity: 0.5;
+  --motion-note: 0.45s; --motion-note-bounce: 0.1; --motion-note-back: 0.3s; --motion-note-fade: 150ms;
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the
      text, broken around descenders; its other quotes 1px dotted at the same offset. */

@@ -13,9 +13,25 @@
 // since Dec 12, at the state icons' size); its menu's highlighted row is menu-active-tab, as on tablet (Dec 12; was
 // sunken, the same value in light), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
+import { motionRoles, reducedMotion } from "./motion.ts";
+
+/** The phone menu's way in or out (the Motion roles): a fade and rise from the bar's side; a fade alone under Reduce
+ *  motion. Leaving, it holds its last frame until the menu unmounts. */
+function menuMotion(el: HTMLElement, entering: boolean) {
+  const m = motionRoles();
+  const fill: FillMode = entering ? "none" : "forwards";
+  if (reducedMotion()) {
+    return el.animate([{ opacity: entering ? 0 : 1 }, { opacity: entering ? 1 : 0 }], { duration: entering ? m.menuFadeIn : m.menuFadeOut, easing: "ease-out", fill });
+  }
+  const away = `translate3d(0,${entering ? m.menuRise : m.menuSink}px,0) scale(${m.menuScale})`;
+  return el.animate(
+    entering ? [{ opacity: 0, transform: away }, { opacity: 1, transform: "none" }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: away }],
+    { duration: entering ? m.menuIn : m.menuOut, easing: m.easeDrawer, fill },
+  );
+}
 
 function go(id: string) {
   const url = new URL(location.href);
@@ -33,6 +49,34 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const name = (s: { id: string; label: string }) => SHORT[s.id] ?? s.label;
+
+  // The phone's menu (place="bar") moves (Adi's pick, Dec 13, from /proto/motion; the Motion roles in globals.css): it
+  // stays mounted while it leaves, so it can go the way it came. In, from the bar's side (transform-origin bottom): it
+  // rises --motion-menu-rise (6px) while it fades in and grows from --motion-menu-scale (0.98), over --motion-menu-in
+  // (300ms) on --ease-drawer; out faster, --motion-menu-out (200ms), back to 0.98 and --motion-menu-sink (4px) down.
+  // Reduce motion: opacity only, 150ms in and 100ms out. On tablet the menu appears and goes in one frame.
+  const [mounted, setMounted] = useState(false);
+  useLayoutEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const el = list.current;
+    if (!bar || !el || !mounted) {
+      setMounted(false);
+      return;
+    }
+    const a = menuMotion(el, false);
+    a.onfinish = () => setMounted(false);
+    return () => a.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!open || !mounted || !bar || !el) return;
+    menuMotion(el, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mounted]);
 
   const close = (focus: boolean) => {
     setOpen(false);
@@ -116,7 +160,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
         )}
       </button>
-      {open && (
+      {(open || (bar && mounted)) && (
         <ul
           ref={list}
           id={`${id}-list`}
@@ -125,7 +169,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-label="Contracts"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${
+          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${open ? "" : "pointer-events-none"} ${bar ? "origin-bottom" : ""} ${
             bar
               ? // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
                 // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows

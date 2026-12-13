@@ -358,14 +358,18 @@ export default function SystemPage() {
               <Frame w={1440} h={860} theme="light" scale={0.58} label="Desktop, 1440 wide: Margin with the contracts sidebar, the contract centred" action="open-note" />
             </Sub>
 
-            <Sub id="motion" title="Motion" note={<p>Today the app has a few short timings, all listed below from the code. Everything is off or instant under Reduce motion. This section is a stub for Adi&apos;s animation round: the timings, curves and what moves will be decided there and replace these.</p>}>
-              <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
-                {motion.map((m) => (
-                  <div key={`${m.file}:${m.line}`} className="grid gap-2 px-4 py-2 md:grid-cols-[220px_minmax(0,1fr)]">
-                    <span className="type-small text-muted">{short(m.file)}:{m.line}</span>
-                    <span className="flex flex-wrap gap-1">{m.found.map((f, i) => <Code key={i}>{f}</Code>)}</span>
-                  </div>
-                ))}
+            <Sub id="motion" title="Motion" note={<><p>The phone has three motions, Adi&apos;s picks (Dec 13, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). The contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss. The contract menu rises and fades in from the bar on the Drawer curve and leaves faster. The notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce).</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides: each motion has its fade. Tablet and desktop have no motion beyond the short timings listed last.</p></>}>
+              <VarTable title="Motion roles" rows={vars.motion} />
+              <div className="space-y-2">
+                <Eyebrow>Every timing in the code ({motion.length})</Eyebrow>
+                <div className="divide-y divide-line rounded-note border border-card-edge bg-surface">
+                  {motion.map((m) => (
+                    <div key={`${m.file}:${m.line}`} className="grid gap-2 px-4 py-2 md:grid-cols-[220px_minmax(0,1fr)]">
+                      <span className="type-small text-muted">{short(m.file)}:{m.line}</span>
+                      <span className="flex flex-wrap gap-1">{m.found.map((f, i) => <Code key={i}>{f}</Code>)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </Sub>
           </Section>
@@ -638,7 +642,7 @@ const A11Y = [
   { title: "Tap targets", body: "44px on touch: the phone's bar and switch (--bar-h, --switch-h-phone with a 10px ::before), the pills on a coarse pointer (--pill-h 44), the sheet's close (40px with a 44px ::before), the decision buttons (h-11). With a mouse the pills are 34.3px." },
   { title: "Focus", body: "Every control shows a 2px ring in the focus role, 2px out, on keyboard focus only (:focus-visible). The sheet takes focus to its close button and gives it back when it closes; the picker's list takes focus and returns it." },
   { title: "Keyboard", body: "No shortcuts (Adi removed them on Dec 8). Tab and Enter or Space reach everything; the switch and the picker's list use the arrow keys, Home and End; Escape closes the sheet and the list." },
-  { title: "Reduced motion and transparency", body: "Under Reduce motion the chevrons don't turn, the note doesn't slide, the sheet doesn't animate and scrolling jumps. Under Reduce transparency the glass header is solid with a hairline." },
+  { title: "Reduced motion and transparency", body: "Under Reduce motion the chevrons don't turn, nothing slides (the phone's notes cross-fade in 150ms, its contract sheet fades in 200ms and its contract menu fades 150ms in and 100ms out) and scrolling jumps. Under Reduce transparency the glass header is solid with a hairline." },
   { title: "Screen readers", body: "Icons are aria-hidden; the words beside them carry the meaning. The phone announces each note (\"title, n of N\") in a polite live region. Every icon button has a label (below); decision buttons use aria-pressed; notes use aria-expanded." },
 ];
 
@@ -675,9 +679,12 @@ function camel(prop: string) {
 function classifyVars(vars: { name: string; value: string; note: string }[]) {
   const isType = (n: string) => /^--font-|-(size|leading|weight|tracking|features|style|transform|numeric|font)$|^--(ui|clause|ref|title|heading|box-title|wordmark|eyebrow|tag|button|lede|small)-/.test(n) && !/-(gap|pad|above|below)/.test(n);
   const isSpace = (n: string) => /gap|pad|above|below|space|indent|-x(-|$)|bottom|page-top|value-at|offset|edge-extra|-at-/.test(n);
+  const isMotion = (n: string) => /^--(motion-|ease-)|^--note-card-gap$|^--chevron-press-fade$/.test(n);
+  const rest = vars.filter((v) => !isMotion(v.name));
   return {
-    type: vars.filter((v) => isType(v.name)),
-    spacing: vars.filter((v) => !isType(v.name) && isSpace(v.name)),
-    sizes: vars.filter((v) => !isType(v.name) && !isSpace(v.name)),
+    type: rest.filter((v) => isType(v.name)),
+    spacing: rest.filter((v) => !isType(v.name) && isSpace(v.name)),
+    sizes: rest.filter((v) => !isType(v.name) && !isSpace(v.name)),
+    motion: vars.filter((v) => isMotion(v.name)),
   };
 }

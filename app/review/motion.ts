@@ -1,0 +1,150 @@
+"use client";
+// The phone's motion (Adi's picks, Dec 13, from /proto/motion; docs/decisions/2026-12-12-motion.md): the contract
+// sheet (sheet-motion.ts), the bar's contract menu (contract-picker.tsx) and moving between notes (carousel.tsx).
+// Their timings, springs and curve are roles in app/globals.css (the Motion roles); motionRoles() reads them once.
+// Here: the reader, the spring sampler and the drag helpers they share.
+
+/** The motion roles from app/globals.css, as numbers: durations and spring responses in ms, the rest as written. */
+export type MotionRoles = {
+  sheetIn: number; sheetOut: number; sheetBack: number; sheetFade: number;
+  menuIn: number; menuOut: number; menuRise: number; menuSink: number; menuScale: number; menuFadeIn: number; menuFadeOut: number;
+  easeDrawer: string;
+  noteGap: number; snapProjection: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
+};
+
+let roles: MotionRoles | null = null;
+/** Read once, on first use (the roles don't change while the page is open). */
+export function motionRoles(): MotionRoles {
+  if (roles) return roles;
+  const cs = getComputedStyle(document.documentElement);
+  const raw = (name: string) => cs.getPropertyValue(name).trim();
+  const ms = (name: string) => {
+    const v = raw(name);
+    return v.endsWith("ms") ? parseFloat(v) : v.endsWith("s") ? parseFloat(v) * 1000 : parseFloat(v);
+  };
+  const num = (name: string) => parseFloat(raw(name));
+  roles = {
+    sheetIn: ms("--motion-sheet-in"), sheetOut: ms("--motion-sheet-out"), sheetBack: ms("--motion-sheet-back"), sheetFade: ms("--motion-sheet-fade"),
+    menuIn: ms("--motion-menu-in"), menuOut: ms("--motion-menu-out"), menuRise: num("--motion-menu-rise"), menuSink: num("--motion-menu-sink"),
+    menuScale: num("--motion-menu-scale"), menuFadeIn: ms("--motion-menu-fade-in"), menuFadeOut: ms("--motion-menu-fade-out"),
+    easeDrawer: raw("--ease-drawer"),
+    noteGap: num("--note-card-gap"), snapProjection: ms("--motion-snap-projection"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
+    note: ms("--motion-note"), noteBounce: num("--motion-note-bounce"), noteBack: ms("--motion-note-back"), noteFade: ms("--motion-note-fade"),
+  };
+  return roles;
+}
+
+export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** iOS's rubber band past an end: follows at 0.55 at first, less with every pixel, never past `dimension`. */
+export const rubberBand = (over: number, dimension: number) =>
+  Math.sign(over) * (1 - 1 / ((Math.abs(over) * 0.55) / dimension + 1)) * dimension;
+
+/** Capped tension for a direction that isn't allowed (Sonner's): 10px gives 5, never past `limit`. */
+export const capped = (delta: number, limit = 20) => delta / (1.5 + Math.abs(delta) / limit);
+
+/** A damped spring from `from` to `to`, starting at `velocity` (px/ms, signed like the value): its value sampled once
+ *  a frame (60 a second) as keyframes with linear steps between them, and its duration, for element.animate(). `response`
+ *  is the spring's period in ms (SwiftUI's and UIKit's response: stiffness (2π/response)²), `bounce` 0 is
+ *  critically damped (damping ratio 1 - bounce). Plain keyframes, not a CSS linear() easing, so Safari hands the
+ *  animation to its compositor (Core Animation) and it keeps running when the main thread is busy; a slowed
+ *  playbackRate slows it like any animation. The duration ends when the value is within half a pixel of `to` for good. */
+export function springFrames(from: number, to: number, velocity: number, response: number, bounce = 0) {
+  const d = from - to;
+  if (Math.abs(d) < 0.5) return null;
+  const w = (2 * Math.PI) / response;
+  const z = Math.min(1, Math.max(0.05, 1 - bounce));
+  const v0 = velocity / d;
+  const wd = w * Math.sqrt(Math.max(0, 1 - z * z));
+  const y = (t: number) =>
+    z >= 1 ? (1 + (w + v0) * t) * Math.exp(-w * t) : Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w + v0) / wd) * Math.sin(wd * t));
+  let duration = 0;
+  for (let t = 0; t < 4000; t += 4) if (Math.abs(y(t) * d) > 0.5) duration = t + 4;
+  duration = Math.max(60, duration);
+  const n = Math.max(2, Math.min(150, Math.round(duration / (1000 / 60))));
+  const values: number[] = [];
+  const offsets: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    values.push(to + d * y((duration * i) / n));
+    offsets.push(i / n);
+  }
+  values[n] = to;
+  return { values, offsets, duration };
+}
+
+/** The release velocity (px/ms): the finger's last moves over VELOCITY_WINDOW ms, measured from the last move that
+ *  went anywhere (iOS often sends a last touchmove at the same spot, and the touchend has none, which would read a fast
+ *  flick as still); 0 if the finger sat still for 90ms before it lifted. `how` says how it was measured. Samples are
+ *  the touchstart and every touchmove, {t: ms, x: px}. */
+export const VELOCITY_WINDOW = 80;
+export function releaseVelocity(samples: { t: number; x: number }[], tEnd: number) {
+  let k = samples.length - 1;
+  let still = 0;
+  while (k > 0 && samples[k].x === samples[k - 1].x) {
+    k--;
+    still++;
+  }
+  const last = samples[k];
+  const held = tEnd - last.t;
+  const skipped = still ? `, ${still} still move${still > 1 ? "s" : ""} skipped` : "";
+  if (k === 0) return { v: 0, how: `no move${skipped}` };
+  if (held > 90) return { v: 0, how: `held ${Math.round(held)}ms before the lift${skipped}` };
+  let j = k - 1;
+  while (j > 0 && last.t - samples[j - 1].t <= VELOCITY_WINDOW) j--;
+  // At least 8ms apart, so two moves stamped together can't make a huge speed.
+  while (j > 0 && last.t - samples[j].t < 8) j--;
+  const dt = last.t - samples[j].t;
+  if (dt <= 0) return { v: 0, how: `moves with one timestamp${skipped}` };
+  return { v: (last.x - samples[j].x) / dt, how: `${k - j} move${k - j > 1 ? "s" : ""} over ${Math.round(dt)}ms${skipped}` };
+}
+
+/** iOS paging: a release is projected this far ahead at its speed (--motion-snap-projection; UIScrollView's fast
+ *  deceleration rate, 0.99 a ms, carries a flick about 100ms of its speed; 200ms is a little more generous, a card being
+ *  wider than a thumb's travel), and the card nearest the projected point is where it goes. */
+export const PROJECT_MS = 200;
+
+/** Where a released swipe goes, as a page from the current note (the track at -page × step). `from` is the card the
+ *  swipe started from (the note at rest, or the one a snap it caught was going to), `dx` the finger's travel, `v` its
+ *  release velocity, `furthest` the furthest it got. The swipe is measured by its own travel and speed from `from`, so
+ *  every swipe moves one card on even when it catches the track partway: the card nearest the projected point (its
+ *  travel plus `project` ms at its speed), one at most from `from`; then Adi's two thresholds as fallbacks that can only
+ *  move it on: travel past `distance` of a card, or a flick faster than `velocity` the way it was dragged (neither if
+ *  the finger came back 10px from the furthest it got). So a decisive short flick and a slow drag past half both go;
+ *  only a hesitant short drag springs back. `projected` is the travel plus the projection, in px. */
+export function decideSnap(o: { from: number; dx: number; v: number; step: number; furthest: number; distance: number; velocity: number; project?: number }) {
+  const { from } = o;
+  const projected = o.dx + o.v * (o.project ?? PROJECT_MS);
+  const page = from - o.dx / o.step;
+  const projectedPage = from - projected / o.step;
+  const backedOff = o.furthest - Math.abs(o.dx) > 10;
+  const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`;
+  let n = Math.max(from - 1, Math.min(from + 1, Math.round(projectedPage)));
+  let why = `projected ${pct(projectedPage - from)} of a card, ${n === from ? "short of" : "past"} half`;
+  if (n === from && backedOff) why += "; came back from the furthest it got";
+  else if (n === from) {
+    if (Math.abs(page - from) > o.distance) {
+      n = from + Math.sign(page - from);
+      why += `; dragged ${pct(page - from)}, past ${pct(o.distance)}`;
+    } else if (Math.abs(o.v) > o.velocity && Math.sign(o.v) === Math.sign(o.dx)) {
+      n = from + (o.dx < 0 ? 1 : -1);
+      why += `; a flick over ${o.velocity}px/ms`;
+    }
+  }
+  return { n, projected, why };
+}
+
+/** Where an element sits along an axis right now, animated or not. */
+export function currentTranslate(el: HTMLElement, axis: "x" | "y") {
+  const cs = getComputedStyle(el);
+  const t = cs.transform;
+  if (t && t !== "none") {
+    const m = new DOMMatrixReadOnly(t);
+    return axis === "x" ? m.m41 : m.m42;
+  }
+  const tr = cs.translate;
+  if (tr && tr !== "none") {
+    const parts = tr.split(" ").map(parseFloat);
+    return axis === "x" ? parts[0] || 0 : parts[1] || 0;
+  }
+  return 0;
+}
