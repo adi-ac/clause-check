@@ -8,10 +8,10 @@ Dec 13, Adi's picks from `/proto/rule2` (deleted; code in ec0ee17 and 4ff3abf). 
 | --- | --- | --- |
 | The open note's dividers in Margin (between rows, `divider-from-value`, over the buttons) | oklch(0.935 0.001 80) in light, 1.21:1 on the note's white (was `line`, 0.9, 1.35:1); dark unchanged, 0.269 | `note-divider`, set as the phone's note does it: `[--color-line:var(--color-note-divider)]` on Margin's open note |
 | The contract's clause hairlines | unchanged, `hairline`, oklch(0.922 0 0) | — |
-| The stroke of Margin's open note's decision buttons that aren't recommended | oklch(0.88 0.001 80) in light, 1.44:1, Lc 20.9 on the note's white (was `btn-border`, 0.78, 2.00:1); dark unchanged, 0.37 | `btn-border-note` (`BTN_OTHER.note` in `flag-box.tsx`) |
+| The stroke of Margin's open note's decision buttons that aren't recommended | oklch(0.88 0.001 80) in light, 1.44:1, Lc 20.9 on the note's white (was `btn-border`, 0.78, 2.00:1); dark unchanged, 0.37 | `btn-border-note` (`BTN_OTHER` in `flag-box.tsx`) |
 
 - **Why two new roles:** `note-rule`, the phone note's divider, is 0.32 in dark, against `line`'s 0.269 in Margin, so pointing Margin's note at it would have changed dark. `note-divider` is `note-rule`'s value in light and `line`'s in dark. `btn-border` can't change everywhere either: the phone note's decision buttons and the dismissal reasons read it. `btn-border-note` is 0.88 in light and `btn-border`'s 0.37 in dark.
-- **Unchanged:** the hover border (`btn-border-hover`), the dismissal reasons (`btn-border`), the phone note's buttons (`btn-border`, being tried at 0.88 in `/proto/rule3`), the clause hairlines.
+- **Unchanged:** the hover border (`btn-border-hover`), the dismissal reasons (`btn-border`), the clause hairlines.
 - **The color report** lists both new roles as decorative, with their numbers, next to `note-rule`: a divider separates without carrying meaning, and a decision button is named by its label, so its stroke isn't the only thing that marks it as a control (WCAG 1.4.11 asks 3:1 of a boundary only when it's needed to identify the control). `btn-border` itself was never in the report.
 
 ## Set aside
@@ -23,3 +23,7 @@ Dec 13, Adi's picks from `/proto/rule2` (deleted; code in ec0ee17 and 4ff3abf). 
 ## Costs
 
 - The open note's rows are separated by a lighter line (1.21:1 against 1.35:1), and the decision buttons that aren't recommended read more as text in a faint pill (1.44:1 against 2.00:1; under 3:1 in both themes, as before). The recommended button (its tint and outline) and a chosen one (filled) stand further apart from the others.
+
+## The phone note's buttons too (Adi, from `/proto/rule3`, deleted; code in 3ca9540)
+
+Light mode, phones only; dark, tablet and desktop unchanged. Option B: the phone note's decision buttons that aren't recommended take the same stroke, `btn-border-note`, oklch(0.88 0.001 80), 1.44:1, Lc 20.9 on the note's white (was `btn-border`, 0.78, 2.00:1). One role serves both notes now: `BTN_OTHER` in `flag-box.tsx` reads `btn-border-note` in both modes (the Margin-only `BTN_OTHER_NOTE` is gone). The hover border (`btn-border-hover`) and the dismissal reasons (`btn-border`) are unchanged; `btn-border` is now read only by the dismissal reasons. Set aside: A, today's 0.78 on the phone.

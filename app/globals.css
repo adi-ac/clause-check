@@ -85,8 +85,9 @@
   --color-sheet-close: oklch(1 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
-  /* The stroke of Margin's open note's decision buttons that aren't recommended (Adi's pick, Dec 13, /proto/rule2):
-     lighter than btn-border in light; btn-border's value in dark. The dismissal reasons keep btn-border. */
+  /* The stroke of the decision buttons that aren't recommended, in Margin's open note and the phone's note (Adi's
+     picks, Dec 13, /proto/rule2 and /proto/rule3): lighter than btn-border in light; btn-border's value in dark. The
+     dismissal reasons keep btn-border. */
   --color-btn-border-note: oklch(0.88 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 

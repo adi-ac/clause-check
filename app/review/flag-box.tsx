@@ -75,10 +75,9 @@ const BTN = "inline-flex items-center justify-center gap-2 rounded-full border t
  *  border's color, so a heavier outline never changes the button's size (0 today; /proto/button tries more). */
 const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover shadow-[inset_0_0_0_var(--suggest-edge-extra)_var(--color-suggest-border)]`;
 const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-fg`;
-/** The others: in the phone note stroked in btn-border; in Margin's open note (size "note") in btn-border-note,
- *  lighter in light (Adi's pick, Dec 13). Both take btn-border-hover on hover. */
-const BTN_OTHER = `${BTN} border-btn-border bg-btn-bg text-ink hover:border-btn-border-hover`;
-const BTN_OTHER_NOTE = `${BTN} border-btn-border-note bg-btn-bg text-ink hover:border-btn-border-hover`;
+/** The others: stroked in btn-border-note, lighter than btn-border in light (Adi's picks, Dec 13: Margin's open note,
+ *  then the phone's note); btn-border-hover on hover. */
+const BTN_OTHER = `${BTN} border-btn-border-note bg-btn-bg text-ink hover:border-btn-border-hover`;
 const H: Record<Mode, string> = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3 text-[14px]" };
 
 /** One decision button, in the review's three looks: suggested (outlined on a tint), chosen (filled), other. */
@@ -91,7 +90,7 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
       type="button"
       aria-pressed={chosen}
       onClick={() => (k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
-      className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : size === "note" ? BTN_OTHER_NOTE : BTN_OTHER} ${H[size]} flex-auto !px-2`}
+      className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : BTN_OTHER} ${H[size]} flex-auto !px-2`}
     >
       {DECISION_LABEL[k]}
     </button>
