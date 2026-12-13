@@ -11,7 +11,8 @@
 //   (0.5px/ms over the last 100ms, unless the finger sat still 90ms or came back 10px), it closes on the down spring
 //   from where it is at the finger's speed; otherwise it springs back (--motion-sheet-back, 0.3s). Touch events, so it
 //   can take over from the contract's own scroll (preventDefault on touchmove).
-// Reduce motion: no slide; the sheet and the scrim fade over --motion-sheet-fade (200ms).
+// Reduce motion: no slide; the sheet and the scrim fade over --motion-sheet-fade (200ms). Once a close has finished,
+// onClosed tells Queue, which hides the closed sheet (visibility: hidden) so Safari doesn't tint its toolbar from it.
 
 import { useLayoutEffect, useRef } from "react";
 import { capped, currentTranslate, motionRoles, reducedMotion, springFrames } from "./motion.ts";
@@ -20,6 +21,8 @@ export function useSheetMotion(
   open: boolean,
   setOpen: (v: boolean) => void,
   refs: { sheet: React.RefObject<HTMLElement | null>; scrim: React.RefObject<HTMLElement | null>; body: React.RefObject<HTMLElement | null> },
+  /** Called once a close has finished (not if the sheet opens again first): Queue hides the closed sheet then. */
+  onClosed?: () => void,
 ) {
   const handoff = useRef<{ y: number; v: number } | null>(null);
   const first = useRef(true);
@@ -39,13 +42,17 @@ export function useSheetMotion(
     const running = a.getAnimations().length > 0;
     const fromY = h ? h.y : running ? currentTranslate(a, "y") : open ? r.H : 0;
     r.stop();
+    let anim: Animation | null;
     if (reducedMotion()) {
       const fade = { duration: m.sheetFade, easing: "ease-out" };
-      a.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
+      anim = a.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
       refs.scrim.current?.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
-      return;
+    } else anim = r.run(fromY, open ? 0 : r.H, h?.v ?? 0, open ? m.sheetIn : m.sheetOut);
+    // A close that runs to its end (one cut short by opening again is cancelled, and says nothing).
+    if (!open) {
+      if (anim) anim.onfinish = () => onClosed?.();
+      else onClosed?.();
     }
-    r.run(fromY, open ? 0 : r.H, h?.v ?? 0, open ? m.sheetIn : m.sheetOut);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -160,11 +167,11 @@ function rig(a: HTMLElement, scrim: HTMLElement | null) {
     /** Spring from `fromY` to `toY` at `v` px/ms, `response` ms. */
     run(fromY: number, toY: number, v: number, response: number) {
       const f = springFrames(fromY, toY, v, response, 0);
-      if (!f) return;
+      if (!f) return null;
       const opts = { duration: f.duration, easing: "linear" };
       const kf = (fn: (y: number) => Keyframe) => f.values.map((y, i) => ({ ...fn(y), offset: f.offsets[i] }));
-      a.animate(kf((y) => ({ translate: `0 ${y}px` })), opts);
       scrim?.animate(kf((y) => ({ opacity: p(y) })), opts);
+      return a.animate(kf((y) => ({ translate: `0 ${y}px` })), opts);
     },
   };
 }
