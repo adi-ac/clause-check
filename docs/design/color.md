@@ -39,7 +39,7 @@ Is it the contract's words?
 
 ## Lines and edges
 
-- Between the contract's clauses: `border-hairline`. In the phone's sheet it's `sheet-hairline` (the sheet sets `--color-hairline` to it).
+- Between the contract's clauses: `border-hairline`. In Margin it's `note-divider`, the open note's dividers' color (Margin's contract column sets `--color-hairline` to it; dark unchanged); in the phone's sheet it's `sheet-hairline` (the sheet sets `--color-hairline` to it).
 - Inside the flag box: `border-line`, between rows `divider-from-value`. Inside the phone note the note sets `--color-line` to `note-rule`; its contract box's edges are `excerpt-rule`. Margin's open note sets `--color-line` to `note-divider` (note-rule's value in light, line's in dark).
 - A card's edge: `border-card-edge` (black 8% light, white 10% dark).
 - A control's border: `border-btn-border`, on hover `border-btn-border-hover`; a pill's hover `border-line-2`. The decision buttons that aren't recommended (Margin's open note and the phone's note) take `border-btn-border-note` (lighter in light) instead; the dismissal reasons keep `border-btn-border`.

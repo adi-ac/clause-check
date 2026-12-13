@@ -38,7 +38,8 @@
      /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. */
   --color-note-rule: oklch(0.935 0.001 80);
   /* Margin's open note's dividers (Adi's pick, Dec 13, /proto/rule2): note-rule's value in light, as the phone note
-     draws them; line's in dark, so dark is unchanged. The open note sets line to it. */
+     draws them; line's in dark, so dark is unchanged. The open note sets line to it. Margin's contract sets hairline
+     to it too (Adi's pick, Dec 13, /proto/rule4): its dark value is hairline's, so dark is unchanged there as well. */
   --color-note-divider: oklch(0.935 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
@@ -72,7 +73,8 @@
   --color-picker-icon: oklch(0.6 0.18 255);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
-     clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too), decision buttons at rest and on hover. */
+     clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too; since Dec 13 Margin's contract sets it to
+     note-divider and the phone's sheet to sheet-hairline, so in the app it draws only /system's section lines), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);

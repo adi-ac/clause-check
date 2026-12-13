@@ -179,7 +179,7 @@ export function LinkDemo() {
 export function DocDemo({ sample, cited }: { sample: SampleProps; cited: boolean }) {
   const r = cited ? pick(sample, "flag-handle") : undefined;
   return (
-    <div className="max-h-[520px] overflow-y-auto overscroll-contain bg-doc-bg px-4 pb-6">
+    <div className="max-h-[520px] overflow-y-auto overscroll-contain bg-doc-bg px-4 pb-6 [--color-hairline:var(--color-note-divider)]">
       <ContractDocument sample={sample} current={r} />
     </div>
   );
