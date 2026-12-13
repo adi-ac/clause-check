@@ -40,7 +40,7 @@ export type CarouselApi = { snap: (dir: 1 | -1) => void };
 const REACH = 2;
 /** A touch's direction is decided once, after this many px. */
 const AXIS_LOCK = 8;
-type DebugRow = { start: number; axis: string; max: number; release: number; v: string; projected: string; decision: string; cancel: string };
+type DebugRow = { start: number; axis: string; max: number; release: number; v: string; projected: string; decision: string; cancel: string; committed: string; flight: string };
 
 /** ?debug=swipe (phones only): a panel over the page keeping the last 10 gestures, each with what the carousel saw and
  *  decided. Written straight into the DOM, so it never re-renders React during a move. Off unless the flag is set. */
@@ -63,7 +63,7 @@ function swipeDebug() {
           const el = document.createElement("div");
           el.className = "border-b border-line py-0.5 last:border-0";
           el.textContent =
-            `#${x.n} ${x.at} start x ${Math.round(x.start)} · axis ${x.axis} · max ${x.max} · release ${x.release} · v ${x.v} · ` +
+            `#${x.n} ${x.at} committed ${x.committed} · in flight ${x.flight} · start x ${Math.round(x.start)} · axis ${x.axis} · max ${x.max} · release ${x.release} · v ${x.v} · ` +
             `projected ${x.projected} · ${x.decision}${x.cancel ? ` · ${x.cancel} fired` : " · no cancel"}`;
           return el;
         }),
@@ -208,19 +208,39 @@ export function NoteCarousel<T extends Item>({
   );
 
   /** A chevron: one more note that way, from wherever the track is going (up to REACH before it commits). */
+  /** The move under way becomes the selection now (its target), the track kept where it is on screen. Used when a
+   *  finger catches a snap, and when a chevron would go past the mounted cards: either way the next move is measured
+   *  from where the last one was going, and its neighbours are mounted around it. */
+  const rebase = useCallback(() => {
+    const fl = flight.current;
+    if (!fl || !fl.n) return;
+    const cur = now().x;
+    place(cur);
+    commit(fl.n, cur);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place, commit]);
+
+  /** A chevron: one more note that way, from wherever the track is going. Within the mounted cards it retargets the
+   *  flight with no render; past them, the move under way is committed first. Only the review's ends stop it. */
   const snap = useCallback(
     (dir: 1 | -1) => {
       if (!track.current) return;
       cancelAnimationFrame(starter.current);
       const fl = flight.current;
-      const target = (fl ? fl.n : 0) + dir;
-      if (target < lo() || target > hi()) return;
+      let target = (fl ? fl.n : 0) + dir;
+      const { at: a, items: list } = live.current;
+      if (a + target < 0 || a + target > list.length - 1) return;
       if (reducedMotion()) return commit(target, 0);
       const { x: cur, v } = now();
+      if (target < lo() || target > hi()) {
+        rebase();
+        target = dir;
+        return fly(x.current, target, v, 0, motionRoles().note);
+      }
       fly(cur, target, v, 0, motionRoles().note);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [commit, fly],
+    [commit, fly, rebase],
   );
   useImperativeHandle(api, () => ({ snap }), [snap]);
 
@@ -314,6 +334,9 @@ export function NoteCarousel<T extends Item>({
     };
     let lockedAt = 0;
     let cancelled = "";
+    let committedAtStart = 0;
+    let flightAtStart: number | null = null;
+    let startPage = 0;
     const start = (e: TouchEvent) => {
       moved = false;
       if (id !== null || e.touches.length !== 1) return;
@@ -328,9 +351,20 @@ export function NoteCarousel<T extends Item>({
       samples = [{ t: when(e), x: t.clientX }];
       cancelAnimationFrame(starter.current);
       layer(true);
-      // A grab while it's moving catches it where it is.
+      // A grab while it's moving catches it where it is, and the move it was making becomes the selection: this swipe
+      // is measured from the card that move was going to, with that card's neighbours mounted around it.
+      committedAtStart = live.current.at;
+      const caught = flight.current;
+      flightAtStart = caught ? live.current.at + caught.n : null;
       base = now().x;
-      if (flight.current) place(base);
+      if (caught) {
+        place(base);
+        if (caught.n) {
+          commit(caught.n, base);
+          base = x.current;
+        }
+      }
+      startPage = caught?.n ? 0 : Math.round(-base / live.current.step);
       furthest = 0;
     };
     const move = (e: TouchEvent) => {
@@ -347,7 +381,7 @@ export function NoteCarousel<T extends Item>({
         axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
         lockedAt = Math.round(Math.hypot(dx, dy));
         if (axis === "y") {
-          debug?.add({ start: x0, axis: `y at ${lockedAt}px`, max: 0, release: 0, v: "", projected: "", decision: "the note's scroll", cancel: "" });
+          debug?.add({ start: x0, axis: `y at ${lockedAt}px`, max: 0, release: 0, v: "", projected: "", decision: "the note's scroll", cancel: "", committed: `#${committedAtStart + 1}`, flight: flightAtStart === null ? "none" : `to #${flightAtStart + 1}, caught` });
           id = null;
           const s = live.current.step;
           if (base) fly(base, Math.max(lo(), Math.min(hi(), Math.round(-base / s))), 0, 0, motionRoles().noteBack);
@@ -376,28 +410,38 @@ export function NoteCarousel<T extends Item>({
       id = null;
       if (e.type === "touchcancel") cancelSeen(e);
       if (axis !== "x") {
-        if (!flight.current) layer(false);
+        // A tap that caught a move (or a touch that went to the note's scroll) leaves no card halfway: the track
+        // settles on the nearest.
+        if (!flight.current) {
+          const s = live.current.step;
+          const p = Math.max(lo(), Math.min(hi(), Math.round(-x.current / s)));
+          if (axis === null && Math.abs(x.current + p * s) > 0.5) fly(x.current, p, 0, 0, motionRoles().noteBack);
+          else layer(false);
+        }
         return;
       }
       const s = live.current.step;
       const m = motionRoles();
       const rel = releaseVelocity(samples, when(e));
       const v = rel.v;
-      const from = Math.round(-base / s);
-      const snap = decideSnap({ base, dx, v, step: s, furthest, distance: m.snapDistance, velocity: m.snapVelocity, project: m.snapProjection });
+      const from = startPage;
+      const snap = decideSnap({ from, dx, v, step: s, furthest, distance: m.snapDistance, velocity: m.snapVelocity, project: m.snapProjection });
       let n = snap.n;
       let why = snap.why;
-      const clamped = Math.max(lo(), Math.min(hi(), n));
-      if (clamped !== n) why += "; at the end of the review";
-      n = clamped;
+      const { at: a, items: list } = live.current;
+      const clamped = Math.max(-a, Math.min(list.length - 1 - a, n));
+      if (clamped !== n) why += a + n < 0 ? "; at the first note" : "; at the last note";
+      n = Math.max(lo(), Math.min(hi(), clamped));
       debug?.add({
         start: x0,
         axis: `x at ${lockedAt}px`,
         max: Math.round(furthest),
         release: Math.round(dx),
         v: `${v.toFixed(2)} (${rel.how})`,
-        projected: `${Math.round(snap.projected - base)}px`,
-        decision: `${n > from ? "next" : n < from ? "previous" : "stay"}: ${why}`,
+        projected: `${Math.round(snap.projected)}px`,
+        decision: `${n > from ? "next" : n < from ? "previous" : "stay"} (to #${a + n + 1} of ${list.length}): ${why}`,
+        committed: `#${committedAtStart + 1}`,
+        flight: flightAtStart === null ? "none" : `to #${flightAtStart + 1}, caught; now the selection (#${a + from + 1})`,
         cancel: cancelled,
       });
       if (reducedMotion()) return commit(n, 0);

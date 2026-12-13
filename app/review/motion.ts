@@ -103,18 +103,19 @@ export function releaseVelocity(samples: { t: number; x: number }[], tEnd: numbe
  *  wider than a thumb's travel), and the card nearest the projected point is where it goes. */
 export const PROJECT_MS = 200;
 
-/** Where a released swipe goes, as a page from the current note (the track at -page × step). `base` is where the
- *  track was when the finger came down, `dx` the finger's travel, `v` its release velocity, `furthest` the furthest
- *  it got. The card nearest the projected point (PROJECT_MS ahead), one at most from where the drag started; then
- *  Adi's two thresholds as fallbacks that can only move it on: past `distance` of a card, or a flick faster than
- *  `velocity` the way it was dragged (neither if the finger came back 10px from the furthest it got). So a decisive
- *  short flick and a slow drag past half both go; only a hesitant short drag springs back. */
-export function decideSnap(o: { base: number; dx: number; v: number; step: number; furthest: number; distance: number; velocity: number; project?: number }) {
-  const from = Math.round(-o.base / o.step);
-  const pos = o.base + o.dx;
-  const projected = pos + o.v * (o.project ?? PROJECT_MS);
-  const page = -pos / o.step;
-  const projectedPage = -projected / o.step;
+/** Where a released swipe goes, as a page from the current note (the track at -page × step). `from` is the card the
+ *  swipe started from (the note at rest, or the one a snap it caught was going to), `dx` the finger's travel, `v` its
+ *  release velocity, `furthest` the furthest it got. The swipe is measured by its own travel and speed from `from`, so
+ *  every swipe moves one card on even when it catches the track partway: the card nearest the projected point (its
+ *  travel plus `project` ms at its speed), one at most from `from`; then Adi's two thresholds as fallbacks that can only
+ *  move it on: travel past `distance` of a card, or a flick faster than `velocity` the way it was dragged (neither if
+ *  the finger came back 10px from the furthest it got). So a decisive short flick and a slow drag past half both go;
+ *  only a hesitant short drag springs back. `projected` is the travel plus the projection, in px. */
+export function decideSnap(o: { from: number; dx: number; v: number; step: number; furthest: number; distance: number; velocity: number; project?: number }) {
+  const { from } = o;
+  const projected = o.dx + o.v * (o.project ?? PROJECT_MS);
+  const page = from - o.dx / o.step;
+  const projectedPage = from - projected / o.step;
   const backedOff = o.furthest - Math.abs(o.dx) > 10;
   const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`;
   let n = Math.max(from - 1, Math.min(from + 1, Math.round(projectedPage)));
@@ -129,7 +130,7 @@ export function decideSnap(o: { base: number; dx: number; v: number; step: numbe
       why += `; a flick over ${o.velocity}px/ms`;
     }
   }
-  return { n, from, projected, why };
+  return { n, projected, why };
 }
 
 /** Where an element sits along an axis right now, animated or not. */

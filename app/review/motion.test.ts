@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { decideSnap, releaseVelocity } from "./motion.ts";
 
 const STEP = 383; // a 369px card and the 14px gap, at 393 wide
-const decide = (dx: number, v: number, furthest = Math.abs(dx)) => decideSnap({ base: 0, dx, v, step: STEP, furthest, distance: 0.3, velocity: 0.5 });
+const decide = (dx: number, v: number, furthest = Math.abs(dx)) => decideSnap({ from: 0, dx, v, step: STEP, furthest, distance: 0.3, velocity: 0.5 });
 const moves = (xs: number[], dt = 16, t0 = 0) => xs.map((x, i) => ({ t: t0 + i * dt, x }));
 
 test("a fast flick ending with a still touchmove keeps its speed", () => {
@@ -48,4 +48,10 @@ test("a decisive short flick to the previous note goes back", () => {
 
 test("never more than one card from where it started", () => {
   assert.equal(decide(-300, -5).n, 1);
+});
+
+test("a swipe that catches a snap moves one card on from the snap's target", () => {
+  // Caught early, 40% of the way to the next card: the snap's target is the start, and the swipe goes one further.
+  const d = decideSnap({ from: 1, dx: -120, v: -2, step: STEP, furthest: 120, distance: 0.3, velocity: 0.5 });
+  assert.equal(d.n, 2);
 });
