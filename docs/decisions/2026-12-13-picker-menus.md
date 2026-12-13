@@ -28,3 +28,15 @@ The round read Acumin Variable's weight axis from the kit's faces in `document.f
 
 - The chosen company is now 70 above its neighbours' 500 instead of 100: a quieter mark of which contract is open. The row's highlight (`menu-active-tab`) still marks it when the menu opens.
 - 570 is a weight only a variable font has: in the fallback sans (where the kit isn't allowed) it rounds to the nearest real weight.
+
+## The highlighted row in light (Adi, from `/proto/picker3`, deleted; code in 510e506)
+
+| What | Value | Role |
+| --- | --- | --- |
+| The contract menus' highlighted row (hovered, keyboard-active or chosen), tablet header menu and phone bar menu, light | oklch(0.96 0 0) (was 0.952 0.001 80, `sunken`'s value) | `menu-active-tab` (light value only; dark stays oklch(0.285 0 0)) |
+
+The round's slider started at `excerpt`'s light ground (0.99 0 0) and kept its chroma and hue, so the pick is a pure gray, a little lighter than before. Only the menu rows read `menu-active-tab` (`contract-picker.tsx`; /system shows it, the color report checks it); `sunken` is its own role and is unchanged (pressed pills, the decided row, Explain).
+
+Contrast on it (the color report's measures): the company (`ink`, 14px) Lc 95.0, 14.24:1 (was 93.4, 13.91:1); the title (`muted`, 12.25px) Lc 79.0, 6.91:1 (was 77.5, 6.75:1); the ground against the menu's white 1.12:1 (was 1.15:1), decorative.
+
+**Cost:** the highlight is a shade fainter against the white menu (1.12:1 against 1.15:1), the only mark of which row is highlighted.

@@ -26,7 +26,7 @@
   --color-sunken: oklch(0.952 0.001 80);
   /* The highlighted row in the contract picker's menu on tablet (Adi's pick, Dec 10, /proto/tab): sunken in light;
      in dark lighter than the menu (0.285 on the menu's 0.219), where phones keep sunken (0.183, darker). */
-  --color-menu-active-tab: oklch(0.952 0.001 80);
+  --color-menu-active-tab: oklch(0.96 0 0);
   --color-inset: oklch(0.985 0 0);
   /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
      and lighter than the card in dark. */
