@@ -1,95 +1,37 @@
 "use client";
-// The phone's motion (Dec 12, /proto/motion): today's, and the options Adi is choosing from, one setting per motion
-// (the contract sheet, the bar's menu, moving between notes). Production runs today's until he picks (every setting
-// at "today" or off); /proto/motion switches them and tunes the values live. Read it through useMotion(), so a
-// change re-renders what depends on it.
+// The phone's motion (Adi's picks, Dec 13, from /proto/motion; docs/decisions/2026-12-12-motion.md): the contract
+// sheet (sheet-motion.ts), the bar's contract menu (contract-picker.tsx) and moving between notes (carousel.tsx).
+// Their timings, springs and curve are roles in app/globals.css (the Motion roles); motionRoles() reads them once.
+// Here: the reader, the spring sampler and the drag helpers they share.
 
-import { useSyncExternalStore } from "react";
-
-export type SheetMode = "today" | "refined" | "ios";
-export type NoteMode = "today" | "A" | "B" | "C";
-
-export type Motion = {
-  sheet: {
-    mode: SheetMode;
-    /** refined: a cubic-bezier slide, the scrim on the same duration and curve. */
-    enter: number;
-    exit: number;
-    curve: string;
-    /** ios: a critically damped spring (SwiftUI's .smooth), response in seconds, the exit a little quicker. */
-    response: number;
-    exitResponse: number;
-    /** ios: drag the sheet down to dismiss; the page behind scales down with rounded corners (a page sheet). */
-    drag: boolean;
-    scalePage: boolean;
-    /** ios: the sheet's contents fade out as it closes: on the same spring ("same"), or a quicker one so they're gone
-     *  a little before the end ("early"); a drag ties their opacity to its distance. */
-    contentFade: "off" | "same" | "early";
-    /** early: the contents are gone once the sheet has travelled this share of the way down. */
-    fadeBy: number;
-  };
-  menu: {
-    refined: boolean;
-    /** fade: opacity, a 6px rise and 0.98 → 1 on `curve` over enter/exit ms. grow: out of the picker pill (scale from
-     *  `from`, a blur clearing, opacity) on a critically damped spring. morph: the pill's box opens into the menu's
-     *  (clip-path and a move), the rows fading in once it's mostly open. Springs: `response`, `exitResponse` (s). */
-    mode: "fade" | "grow" | "morph";
-    enter: number;
-    exit: number;
-    curve: string;
-    response: number;
-    exitResponse: number;
-    from: number;
-  };
-  note: {
-    /** A: full width, neighbours one gap away. B: the note narrows so the neighbours peek at both sides. C: B with
-     *  depth, the neighbours smaller and dimmer, growing as they come to the middle. */
-    mode: NoteMode;
-    gap: number;
-    peek: number;
-    scale: number;
-    dim: number;
-    /** Snap past this share of a card's width, or a flick faster than `velocity` (px/ms over the last 100ms). */
-    distance: number;
-    velocity: number;
-    /** The snap's spring: response in seconds; a swipe's snap lands with `bounce` (a button's never bounces). */
-    response: number;
-    bounce: number;
-  };
+/** The motion roles from app/globals.css, as numbers: durations and spring responses in ms, the rest as written. */
+export type MotionRoles = {
+  sheetIn: number; sheetOut: number; sheetBack: number; sheetFade: number;
+  menuIn: number; menuOut: number; menuRise: number; menuSink: number; menuScale: number; menuFadeIn: number; menuFadeOut: number;
+  easeDrawer: string;
+  noteGap: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
 };
 
-/** Ease-out for what enters, leaves or settles (Vaul's): fast start, long soft landing. */
-export const CURVE_DRAWER = "cubic-bezier(0.32, 0.72, 0, 1)";
-export const CURVE_OUT_QUINT = "cubic-bezier(0.23, 1, 0.32, 1)";
-export const CURVE_OUT_CUBIC = "cubic-bezier(0.33, 1, 0.68, 1)";
-/** A softer ease-out (easeOutQuad): it starts at 1.8× the average speed, the drawer curve at 2.25×. */
-export const CURVE_GENTLE = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
-
-export const DEFAULTS: Motion = {
-  sheet: { mode: "today", enter: 300, exit: 220, curve: CURVE_DRAWER, response: 0.5, exitResponse: 0.4, drag: true, scalePage: true, contentFade: "off", fadeBy: 0.7 },
-  menu: { refined: false, mode: "fade", enter: 200, exit: 140, curve: CURVE_DRAWER, response: 0.45, exitResponse: 0.35, from: 0.6 },
-  note: { mode: "today", gap: 12, peek: 16, scale: 0.94, dim: 0.6, distance: 0.3, velocity: 0.5, response: 0.45, bounce: 0.1 },
-};
-
-export const MOTION: Motion = structuredClone(DEFAULTS);
-
-const listeners = new Set<() => void>();
-let version = 0;
-export function setMotion(next: Motion) {
-  Object.assign(MOTION, structuredClone(next));
-  version++;
-  listeners.forEach((l) => l());
-}
-export function useMotion() {
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => version,
-    () => 0,
-  );
-  return MOTION;
+let roles: MotionRoles | null = null;
+/** Read once, on first use (the roles don't change while the page is open). */
+export function motionRoles(): MotionRoles {
+  if (roles) return roles;
+  const cs = getComputedStyle(document.documentElement);
+  const raw = (name: string) => cs.getPropertyValue(name).trim();
+  const ms = (name: string) => {
+    const v = raw(name);
+    return v.endsWith("ms") ? parseFloat(v) : v.endsWith("s") ? parseFloat(v) * 1000 : parseFloat(v);
+  };
+  const num = (name: string) => parseFloat(raw(name));
+  roles = {
+    sheetIn: ms("--motion-sheet-in"), sheetOut: ms("--motion-sheet-out"), sheetBack: ms("--motion-sheet-back"), sheetFade: ms("--motion-sheet-fade"),
+    menuIn: ms("--motion-menu-in"), menuOut: ms("--motion-menu-out"), menuRise: num("--motion-menu-rise"), menuSink: num("--motion-menu-sink"),
+    menuScale: num("--motion-menu-scale"), menuFadeIn: ms("--motion-menu-fade-in"), menuFadeOut: ms("--motion-menu-fade-out"),
+    easeDrawer: raw("--ease-drawer"),
+    noteGap: num("--note-card-gap"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
+    note: ms("--motion-note"), noteBounce: num("--motion-note-bounce"), noteBack: ms("--motion-note-back"), noteFade: ms("--motion-note-fade"),
+  };
+  return roles;
 }
 
 export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,14 +45,14 @@ export const capped = (delta: number, limit = 20) => delta / (1.5 + Math.abs(del
 
 /** A damped spring from `from` to `to`, starting at `velocity` (px/ms, signed like the value): its value sampled once
  *  a frame (60 a second) as keyframes with linear steps between them, and its duration, for element.animate(). `response`
- *  is the spring's period in seconds (SwiftUI's and UIKit's response: stiffness (2π/response)²), `bounce` 0 is
+ *  is the spring's period in ms (SwiftUI's and UIKit's response: stiffness (2π/response)²), `bounce` 0 is
  *  critically damped (damping ratio 1 - bounce). Plain keyframes, not a CSS linear() easing, so Safari hands the
  *  animation to its compositor (Core Animation) and it keeps running when the main thread is busy; a slowed
  *  playbackRate slows it like any animation. The duration ends when the value is within half a pixel of `to` for good. */
 export function springFrames(from: number, to: number, velocity: number, response: number, bounce = 0) {
   const d = from - to;
   if (Math.abs(d) < 0.5) return null;
-  const w = (2 * Math.PI) / (response * 1000);
+  const w = (2 * Math.PI) / response;
   const z = Math.min(1, Math.max(0.05, 1 - bounce));
   const v0 = velocity / d;
   const wd = w * Math.sqrt(Math.max(0, 1 - z * z));
@@ -128,25 +70,6 @@ export function springFrames(from: number, to: number, velocity: number, respons
   }
   values[n] = to;
   return { values, offsets, duration };
-}
-
-/** Run a spring on an element: `frame(value, progress)` gives each keyframe (progress 0 at `from`, 1 at `to`). */
-export function animateSpring(
-  el: Element,
-  from: number,
-  to: number,
-  velocity: number,
-  response: number,
-  bounce: number,
-  frame: (value: number, progress: number) => Keyframe,
-  fill: FillMode = "none",
-) {
-  const f = springFrames(from, to, velocity, response, bounce);
-  if (!f) return null;
-  return el.animate(
-    f.values.map((v, i) => ({ ...frame(v, (v - from) / (to - from)), offset: f.offsets[i] })),
-    { duration: f.duration, easing: "linear", fill },
-  );
 }
 
 /** Where an element sits along an axis right now, animated or not. */

@@ -1,64 +1,59 @@
 "use client";
-// The phone's contract sheet as an iOS sheet (Dec 12, /proto/motion, MOTION.sheet.mode "ios"; production keeps today's).
-// Entry and exit on a critically damped spring (motion.ts's springFrames, SwiftUI's .smooth: no bounce; Adi's pick
-// response 0.3s in and 0.5s out), sampled once a frame into keyframes, so the compositor runs it. Everything else is a
-// function of where the sheet is, on the same frames, so it all lands together: the scrim's opacity, the page behind
-// (when it scales) and, with MOTION.sheet.contentFade, the sheet's contents (header, title, contract), which fade out as
-// it closes: in step with it ("same", gone as it lands) or quicker ("early", gone once it has travelled `fadeBy` of the
-// way). A move that starts mid-way (closing while it opens, a release after a drag) starts from where the sheet is, at
-// the speed it was moving.
-//   Drag to dismiss (MOTION.sheet.drag): a touch that pulls down while the contract is at its top (and has been for
-//   100ms, so a fast scroll that reaches the top doesn't carry on into a dismiss) moves the sheet 1:1, and the scrim,
-//   page and contents with it; pulled up past its open place it gives with capped tension. Let go past a quarter of its
-//   height or with a downward flick (0.5px/ms over the last 100ms, unless the finger sat still 90ms or came back 10px),
-//   it closes on the exit spring from where it is at the finger's speed; otherwise it springs back (0.3s, no bounce).
-//   Touch events, not pointer events, so it can take over from the contract's own scroll (preventDefault on touchmove).
-//   Page behind (MOTION.sheet.scalePage): it scales to --sheet-page-scale and moves --sheet-page-shift down with
-//   --sheet-page-radius corners on a backdrop (sheet-backdrop), as an iOS page sheet's presenting view does.
-// Reduced motion: no slide or scale; the sheet and the scrim fade over 200ms.
+// The phone's contract sheet's motion (Adi's pick, Dec 13, from /proto/motion; docs/decisions/2026-12-12-motion.md).
+// Up and down on a critically damped spring (no bounce; SwiftUI's .smooth): --motion-sheet-in (0.3s) up,
+// --motion-sheet-out (0.5s) down, sampled once a frame into keyframes (motion.ts's springFrames), so the compositor
+// runs it. The scrim is a function of the sheet's place on the same frames, so the two land together. A move that
+// starts mid-way (closing while it opens, a release after a drag) starts from where the sheet is, at the speed it was
+// moving.
+//   Drag to dismiss: a touch that pulls down while the contract is at its top (and has been for 100ms, so a fast
+//   scroll that reaches the top doesn't carry on into a dismiss) moves the sheet 1:1, and the scrim with it; pulled up
+//   past its open place it gives with capped tension. Let go past a quarter of its height or with a downward flick
+//   (0.5px/ms over the last 100ms, unless the finger sat still 90ms or came back 10px), it closes on the down spring
+//   from where it is at the finger's speed; otherwise it springs back (--motion-sheet-back, 0.3s). Touch events, so it
+//   can take over from the contract's own scroll (preventDefault on touchmove).
+// Reduce motion: no slide; the sheet and the scrim fade over --motion-sheet-fade (200ms).
 
 import { useLayoutEffect, useRef } from "react";
-import { MOTION, capped, currentTranslate, reducedMotion, springFrames } from "./motion.ts";
+import { capped, currentTranslate, motionRoles, reducedMotion, springFrames } from "./motion.ts";
 
-export function useIosSheet(
-  enabled: boolean,
+export function useSheetMotion(
   open: boolean,
   setOpen: (v: boolean) => void,
-  refs: { sheet: React.RefObject<HTMLElement | null>; scrim: React.RefObject<HTMLElement | null>; page: React.RefObject<HTMLElement | null>; body: React.RefObject<HTMLElement | null> },
+  refs: { sheet: React.RefObject<HTMLElement | null>; scrim: React.RefObject<HTMLElement | null>; body: React.RefObject<HTMLElement | null> },
 ) {
   const handoff = useRef<{ y: number; v: number } | null>(null);
   const first = useRef(true);
 
-  // Entry and exit.
+  // Up and down.
   useLayoutEffect(() => {
     const a = refs.sheet.current;
     if (first.current) {
       first.current = false;
       return;
     }
-    if (!enabled || !a) return;
-    const r = rig(a, refs.scrim.current, refs.page.current);
+    if (!a) return;
+    const m = motionRoles();
+    const r = rig(a, refs.scrim.current);
     const h = handoff.current;
     handoff.current = null;
     const running = a.getAnimations().length > 0;
     const fromY = h ? h.y : running ? currentTranslate(a, "y") : open ? r.H : 0;
-    // Opening while the contents are partway faded (a close turned round): they come back from there.
-    const fromContent = running && r.content[0] ? Number(getComputedStyle(r.content[0]).opacity) : 1;
     r.stop();
     if (reducedMotion()) {
-      a.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], { duration: 200, easing: "ease-out" });
-      refs.scrim.current?.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], { duration: 200, easing: "ease-out" });
+      const fade = { duration: m.sheetFade, easing: "ease-out" };
+      a.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
+      refs.scrim.current?.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
       return;
     }
-    r.run(fromY, open ? 0 : r.H, h?.v ?? 0, open ? MOTION.sheet.response : MOTION.sheet.exitResponse, fromContent);
+    r.run(fromY, open ? 0 : r.H, h?.v ?? 0, open ? m.sheetIn : m.sheetOut);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, enabled]);
+  }, [open]);
 
   // Drag to dismiss.
   useLayoutEffect(() => {
     const a = refs.sheet.current;
     const body = refs.body.current;
-    if (!enabled || !a || !body) return;
+    if (!a || !body) return;
     let notTopAt = 0;
     const onScroll = () => {
       if (body.scrollTop > 0) notTopAt = performance.now();
@@ -70,7 +65,7 @@ export function useIosSheet(
     let furthest = 0;
     let samples: { t: number; y: number }[] = [];
     const ts = (e: TouchEvent) => {
-      if (!MOTION.sheet.drag || e.touches.length !== 1) return;
+      if (e.touches.length !== 1) return;
       const t = e.touches[0];
       start = { x: t.clientX, y: t.clientY, t: e.timeStamp };
       engaged = false;
@@ -87,7 +82,7 @@ export function useIosSheet(
         const atTop = body.scrollTop <= 0 && performance.now() - notTopAt > 100;
         if (Math.abs(dy) > Math.abs(dx) && dy > 0 && atTop) {
           engaged = true;
-          r = rig(a, refs.scrim.current, refs.page.current);
+          r = rig(a, refs.scrim.current);
           r.stop();
           start.y = t.clientY - 1;
         } else {
@@ -120,9 +115,9 @@ export function useIosSheet(
         setOpen(false);
         return;
       }
-      // Back: a fast spring, no bounce, from where it is.
+      // Back: a quick spring, no bounce, from where it is.
       r.clear();
-      r.run(y, 0, v, 0.3, null);
+      r.run(y, 0, v, motionRoles().sheetBack);
     };
     body.addEventListener("scroll", onScroll, { passive: true });
     a.addEventListener("touchstart", ts, { passive: true });
@@ -137,72 +132,39 @@ export function useIosSheet(
       a.removeEventListener("touchcancel", te);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled]);
+  }, []);
 }
 
-/** The sheet and everything that follows it, as functions of the sheet's place `y` (0 open, H closed). Reads layout
- *  and styles once, when made (at a toggle or a drag's start), never per frame. */
-function rig(a: HTMLElement, scrim: HTMLElement | null, page: HTMLElement | null) {
+/** The sheet and its scrim as functions of the sheet's place `y` (0 open, H closed). Reads layout once, when made (at
+ *  a toggle or a drag's start), never per frame. */
+function rig(a: HTMLElement, scrim: HTMLElement | null) {
   const H = a.offsetHeight + 64;
-  const content = [...a.querySelectorAll<HTMLElement>("[data-sheet-content]")];
-  const pcs = page ? getComputedStyle(page) : null;
-  const scale = pcs ? parseFloat(pcs.getPropertyValue("--sheet-page-scale")) || 0.92 : 1;
-  const shift = pcs ? parseFloat(pcs.getPropertyValue("--sheet-page-shift")) || 0 : 0;
-  const scalePage = !!page && MOTION.sheet.scalePage;
-  const fade = MOTION.sheet.contentFade;
-  const fadeBy = fade === "early" ? MOTION.sheet.fadeBy : 1;
   const p = (y: number) => Math.max(0, Math.min(1, 1 - y / H));
-  const pageAt = (y: number) => `translateY(${shift * p(y)}px) scale(${1 - (1 - scale) * p(y)})`;
-  const contentAt = (y: number) => Math.max(0, Math.min(1, 1 - (1 - p(y)) / fadeBy));
-  const all = () => [a, scrim, page, ...content].filter(Boolean) as HTMLElement[];
   const clear = () => {
     a.style.translate = "";
     if (scrim) scrim.style.opacity = "";
-    if (page) page.style.transform = "";
-    content.forEach((el) => (el.style.opacity = ""));
   };
-
   return {
     H,
-    content,
     clear,
     /** Stop whatever is running, everything left as CSS has it. */
     stop() {
-      all().forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
+      [a, scrim].forEach((el) => el?.getAnimations().forEach((x) => x.cancel()));
       clear();
     },
-    /** Follow a finger: everything at `y` now. */
+    /** Follow a finger: the sheet at `y` now, the scrim to match. */
     show(y: number) {
       a.style.translate = `0 ${y}px`;
       if (scrim) scrim.style.opacity = String(p(y));
-      if (scalePage && page) {
-        page.dataset.scaled = "";
-        page.style.transform = pageAt(y);
-      }
-      if (fade !== "off") content.forEach((el) => (el.style.opacity = String(contentAt(y))));
     },
-    /** Spring from `fromY` to `toY` at `v` px/ms. Opening, the contents rise from `contentFrom` (their opacity now; null:
-     *  where a drag left them) to 1 on the same frames, so from closed they're simply there; closing, they follow the
-     *  sheet's place. */
-    run(fromY: number, toY: number, v: number, response: number, contentFrom: number | null) {
+    /** Spring from `fromY` to `toY` at `v` px/ms, `response` ms. */
+    run(fromY: number, toY: number, v: number, response: number) {
       const f = springFrames(fromY, toY, v, response, 0);
       if (!f) return;
       const opts = { duration: f.duration, easing: "linear" };
       const kf = (fn: (y: number) => Keyframe) => f.values.map((y, i) => ({ ...fn(y), offset: f.offsets[i] }));
       a.animate(kf((y) => ({ translate: `0 ${y}px` })), opts);
       scrim?.animate(kf((y) => ({ opacity: p(y) })), opts);
-      if (scalePage && page) {
-        page.dataset.scaled = "";
-        const pa = page.animate(kf((y) => ({ transform: pageAt(y) })), { ...opts, fill: toY === 0 ? "forwards" : "none" });
-        if (toY !== 0) pa.onfinish = () => delete page.dataset.scaled;
-      } else if (page) delete page.dataset.scaled;
-      if (fade === "off") return;
-      if (toY < fromY) {
-        const c0 = contentFrom ?? contentAt(fromY);
-        if (c0 >= 1) return;
-        const span = fromY - toY;
-        content.forEach((el) => el.animate(kf((y) => ({ opacity: c0 + (1 - c0) * Math.min(1, (fromY - y) / span) })), opts));
-      } else content.forEach((el) => el.animate(kf((y) => ({ opacity: contentAt(y) })), opts));
     },
   };
 }

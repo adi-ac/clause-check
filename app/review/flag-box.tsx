@@ -322,7 +322,7 @@ function NoteScroll({ box, children }: { box: boolean; children: React.ReactNode
     <div
       ref={ref}
       data-note-scroll
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain data-at-top:bg-[linear-gradient(var(--color-excerpt),var(--color-excerpt))] data-at-top:bg-[length:100%_var(--note-box-h,0px)] data-at-top:bg-top data-at-top:bg-no-repeat"
+      className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-at-top:bg-[linear-gradient(var(--color-excerpt),var(--color-excerpt))] data-at-top:bg-[length:100%_var(--note-box-h,0px)] data-at-top:bg-top data-at-top:bg-no-repeat"
     >
       {children}
     </div>

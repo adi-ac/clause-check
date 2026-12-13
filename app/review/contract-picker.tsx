@@ -16,8 +16,22 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Chevron, SHORT, type Props } from "./shared.tsx";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
-import { useMotion } from "./motion.ts";
-import { menuMotion } from "./menu-motion.ts";
+import { motionRoles, reducedMotion } from "./motion.ts";
+
+/** The phone menu's way in or out (the Motion roles): a fade and rise from the bar's side; a fade alone under Reduce
+ *  motion. Leaving, it holds its last frame until the menu unmounts. */
+function menuMotion(el: HTMLElement, entering: boolean) {
+  const m = motionRoles();
+  const fill: FillMode = entering ? "none" : "forwards";
+  if (reducedMotion()) {
+    return el.animate([{ opacity: entering ? 0 : 1 }, { opacity: entering ? 1 : 0 }], { duration: entering ? m.menuFadeIn : m.menuFadeOut, easing: "ease-out", fill });
+  }
+  const away = `translate3d(0,${entering ? m.menuRise : m.menuSink}px,0) scale(${m.menuScale})`;
+  return el.animate(
+    entering ? [{ opacity: 0, transform: away }, { opacity: 1, transform: "none" }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: away }],
+    { duration: entering ? m.menuIn : m.menuOut, easing: m.easeDrawer, fill },
+  );
+}
 
 function go(id: string) {
   const url = new URL(location.href);
@@ -36,11 +50,11 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   const id = useId();
   const name = (s: { id: string; label: string }) => SHORT[s.id] ?? s.label;
 
-  // The phone's menu (place="bar") in the refined motion (/proto/motion; menu-motion.ts): it stays mounted while it
-  // leaves, so it can go the way it came (a fade and rise, growing out of the pill, or the pill morphing into it).
-  // Today and on tablet the menu appears and goes in one frame, as before.
-  const motion = useMotion();
-  const animated = bar && motion.menu.refined;
+  // The phone's menu (place="bar") moves (Adi's pick, Dec 13, from /proto/motion; the Motion roles in globals.css): it
+  // stays mounted while it leaves, so it can go the way it came. In, from the bar's side (transform-origin bottom): it
+  // rises --motion-menu-rise (6px) while it fades in and grows from --motion-menu-scale (0.98), over --motion-menu-in
+  // (300ms) on --ease-drawer; out faster, --motion-menu-out (200ms), back to 0.98 and --motion-menu-sink (4px) down.
+  // Reduce motion: opacity only, 150ms in and 100ms out. On tablet the menu appears and goes in one frame.
   const [mounted, setMounted] = useState(false);
   useLayoutEffect(() => {
     if (open) {
@@ -48,18 +62,19 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       return;
     }
     const el = list.current;
-    if (!animated || !el || !mounted) {
+    if (!bar || !el || !mounted) {
       setMounted(false);
       return;
     }
-    const anims = menuMotion(el, button.current, false, () => setMounted(false));
-    return () => anims.forEach((x) => x.cancel());
+    const a = menuMotion(el, false);
+    a.onfinish = () => setMounted(false);
+    return () => a.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useLayoutEffect(() => {
     const el = list.current;
-    if (!open || !mounted || !animated || !el) return;
-    menuMotion(el, button.current, true);
+    if (!open || !mounted || !bar || !el) return;
+    menuMotion(el, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);
 
@@ -145,7 +160,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
         )}
       </button>
-      {(open || (animated && mounted)) && (
+      {(open || (bar && mounted)) && (
         <ul
           ref={list}
           id={`${id}-list`}
@@ -154,7 +169,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-label="Contracts"
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}
-          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${open ? "" : "pointer-events-none"} ${
+          className={`z-40 border-card-edge bg-surface shadow-card outline-none ${open ? "" : "pointer-events-none"} ${bar ? "origin-bottom" : ""} ${
             bar
               ? // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
                 // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows

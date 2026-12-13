@@ -8,7 +8,7 @@
 // 3. the bottom bar: the full contract (a sheet from the bottom, as before), the contract picker, previous and next.
 // From 768 up the screen is Margin instead.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppHeader, PHONE_SHELL, SAFE_BOTTOM,
   type Props, type Review,
@@ -17,13 +17,8 @@ import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
-import { useMotion } from "./motion.ts";
 import { NoteCarousel, type CarouselApi } from "./carousel.tsx";
-import { useIosSheet } from "./sheet-motion.ts";
-
-const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
-/** Ease-out for what enters or settles. */
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+import { useSheetMotion } from "./sheet-motion.ts";
 
 /** A round icon button in the bottom bar: 44px (--bar-h), white, with the theme switch's chosen segment's edge and
  *  shadow (shadow-seg; Adi's pick, Dec 11, /proto/phone): in light a 5% ring and a 4% shadow, in dark the 1px inward
@@ -54,116 +49,6 @@ function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   );
 }
 
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Swipe the note left for the next one, right for the previous. Touch and pen only (a mouse drags to select text and
- *  has the chevrons): horizontal only, decided after 10px of travel; the note follows the finger, and goes when it
- *  has travelled a quarter of its width or is flicked (0.4px/ms over the last 100ms); otherwise it springs back. At
- *  either end it gives (a quarter of the travel) and springs back. Vertical travel is the note's own scroll: the
- *  note is touch-action: pan-y, so the browser keeps vertical panning and leaves horizontal to this. A swipe that
- *  moved swallows the click it ends with. Under reduced motion the note doesn't move; a swipe past the threshold
- *  just swaps it. */
-function useSwipe(el: React.RefObject<HTMLElement | null>, key: string, can: (dir: 1 | -1) => boolean, commit: (dir: 1 | -1) => void) {
-  useEffect(() => {
-    const node = el.current;
-    if (!node) return;
-    let id: number | null = null;
-    let x0 = 0;
-    let y0 = 0;
-    let dx = 0;
-    let axis: "x" | "y" | null = null;
-    let moved = false;
-    let samples: { t: number; x: number }[] = [];
-
-    const settle = () => {
-      const from = node.style.transform;
-      node.style.transform = "";
-      if (from && !reduced()) node.animate([{ transform: from }, { transform: "translate3d(0,0,0)" }], { duration: 320, easing: EASE_OUT });
-    };
-    const down = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" || id !== null) return;
-      id = e.pointerId;
-      x0 = e.clientX;
-      y0 = e.clientY;
-      dx = 0;
-      axis = null;
-      moved = false;
-      samples = [{ t: e.timeStamp, x: e.clientX }];
-    };
-    const move = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      const ddx = e.clientX - x0;
-      const ddy = e.clientY - y0;
-      if (!axis) {
-        if (Math.hypot(ddx, ddy) < 10) return;
-        axis = Math.abs(ddx) > Math.abs(ddy) ? "x" : "y";
-        if (axis === "y") {
-          id = null;
-          return;
-        }
-        moved = true;
-        try {
-          node.setPointerCapture(e.pointerId);
-        } catch {
-          // A pointer the browser no longer knows: the moves still reach the note while the finger stays on it.
-        }
-      }
-      dx = ddx;
-      samples.push({ t: e.timeStamp, x: e.clientX });
-      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
-      if (reduced()) return;
-      const dir: 1 | -1 = dx < 0 ? 1 : -1;
-      node.style.transform = `translate3d(${can(dir) ? dx : dx / 4}px,0,0)`;
-    };
-    const up = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (axis !== "x") return;
-      const a = samples[0];
-      const b = samples[samples.length - 1];
-      const v = (b.x - a.x) / Math.max(1, b.t - a.t);
-      const dir: 1 | -1 = dx < 0 ? 1 : -1;
-      const far = Math.abs(dx) > node.offsetWidth / 4;
-      const flick = Math.abs(v) > 0.4 && Math.sign(v) === Math.sign(dx) && Math.abs(dx) > 24;
-      if (!can(dir) || !(far || flick)) return settle();
-      if (reduced()) {
-        node.style.transform = "";
-        return commit(dir);
-      }
-      // Out the way it was going, at least as fast as the finger, then the next note comes in (Queue's enter).
-      const from = node.style.transform;
-      const out = node.animate(
-        [{ transform: from, opacity: 1 }, { transform: `translate3d(${-dir * node.offsetWidth}px,0,0)`, opacity: 0 }],
-        { duration: 180, easing: "cubic-bezier(0.33, 1, 0.68, 1)", fill: "forwards" },
-      );
-      out.onfinish = () => commit(dir);
-    };
-    const cancel = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (axis === "x") settle();
-    };
-    const click = (e: MouseEvent) => {
-      if (!moved) return;
-      moved = false;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    node.addEventListener("pointerdown", down);
-    node.addEventListener("pointermove", move);
-    node.addEventListener("pointerup", up);
-    node.addEventListener("pointercancel", cancel);
-    node.addEventListener("click", click, true);
-    return () => {
-      node.removeEventListener("pointerdown", down);
-      node.removeEventListener("pointermove", move);
-      node.removeEventListener("pointerup", up);
-      node.removeEventListener("pointercancel", cancel);
-      node.removeEventListener("click", click, true);
-    };
-  }, [el, key, can, commit]);
-}
-
 /** On a review held by the caller (review-screen.tsx), so it carries over to Margin and back. */
 export function Queue({ sample, samples, playbook, review }: Props & { review: Review }) {
   const { items, index, select } = review;
@@ -179,13 +64,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLElement>(null);
-  // The motion settings (motion.ts): all today's in production; /proto/motion switches them.
-  const motion = useMotion();
   const scrim = useRef<HTMLDivElement>(null);
-  const page = useRef<HTMLDivElement>(null);
   const carousel = useRef<CarouselApi | null>(null);
-  const ios = motion.sheet.mode === "ios";
-  const pageSheet = ios && motion.sheet.scalePage;
   const opener = useRef<HTMLElement | null>(null);
   // The sheet shows the contract as it is (no underlines) and doesn't scroll to the note's clause (Dec 11). It opens at
   // the top the first time; after that where the reader left it, for this contract, for the session (sessionStorage,
@@ -256,72 +136,35 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
 
   // Previous and next stop at the ends (no wrap): the first note has no previous, the last no next.
   const can = useCallback((dir: 1 | -1) => at + dir >= 0 && at + dir < items.length, [at, items.length]);
-  const go = useCallback((dir: 1 | -1) => {
-    // In the carousel (/proto/motion) a chevron runs the carousel's one snap; today it selects.
-    if (motion.note.mode !== "today" && carousel.current) return carousel.current.snap(dir);
-    if (can(dir)) select(at + dir);
-  }, [at, can, select, motion.note.mode]);
+  // A chevron runs the carousel's snap, as a swipe does (carousel.tsx).
+  const go = useCallback((dir: 1 | -1) => carousel.current?.snap(dir), []);
 
-  // A new note comes in from the side it's on (the next from the right, the previous from the left), whatever moved
-  // to it: a swipe, a chevron, or a decision moving on to the next undecided flag. None under reduced motion.
-  const note = useRef<HTMLElement>(null);
-  const shown = useRef(at);
-  useLayoutEffect(() => {
-    const was = shown.current;
-    shown.current = at;
-    const el = note.current;
-    if (was === at || !el || reduced()) return;
-    const dir = at > was ? 1 : -1;
-    el.animate(
-      [{ transform: `translate3d(${dir * Math.min(96, el.offsetWidth * 0.3)}px,0,0)`, opacity: 0 }, { transform: "translate3d(0,0,0)", opacity: 1 }],
-      { duration: 240, easing: EASE_OUT },
-    );
-  }, [at]);
-  useSwipe(note, r?.ruleId ?? "", can, go);
-
-  useIosSheet(ios, drawer, setDrawer, { sheet, scrim, page, body: drawerBody });
+  useSheetMotion(drawer, setDrawer, { sheet, scrim, body: drawerBody });
 
   if (!r) return <div className={PHONE_SHELL}><AppHeader sample={sample} samples={samples} layout="queue" /></div>;
 
   return (
-    <div className={pageSheet ? `${PHONE_SHELL} bg-sheet-backdrop` : PHONE_SHELL}>
-      {/* While the sheet is open everything behind it is inert: a tap there lands on the shell and closes the sheet. As an
-          iOS page sheet (/proto/motion) it's a box of its own, so it can scale back with rounded corners. */}
-      <div
-        ref={page}
-        className={pageSheet ? "flex min-h-0 flex-1 flex-col bg-page origin-top data-scaled:overflow-hidden data-scaled:rounded-(--sheet-page-radius)" : "contents"}
-        inert={drawer || undefined}
-      >
+    <div className={PHONE_SHELL}>
+      {/* While the sheet is open everything behind it is inert: a tap there lands on the shell and closes the sheet. */}
+      <div className="contents" inert={drawer || undefined}>
       <AppHeader sample={sample} samples={samples} layout="queue" />
       <main className="flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
-        {/* The note fills the height whatever it holds; it's keyed by rule, so a new note starts at its top. */}
-        {motion.note.mode === "today" ? (
-          <article
-            key={r.ruleId}
-            ref={note}
-            aria-labelledby={`note-${r.ruleId}`}
-            className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note [--color-line:var(--color-note-rule)]"
-          >
-            <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="card" />
-          </article>
-        ) : (
-          // The carousel (/proto/motion): the note and its neighbours as cards on one track (carousel.tsx).
-          <NoteCarousel
-            items={items}
-            at={at}
-            select={select}
-            motion={motion}
-            api={carousel}
-            card={(item) => (
-              <article
-                aria-labelledby={`note-${item.ruleId}`}
-                className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note [--color-line:var(--color-note-rule)]"
-              >
-                <FlagBox r={item} review={review} playbook={playbook} sample={sample} mode="card" />
-              </article>
-            )}
-          />
-        )}
+        {/* The notes, full-width cards on one track that the finger moves (carousel.tsx): each fills the height whatever
+            it holds, and is keyed by rule, so a new note starts at its top. */}
+        <NoteCarousel
+          items={items}
+          at={at}
+          select={select}
+          api={carousel}
+          card={(item) => (
+            <article
+              aria-labelledby={`note-${item.ruleId}`}
+              className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden rounded-card border border-card-edge bg-surface shadow-note [--color-line:var(--color-note-rule)]"
+            >
+              <FlagBox r={item} review={review} playbook={playbook} sample={sample} mode="card" />
+            </article>
+          )}
+        />
         {/* Says which note is showing after a move: its title and where it is in the review. */}
         <p aria-live="polite" className="sr-only">{`${r.ruleTitle}, ${at + 1} of ${items.length}`}</p>
       </main>
@@ -350,8 +193,9 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       </nav>
       </div>
 
-      {/* Full contract: a sheet from the bottom. The page behind it is dimmed by the sheet's own shadow, spread over
-          the whole screen (scrim, fading in and out), not by a fixed scrim element: Safari 26 tints the status bar from
+      {/* Full contract: a sheet from the bottom, on a spring (sheet-motion.ts; the Motion roles). The page behind it is
+          dimmed by a shadow spread over the whole screen from a layer inside the sheet (scrim, its opacity following the
+          sheet), not by a fixed scrim element: Safari 26 tints the status bar from
           a fixed element's background at the top of the screen, and kept the scrim's gray there after the sheet closed
           (Dec 11). With no such element the status bar stays the page's color, open or closed. A tap outside the sheet
           closes it (the page behind is inert meanwhile, so the tap lands on the shell). Its top corners are the note's
@@ -367,36 +211,17 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         role="dialog"
         aria-modal={drawer || undefined}
         inert={!drawer}
-        className={
-          motion.sheet.mode === "today"
-            ? `fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] transition-[translate,box-shadow] motion-reduce:transition-none inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card ${
-                drawer ? "shadow-[var(--shadow-sheet),0_0_0_100vmax_var(--color-scrim)]" : "translate-y-[calc(100%+64px)] shadow-[var(--shadow-sheet),0_0_0_100vmax_transparent]"
-              }`
-            : // /proto/motion. Refined: a slide on MOTION.sheet's curve, the scrim its own layer (opacity) on the same
-              // duration and curve; reduced motion fades both 200ms. iOS: no CSS transition, the spring runs in
-              // sheet-motion.ts (WAAPI); these are its resting places.
-              `fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card shadow-[var(--shadow-sheet)] ${
-                ios ? "" : "transition-[translate,opacity] duration-(--sheet-t) ease-(--sheet-curve) motion-reduce:duration-200 motion-reduce:ease-out"
-              } ${drawer ? "" : "pointer-events-none translate-y-[calc(100%+64px)] motion-reduce:translate-y-0 motion-reduce:opacity-0"}`
-        }
-        style={
-          motion.sheet.mode === "today"
-            ? {
-                transitionDuration: drawer ? "280ms, 240ms" : "180ms, 160ms",
-                transitionTimingFunction: `${EASE}, linear`,
-              }
-            : ({ "--sheet-t": `${drawer ? motion.sheet.enter : motion.sheet.exit}ms`, "--sheet-curve": motion.sheet.curve } as React.CSSProperties)
-        }
+        className={`fixed z-40 flex flex-col bg-excerpt [--color-hairline:var(--color-sheet-hairline)] [--title-size:var(--sheet-title-size)] [--doc-parties-gap:var(--sheet-parties-gap)] inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top)+var(--header-h)+var(--note-gap-top))] rounded-t-card shadow-[var(--shadow-sheet)] ${
+          drawer ? "" : "pointer-events-none translate-y-[calc(100%+64px)] motion-reduce:translate-y-0 motion-reduce:opacity-0"
+        }`}
       >
-        {motion.sheet.mode !== "today" && (
-          <div
-            ref={scrim}
-            aria-hidden
-            className={`pointer-events-none absolute inset-0 rounded-t-card shadow-[0_0_0_100vmax_var(--color-scrim)] ${
-              ios ? "" : "transition-opacity duration-(--sheet-t) ease-(--sheet-curve) motion-reduce:duration-200 motion-reduce:ease-out"
-            } ${drawer ? "opacity-100" : "opacity-0"}`}
-          />
-        )}
+        {/* The scrim: a layer of the sheet's own shape whose shadow, spread 100vmax, dims the page; its opacity follows
+            the sheet's place (sheet-motion.ts). */}
+        <div
+          ref={scrim}
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 rounded-t-card shadow-[0_0_0_100vmax_var(--color-scrim)] ${drawer ? "opacity-100" : "opacity-0"}`}
+        />
         {/* The scroller starts under the handle's strip (0.75rem), as before, where the sheet's corner curve is 3px in and
             the contract's text 16px in, so nothing it shows reaches outside the corners and it needs no clip of its own;
             its first 3.5rem (the header's bar) is padding, so the contract starts where it did when the header was
@@ -404,7 +229,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             bottom fade's room (--sheet-fade plus the safe area; was max(20px, the safe area)), so the contract's last
             line scrolls clear of it, and shows no scrollbar (Adi, Dec 12); scrolling, momentum and the remembered place
             are unchanged. */}
-        <div ref={drawerBody} data-sheet-content className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={drawerBody} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 pb-[calc(var(--sheet-fade)+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* The contract exactly as Margin draws it (contract-document.tsx): title, parties line, then the clauses with
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
@@ -421,8 +246,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
             solid over the handle's strip (--app-bar-solid) and fades below the bar as before. It takes no taps or
             swipes but the close button's, so a swipe that starts on it scrolls the contract. */}
         <div className="app-bar pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-card [--app-bar-solid:0.75rem] [--color-page:var(--color-excerpt)]">
-          <div aria-hidden data-sheet-content className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-2" />
-          <div data-sheet-content className="flex h-14 items-center justify-end px-3">
+          <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-2" />
+          <div className="flex h-14 items-center justify-end px-3">
             <button ref={closeBtn} type="button" aria-label="Close the contract" onClick={() => setDrawer(false)} className={`${CLOSE_BTN} pointer-events-auto`}>
               <BarIcon d={BAR_PATHS.close} />
             </button>
