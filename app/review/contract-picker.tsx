@@ -5,7 +5,7 @@
 // trailing chevron, and shows the
 // company alone, as wide as the longest company so it doesn't jump between contracts. Open, a listbox styled like an
 // open note (its corners, 1px edge and shadow), under the "Contracts" overline (Dec 13, as on phones): each contract's
-// company with its title under it at the menu's padding, the chosen one's company in 600 (Dec 10; a check marked it before). A button with aria-haspopup="listbox" and aria-expanded; in
+// company with its title under it at the menu's padding, the chosen one's company in 570 (font-menu-chosen since Dec 13; 600 from Dec 10; a check marked it before). A button with aria-haspopup="listbox" and aria-expanded; in
 // the list, the arrow keys, Home and End move, Enter or Space chooses, Escape, Tab or a click outside close it, and
 // focus goes back to the button. Choosing a contract loads it as the sidebar does: at the top, every note collapsed.
 // On a phone (Dec 11, branch mobile) it's in the bottom bar instead (place="bar"): 44px tall (--bar-h), no leading
@@ -138,8 +138,9 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           onClick={() => (i === chosen ? close(true) : go(s.id))}
           className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
         >
-          {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
-          <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
+          {/* No check (Adi, Dec 10): the chosen contract's company is in --font-weight-menu-chosen (570, Adi's pick,
+              Dec 13; was 600), in both menus; the others in the pill's 500. */}
+          <span className={`block text-ink ${i === chosen ? "font-menu-chosen" : "font-medium"}`}>{name(s)}</span>
           <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
         </li>
       ))}

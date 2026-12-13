@@ -26,7 +26,7 @@ Is it the contract's words?
       └── Everything else the tool says → type-ui (14px / 1.45), inherited from the frame
 ```
 
-Weights inside `type-ui`: 400 for text, `font-medium` (500) for names (a contract's company, a collapsed note's title), `font-semibold` (600) for labels and actions (the Suggestion's action, a document's name in Depends on). Nothing heavier.
+Weights inside `type-ui`: 400 for text, `font-medium` (500) for names (a contract's company, a collapsed note's title), `font-semibold` (600) for labels and actions (the Suggestion's action, a document's name in Depends on), and `font-menu-chosen` (570, `--font-weight-menu-chosen`) for the chosen contract's company in the contract menus (tablet and phone). Nothing heavier.
 
 ## Leading roles
 

@@ -178,6 +178,10 @@
   --radius-card: 24px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card; 12px, Adi's pick, Dec 13). */
   --radius-contract: 12px;
+  /* The chosen contract's company in the contract menus (the tablet header picker's and the phone bar's; Adi's pick,
+     Dec 13, /proto/picker2): Acumin Variable at 570 (font-menu-chosen; was font-semibold, 600). The others stay 500;
+     the sidebar's selected contract (desktop) keeps font-medium. */
+  --font-weight-menu-chosen: 570;
 }
 
 /* ---------- The dark theme (Dec 9; docs/decisions/2026-12-09-dark-theme.md) ----------
