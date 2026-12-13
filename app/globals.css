@@ -534,12 +534,14 @@ body {
   --motion-menu-fade-in: 150ms; --motion-menu-fade-out: 100ms;
   /* Ease-out for what enters or settles (Vaul's Drawer curve): fast start, long soft landing. */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  /* Between notes: the notes are full-width cards on one track, --note-card-gap apart. A swipe snaps past
-     --motion-snap-distance of a card or on a flick faster than --motion-snap-velocity px/ms (over the last 100ms);
-     the snap is a 0.45s spring, landing with a 0.1 bounce after a swipe and none after a chevron or a decision;
-     a swipe let go short springs back on 0.3s, no bounce. Reduce motion, a 150ms cross-fade. */
+  /* Between notes: the notes are full-width cards on one track, --note-card-gap apart. A release goes to the card
+     nearest where it would come to rest, iOS paging's way: its velocity (over the last 80ms of moves) carried
+     --motion-snap-projection ahead, one card at most; or on, as fallbacks, past --motion-snap-distance of a card or
+     on a flick faster than --motion-snap-velocity px/ms the way it was dragged. The snap is a 0.45s spring, landing
+     with a 0.1 bounce after a swipe and none after a chevron or a decision; a swipe that doesn't go springs back on
+     0.3s, no bounce. Reduce motion, a 150ms cross-fade. */
   --note-card-gap: 14px;
-  --motion-snap-distance: 0.3; --motion-snap-velocity: 0.5;
+  --motion-snap-projection: 200ms; --motion-snap-distance: 0.3; --motion-snap-velocity: 0.5;
   --motion-note: 0.45s; --motion-note-bounce: 0.1; --motion-note-back: 0.3s; --motion-note-fade: 150ms;
   --state-icon: 1.15em;
   /* The cited words' underlines (Adi's pick, Dec 9, /proto/cite): the open rule's quote 1.5px solid, 3px below the

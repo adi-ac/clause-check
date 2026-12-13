@@ -9,7 +9,7 @@ export type MotionRoles = {
   sheetIn: number; sheetOut: number; sheetBack: number; sheetFade: number;
   menuIn: number; menuOut: number; menuRise: number; menuSink: number; menuScale: number; menuFadeIn: number; menuFadeOut: number;
   easeDrawer: string;
-  noteGap: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
+  noteGap: number; snapProjection: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
 };
 
 let roles: MotionRoles | null = null;
@@ -28,7 +28,7 @@ export function motionRoles(): MotionRoles {
     menuIn: ms("--motion-menu-in"), menuOut: ms("--motion-menu-out"), menuRise: num("--motion-menu-rise"), menuSink: num("--motion-menu-sink"),
     menuScale: num("--motion-menu-scale"), menuFadeIn: ms("--motion-menu-fade-in"), menuFadeOut: ms("--motion-menu-fade-out"),
     easeDrawer: raw("--ease-drawer"),
-    noteGap: num("--note-card-gap"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
+    noteGap: num("--note-card-gap"), snapProjection: ms("--motion-snap-projection"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
     note: ms("--motion-note"), noteBounce: num("--motion-note-bounce"), noteBack: ms("--motion-note-back"), noteFade: ms("--motion-note-fade"),
   };
   return roles;
@@ -70,6 +70,66 @@ export function springFrames(from: number, to: number, velocity: number, respons
   }
   values[n] = to;
   return { values, offsets, duration };
+}
+
+/** The release velocity (px/ms): the finger's last moves over VELOCITY_WINDOW ms, measured from the last move that
+ *  went anywhere (iOS often sends a last touchmove at the same spot, and the touchend has none, which would read a fast
+ *  flick as still); 0 if the finger sat still for 90ms before it lifted. `how` says how it was measured. Samples are
+ *  the touchstart and every touchmove, {t: ms, x: px}. */
+export const VELOCITY_WINDOW = 80;
+export function releaseVelocity(samples: { t: number; x: number }[], tEnd: number) {
+  let k = samples.length - 1;
+  let still = 0;
+  while (k > 0 && samples[k].x === samples[k - 1].x) {
+    k--;
+    still++;
+  }
+  const last = samples[k];
+  const held = tEnd - last.t;
+  const skipped = still ? `, ${still} still move${still > 1 ? "s" : ""} skipped` : "";
+  if (k === 0) return { v: 0, how: `no move${skipped}` };
+  if (held > 90) return { v: 0, how: `held ${Math.round(held)}ms before the lift${skipped}` };
+  let j = k - 1;
+  while (j > 0 && last.t - samples[j - 1].t <= VELOCITY_WINDOW) j--;
+  // At least 8ms apart, so two moves stamped together can't make a huge speed.
+  while (j > 0 && last.t - samples[j].t < 8) j--;
+  const dt = last.t - samples[j].t;
+  if (dt <= 0) return { v: 0, how: `moves with one timestamp${skipped}` };
+  return { v: (last.x - samples[j].x) / dt, how: `${k - j} move${k - j > 1 ? "s" : ""} over ${Math.round(dt)}ms${skipped}` };
+}
+
+/** iOS paging: a release is projected this far ahead at its speed (--motion-snap-projection; UIScrollView's fast
+ *  deceleration rate, 0.99 a ms, carries a flick about 100ms of its speed; 200ms is a little more generous, a card being
+ *  wider than a thumb's travel), and the card nearest the projected point is where it goes. */
+export const PROJECT_MS = 200;
+
+/** Where a released swipe goes, as a page from the current note (the track at -page × step). `base` is where the
+ *  track was when the finger came down, `dx` the finger's travel, `v` its release velocity, `furthest` the furthest
+ *  it got. The card nearest the projected point (PROJECT_MS ahead), one at most from where the drag started; then
+ *  Adi's two thresholds as fallbacks that can only move it on: past `distance` of a card, or a flick faster than
+ *  `velocity` the way it was dragged (neither if the finger came back 10px from the furthest it got). So a decisive
+ *  short flick and a slow drag past half both go; only a hesitant short drag springs back. */
+export function decideSnap(o: { base: number; dx: number; v: number; step: number; furthest: number; distance: number; velocity: number; project?: number }) {
+  const from = Math.round(-o.base / o.step);
+  const pos = o.base + o.dx;
+  const projected = pos + o.v * (o.project ?? PROJECT_MS);
+  const page = -pos / o.step;
+  const projectedPage = -projected / o.step;
+  const backedOff = o.furthest - Math.abs(o.dx) > 10;
+  const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`;
+  let n = Math.max(from - 1, Math.min(from + 1, Math.round(projectedPage)));
+  let why = `projected ${pct(projectedPage - from)} of a card, ${n === from ? "short of" : "past"} half`;
+  if (n === from && backedOff) why += "; came back from the furthest it got";
+  else if (n === from) {
+    if (Math.abs(page - from) > o.distance) {
+      n = from + Math.sign(page - from);
+      why += `; dragged ${pct(page - from)}, past ${pct(o.distance)}`;
+    } else if (Math.abs(o.v) > o.velocity && Math.sign(o.v) === Math.sign(o.dx)) {
+      n = from + (o.dx < 0 ? 1 : -1);
+      why += `; a flick over ${o.velocity}px/ms`;
+    }
+  }
+  return { n, from, projected, why };
 }
 
 /** Where an element sits along an axis right now, animated or not. */

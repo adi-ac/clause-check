@@ -21,16 +21,17 @@
 // nothing scrolls under it); mostly up or down, it's the note's scroll and the carousel lets go. The note's scroller,
 // the card and the track are touch-action: pan-y, so the browser never claims a sideways pan (it did on a note whose
 // body scrolls: the scroller, a scroll container of its own, had touch-action auto, and Safari cancelled the pointer
-// partway). A touchcancel finishes the move like a lift, by distance and speed. A swipe snaps past
-// --motion-snap-distance (30%) of a card or on a flick faster than --motion-snap-velocity (0.5px/ms over the last
-// 100ms; not if the finger sat still for 90ms, or came back 10px from the furthest it reached); otherwise it springs
-// back (--motion-note-back, 0.3s). At the first and last note the track rubber-bands (iOS's curve), and past two notes
-// either way. A grab while it's moving catches it where it is. Reduce motion: nothing moves; the notes cross-fade over
+// partway). A touchcancel finishes the move like a lift. Where a release goes is decided like iOS paging (Dec 13,
+// motion.ts's decideSnap): its velocity over the last 80ms of moves (releaseVelocity, from the last move that went
+// anywhere), carried --motion-snap-projection (200ms) ahead, and the card nearest that point, one at most; past
+// --motion-snap-distance (30%) or on a flick faster than --motion-snap-velocity (0.5px/ms) it goes on all the same;
+// otherwise it springs back (--motion-note-back, 0.3s). At the first and last note the track rubber-bands (iOS's
+// curve), and past two notes either way. /review?debug=swipe shows each gesture and what was decided (swipeDebug). A grab while it's moving catches it where it is. Reduce motion: nothing moves; the notes cross-fade over
 // --motion-note-fade (150ms).
 
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { motionRoles, reducedMotion, rubberBand, springFrames, currentTranslate } from "./motion.ts";
+import { decideSnap, motionRoles, reducedMotion, releaseVelocity, rubberBand, springFrames, currentTranslate } from "./motion.ts";
 
 type Item = { ruleId: string };
 export type CarouselApi = { snap: (dir: 1 | -1) => void };
@@ -39,6 +40,38 @@ export type CarouselApi = { snap: (dir: 1 | -1) => void };
 const REACH = 2;
 /** A touch's direction is decided once, after this many px. */
 const AXIS_LOCK = 8;
+type DebugRow = { start: number; axis: string; max: number; release: number; v: string; projected: string; decision: string; cancel: string };
+
+/** ?debug=swipe (phones only): a panel over the page keeping the last 10 gestures, each with what the carousel saw and
+ *  decided. Written straight into the DOM, so it never re-renders React during a move. Off unless the flag is set. */
+function swipeDebug() {
+  if (typeof window === "undefined" || new URLSearchParams(location.search).get("debug") !== "swipe") return null;
+  const panel = document.createElement("div");
+  panel.setAttribute("aria-hidden", "true");
+  panel.className = "pointer-events-none fixed inset-x-2 top-[calc(env(safe-area-inset-top,0px)+4px)] z-50 max-h-[55vh] overflow-hidden rounded-note border border-card-edge bg-surface/95 p-2 font-mono text-[10px] leading-[1.35] text-ink shadow-card";
+  panel.textContent = "debug=swipe: swipe a note";
+  document.body.appendChild(panel);
+  const rows: (DebugRow & { n: number; at: string })[] = [];
+  let n = 0;
+  return {
+    add(r: DebugRow) {
+      n++;
+      rows.unshift({ ...r, n, at: new Date().toLocaleTimeString([], { hour12: false }) });
+      rows.length = Math.min(rows.length, 10);
+      panel.replaceChildren(
+        ...rows.map((x) => {
+          const el = document.createElement("div");
+          el.className = "border-b border-line py-0.5 last:border-0";
+          el.textContent =
+            `#${x.n} ${x.at} start x ${Math.round(x.start)} · axis ${x.axis} · max ${x.max} · release ${x.release} · v ${x.v} · ` +
+            `projected ${x.projected} · ${x.decision}${x.cancel ? ` · ${x.cancel} fired` : " · no cancel"}`;
+          return el;
+        }),
+      );
+    },
+    remove: () => panel.remove(),
+  };
+}
 
 export function NoteCarousel<T extends Item>({
   items,
@@ -255,6 +288,7 @@ export function NoteCarousel<T extends Item>({
     const node = frame.current;
     const t = track.current;
     if (!node || !t) return;
+    const debug = swipeDebug();
     let id: number | null = null;
     let x0 = 0;
     let y0 = 0;
@@ -272,6 +306,14 @@ export function NoteCarousel<T extends Item>({
       return to > max ? max + rubberBand(to - max, w) : to < min ? min + rubberBand(to - min, w) : to;
     };
     const ours = (list: TouchList) => [...list].find((t) => t.identifier === id);
+    // When each event happened: the event's own timeStamp when it's on the page's clock (it is in current Safari and
+    // Chrome), else the time it's handled.
+    const when = (e: TouchEvent) => {
+      const now = performance.now();
+      return Math.abs(e.timeStamp - now) < 1000 ? e.timeStamp : now;
+    };
+    let lockedAt = 0;
+    let cancelled = "";
     const start = (e: TouchEvent) => {
       moved = false;
       if (id !== null || e.touches.length !== 1) return;
@@ -281,7 +323,9 @@ export function NoteCarousel<T extends Item>({
       y0 = t.clientY;
       axis = null;
       dx = 0;
-      samples = [{ t: e.timeStamp, x: t.clientX }];
+      lockedAt = 0;
+      cancelled = "";
+      samples = [{ t: when(e), x: t.clientX }];
       cancelAnimationFrame(starter.current);
       layer(true);
       // A grab while it's moving catches it where it is.
@@ -296,9 +340,14 @@ export function NoteCarousel<T extends Item>({
       const dy = t.clientY - y0;
       if (!axis) {
         // Decided once, after AXIS_LOCK px: mostly sideways is the carousel's, mostly up or down the note's scroll.
-        if (Math.hypot(dx, dy) < AXIS_LOCK) return;
+        if (Math.hypot(dx, dy) < AXIS_LOCK) {
+          samples.push({ t: when(e), x: t.clientX });
+          return;
+        }
         axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        lockedAt = Math.round(Math.hypot(dx, dy));
         if (axis === "y") {
+          debug?.add({ start: x0, axis: `y at ${lockedAt}px`, max: 0, release: 0, v: "", projected: "", decision: "the note's scroll", cancel: "" });
           id = null;
           const s = live.current.step;
           if (base) fly(base, Math.max(lo(), Math.min(hi(), Math.round(-base / s))), 0, 0, motionRoles().noteBack);
@@ -309,41 +358,52 @@ export function NoteCarousel<T extends Item>({
       }
       // Sideways from here to the end: the touch is the carousel's, and nothing scrolls under it.
       if (e.cancelable) e.preventDefault();
-      samples.push({ t: e.timeStamp, x: t.clientX });
-      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+      const tm = when(e);
+      samples.push({ t: tm, x: t.clientX });
+      while (samples.length > 2 && tm - samples[0].t > 300) samples.shift();
       furthest = Math.max(furthest, Math.abs(dx));
       if (reducedMotion()) return;
       place(follow(base + dx));
     };
+    const cancelSeen = (e: Event) => {
+      if (id !== null) cancelled = cancelled ? `${cancelled}, ${e.type}` : e.type;
+    };
     // The finger lifts, or the browser takes the touch back (touchcancel): either way the move finishes by where the
-    // track is and how fast it was going, never by springing back for want of a lift.
+    // track is heading, never by springing back for want of a lift.
     const end = (e: TouchEvent) => {
       const t = id === null ? null : ours(e.changedTouches);
       if (!t) return;
       id = null;
+      if (e.type === "touchcancel") cancelSeen(e);
       if (axis !== "x") {
         if (!flight.current) layer(false);
         return;
       }
       const s = live.current.step;
       const m = motionRoles();
-      const last = samples[samples.length - 1];
-      const recent = samples.filter((p) => e.timeStamp - p.t <= 100);
-      const v = e.timeStamp - last.t > 90 || recent.length < 2 ? 0 : (recent[recent.length - 1].x - recent[0].x) / Math.max(1, recent[recent.length - 1].t - recent[0].t);
-      // Pages: where the drag started (the nearest page to where it caught the track) and where the finger left it.
+      const rel = releaseVelocity(samples, when(e));
+      const v = rel.v;
       const from = Math.round(-base / s);
-      const page = -(base + dx) / s;
-      const backedOff = furthest - Math.abs(dx) > 10;
-      let n = from;
-      if (!backedOff) {
-        if (Math.abs(v) > m.snapVelocity && Math.sign(v) === Math.sign(dx)) n = v < 0 ? Math.floor(page) + 1 : Math.ceil(page) - 1;
-        else if (Math.abs(page - from) > m.snapDistance) n = from + Math.sign(page - from) * Math.max(1, Math.round(Math.abs(page - from)));
-      }
-      n = Math.max(lo(), Math.min(hi(), n));
+      const snap = decideSnap({ base, dx, v, step: s, furthest, distance: m.snapDistance, velocity: m.snapVelocity, project: m.snapProjection });
+      let n = snap.n;
+      let why = snap.why;
+      const clamped = Math.max(lo(), Math.min(hi(), n));
+      if (clamped !== n) why += "; at the end of the review";
+      n = clamped;
+      debug?.add({
+        start: x0,
+        axis: `x at ${lockedAt}px`,
+        max: Math.round(furthest),
+        release: Math.round(dx),
+        v: `${v.toFixed(2)} (${rel.how})`,
+        projected: `${Math.round(snap.projected - base)}px`,
+        decision: `${n > from ? "next" : n < from ? "previous" : "stay"}: ${why}`,
+        cancel: cancelled,
+      });
       if (reducedMotion()) return commit(n, 0);
       const toward = Math.sign(-n * s - x.current) === Math.sign(v);
       if (n !== from) fly(x.current, n, toward ? v : 0, m.noteBounce, m.note);
-      else fly(x.current, n, v, 0, motionRoles().noteBack);
+      else fly(x.current, n, v, 0, m.noteBack);
     };
     const click = (e: MouseEvent) => {
       if (!moved) return;
@@ -356,7 +416,10 @@ export function NoteCarousel<T extends Item>({
     node.addEventListener("touchend", end);
     node.addEventListener("touchcancel", end);
     node.addEventListener("click", click, true);
+    node.addEventListener("pointercancel", cancelSeen);
     return () => {
+      debug?.remove();
+      node.removeEventListener("pointercancel", cancelSeen);
       node.removeEventListener("touchstart", start);
       node.removeEventListener("touchmove", move);
       node.removeEventListener("touchend", end);
