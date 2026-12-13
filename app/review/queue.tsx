@@ -257,7 +257,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
               note's contract box's (excerpt), with its hairline (sheet-hairline; Adi's pick, Dec 11, /proto/phone8), and the
               title's size (--sheet-title-size, 30px; /proto/phone9), its gap to the parties line (--sheet-parties-gap,
-              12px; /proto/phone10) and the parties line's size and leading (--sheet-parties-size 15px, --sheet-parties-leading
+              11px; /proto/phone10 and phone13) and the parties line's size and leading (--sheet-parties-size 15px, --sheet-parties-leading
               1.9; /proto/phone12). */}
           <div className="px-4 pb-5">
             <ContractDocument sample={sample} />

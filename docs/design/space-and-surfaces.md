@@ -4,7 +4,7 @@ Spacing and sizes are named variables in the `:root` block of `app/globals.css`,
 
 ## Spacing
 
-- The contract: `--doc-page-top` 32 above the title, `--doc-parties-gap` 8 from title to parties line (12 in the phone's sheet, `--sheet-parties-gap`), `--parties-space` 40 to the first clause, `--clause-above` and `--clause-below` 32 around each hairline, `--run-gap` 24 between a run's clauses (no hairline), `--clause-head-gap-solo` 12 under a clause's own heading, `--clause-head-gap` 8 under a § number alone, `--para-gap` 14 between paragraphs.
+- The contract: `--doc-page-top` 32 above the title, `--doc-parties-gap` 8 from title to parties line (11 in the phone's sheet, `--sheet-parties-gap`), `--parties-space` 40 to the first clause, `--clause-above` and `--clause-below` 32 around each hairline, `--run-gap` 24 between a run's clauses (no hairline), `--clause-head-gap-solo` 12 under a clause's own heading, `--clause-head-gap` 8 under a § number alone, `--para-gap` 14 between paragraphs.
 - The flag box: `--box-pad-above` and `--box-pad-below` 16 around each divider, rows' values from `--box-value-at-note` 104 (Margin) and `--box-value-at-card` 100 (phone), `--suggest-gap` 1, `--dep-gap` 2, `--dep-entry-gap` 20, `--note-pad-end` 23 and `--card-pad-end` 13 under a passed box.
 - The phone: `--note-gap-top` 10 under the header, `--note-gap-bottom` 16 above the bottom bar.
 - Tailwind's numeric spacing (`gap-2`, `px-4`) is allowed only for a component's internal padding that has no role today; never for anything in the contract.

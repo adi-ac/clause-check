@@ -462,9 +462,9 @@ body {
   /* The title in the phone's contract sheet (Adi's pick, Dec 11, /proto/phone9): 30px, its leading 1.1 (33px); one
      line at 393 wide, two at 375. The sheet sets --title-size to it; Margin's stays 34. */
   --sheet-title-size: 30px;
-  /* And its gap to the parties line: 12px (Adi's pick, Dec 11, /proto/phone10). The sheet sets --doc-parties-gap to
-     it; Margin's stays 8. */
-  --sheet-parties-gap: 12px;
+  /* And its gap to the parties line: 11px (Adi's pick, Dec 13, /proto/phone13; was 12, from /proto/phone10). The sheet
+     sets --doc-parties-gap to it; Margin's stays 8. */
+  --sheet-parties-gap: 11px;
   /* And the parties line itself: 15px at 1.9, 28.5px (Adi's pick, Dec 13, /proto/phone12). The sheet sets
      --parties-size and --parties-leading to them; Margin's stay 14px at 1.75 (24.5px). */
   --sheet-parties-size: 15px; --sheet-parties-leading: 1.9;
