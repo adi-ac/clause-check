@@ -149,11 +149,12 @@ export function paint(r: Roles, p: Paint): [number, number, number] {
 export type Check = { what: string; kind: Kind; fg: string; bg: string; lc: number; ratio: number; pass: boolean; apcaPass: boolean; wcagPass: boolean; choice: boolean };
 
 /** Lines and grounds that separate without carrying meaning on their own, reported and not held to 3:1: the
- *  hairline between clauses (the cited clause's too, since Dec 8), the card's edge over the
+ *  hairline between clauses (the cited clause's too, since Dec 8; note-divider in Margin since Dec 13), the card's edge over the
  *  page, and the inset ground against the page. */
 export function reportDividers(r: Roles) {
   return [
-    { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline between clauses" },
+    { fg: "hairline" as Paint, bg: "page" as Paint, what: "Hairline (/system's section lines)" },
+    { fg: "note-divider" as Paint, bg: "doc-bg" as Paint, what: "Hairline between clauses in Margin (note-divider)" },
     { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge over the page" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
     { fg: "excerpt" as Paint, bg: "surface" as Paint, what: "Phone note's contract box against the card" },

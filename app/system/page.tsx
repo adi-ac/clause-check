@@ -424,7 +424,7 @@ export default function SystemPage() {
               <p className={`${SUB_BODY} text-ink-2`}>The three labels: <span className="font-semibold text-ink"><DecisionWords /></span>. Suggested and chosen look are shown in the flag box above.</p>
             </Component>
 
-            <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline; type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
+            <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline (note-divider in Margin, sheet-hairline in the sheet); type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
               <Both pad={false}>{<DocDemo sample={data.sample} cited />}</Both>
             </Component>
 

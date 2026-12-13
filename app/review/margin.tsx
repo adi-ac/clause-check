@@ -162,7 +162,9 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             {/* The contracts, sticky; only where there's width for a third column */}
             <ContractsNav sample={sample} samples={samples} />
 
-            <div className="min-w-0">
+            {/* The contract's hairlines in note-divider, the open note's dividers' color (Adi's pick, Dec 13,
+                /proto/rule4): 0.935 in light, hairline's 0.269 in dark. The phone's sheet sets sheet-hairline. */}
+            <div className="min-w-0 [--color-hairline:var(--color-note-divider)]">
               {/* The contract (contract-document.tsx), shared with the phone's contract sheet. */}
               <ContractDocument sample={sample} current={r} />
               <div className="h-[40vh]" />
