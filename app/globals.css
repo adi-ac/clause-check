@@ -95,12 +95,13 @@
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
-     strip). The chips and the Required tag went with the chevrons on Dec 8. The suggestion's tint 0.955 and its hover
-     0.925 in light (Adi's pick, Dec 10, /proto/button; were 0.945 and 0.915). */
-  --color-suggest-bg: oklch(0.955 0.002 80);
-  --color-suggest-fg: oklch(0.16 0.035 55);
-  --color-suggest-hover: oklch(0.925 0.002 80);
-  --color-suggest-border: oklch(0.28 0.035 55);
+     strip). The chips and the Required tag went with the chevrons on Dec 8. In light (Adi's picks, Dec 13, /proto/suggest):
+     the tint 0.975 and its hover 0.945, 0.03 darker (were 0.955 and 0.925; 0.945 and 0.915 before Dec 10); the label
+     0.2 and the outline 0.32, 0.12 apart (were 0.16 and 0.28). */
+  --color-suggest-bg: oklch(0.975 0.002 80);
+  --color-suggest-fg: oklch(0.2 0.035 55);
+  --color-suggest-hover: oklch(0.945 0.002 80);
+  --color-suggest-border: oklch(0.32 0.035 55);
   /* The decision's ground in light is a pure gray at the brown's L (Adi's pick, Dec 12, /proto/refine: the contract's
      brown, 0.26 0.035 55, read as an orange tint); the chosen button's border and the theme switch's tooltip take it too. */
   --color-decided-bg: oklch(0.26 0 0);
