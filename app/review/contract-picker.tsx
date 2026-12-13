@@ -144,7 +144,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-selected={i === chosen}
           onPointerEnter={() => setActive(i)}
           onClick={() => (i === chosen ? close(true) : go(s.id))}
-          className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
+          className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
         >
           {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
           <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
@@ -207,7 +207,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
           // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows
           // --menu-bar-gap inside its edge. Over the rows, an overline (Dec 13): the sidebar's "Contracts" heading (its
-          // role and ink, type-eyebrow in faint), 20px in like the rows' text (--menu-bar-row-x inside the menu's
+          // role and ink, type-eyebrow in faint), 16px in like the rows' text (--menu-bar-row-x inside the menu's
           // padding), 8px under the menu's padding (a row's own top padding, so it starts where a first row's text
           // would) and 8px above the first row (the sidebar's gap from its heading to its list). It names the listbox
           // (aria-labelledby); it isn't an option.

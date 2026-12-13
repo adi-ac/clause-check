@@ -34,7 +34,7 @@ Pills are exactly `--pill-h` (34.3px with a mouse, 44 on touch). The phone's bar
 
 `rounded-full` for every pill (buttons, collapsed notes, the picker, the switch's segments). `rounded-note` (16) for Margin's open note and the tablet menu; `rounded-card` (24) for the phone note, the phone menu and the sheet's top corners; `rounded-contract` (11) for the selected contract in the sidebar.
 
-**Concentric rule:** a rounded shape inside another takes the outer radius less the distance between their edges, so the curves stay parallel. The phone menu's rows: `--menu-bar-row-radius: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap))`, 24 − 1 − 5 = 18. Never give a nested shape the same radius as its container.
+**Concentric rule:** a rounded shape inside another takes the outer radius less the distance between their edges, so the curves stay parallel. The phone menu's last row's bottom corners, which meet the menu's: `--menu-bar-row-radius-end: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap))`, 24 − 1 − 5 = 18. The rows' other corners are `--menu-bar-row-radius`, 12px (Adi's pick, Dec 13): away from the menu's corners there's no curve to follow. Never give a nested shape the same radius as its container.
 
 ## Elevation and edges
 

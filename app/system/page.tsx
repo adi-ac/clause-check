@@ -274,7 +274,7 @@ export default function SystemPage() {
               </div>
             </Sub>
 
-            <Sub id="radii" title="Radii" note={<p>Pills are <Code>rounded-full</Code>: every button, the collapsed notes, the picker, the switch&apos;s segments. Cards take a named radius. <span className="font-semibold">Concentric rule:</span> a shape inside a rounded shape takes the outer radius less the distance between their edges, so the curves stay parallel: the phone menu&apos;s rows are <Code>--menu-bar-row-radius</Code> = 24 − 1 − 5 = 18px.</p>}>
+            <Sub id="radii" title="Radii" note={<p>Pills are <Code>rounded-full</Code>: every button, the collapsed notes, the picker, the switch&apos;s segments. Cards take a named radius. <span className="font-semibold">Concentric rule:</span> a shape inside a rounded shape takes the outer radius less the distance between their edges, so the curves stay parallel: the phone menu&apos;s last row&apos;s bottom corners, which meet the menu&apos;s, are <Code>--menu-bar-row-radius-end</Code> = 24 − 1 − 5 = 18px; its other corners and every other row&apos;s are <Code>--menu-bar-row-radius</Code>, 12px (Adi&apos;s pick).</p>}>
               <div className="grid gap-3 md:grid-cols-4">
                 {surf.radii.map((r) => (
                   <div key={r.name} className="rounded-note border border-card-edge bg-surface p-4">
@@ -286,10 +286,10 @@ export default function SystemPage() {
                 ))}
                 <div className="rounded-note border border-card-edge bg-surface p-4">
                   <div className="relative h-16 rounded-card border border-line-2 bg-sunken p-[5px]">
-                    <div className="h-full rounded-(--menu-bar-row-radius) bg-surface" />
+                    <div className="h-full rounded-(--menu-bar-row-radius) rounded-b-(--menu-bar-row-radius-end) bg-surface" />
                   </div>
-                  <div className="mt-3"><Code>--menu-bar-row-radius</Code> 18px</div>
-                  <p className="mt-1 type-small leading-snug text-muted">The phone menu: 24px outside, a 1px edge, rows 5px in.</p>
+                  <div className="mt-3"><Code>--menu-bar-row-radius</Code> 12px, <Code>--menu-bar-row-radius-end</Code> 18px</div>
+                  <p className="mt-1 type-small leading-snug text-muted">The phone menu: 24px outside, a 1px edge, rows 5px in; the last row&apos;s bottom corners concentric with the menu&apos;s.</p>
                 </div>
               </div>
             </Sub>
