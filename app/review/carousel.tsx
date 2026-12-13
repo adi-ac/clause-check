@@ -26,8 +26,9 @@
 // anywhere), carried --motion-snap-projection (200ms) ahead, and the card nearest that point, one at most; past
 // --motion-snap-distance (30%) or on a flick faster than --motion-snap-velocity (0.5px/ms) it goes on all the same;
 // otherwise it springs back (--motion-note-back, 0.3s). At the first and last note the track rubber-bands (iOS's
-// curve), and past two notes either way. /review?debug=swipe shows each gesture and what was decided (swipeDebug). A grab while it's moving catches it where it is. Reduce motion: nothing moves; the notes cross-fade over
-// --motion-note-fade (150ms).
+// curve). A grab while it's moving catches it where it is, and the snap it caught becomes the selection at once
+// (rebase), so a swipe during a snap goes one card on from where that snap was going (Dec 13); a tap that catches one
+// settles it on the nearest card. Reduce motion: nothing moves; the notes cross-fade over --motion-note-fade (150ms).
 
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -40,39 +41,6 @@ export type CarouselApi = { snap: (dir: 1 | -1) => void };
 const REACH = 2;
 /** A touch's direction is decided once, after this many px. */
 const AXIS_LOCK = 8;
-type DebugRow = { start: number; axis: string; max: number; release: number; v: string; projected: string; decision: string; cancel: string; committed: string; flight: string };
-
-/** ?debug=swipe (phones only): a panel over the page keeping the last 10 gestures, each with what the carousel saw and
- *  decided. Written straight into the DOM, so it never re-renders React during a move. Off unless the flag is set. */
-function swipeDebug() {
-  if (typeof window === "undefined" || new URLSearchParams(location.search).get("debug") !== "swipe") return null;
-  const panel = document.createElement("div");
-  panel.setAttribute("aria-hidden", "true");
-  panel.className = "pointer-events-none fixed inset-x-2 top-[calc(env(safe-area-inset-top,0px)+4px)] z-50 max-h-[55vh] overflow-hidden rounded-note border border-card-edge bg-surface/95 p-2 font-mono text-[10px] leading-[1.35] text-ink shadow-card";
-  panel.textContent = "debug=swipe: swipe a note";
-  document.body.appendChild(panel);
-  const rows: (DebugRow & { n: number; at: string })[] = [];
-  let n = 0;
-  return {
-    add(r: DebugRow) {
-      n++;
-      rows.unshift({ ...r, n, at: new Date().toLocaleTimeString([], { hour12: false }) });
-      rows.length = Math.min(rows.length, 10);
-      panel.replaceChildren(
-        ...rows.map((x) => {
-          const el = document.createElement("div");
-          el.className = "border-b border-line py-0.5 last:border-0";
-          el.textContent =
-            `#${x.n} ${x.at} committed ${x.committed} · in flight ${x.flight} · start x ${Math.round(x.start)} · axis ${x.axis} · max ${x.max} · release ${x.release} · v ${x.v} · ` +
-            `projected ${x.projected} · ${x.decision}${x.cancel ? ` · ${x.cancel} fired` : " · no cancel"}`;
-          return el;
-        }),
-      );
-    },
-    remove: () => panel.remove(),
-  };
-}
-
 export function NoteCarousel<T extends Item>({
   items,
   at,
@@ -308,7 +276,6 @@ export function NoteCarousel<T extends Item>({
     const node = frame.current;
     const t = track.current;
     if (!node || !t) return;
-    const debug = swipeDebug();
     let id: number | null = null;
     let x0 = 0;
     let y0 = 0;
@@ -332,10 +299,6 @@ export function NoteCarousel<T extends Item>({
       const now = performance.now();
       return Math.abs(e.timeStamp - now) < 1000 ? e.timeStamp : now;
     };
-    let lockedAt = 0;
-    let cancelled = "";
-    let committedAtStart = 0;
-    let flightAtStart: number | null = null;
     let startPage = 0;
     const start = (e: TouchEvent) => {
       moved = false;
@@ -346,16 +309,12 @@ export function NoteCarousel<T extends Item>({
       y0 = t.clientY;
       axis = null;
       dx = 0;
-      lockedAt = 0;
-      cancelled = "";
       samples = [{ t: when(e), x: t.clientX }];
       cancelAnimationFrame(starter.current);
       layer(true);
       // A grab while it's moving catches it where it is, and the move it was making becomes the selection: this swipe
       // is measured from the card that move was going to, with that card's neighbours mounted around it.
-      committedAtStart = live.current.at;
       const caught = flight.current;
-      flightAtStart = caught ? live.current.at + caught.n : null;
       base = now().x;
       if (caught) {
         place(base);
@@ -379,9 +338,7 @@ export function NoteCarousel<T extends Item>({
           return;
         }
         axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-        lockedAt = Math.round(Math.hypot(dx, dy));
         if (axis === "y") {
-          debug?.add({ start: x0, axis: `y at ${lockedAt}px`, max: 0, release: 0, v: "", projected: "", decision: "the note's scroll", cancel: "", committed: `#${committedAtStart + 1}`, flight: flightAtStart === null ? "none" : `to #${flightAtStart + 1}, caught` });
           id = null;
           const s = live.current.step;
           if (base) fly(base, Math.max(lo(), Math.min(hi(), Math.round(-base / s))), 0, 0, motionRoles().noteBack);
@@ -399,16 +356,12 @@ export function NoteCarousel<T extends Item>({
       if (reducedMotion()) return;
       place(follow(base + dx));
     };
-    const cancelSeen = (e: Event) => {
-      if (id !== null) cancelled = cancelled ? `${cancelled}, ${e.type}` : e.type;
-    };
     // The finger lifts, or the browser takes the touch back (touchcancel): either way the move finishes by where the
     // track is heading, never by springing back for want of a lift.
     const end = (e: TouchEvent) => {
       const t = id === null ? null : ours(e.changedTouches);
       if (!t) return;
       id = null;
-      if (e.type === "touchcancel") cancelSeen(e);
       if (axis !== "x") {
         // A tap that caught a move (or a touch that went to the note's scroll) leaves no card halfway: the track
         // settles on the nearest.
@@ -426,24 +379,9 @@ export function NoteCarousel<T extends Item>({
       const v = rel.v;
       const from = startPage;
       const snap = decideSnap({ from, dx, v, step: s, furthest, distance: m.snapDistance, velocity: m.snapVelocity, project: m.snapProjection });
-      let n = snap.n;
-      let why = snap.why;
+      // Only the review's first and last notes stop it.
       const { at: a, items: list } = live.current;
-      const clamped = Math.max(-a, Math.min(list.length - 1 - a, n));
-      if (clamped !== n) why += a + n < 0 ? "; at the first note" : "; at the last note";
-      n = Math.max(lo(), Math.min(hi(), clamped));
-      debug?.add({
-        start: x0,
-        axis: `x at ${lockedAt}px`,
-        max: Math.round(furthest),
-        release: Math.round(dx),
-        v: `${v.toFixed(2)} (${rel.how})`,
-        projected: `${Math.round(snap.projected)}px`,
-        decision: `${n > from ? "next" : n < from ? "previous" : "stay"} (to #${a + n + 1} of ${list.length}): ${why}`,
-        committed: `#${committedAtStart + 1}`,
-        flight: flightAtStart === null ? "none" : `to #${flightAtStart + 1}, caught; now the selection (#${a + from + 1})`,
-        cancel: cancelled,
-      });
+      const n = Math.max(lo(), Math.min(hi(), Math.max(-a, Math.min(list.length - 1 - a, snap.n))));
       if (reducedMotion()) return commit(n, 0);
       const toward = Math.sign(-n * s - x.current) === Math.sign(v);
       if (n !== from) fly(x.current, n, toward ? v : 0, m.noteBounce, m.note);
@@ -460,10 +398,7 @@ export function NoteCarousel<T extends Item>({
     node.addEventListener("touchend", end);
     node.addEventListener("touchcancel", end);
     node.addEventListener("click", click, true);
-    node.addEventListener("pointercancel", cancelSeen);
     return () => {
-      debug?.remove();
-      node.removeEventListener("pointercancel", cancelSeen);
       node.removeEventListener("touchstart", start);
       node.removeEventListener("touchmove", move);
       node.removeEventListener("touchend", end);
