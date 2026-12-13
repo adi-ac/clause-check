@@ -76,3 +76,5 @@ The Timeless decision it replaces, and the Pangram pairings tried before that, a
   - Drummond's glyph coverage, the Drummond italic face and the variable weights (500 and 600 on the § numbers, 600 italic on the headings) were checked in Adi's browser by the picker, not in this session.
   - `font-synthesis: none` stays app-wide, so if the kit ever lacked a face, the text would show upright or at the nearest weight rather than faked.
 - **Pangram files in git history.** The picker's 593 Pangram files (32 MB, `public/proto-fonts/pp/`) are gone from the tree but remain in commits 8a2aafd through 6cb47e9, as well as in 4f79134 and 2663572. The Pangram EULA forbids making them public, so the public copy at launch must be a fresh history.
+
+- **Dec 13, set aside:** a slider for the weight of Margin's open note's title (`type-box-title`, from 1280 wide), limited to Drummond Variable's axis as read from the kit in the browser (`/proto/title-weight`, deleted; code in d659ad7). Adi kept 600: no change.

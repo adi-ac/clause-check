@@ -4,8 +4,8 @@
 // height) with a leading description icon, sized like a note's state icon and in its own blue (picker-icon), and a
 // trailing chevron, and shows the
 // company alone, as wide as the longest company so it doesn't jump between contracts. Open, a listbox styled like an
-// open note (its corners, 1px edge and shadow): each contract's company with its title under it at the menu's
-// padding, the chosen one's company in 600 (Dec 10; a check marked it before). A button with aria-haspopup="listbox" and aria-expanded; in
+// open note (its corners, 1px edge and shadow), under the "Contracts" overline (Dec 13, as on phones): each contract's
+// company with its title under it at the menu's padding, the chosen one's company in 570 (font-menu-chosen since Dec 13; 600 from Dec 10; a check marked it before). A button with aria-haspopup="listbox" and aria-expanded; in
 // the list, the arrow keys, Home and End move, Enter or Space chooses, Escape, Tab or a click outside close it, and
 // focus goes back to the button. Choosing a contract loads it as the sidebar does: at the top, every note collapsed.
 // On a phone (Dec 11, branch mobile) it's in the bottom bar instead (place="bar"): 44px tall (--bar-h), no leading
@@ -46,7 +46,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   const [active, setActive] = useState(chosen);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  // What moves: on a phone the menu's frame (the overline and the list), on tablet the list itself.
+  // The menu's frame (the overline and the list); only the phone's moves.
   const menu = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -114,27 +114,19 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
     if (e.key !== "Tab") e.preventDefault();
   };
 
-  // The listbox: on a phone inside the menu's frame, named by its overline; on tablet the menu itself.
-  const listbox = (labelledBy?: string) => (
+  // The listbox, inside the menu's frame and named by its overline (on tablet too since Dec 13).
+  const listbox = (labelledBy: string) => (
     <ul
-      ref={(el) => {
-        list.current = el;
-        if (!bar) menu.current = el;
-      }}
+      ref={list}
       id={`${id}-list`}
       role="listbox"
       tabIndex={-1}
-      aria-label={labelledBy ? undefined : CONTRACTS_HEADING}
       aria-labelledby={labelledBy}
       aria-activedescendant={`${id}-${active}`}
       onKeyDown={onListKey}
-      className={`outline-none ${
-        bar
-          ? // The keyboard's focus ring goes round the whole menu, as it did when the list was the menu (the frame
-            // draws it when the list has keyboard focus).
-            "mt-2 focus-visible:outline-none!"
-          : `absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card ${open ? "" : "pointer-events-none"}`
-      }`}
+      // 8px under the overline (the sidebar's gap from its heading to its list). On a phone the keyboard's focus ring
+      // goes round the whole menu (the frame draws it when the list has keyboard focus).
+      className={`mt-2 outline-none ${bar ? "focus-visible:outline-none!" : ""}`}
     >
       {samples.map((s, i) => (
         <li
@@ -146,8 +138,9 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           onClick={() => (i === chosen ? close(true) : go(s.id))}
           className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
         >
-          {/* No check (Adi, Dec 10): the chosen contract's company is in 600, the others in the pill's 500. */}
-          <span className={`block text-ink ${i === chosen ? "font-semibold" : "font-medium"}`}>{name(s)}</span>
+          {/* No check (Adi, Dec 10): the chosen contract's company is in --font-weight-menu-chosen (570, Adi's pick,
+              Dec 13; was 600), in both menus; the others in the pill's 500. */}
+          <span className={`block text-ink ${i === chosen ? "font-menu-chosen" : "font-medium"}`}>{name(s)}</span>
           <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
         </li>
       ))}
@@ -215,6 +208,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
             ref={(el) => {
               menu.current = el;
             }}
+            data-picker-menu="bar"
             className={`fixed z-40 left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] origin-bottom rounded-card border-(length:--menu-bar-edge) border-card-edge bg-surface p-(--menu-bar-gap) shadow-card has-[[role=listbox]:focus-visible]:outline-2 has-[[role=listbox]:focus-visible]:outline-offset-2 has-[[role=listbox]:focus-visible]:outline-focus ${open ? "" : "pointer-events-none"}`}
           >
             <div id={`${id}-heading`} className="px-(--menu-bar-row-x) pt-2 type-eyebrow text-faint">
@@ -223,7 +217,22 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
             {listbox(`${id}-heading`)}
           </div>
         ) : (
-          listbox()
+          // On tablet (768 to 1279), under the pill, right-aligned, styled as an open note (rounded-note, the card edge,
+          // shadow-card), its rows 6px inside its edge. Over the rows, since Dec 13, the same overline as the phone's:
+          // "Contracts" (type-eyebrow in faint) in line with the rows' text (px-2.5 inside the menu's padding, as a row's
+          // text), 8px under the menu's padding (a row's own top padding) and 8px above the first row, naming the listbox.
+          <div
+            ref={(el) => {
+              menu.current = el;
+            }}
+            data-picker-menu="header"
+            className="absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card"
+          >
+            <div id={`${id}-heading`} className="px-2.5 pt-2 type-eyebrow text-faint">
+              {CONTRACTS_HEADING}
+            </div>
+            {listbox(`${id}-heading`)}
+          </div>
         ))}
     </div>
   );

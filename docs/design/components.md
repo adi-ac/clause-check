@@ -16,7 +16,7 @@ The only theme control: System, Light, Dark, as a radio group. One variant; it s
 
 ## Contract picker (`ContractPicker`)
 
-Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1279: a note's pill with the blue description icon and a chevron; menu below) and `place="bar"` (under 768: 44px, unfold_more/unfold_less; menu upward, as wide as the note, with the sidebar's "Contracts" heading (`CONTRACTS_HEADING`, `type-eyebrow` in `faint`) as an overline over its rows, naming the listbox). From 1280 use `ContractsNav` (the sidebar), not the picker.
+Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1279: a note's pill with the blue description icon and a chevron; menu below) and `place="bar"` (under 768: 44px, unfold_more/unfold_less; menu upward, as wide as the note). In both menus the chosen contract's company is `font-menu-chosen` (570), the others `font-medium`. Both menus open with the sidebar's "Contracts" heading (`CONTRACTS_HEADING`, `type-eyebrow` in `faint`) as an overline over their rows, in line with the rows' text, 8px under the menu's padding and 8px above the first row, naming the listbox. From 1280 use `ContractsNav` (the sidebar), not the picker.
 
 ```tsx
 // Correct (queue.tsx)
