@@ -192,7 +192,7 @@ function makeCap(box: HTMLElement, height: number, z: string) {
     right: "0",
     top: `${box.offsetTop}px`,
     height: `${height}px`,
-    borderRadius: cs.borderTopLeftRadius,
+    borderRadius: `${cs.borderTopLeftRadius} ${cs.borderTopRightRadius} ${cs.borderBottomRightRadius} ${cs.borderBottomLeftRadius}`,
     border: `${cs.borderTopWidth} solid ${cs.borderTopColor}`,
     background: "transparent",
     pointerEvents: "none",
@@ -201,15 +201,22 @@ function makeCap(box: HTMLElement, height: number, z: string) {
   return cap;
 }
 
+/** A note box's corners: top and bottom (the proto can set them apart; today both are --radius-note, 16px). */
+function radii(el: HTMLElement) {
+  const cs = getComputedStyle(el);
+  return { top: parseFloat(cs.borderTopLeftRadius) || 0, bottom: parseFloat(cs.borderBottomLeftRadius) || 0 };
+}
+
 /** The frame at visible height v (of H): the box (A) clipped to its top v px, rounded at the bottom like its own
- *  corners, so its content shows right to the edge; the cap (B, on it) moved up by H − v and showing only its bottom r
- *  px: the bottom edge and corners, on the clip's own curve. */
-function frameAt(v: number, H: number, r: number) {
+ *  bottom corners, so its content shows right to the edge; the cap (B, on it) moved up by H − v and showing only its
+ *  bottom corners' height: the bottom edge and corners, on the clip's own curve. */
+function frameAt(v: number, H: number, r: { top: number; bottom: number }) {
+  const round = `round ${r.top}px ${r.top}px ${r.bottom}px ${r.bottom}px`;
   // Whole: the box shows all of itself and the cap nothing (it's about to go).
-  if (v >= H - 0.5) return { a: `inset(0px 0px 0px 0px round ${r}px)`, b: `inset(${H}px 0px 0px 0px)`, by: "translateY(0px)", whole: true };
+  if (v >= H - 0.5) return { a: `inset(0px 0px 0px 0px ${round})`, b: `inset(${H}px 0px 0px 0px)`, by: "translateY(0px)", whole: true };
   return {
-    a: `inset(0px 0px ${H - v}px 0px round ${r}px)`,
-    b: `inset(${Math.max(0, H - r - 1)}px 0px 0px 0px)`,
+    a: `inset(0px 0px ${H - v}px 0px ${round})`,
+    b: `inset(${Math.max(0, H - r.bottom - 1)}px 0px 0px 0px)`,
     by: `translateY(${v - H}px)`,
     whole: false,
   };
@@ -310,7 +317,7 @@ export function runMarginMotion(c: NoteChange) {
   if (c.opened) {
     const { wrapper, box, pill, pillH } = c.opened;
     const H = box.offsetHeight;
-    const r = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0;
+    const r = radii(box);
     const cap = makeCap(box, H, "2");
     wrapper.appendChild(cap);
     const vs = p.e.map((e) => lerp(pillH, H, e));
@@ -377,7 +384,7 @@ export function runMarginMotion(c: NoteChange) {
     const H = boxH;
     const g = ghost(c.closed.box, wrapper, pill.offsetTop);
     g.style.height = `${H}px`;
-    const r = parseFloat(getComputedStyle(g).borderTopLeftRadius) || 0;
+    const r = radii(g);
     const pillH = pill.offsetHeight;
     const ds = dropShadows(getComputedStyle(g).boxShadow);
     g.style.boxShadow = "none";
