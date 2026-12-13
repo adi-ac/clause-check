@@ -386,6 +386,8 @@ body {
   /* Line heights with their own role (Adi's picks, Dec 10, /proto/leading; both were the tool's 1.45): the parties
      line under the contract's title 1.75 (24.5px at 14px), every text in the open box's value column 1.7 (23.8px). */
   --parties-leading: 1.75; --box-leading: 1.7;
+  /* The parties line's size: 14px (it was a literal, text-[14px], until Dec 13). */
+  --parties-size: 14px;
   /* In the open box's Suggestion row, the action title to its reason: 1px (Adi's pick, Dec 10, /proto/columns; was 4,
      the box's gap between lines of one value). */
   --suggest-gap: 1px;
@@ -463,6 +465,9 @@ body {
   /* And its gap to the parties line: 12px (Adi's pick, Dec 11, /proto/phone10). The sheet sets --doc-parties-gap to
      it; Margin's stays 8. */
   --sheet-parties-gap: 12px;
+  /* And the parties line itself: 15px at 1.9, 28.5px (Adi's pick, Dec 13, /proto/phone12). The sheet sets
+     --parties-size and --parties-leading to them; Margin's stay 14px at 1.75 (24.5px). */
+  --sheet-parties-size: 15px; --sheet-parties-leading: 1.9;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
