@@ -44,7 +44,7 @@ Has the reader decided this flag?
  └── No → the pipeline's suggestedRoute is BTN_SUGGESTED (outlined on a tint); the others BTN_OTHER
 ```
 
-Exactly one suggested button, ever. Never style a button by hand: there is no "primary" outside the suggestion. Dismiss opens the three `DISMISS_REASONS` and Cancel; a dismissal without a reason doesn't exist.
+Every look (suggested, chosen, other) is built on `BTN`, which carries the hand cursor (`cursor-pointer`) on hover. Exactly one suggested button, ever. Never style a button by hand: there is no "primary" outside the suggestion. Dismiss opens the three `DISMISS_REASONS` and Cancel; a dismissal without a reason doesn't exist.
 
 ## State icon (`StateIcon`)
 

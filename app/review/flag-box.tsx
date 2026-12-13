@@ -70,12 +70,15 @@ function facts(r: RuleResult, review: Review, playbook: Playbook) {
 
 // ---------- Decisions ----------
 
-const BTN = "inline-flex items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
+/** Every decision button, in every look: the hand cursor on hover (Adi, Dec 13). */
+const BTN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
 /** The suggested button's outline: its 1px border, plus --suggest-edge-extra drawn inward as an inset shadow in the
  *  border's color, so a heavier outline never changes the button's size (0 today; /proto/button tries more). */
 const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover shadow-[inset_0_0_0_var(--suggest-edge-extra)_var(--color-suggest-border)]`;
 const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-fg`;
-const BTN_OTHER = `${BTN} border-btn-border bg-btn-bg text-ink hover:border-btn-border-hover`;
+/** The others: stroked in btn-border-note, lighter than btn-border in light (Adi's picks, Dec 13: Margin's open note,
+ *  then the phone's note); btn-border-hover on hover. */
+const BTN_OTHER = `${BTN} border-btn-border-note bg-btn-bg text-ink hover:border-btn-border-hover`;
 const H: Record<Mode, string> = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3 text-[14px]" };
 
 /** One decision button, in the review's three looks: suggested (outlined on a tint), chosen (filled), other. */

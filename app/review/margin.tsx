@@ -95,8 +95,9 @@ export function Note({ r, review, playbook, sample }: { r: RuleResult; review: R
   }
   return (
     // Its corners (Dec 13): 18px at the top, 24px at the bottom over the decision buttons; a Passed note has no buttons
-    // and takes the top's 18px at the bottom too.
-    <div className={`relative rounded-t-note-top border border-card-edge bg-surface p-3.5 shadow-card ${passed ? "rounded-b-note-top pb-(--note-pad-end)" : "rounded-b-note-bottom"}`}>
+    // and takes the top's 18px at the bottom too. Its dividers are note-divider (Dec 13: note-rule's value in light, as
+    // the phone's note; line's in dark), set as the phone's note sets line.
+    <div className={`relative rounded-t-note-top border border-card-edge bg-surface p-3.5 shadow-card [--color-line:var(--color-note-divider)] ${passed ? "rounded-b-note-top pb-(--note-pad-end)" : "rounded-b-note-bottom"}`}>
       <FlagBox r={r} review={review} playbook={playbook} sample={sample} mode="note" />
     </div>
   );

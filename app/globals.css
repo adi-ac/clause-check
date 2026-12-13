@@ -37,6 +37,9 @@
   /* Every other divider inside the phone note: between the rows and over the decision bar (Adi's pick, Dec 11,
      /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. */
   --color-note-rule: oklch(0.935 0.001 80);
+  /* Margin's open note's dividers (Adi's pick, Dec 13, /proto/rule2): note-rule's value in light, as the phone note
+     draws them; line's in dark, so dark is unchanged. The open note sets line to it. */
+  --color-note-divider: oklch(0.935 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
@@ -82,18 +85,23 @@
   --color-sheet-close: oklch(1 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
+  /* The stroke of the decision buttons that aren't recommended, in Margin's open note and the phone's note (Adi's
+     picks, Dec 13, /proto/rule2 and /proto/rule3): lighter than btn-border in light; btn-border's value in dark. The
+     dismissal reasons keep btn-border. */
+  --color-btn-border-note: oklch(0.88 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
   /* Focus (Queue's strip's selected ring, `selected`, went with the strip on Dec 11). */
   --color-focus: oklch(0.3 0.035 55);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
-     strip). The chips and the Required tag went with the chevrons on Dec 8. The suggestion's tint 0.955 and its hover
-     0.925 in light (Adi's pick, Dec 10, /proto/button; were 0.945 and 0.915). */
-  --color-suggest-bg: oklch(0.955 0.002 80);
-  --color-suggest-fg: oklch(0.16 0.035 55);
-  --color-suggest-hover: oklch(0.925 0.002 80);
-  --color-suggest-border: oklch(0.28 0.035 55);
+     strip). The chips and the Required tag went with the chevrons on Dec 8. In light (Adi's picks, Dec 13, /proto/suggest):
+     the tint 0.975 and its hover 0.945, 0.03 darker (were 0.955 and 0.925; 0.945 and 0.915 before Dec 10); the label
+     0.2 and the outline 0.32, 0.12 apart (were 0.16 and 0.28). */
+  --color-suggest-bg: oklch(0.975 0.002 80);
+  --color-suggest-fg: oklch(0.2 0.035 55);
+  --color-suggest-hover: oklch(0.945 0.002 80);
+  --color-suggest-border: oklch(0.32 0.035 55);
   /* The decision's ground in light is a pure gray at the brown's L (Adi's pick, Dec 12, /proto/refine: the contract's
      brown, 0.26 0.035 55, read as an orange tint); the chosen button's border and the theme switch's tooltip take it too. */
   --color-decided-bg: oklch(0.26 0 0);
@@ -205,6 +213,7 @@
   --color-excerpt: oklch(0.245 0 0);
   --color-excerpt-rule: oklch(0.3 0 0);
   --color-note-rule: oklch(0.32 0 0);
+  --color-note-divider: oklch(0.269 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
   --color-seg-on: oklch(0.245 0 0);
@@ -237,6 +246,7 @@
   --color-sheet-hairline: oklch(0.32 0 0);
   --color-sheet-close: oklch(0.285 0 0);
   --color-btn-border: oklch(0.37 0 0);
+  --color-btn-border-note: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
   --color-sheet-edge: oklch(1 0 0 / 0.08);
@@ -286,6 +296,7 @@
     --color-excerpt: oklch(0.245 0 0);
     --color-excerpt-rule: oklch(0.3 0 0);
     --color-note-rule: oklch(0.32 0 0);
+    --color-note-divider: oklch(0.269 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
     --color-seg-on: oklch(0.245 0 0);
@@ -318,6 +329,7 @@
     --color-sheet-hairline: oklch(0.32 0 0);
     --color-sheet-close: oklch(0.285 0 0);
     --color-btn-border: oklch(0.37 0 0);
+    --color-btn-border-note: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
     --color-sheet-edge: oklch(1 0 0 / 0.08);
