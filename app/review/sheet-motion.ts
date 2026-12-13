@@ -45,8 +45,16 @@ export function useSheetMotion(
     let anim: Animation | null;
     if (reducedMotion()) {
       const fade = { duration: m.sheetFade, easing: "ease-out" };
-      anim = a.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
-      refs.scrim.current?.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
+      const sc = refs.scrim.current;
+      sc?.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], fade);
+      if (open) anim = a.animate([{ opacity: 0 }, { opacity: 1 }], fade);
+      else {
+        // Closing, the aside itself is hidden (Queue hides it the moment a close starts, for Safari's toolbar) and its
+        // one child, the layer holding everything it shows, fades as a group instead, holding 0 until the sheet next
+        // opens (stop() cancels it).
+        const layer = a.firstElementChild;
+        anim = layer ? layer.animate([{ opacity: 1 }, { opacity: 0 }], { ...fade, fill: "forwards" }) : null;
+      }
     } else anim = r.run(fromY, open ? 0 : r.H, h?.v ?? 0, open ? m.sheetIn : m.sheetOut);
     // A close that runs to its end (one cut short by opening again is cancelled, and says nothing).
     if (!open) {
@@ -156,7 +164,7 @@ function rig(a: HTMLElement, scrim: HTMLElement | null) {
     clear,
     /** Stop whatever is running, everything left as CSS has it. */
     stop() {
-      [a, scrim].forEach((el) => el?.getAnimations().forEach((x) => x.cancel()));
+      [a, a.firstElementChild, scrim].forEach((el) => el?.getAnimations().forEach((x) => x.cancel()));
       clear();
     },
     /** Follow a finger: the sheet at `y` now, the scrim to match. */
