@@ -11,6 +11,10 @@ import {
 } from "./shared.tsx";
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
+import {
+  getMarginMotion, marginMotionRunning, runMarginMotion, scrollWithNote, stopMarginMotion, useMarginMotion,
+  whenMarginMotionIdle, type NoteChange,
+} from "./margin-motion.ts";
 
 function anchorOf(r: RuleResult) {
   const q = r.quotes.find((x) => x.role === "primary") ?? r.quotes[0];
@@ -105,7 +109,11 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   const { items, current: r } = review;
   const page = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  useScrollToClause(page, r, 140);
+  // How a note opens and closes: production runs "today" (margin-motion.ts; /proto/margin-motion tries others).
+  const motion = useMarginMotion();
+  useScrollToClause(page, r, 140, undefined, motion.mode !== "today" && motion.scroll === "with" ? (pane, top) => scrollWithNote(pane, top, true) : null);
+  // Where each note was last placed, and the element in it, so a change of the open note can animate from there.
+  const placed = useRef<{ index: number; sample: string; top: Map<string, number>; height: Map<string, number>; child: Map<string, Element> } | null>(null);
   // The chevrons flip only after the first paint, so loading the page doesn't animate them.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -124,8 +132,24 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     const box = content.current;
     if (!box) return;
     const byRule = new Map(items.map((x) => [x.ruleId, x]));
-    const place = () => {
+    const place = (armed: boolean) => {
       const notes = [...box.querySelectorAll<HTMLElement>("[data-note]")];
+      // A change of the open note (not on load, a contract switch or a resize), outside today's motion: where each
+      // note is now, mid-animation included, and how much of a box still closing or opening shows.
+      const prev = placed.current;
+      const animate = armed && !!prev && prev.sample === sample.id && getMarginMotion().mode !== "today";
+      const from = new Map<string, number>();
+      const shown = new Map<string, number>();
+      if (animate) {
+        for (const n of notes) {
+          const id = n.dataset.note!;
+          const moving = n.getAnimations().length > 0;
+          from.set(id, moving ? new DOMMatrixReadOnly(getComputedStyle(n).transform).m42 : (prev.top.get(id) ?? 0));
+          const cap = n.querySelector<HTMLElement>(":scope > [data-motion-cap]");
+          if (cap && cap.getAnimations().length) shown.set(id, cap.offsetHeight + new DOMMatrixReadOnly(getComputedStyle(cap).transform).m42);
+        }
+        stopMarginMotion();
+      }
       const wanted = notes.map((n) => {
         const own = n.querySelector<HTMLElement>("[data-note-line]");
         const offset = own ? lineCenter(own, 0) - n.getBoundingClientRect().top : 0;
@@ -142,16 +166,43 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
       // Grow, never shrink, while the page is open: a collapsed note shortening the column would make the browser
       // clamp the scroll, and nothing should move on its own (Dec 10).
       box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
+
+      const next = { index: review.index, sample: sample.id, top: new Map<string, number>(), height: new Map<string, number>(), child: new Map<string, Element>() };
+      notes.forEach((n) => {
+        const id = n.dataset.note!;
+        next.top.set(id, new DOMMatrixReadOnly(n.style.transform).m42);
+        next.height.set(id, n.offsetHeight);
+        if (n.firstElementChild) next.child.set(id, n.firstElementChild);
+      });
+      placed.current = next;
+      if (!animate || !prev) return;
+      const change: NoteChange = { moves: notes.map((n) => ({ el: n, from: from.get(n.dataset.note!) ?? 0, to: next.top.get(n.dataset.note!)! })) };
+      for (const n of notes) {
+        const id = n.dataset.note!;
+        const was = prev.child.get(id);
+        const now = n.firstElementChild as HTMLElement | null;
+        if (!was || !now || was === now) continue;
+        const inset = (now as HTMLElement).offsetTop;
+        if (now.tagName !== "BUTTON")
+          change.opened = { wrapper: n, box: now, pill: was.isConnected ? null : (was as HTMLElement), pillH: (prev.height.get(id) ?? 0) - inset };
+        else {
+          const boxH = (prev.height.get(id) ?? 0) - inset;
+          change.closed = { wrapper: n, pill: now, box: was.isConnected ? null : (was as HTMLElement), boxH, shown: shown.get(id) ?? boxH };
+        }
+      }
+      runMarginMotion(change);
     };
-    place();
-    const ro = new ResizeObserver(place);
+    const armed = placed.current !== null && placed.current.index !== review.index;
+    place(armed);
+    // A resize re-places the notes, but not while they're moving (a title mid-flight can't be measured): once they land.
+    const ro = new ResizeObserver(() => (marginMotionRunning() ? whenMarginMotionIdle(() => place(false)) : place(false)));
     box.querySelectorAll("[data-note]").forEach((n) => ro.observe(n));
     ro.observe(box);
     return () => ro.disconnect();
   });
 
   return (
-    <div className={SHELL} data-ready={ready || undefined}>
+    <div className={SHELL} data-ready={ready || undefined} data-margin-motion={motion.mode !== "today" ? motion.mode : undefined}>
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <AppHeader sample={sample} samples={samples} layout="margin" />
         {/* Margin's row (MARGIN_GRID in shared.tsx): the header above is laid out on the same grid. */}
@@ -165,7 +216,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
               <div className="h-[40vh]" />
             </div>
 
-            <div className={`relative ${NOTES_CELL}`}>
+            <div data-notes-col className={`relative ${NOTES_CELL}`}>
               {[...notFound, ...anchored].map((x) => (
                 <div key={x.ruleId} data-note={x.ruleId} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />
