@@ -158,7 +158,7 @@
   --color-brand: oklch(0.66 0.185 45);
 
 
-  /* Card elevation and corners. shadow-card, rounded-note (Margin's open note and the picker's menu; the phone note has its own shadow-note since Dec 11; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
+  /* Card elevation and corners. shadow-card, rounded-note (the tablet picker's menu; Margin's open note has its own top and bottom corners since Dec 13; the phone note has its own shadow-note since Dec 11; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
   --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
@@ -168,10 +168,16 @@
   /* shadow-seg without its inward stroke, for the phone's chevron pill (Dec 12): its ::after draws that stroke above
      the buttons, so a pressed half's circle doesn't cover it, and the pill still has it once. */
   --shadow-seg-outer: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
+  /* rounded-note: the tablet header picker's menu (and /system's cards). */
   --radius-note: 16px;
+  /* Margin's open note (Adi's picks, Dec 13, /proto/margin-motion): its top corners 18px; its bottom corners 24px
+     when the decision buttons sit at its bottom; a Passed note (no buttons) takes the top's 18px at the bottom too
+     (rounded-b-note-top), so it's even all round. */
+  --radius-note-top: 18px;
+  --radius-note-bottom: 24px;
   --radius-card: 24px;
-  /* The contracts sidebar: each contract's corners (the selected one is a raised card). */
-  --radius-contract: 11px;
+  /* The contracts sidebar: each contract's corners (the selected one is a raised card; 12px, Adi's pick, Dec 13). */
+  --radius-contract: 12px;
 }
 
 /* ---------- The dark theme (Dec 9; docs/decisions/2026-12-09-dark-theme.md) ----------
@@ -454,7 +460,7 @@ body {
   /* …and 10px left, right and under the second line (Adi's pick, Dec 8, /proto/mark). */
   --side-item-x: 10px; --side-item-bottom: 10px;
   /* The selected contract's card is 14px on each side but grows outward (its edges 4px past the list's), so its text
-     stays in line with the others' (Adi's pick, Dec 8, /proto/pad). Its corners are --radius-contract, 11px. */
+     stays in line with the others' (Adi's pick, Dec 8, /proto/pad). Its corners are --radius-contract, 12px. */
   --side-item-x-selected: 14px;
 
   /* The contract's title: Drummond Regular, upright. */

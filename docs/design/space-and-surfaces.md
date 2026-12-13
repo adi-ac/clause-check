@@ -21,7 +21,7 @@ Do two things need separating?
 ```
 Is a new panel a card?
  ├── Does it open over something, or float beside the contract (a note, a menu, a sheet)? → a card:
- │   bg-surface, border-card-edge, shadow-card, rounded-note (rounded-card on a phone)
+ │   bg-surface, border-card-edge, shadow-card, rounded-note (Margin's open note: its own top and bottom roles; rounded-card on a phone)
  ├── Is it a pill-sized control? → rounded-full, border-card-edge, no shadow
  └── Anything else (a section of the page, a summary, a list) → no card: space and an eyebrow label
 ```
@@ -32,7 +32,7 @@ Pills are exactly `--pill-h` (34.3px with a mouse, 44 on touch). The phone's bar
 
 ## Radii
 
-`rounded-full` for every pill (buttons, collapsed notes, the picker, the switch's segments). `rounded-note` (16) for Margin's open note and the tablet menu; `rounded-card` (24) for the phone note, the phone menu and the sheet's top corners; `rounded-contract` (11) for the selected contract in the sidebar.
+`rounded-full` for every pill (buttons, collapsed notes, the picker, the switch's segments). Margin's open note: `rounded-t-note-top` (18) and, at the bottom, `rounded-b-note-bottom` (24) when the decision buttons sit there, or `rounded-b-note-top` (18) for a Passed note, which has none (Adi's picks, Dec 13). `rounded-note` (16) for the tablet menu; `rounded-card` (24) for the phone note, the phone menu and the sheet's top corners; `rounded-contract` (12) for the selected contract in the sidebar.
 
 **Concentric rule:** a rounded shape inside another takes the outer radius less the distance between their edges, so the curves stay parallel. The phone menu's last row's bottom corners, which meet the menu's: `--menu-bar-row-radius-end: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap))`, 24 − 1 − 5 = 18. The rows' other corners are `--menu-bar-row-radius`, 12px (Adi's pick, Dec 13): away from the menu's corners there's no curve to follow. Never give a nested shape the same radius as its container.
 

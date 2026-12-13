@@ -1,7 +1,7 @@
 "use client";
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
@@ -217,16 +217,7 @@ export function clauseDomId(file: string, clauseId: string) {
 }
 
 /** `when` reruns the scroll, e.g. when a pane that was hidden on a phone is shown. */
-export function useScrollToClause(
-  container: React.RefObject<HTMLElement | null>,
-  r: RuleResult | undefined,
-  offset = 96,
-  when?: unknown,
-  /** Scrolls the pane itself instead of the browser's smooth scroll (Margin's motion proto, margin-motion.ts). */
-  scroller?: ((pane: HTMLElement, top: number) => void) | null,
-) {
-  const own = useRef(scroller);
-  own.current = scroller;
+export function useScrollToClause(container: React.RefObject<HTMLElement | null>, r: RuleResult | undefined, offset = 96, when?: unknown) {
   useEffect(() => {
     // Nothing open (on load, or after a note is collapsed): nothing scrolls on its own.
     if (!r) return;
@@ -235,8 +226,7 @@ export function useScrollToClause(
     if (!pane) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!q) {
-      if (own.current) own.current(pane, 0);
-      else pane.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      pane.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       return;
     }
     const el = pane.querySelector<HTMLElement>(`#${clauseDomId(q.file, q.clauseId)}`);
@@ -244,8 +234,7 @@ export function useScrollToClause(
     // Put the highlighted words, not the clause top, in view: long clauses run thousands of characters.
     const mark = el.querySelector<HTMLElement>("mark[data-primary]") ?? el;
     const top = mark.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - offset;
-    if (own.current) own.current(pane, Math.max(0, top));
-    else pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
   }, [r, container, offset, when]);
 }
 
