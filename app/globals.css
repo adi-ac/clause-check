@@ -37,6 +37,9 @@
   /* Every other divider inside the phone note: between the rows and over the decision bar (Adi's pick, Dec 11,
      /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. */
   --color-note-rule: oklch(0.935 0.001 80);
+  /* Margin's open note's dividers (Adi's pick, Dec 13, /proto/rule2): note-rule's value in light, as the phone note
+     draws them; line's in dark, so dark is unchanged. The open note sets line to it. */
+  --color-note-divider: oklch(0.935 0.001 80);
   --color-doc-bg: oklch(1 0 0);
   --color-scrim: oklch(0.2 0.035 55 / 0.28);
 
@@ -82,6 +85,9 @@
   --color-sheet-close: oklch(1 0 0);
   --color-btn-bg: oklch(1 0 0);
   --color-btn-border: oklch(0.78 0.001 80);
+  /* The stroke of Margin's open note's decision buttons that aren't recommended (Adi's pick, Dec 13, /proto/rule2):
+     lighter than btn-border in light; btn-border's value in dark. The dismissal reasons keep btn-border. */
+  --color-btn-border-note: oklch(0.88 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
   /* Focus (Queue's strip's selected ring, `selected`, went with the strip on Dec 11). */
@@ -205,6 +211,7 @@
   --color-excerpt: oklch(0.245 0 0);
   --color-excerpt-rule: oklch(0.3 0 0);
   --color-note-rule: oklch(0.32 0 0);
+  --color-note-divider: oklch(0.269 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
   --color-seg-on: oklch(0.245 0 0);
@@ -237,6 +244,7 @@
   --color-sheet-hairline: oklch(0.32 0 0);
   --color-sheet-close: oklch(0.285 0 0);
   --color-btn-border: oklch(0.37 0 0);
+  --color-btn-border-note: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
   --color-sheet-edge: oklch(1 0 0 / 0.08);
@@ -286,6 +294,7 @@
     --color-excerpt: oklch(0.245 0 0);
     --color-excerpt-rule: oklch(0.3 0 0);
     --color-note-rule: oklch(0.32 0 0);
+    --color-note-divider: oklch(0.269 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
     --color-seg-on: oklch(0.245 0 0);
@@ -318,6 +327,7 @@
     --color-sheet-hairline: oklch(0.32 0 0);
     --color-sheet-close: oklch(0.285 0 0);
     --color-btn-border: oklch(0.37 0 0);
+    --color-btn-border-note: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
     --color-sheet-edge: oklch(1 0 0 / 0.08);

@@ -40,9 +40,9 @@ Is it the contract's words?
 ## Lines and edges
 
 - Between the contract's clauses: `border-hairline`. In the phone's sheet it's `sheet-hairline` (the sheet sets `--color-hairline` to it).
-- Inside the flag box: `border-line`, between rows `divider-from-value`. Inside the phone note the note sets `--color-line` to `note-rule`; its contract box's edges are `excerpt-rule`.
+- Inside the flag box: `border-line`, between rows `divider-from-value`. Inside the phone note the note sets `--color-line` to `note-rule`; its contract box's edges are `excerpt-rule`. Margin's open note sets `--color-line` to `note-divider` (note-rule's value in light, line's in dark).
 - A card's edge: `border-card-edge` (black 8% light, white 10% dark).
-- A control's border: `border-btn-border`, on hover `border-btn-border-hover`; a pill's hover `border-line-2`.
+- A control's border: `border-btn-border`, on hover `border-btn-border-hover`; a pill's hover `border-line-2`. In Margin's open note the decision buttons that aren't recommended take `border-btn-border-note` (lighter in light) instead; the dismissal reasons keep `border-btn-border`.
 
 ## States
 
@@ -65,7 +65,7 @@ Flagged and Not found share a hue (32); Passed and Partially Passed share one (1
 
 - Suggested: `bg-suggest-bg text-suggest-fg border-suggest-border`, hover `bg-suggest-hover`. Exactly one per flag, until a decision.
 - Chosen: `bg-decided-bg text-decided-fg border-decided-bg`.
-- Other: `bg-btn-bg text-ink border-btn-border`.
+- Other: `bg-btn-bg text-ink border-btn-border` (`border-btn-border-note` in Margin's open note).
 
 ## Dark
 
