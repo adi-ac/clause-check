@@ -41,11 +41,11 @@ This is a portfolio project for B2B SaaS product design roles.
 - **The page end stays today's** (Dec 14, Adi's word; `/proto/page-end`, deleted, code in b87f8ee, set aside; in the collapsed record): Margin's contract column keeps its 40vh spacer and the notes' grow-only `floor + 200`.
 - **Sizes stay today's** (Dec 14, Adi's word; `/proto/sizes3`, deleted, code in 6f7bd8c, set aside; in the tablet and button records): the tablet theme switch's icons stay 13.5px and Margin's decision buttons 36px.
 - **The dismissal reasons are decided** (Dec 14, Adi's picks from `/proto/dismiss`, deleted; code in 60febc7 and 7b41b01; in the button record), every width, `DismissReasons` in `flag-box.tsx`:
-  - the question 14.5px above the first reason (`--dismiss-question-gap`), and the reasons and Cancel 10px apart (`--dismiss-gap`; both were `space-y-1.5`, 6px);
+  - the question 14.5px above the first reason (`--dismiss-question-gap`), and the reasons and Cancel 10px apart (`--dismiss-gap`; both were `space-y-1.5`, 6px; the gap to Cancel 7px since `/proto/dismiss2`, below);
   - the reasons' labels centred; Cancel stays muted text, centred across the box's width; both weights stay 400 (`type-ui`);
   - the reasons stroked in `btn-border-note`, as the decision buttons that aren't recommended (0.88 in light; dark unchanged at 0.37), the hover border unchanged;
   - `btn-border` is gone; Cancel as a fourth pill was set aside.
-- **A dismissal round is in progress** (Dec 14, `/proto/dismiss2`; no role changed, production and `/review` unchanged): one slider for every width sets the gap from the last reason to Cancel on its own (today `--dismiss-gap`, 10px); the reasons stay `--dismiss-gap` apart and the question `--dismiss-question-gap` above them. Added the same day: "Cancel as a borderless reason" (the reasons' pill, its border transparent, muted 400 label, `--dismiss-gap` below the last reason, so the slider waits); "Hover like the suggested button" (the reasons' and that Cancel's hover ground `suggest-bg`, mouse only, borders' hover and pressed unchanged); and a lightness slider for that Cancel's hover ground in light (from suggest-bg's 0.975, chroma and hue kept), with the muted label's contrast on it.
+- **The gap to Cancel is decided** (Dec 14, Adi's pick from `/proto/dismiss2`, deleted; code in 1094749 and 22b44bf; in the button record), every width: the last reason to Cancel 7px, `--dismiss-cancel-gap` (was `--dismiss-gap`'s 10), Cancel outside the reasons' list with `mt-(--dismiss-cancel-gap)`; the reasons stay 10px apart and the question 14.5px above them; Cancel as a borderless reason, a suggested-button hover and that Cancel's hover lightness were set aside.
 
 Layout is next. Then the handoff (Dec 22).
 
