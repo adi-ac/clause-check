@@ -78,25 +78,6 @@ export function installNoteMotion(column: HTMLElement, place: () => void, pane: 
     place();
   };
 
-  /** Page end B and C (/proto/page-end; Margin's grid has data-page-end): the page never ends above the window's
-   *  bottom edge. Margin's grid takes the larger of its own height (data-natural-min: under the contract or the
-   *  lowest note) and what the reader's scroll position needs (data-held-min), kept here on every scroll. So a note
-   *  closing near the bottom shortens nothing on screen, and the room it leaves goes only as the reader scrolls up,
-   *  below the window, where its going can't be seen. */
-  const trackView = () => {
-    if (!grid.dataset.pageEnd || grid.dataset.pageEnd === "A") {
-      delete grid.dataset.heldMin;
-      return;
-    }
-    const need = pane.scrollTop + pane.clientHeight - gridTop() - after;
-    grid.dataset.heldMin = String(need);
-    const want = Math.max(Number(grid.dataset.naturalMin) || 0, need);
-    if (!timeline && minH() > want + 0.5) grid.style.minHeight = `${want}px`;
-  };
-  pane.addEventListener("scroll", trackView, { passive: true });
-  window.addEventListener("resize", trackView);
-  trackView();
-
   /** The scroll to the opened rule's clause, on the timeline's own clock: each frame it reads how far the timeline
    *  is (so a slowed one slows it too) and puts the pane there on the same curve. Stopped by a new toggle or by the
    *  reader. */
@@ -436,8 +417,6 @@ export function installNoteMotion(column: HTMLElement, place: () => void, pane: 
   return () => {
     stopScroll();
     for (const type of ["wheel", "touchstart", "keydown"]) pane.removeEventListener(type, userScroll);
-    pane.removeEventListener("scroll", trackView);
-    window.removeEventListener("resize", trackView);
     observer.disconnect();
     endTimeline();
     column.querySelectorAll("[data-unfold-copy]").forEach((g) => g.remove());

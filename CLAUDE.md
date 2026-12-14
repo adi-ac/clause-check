@@ -38,11 +38,7 @@ This is a portfolio project for B2B SaaS product design roles.
   - A new click or the reader's wheel, touch or keys stop it where it is.
   - While a toggle runs, Margin's grid holds the page's scrollable height. At the end it is released, but never below what keeps the reader's scroll position, so the page never clamps (the copies and sliding notes had briefly added height, and a reader at the bottom was pulled back 83–107px when it went).
   - Reduce motion: the scroll jumps.
-- **A page-end round is in progress** (Dec 14, `/proto/page-end`; production and `/review` unchanged, pixel-identical to e451c74):
-  - Every contract in Margin ends 360px under its lowest content in a 900px window. The space comes from the contract column's `h-[40vh]` spacer, not the notes' `floor + 200` min-height, which with nothing open never reaches the contract's end at any width.
-  - A today; B the page ends a margin (slider, 32px by default) under the contract or the lowest note, whichever is lower, with no spacer and no ratchet; C B, and while a note is open, room for it to come to its usual place, at most its own height.
-  - In B and C, `note-motion.ts` keeps the page from ending above the window's bottom edge (`data-held-min`, updated on every scroll). Room left by a closed note goes only as the reader scrolls up.
-  - Margin reads the option through `PageEndContext` (`margin.tsx`, default A).
+- **The page end stays today's** (Dec 14, Adi's word; `/proto/page-end`, deleted, code in b87f8ee, set aside; in the collapsed record): Margin's contract column keeps its 40vh spacer and the notes' grow-only `floor + 200`.
 
 Layout is next. Then the handoff (Dec 22).
 

@@ -3,7 +3,7 @@
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
 // (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ContractsNav,
@@ -12,16 +12,6 @@ import {
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { installNoteMotion } from "./note-motion.ts";
-
-/** Where Margin's page ends (/proto/page-end, Dec 14; prototype only until Adi picks): A today's, the contract column
- *  ending in a 40vh spacer and the notes' grid at least 200px under the lowest note, growing only while the page is
- *  open; B the page ends `margin` under the contract or the lowest note, whichever is lower, growing only while an
- *  open note needs room and shrinking back once it closes (note-motion.ts holds the height until the collapse and any
- *  scroll end, then gives it back only as the reader scrolls up, below the window, so nothing shifts or clamps); C B,
- *  and while a note is open the page also keeps room for it to come to its usual place (its cited line 140px from the
- *  top), at most its own height. Production reads the default, A. */
-export type PageEnd = { mode: "A" | "B" | "C"; margin: number };
-export const PageEndContext = createContext<PageEnd>({ mode: "A", margin: 32 });
 
 function anchorOf(r: RuleResult) {
   const q = r.quotes.find((x) => x.role === "primary") ?? r.quotes[0];
@@ -117,7 +107,6 @@ export function Note({ r, review, playbook, sample }: { r: RuleResult; review: R
 /** On a review held by the caller (review-screen.tsx), so it carries over to Queue and back. */
 export function Margin({ sample, samples, playbook, review }: Props & { review: Review }) {
   const { items, current: r } = review;
-  const pageEnd = useContext(PageEndContext);
   const page = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const notesCol = useRef<HTMLDivElement>(null);
@@ -165,27 +154,9 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
         notes[i].style.transform = `translateY(${top}px)`;
         floor = top + notes[i].offsetHeight + 6;
       }
-      if (pageEnd.mode === "A") {
-        // Grow, never shrink, while the page is open: a collapsed note shortening the column would make the browser
-        // clamp the scroll, and nothing should move on its own (Dec 10).
-        box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
-        return;
-      }
-      // B and C: the lowest note's bottom plus the end margin (floor carries the 6px stacking gap), never below what
-      // note-motion holds (data-held-min: a toggle running, or the reader's scroll position after one).
-      let natural = order.length ? floor - 6 + pageEnd.margin : 0;
-      if (pageEnd.mode === "C") {
-        const open = notes.find((n) => n.querySelector(":scope > div:not([data-unfold-copy])"));
-        const line = open?.querySelector<HTMLElement>(":scope > div [data-note-line]");
-        const pane = box.closest("main");
-        if (open && line && pane) {
-          const lineTop = line.getBoundingClientRect().top - box.getBoundingClientRect().top;
-          const boxH = open.offsetHeight;
-          natural = Math.max(natural, Math.min(lineTop - 140 + pane.clientHeight, natural + boxH));
-        }
-      }
-      box.dataset.naturalMin = String(natural);
-      box.style.minHeight = `${Math.max(natural, Number(box.dataset.heldMin) || 0)}px`;
+      // Grow, never shrink, while the page is open: a collapsed note shortening the column would make the browser
+      // clamp the scroll, and nothing should move on its own (Dec 10).
+      box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
     };
     placeNotes.current = place;
     place();
@@ -211,7 +182,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <AppHeader sample={sample} samples={samples} layout="margin" />
         {/* Margin's row (MARGIN_GRID in shared.tsx): the header above is laid out on the same grid. */}
-        <div ref={content} data-page-end={pageEnd.mode} className={`relative ${MARGIN_GRID}`}>
+        <div ref={content} className={`relative ${MARGIN_GRID}`}>
             {/* The contracts, sticky; only where there's width for a third column */}
             <ContractsNav sample={sample} samples={samples} />
 
@@ -220,7 +191,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             <div className="min-w-0 [--color-hairline:var(--color-note-divider)]">
               {/* The contract (contract-document.tsx), shared with the phone's contract sheet. */}
               <ContractDocument sample={sample} current={r} />
-              {pageEnd.mode === "A" ? <div className="h-[40vh]" /> : <div style={{ height: pageEnd.margin }} />}
+              <div className="h-[40vh]" />
             </div>
 
             <div ref={notesCol} className={`relative ${NOTES_CELL}`}>
