@@ -44,6 +44,7 @@ This is a portfolio project for B2B SaaS product design roles.
   - `DismissReasons` in `flag-box.tsx`: today the question and every button are `space-y-1.5` (6px) apart at every width, the reasons' labels sit at the left, and Cancel is muted text (32px, 44 on touch).
   - One pair of sliders for every width: the question to the first reason, and between options (the last reason to Cancel included), both from 6px.
   - Toggles, on by default: the reasons' labels centred, and Cancel styled exactly as the reasons (a bordered pill in `btn-border` on `btn-bg`, `btn-border-hover` on hover, `sunken` when pressed, 36px in Margin's note with a mouse and 44px on touch and on the phone's card), its words and action unchanged.
+  - Also on the card (Dec 14): "Center the Cancel label", for today's muted-text Cancel only (centred across the box's width; disabled while Cancel is styled as a reason); a weight slider each for the reasons' labels and for Cancel's, from today's 400 (`type-ui`) through Acumin Variable's range, read from the kit's `@font-face` in the browser; and a preset at the decision buttons' weight, `type-button`'s `--button-weight` (600).
 
 Layout is next. Then the handoff (Dec 22).
 
