@@ -413,7 +413,7 @@ export default function SystemPage() {
                 <Labeled label="Flagged, suggested: Send to counsel"><Both pad={false}><div className="px-3 pb-3"><BoxDemo data={data} state="suggested-counsel" /></div></Both></Labeled>
                 <Labeled label="Decided as suggested"><Both pad={false}><div className="px-3 pb-3"><BoxDemo data={data} state="decided" /></div></Both></Labeled>
                 <Labeled label="Decided against the suggestion"><Both pad={false}><div className="px-3 pb-3"><BoxDemo data={data} state="overridden" /></div></Both></Labeled>
-                <Labeled label="Dismissing: choosing a reason"><Both pad={false}><div className="px-3 pb-3"><BoxDemo data={data} state="dismissing" /></div></Both></Labeled>
+                <Labeled label="Dismissing: choosing a reason (the question --dismiss-question-gap 14.5px above the reasons, the reasons --dismiss-gap 10px apart, Cancel --dismiss-cancel-gap 7px under the last; each reason a pill stroked in btn-border-note, its label centred; Cancel muted text centred across the box)"><Both pad={false}><div className="px-3 pb-3"><BoxDemo data={data} state="dismissing" /></div></Both></Labeled>
                 <Labeled label="Not found"><Both pad={false}><div className="px-3 pb-3"><BoxDemo data={data} state="notfound" /></div></Both></Labeled>
               </div>
             </Component>

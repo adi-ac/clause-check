@@ -9,6 +9,7 @@
   - `useReview` starts at index -1 (no rule open) and has `close()`.
   - `useScrollToClause` does nothing when no rule is open.
   - Margin's notes column grows but never shrinks while the page is open, so collapsing a tall note can't make the browser clamp the scroll.
+  - Set aside (Dec 14, `/proto/page-end`, deleted; code in b87f8ee): ending the page 32px under the contract or the lowest note, with no ratchet. Adi kept today's: the contract column's 40vh spacer stays (360px under the lowest content in a 900px window), as does the grow-only `floor + 200` here.
   - Opening a note still scrolls to its clause, because the reader asked for that note.
 - **`?rule=` relied on nothing.** No code read it: the first note used to open because the review started at index 0, not because of the URL. Nothing else is affected.
 

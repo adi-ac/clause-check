@@ -38,6 +38,14 @@ This is a portfolio project for B2B SaaS product design roles.
   - A new click or the reader's wheel, touch or keys stop it where it is.
   - While a toggle runs, Margin's grid holds the page's scrollable height. At the end it is released, but never below what keeps the reader's scroll position, so the page never clamps (the copies and sliding notes had briefly added height, and a reader at the bottom was pulled back 83–107px when it went).
   - Reduce motion: the scroll jumps.
+- **The page end stays today's** (Dec 14, Adi's word; `/proto/page-end`, deleted, code in b87f8ee, set aside; in the collapsed record): Margin's contract column keeps its 40vh spacer and the notes' grow-only `floor + 200`.
+- **Sizes stay today's** (Dec 14, Adi's word; `/proto/sizes3`, deleted, code in 6f7bd8c, set aside; in the tablet and button records): the tablet theme switch's icons stay 13.5px and Margin's decision buttons 36px.
+- **The dismissal reasons are decided** (Dec 14, Adi's picks from `/proto/dismiss`, deleted; code in 60febc7 and 7b41b01; in the button record), every width, `DismissReasons` in `flag-box.tsx`:
+  - the question 14.5px above the first reason (`--dismiss-question-gap`), and the reasons and Cancel 10px apart (`--dismiss-gap`; both were `space-y-1.5`, 6px; the gap to Cancel 7px since `/proto/dismiss2`, below);
+  - the reasons' labels centred; Cancel stays muted text, centred across the box's width; both weights stay 400 (`type-ui`);
+  - the reasons stroked in `btn-border-note`, as the decision buttons that aren't recommended (0.88 in light; dark unchanged at 0.37), the hover border unchanged;
+  - `btn-border` is gone; Cancel as a fourth pill was set aside.
+- **The gap to Cancel is decided** (Dec 14, Adi's pick from `/proto/dismiss2`, deleted; code in 1094749 and 22b44bf; in the button record), every width: the last reason to Cancel 7px, `--dismiss-cancel-gap` (was `--dismiss-gap`'s 10), Cancel outside the reasons' list with `mt-(--dismiss-cancel-gap)`; the reasons stay 10px apart and the question 14.5px above them; Cancel as a borderless reason, a suggested-button hover and that Cancel's hover lightness were set aside.
 
 Layout is next. Then the handoff (Dec 22).
 

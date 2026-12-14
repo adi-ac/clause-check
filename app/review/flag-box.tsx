@@ -98,22 +98,27 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
   );
 }
 
-/** The three reasons for a dismissal, and Cancel. */
+/** The three reasons for a dismissal, and Cancel (Adi's picks, Dec 14, /proto/dismiss): the question
+ *  --dismiss-question-gap above the first reason, the reasons --dismiss-gap apart, Cancel --dismiss-cancel-gap under the
+ *  last (/proto/dismiss2); each reason a pill stroked like the decision buttons that aren't recommended (btn-border-note),
+ *  its label centred; Cancel muted text, centred across the box. */
 function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; size: Mode }) {
   return (
-    <div className="space-y-1.5">
-      <div className="font-semibold">{BOX_WORDS.dismissPrompt}</div>
+    <div>
+      <div className="mb-(--dismiss-question-gap) font-semibold">{BOX_WORDS.dismissPrompt}</div>
+      <div className="space-y-(--dismiss-gap)">
       {DISMISS_REASONS.map((reason) => (
         <button
           key={reason}
           type="button"
           onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason })}
-          className={`flex w-full items-center gap-2 rounded-full border border-btn-border bg-btn-bg px-3 text-left hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 pointer-coarse:h-11"}`}
+          className={`flex w-full items-center justify-center gap-2 rounded-full border border-btn-border-note bg-btn-bg px-3 text-center hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 pointer-coarse:h-11"}`}
         >
           {reason}
         </button>
       ))}
-      <button type="button" onClick={() => review.setDismissing(false)} className="h-8 px-1 text-muted hover:text-ink pointer-coarse:h-11">
+      </div>
+      <button type="button" onClick={() => review.setDismissing(false)} className="mt-(--dismiss-cancel-gap) block h-8 w-full px-1 text-center text-muted hover:text-ink pointer-coarse:h-11">
         {BOX_WORDS.cancel}
       </button>
     </div>

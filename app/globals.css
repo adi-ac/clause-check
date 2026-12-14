@@ -89,10 +89,9 @@
      it (excerpt, 0.245; 1.13:1), where surface's 0.219 was darker (Adi's pick, Dec 11, /proto/phone11). */
   --color-sheet-close: oklch(1 0 0);
   --color-btn-bg: oklch(1 0 0);
-  --color-btn-border: oklch(0.78 0.001 80);
   /* The stroke of the decision buttons that aren't recommended, in Margin's open note and the phone's note (Adi's
-     picks, Dec 13, /proto/rule2 and /proto/rule3): lighter than btn-border in light; btn-border's value in dark. The
-     dismissal reasons keep btn-border. */
+     picks, Dec 13, /proto/rule2 and /proto/rule3), and since Dec 14 of the dismissal reasons (Adi's pick,
+     /proto/dismiss; they had btn-border, 0.78 0.001 80 in light, 0.37 in dark, gone with it). */
   --color-btn-border-note: oklch(0.88 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
@@ -254,7 +253,6 @@
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
   --color-sheet-close: oklch(0.285 0 0);
-  --color-btn-border: oklch(0.37 0 0);
   --color-btn-border-note: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
@@ -338,7 +336,6 @@
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
     --color-sheet-close: oklch(0.285 0 0);
-    --color-btn-border: oklch(0.37 0 0);
     --color-btn-border-note: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
@@ -438,6 +435,10 @@ body {
   /* In the open box's Depends on row: a document's name to its reason 2px, one document's entry to the next 20px
      (Adi's picks, Dec 10, /proto/depends; were 0 and 4). */
   --dep-gap: 2px; --dep-entry-gap: 20px;
+  /* The dismissal reasons, every width (Adi's picks, Dec 14, /proto/dismiss): the question ("Why dismiss this flag?")
+     14.5px above the first reason; the reasons 10px apart (both were 6px, space-y-1.5). The last reason to Cancel 7px
+     (Adi's pick, Dec 14, /proto/dismiss2; was --dismiss-gap's 10). */
+  --dismiss-question-gap: 14.5px; --dismiss-gap: 10px; --dismiss-cancel-gap: 7px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
