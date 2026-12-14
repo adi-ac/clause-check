@@ -40,11 +40,11 @@ This is a portfolio project for B2B SaaS product design roles.
   - Reduce motion: the scroll jumps.
 - **The page end stays today's** (Dec 14, Adi's word; `/proto/page-end`, deleted, code in b87f8ee, set aside; in the collapsed record): Margin's contract column keeps its 40vh spacer and the notes' grow-only `floor + 200`.
 - **Sizes stay today's** (Dec 14, Adi's word; `/proto/sizes3`, deleted, code in 6f7bd8c, set aside; in the tablet and button records): the tablet theme switch's icons stay 13.5px and Margin's decision buttons 36px.
-- **A dismissal-reasons round is in progress** (Dec 14, `/proto/dismiss`; no role changed, production and `/review` unchanged):
-  - `DismissReasons` in `flag-box.tsx`: today the question and every button are `space-y-1.5` (6px) apart at every width, the reasons' labels sit at the left, and Cancel is muted text (32px, 44 on touch).
-  - One pair of sliders for every width: the question to the first reason, and between options (the last reason to Cancel included), both from 6px.
-  - Toggles, on by default: the reasons' labels centred, and Cancel styled exactly as the reasons (a bordered pill in `btn-border` on `btn-bg`, `btn-border-hover` on hover, `sunken` when pressed, 36px in Margin's note with a mouse and 44px on touch and on the phone's card), its words and action unchanged.
-  - Also on the card (Dec 14): "Center the Cancel label", for today's muted-text Cancel only (centred across the box's width; disabled while Cancel is styled as a reason); a weight slider each for the reasons' labels and for Cancel's, from today's 400 (`type-ui`) through Acumin Variable's range, read from the kit's `@font-face` in the browser; and a preset at the decision buttons' weight, `type-button`'s `--button-weight` (600).
+- **The dismissal reasons are decided** (Dec 14, Adi's picks from `/proto/dismiss`, deleted; code in 60febc7 and 7b41b01; in the button record), every width, `DismissReasons` in `flag-box.tsx`:
+  - the question 14.5px above the first reason (`--dismiss-question-gap`), and the reasons and Cancel 10px apart (`--dismiss-gap`; both were `space-y-1.5`, 6px);
+  - the reasons' labels centred; Cancel stays muted text, centred across the box's width; both weights stay 400 (`type-ui`);
+  - the reasons stroked in `btn-border-note`, as the decision buttons that aren't recommended (0.88 in light; dark unchanged at 0.37), the hover border unchanged;
+  - `btn-border` is gone; Cancel as a fourth pill was set aside.
 
 Layout is next. Then the handoff (Dec 22).
 

@@ -44,7 +44,7 @@ Has the reader decided this flag?
  └── No → the pipeline's suggestedRoute is BTN_SUGGESTED (outlined on a tint); the others BTN_OTHER
 ```
 
-Every look (suggested, chosen, other) is built on `BTN`, which carries the hand cursor (`cursor-pointer`) on hover. Exactly one suggested button, ever. Never style a button by hand: there is no "primary" outside the suggestion. Dismiss opens the three `DISMISS_REASONS` and Cancel; a dismissal without a reason doesn't exist.
+Every look (suggested, chosen, other) is built on `BTN`, which carries the hand cursor (`cursor-pointer`) on hover. Exactly one suggested button, ever. Never style a button by hand: there is no "primary" outside the suggestion. Dismiss opens the three `DISMISS_REASONS` and Cancel; a dismissal without a reason doesn't exist. The reasons (`DismissReasons`) sit `--dismiss-question-gap` (14.5px) under the question and `--dismiss-gap` (10px) apart, Cancel included; each is a pill stroked in `btn-border-note` (`btn-border-hover` on hover, `sunken` pressed) with its label centred, at the decision buttons' height; Cancel is muted text centred across the box, never a pill.
 
 ## State icon (`StateIcon`)
 

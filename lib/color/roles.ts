@@ -167,7 +167,7 @@ export function reportDividers(r: Roles) {
     { fg: "sheet-close" as Paint, bg: "excerpt" as Paint, what: "The phone's contract sheet's close button against the sheet" },
     { fg: "note-rule" as Paint, bg: "surface" as Paint, what: "Phone note's dividers (rows, over the decision bar), on the card" },
     { fg: "note-divider" as Paint, bg: "surface" as Paint, what: "Margin's open note's dividers, on the note" },
-    { fg: "btn-border-note" as Paint, bg: "surface" as Paint, what: "The other decision buttons' stroke, Margin's open note and the phone note (the label names the button)" },
+    { fg: "btn-border-note" as Paint, bg: "surface" as Paint, what: "The other decision buttons' and the dismissal reasons' stroke, Margin's open note and the phone note (the label names the button)" },
     { fg: "brand" as Paint, bg: "page" as Paint, what: "Brand orange as text (needs 4.5:1, Lc 75)" },
     { fg: "mark-line-other" as Paint, bg: "doc-bg" as Paint, what: "Other quotes' dotted underline (under 3:1 by Adi's choice)" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Theme switch track against the header" },
