@@ -203,7 +203,8 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       {(open || (bar && mounted)) &&
         (bar ? (
           // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
-          // bottom on the note's bottom just above the bar, the note's corners (rounded-card, 24px), its rows
+          // bottom on the note's bottom just above the bar, its top corners 16px (rounded-t-menu-bar-top, Adi's pick, Dec 14;
+          // were 24) and its bottom corners the note's (rounded-b-card, 24px), its rows
           // --menu-bar-gap inside its edge. Over the rows, an overline (Dec 13): the sidebar's "Contracts" heading (its
           // role and ink, type-eyebrow in faint), 16px in like the rows' text (--menu-bar-row-x inside the menu's
           // padding), 8px under the menu's padding (a row's own top padding, so it starts where a first row's text
@@ -214,7 +215,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
               menu.current = el;
             }}
             data-picker-menu="bar"
-            className={`fixed z-40 left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] origin-bottom rounded-card border-(length:--menu-bar-edge) border-card-edge bg-surface p-(--menu-bar-gap) shadow-card has-[[role=listbox]:focus-visible]:outline-2 has-[[role=listbox]:focus-visible]:outline-offset-2 has-[[role=listbox]:focus-visible]:outline-focus ${open ? "" : "pointer-events-none"}`}
+            className={`fixed z-40 left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] origin-bottom rounded-t-menu-bar-top rounded-b-card border-(length:--menu-bar-edge) border-card-edge bg-surface p-(--menu-bar-gap) shadow-card has-[[role=listbox]:focus-visible]:outline-2 has-[[role=listbox]:focus-visible]:outline-offset-2 has-[[role=listbox]:focus-visible]:outline-focus ${open ? "" : "pointer-events-none"}`}
           >
             <div id={`${id}-heading`} className="px-(--menu-bar-row-x) pt-2 type-eyebrow text-faint">
               {CONTRACTS_HEADING}

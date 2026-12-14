@@ -189,6 +189,9 @@
   --radius-note-top: 18px;
   --radius-note-bottom: 24px;
   --radius-card: 24px;
+  /* The phone's contract menu (the bottom bar's): its top corners 16px (Adi's pick, Dec 14, /proto/menu-radius; were
+     rounded-card's 24); its bottom corners stay rounded-card, which its last row's are concentric with. */
+  --radius-menu-bar-top: 16px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card; 12px, Adi's pick, Dec 13). */
   --radius-contract: 12px;
   /* The chosen contract's company in the contract menus (the tablet header picker's and the phone bar's; Adi's pick,
