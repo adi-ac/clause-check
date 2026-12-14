@@ -285,11 +285,13 @@ export default function SystemPage() {
                   </div>
                 ))}
                 <div className="rounded-note border border-card-edge bg-surface p-4">
-                  <div className="relative h-16 rounded-card border border-line-2 bg-sunken p-[5px]">
-                    <div className="h-full rounded-(--menu-bar-row-radius) rounded-b-(--menu-bar-row-radius-end) bg-surface" />
+                  <div className="relative flex h-28 flex-col gap-1 rounded-t-menu-bar-top rounded-b-card border border-line-2 bg-sunken p-[5px]">
+                    <div className="flex-1 rounded-(--menu-bar-row-radius) rounded-t-(--menu-bar-row-radius-start) bg-surface" />
+                    <div className="flex-1 rounded-(--menu-bar-row-radius) bg-surface" />
+                    <div className="flex-1 rounded-(--menu-bar-row-radius) rounded-b-(--menu-bar-row-radius-end) bg-surface" />
                   </div>
-                  <div className="mt-3"><Code>--menu-bar-row-radius</Code> 12px, <Code>--menu-bar-row-radius-end</Code> 18px</div>
-                  <p className="mt-1 type-small leading-snug text-muted">The phone menu: 24px outside, a 1px edge, rows 5px in; the last row&apos;s bottom corners concentric with the menu&apos;s.</p>
+                  <div className="mt-3"><Code>--menu-bar-row-radius-start</Code> 10px, <Code>--menu-bar-row-radius</Code> 12px, <Code>--menu-bar-row-radius-end</Code> 18px</div>
+                  <p className="mt-1 type-small leading-snug text-muted">The phone menu: 16px top and 24px bottom outside, a 1px edge, rows 5px in; the first row&apos;s top corners and the last row&apos;s bottom corners concentric with the menu&apos;s (16 − 6, 24 − 6), every other row corner 12px.</p>
                 </div>
               </div>
             </Sub>

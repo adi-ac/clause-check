@@ -140,7 +140,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           aria-selected={i === chosen}
           onPointerEnter={() => setActive(i)}
           onClick={() => (preview ? undefined : i === chosen ? close(true) : go(s.id))}
-          className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
+          className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) first:rounded-t-(--menu-bar-row-radius-start) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
         >
           {/* No check (Adi, Dec 10): the chosen contract's company is in --font-weight-menu-chosen (570, Adi's pick,
               Dec 13; was 600), in both menus; the others in the pill's 500. Their colors are menu-company and

@@ -542,6 +542,10 @@ body {
   --menu-bar-edge: 1px; --menu-bar-gap: 5px; --menu-bar-row-x: 11px;
   --menu-bar-row-radius: 12px;
   --menu-bar-row-radius-end: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap));
+  /* The first row's top corners, near the menu's own top corners (16px since Dec 14), concentric with them:
+     16 - 1 - 5 = 10px (Adi's pick, Dec 14, /proto/menu-rows, option C: concentric only where a row meets the menu's
+     corners; every other row corner stays 12px). */
+  --menu-bar-row-radius-start: calc(var(--radius-menu-bar-top) - var(--menu-bar-edge) - var(--menu-bar-gap));
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
