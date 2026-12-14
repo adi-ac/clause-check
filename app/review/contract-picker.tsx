@@ -143,8 +143,9 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
         >
           {/* No check (Adi, Dec 10): the chosen contract's company is in --font-weight-menu-chosen (570, Adi's pick,
-              Dec 13; was 600), in both menus; the others in the pill's 500. */}
-          <span className={`block text-ink ${i === chosen ? "font-menu-chosen" : "font-medium"}`}>{name(s)}</span>
+              Dec 13; was 600), in both menus; the others in the pill's 500. Their colors are menu-company and
+              menu-company-other (Adi's picks, Dec 14, /proto/menu-titles; were ink). */}
+          <span className={`block ${i === chosen ? "font-menu-chosen text-menu-company" : "font-medium text-menu-company-other"}`}>{name(s)}</span>
           <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
         </li>
       ))}

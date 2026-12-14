@@ -29,6 +29,7 @@ Is it the contract's words?
  │    └── A URL or an email → the Linked component (doc-link)
  └── No (ClauseCheck's words)
       ├── Text and values → text-ink
+      ├── A company in the contract picker's menus → text-menu-company (the chosen one) or text-menu-company-other
       ├── Secondary text, icons in buttons → text-ink-2
       ├── Muted text (the parties line, a contract's title under its company) → text-muted
       ├── Labels in the eyebrow role → text-faint

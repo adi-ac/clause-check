@@ -27,6 +27,11 @@
   /* The highlighted row in the contract picker's menu on tablet (Adi's pick, Dec 10, /proto/tab): sunken in light;
      in dark lighter than the menu (0.285 on the menu's 0.219), where phones keep sunken (0.183, darker). */
   --color-menu-active-tab: oklch(0.96 0 0);
+  /* The contract picker's menus' companies, tablet and phone (Adi's picks, Dec 14, /proto/menu-titles): in light both
+     0.3, a step lighter than ink's 0.25; in dark the chosen in ink (0.943) and the others in ink-2 (0.88), as the
+     sidebar draws them. Weights stay 570 chosen, 500 others. */
+  --color-menu-company: oklch(0.3 0.001 80);
+  --color-menu-company-other: oklch(0.3 0.001 80);
   --color-inset: oklch(0.985 0 0);
   /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
      and lighter than the card in dark. */
@@ -216,6 +221,8 @@
   --color-note-divider: oklch(0.269 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
+  --color-menu-company: oklch(0.943 0 0);
+  --color-menu-company-other: oklch(0.88 0 0);
   --color-seg-on: oklch(0.245 0 0);
   --color-seg-edge-tab: oklch(0 0 0 / 0);
   --color-seg-stroke: oklch(1 0 0 / 0.1);
@@ -298,6 +305,8 @@
     --color-note-divider: oklch(0.269 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
+    --color-menu-company: oklch(0.943 0 0);
+    --color-menu-company-other: oklch(0.88 0 0);
     --color-seg-on: oklch(0.245 0 0);
     --color-seg-edge-tab: oklch(0 0 0 / 0);
     --color-seg-stroke: oklch(1 0 0 / 0.1);

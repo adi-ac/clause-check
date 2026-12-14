@@ -40,3 +40,18 @@ The round's slider started at `excerpt`'s light ground (0.99 0 0) and kept its c
 Contrast on it (the color report's measures): the company (`ink`, 14px) Lc 95.0, 14.24:1 (was 93.4, 13.91:1); the title (`muted`, 12.25px) Lc 79.0, 6.91:1 (was 77.5, 6.75:1); the ground against the menu's white 1.12:1 (was 1.15:1), decorative.
 
 **Cost:** the highlight is a shade fainter against the white menu (1.12:1 against 1.15:1), the only mark of which row is highlighted.
+
+## The companies' colors (Dec 14, /proto/menu-titles)
+
+Adi's picks from `/proto/menu-titles` (branch `refine`; the prototype is in commits 3f22155, 88d3ba8 and 8ffc135, now deleted), the tablet header menu and the phone bar menu, both themes; desktop's sidebar unchanged. The round started on the titles (the second line), which already matched the sidebar's (400 in `muted`); Adi meant the companies. Two roles, read only by the menus' rows:
+
+| Role | Light | Dark |
+|---|---|---|
+| `menu-company` (the chosen contract's company) | oklch(0.3 0.001 80) | oklch(0.943 0 0), `ink`'s |
+| `menu-company-other` (the others) | oklch(0.3 0.001 80) | oklch(0.88 0 0), `ink-2`'s, as the sidebar |
+
+Both were `ink` (0.25 in light). Weights unchanged (570 chosen, 500 others); the titles unchanged (`muted`).
+
+- **Contrast** (the color report, 71/71 pass in both themes): light, both 13.64:1, Lc 100.2 on the menu and 12.14:1, Lc 92.2 on the highlighted row; dark, the chosen 14.69:1, Lc 94.1 and 12.15:1, Lc 91.6, the others 12.09:1, Lc 81.1 and 10.00:1, Lc 78.7.
+- **Cost:** in light the chosen company is told apart by its weight alone (570 against 500); in dark also by its lighter color.
+- **How the round showed it:** the real menus held open above the review (`ContractPicker`'s `preview` prop, for /proto pages only), since from 1280 there's no picker and on a phone the card covered the menu.

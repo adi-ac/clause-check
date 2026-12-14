@@ -392,7 +392,7 @@ export default function SystemPage() {
               <Both>{<ThemeSwitch />}</Both>
             </Component>
 
-            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), picker-icon, rounded-note / rounded-card (menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
+            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), menu-company and menu-company-other (the companies), picker-icon, rounded-note / rounded-card (menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
               <Both>{<PickerDemo data={data} />}</Both>
               <div className="grid items-start gap-6 md:grid-cols-3">
                 <Frame w={900} h={420} theme="light" scale={0.46} action="menu" label="Tablet, open" />
