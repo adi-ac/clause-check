@@ -40,6 +40,10 @@ This is a portfolio project for B2B SaaS product design roles.
   - Reduce motion: the scroll jumps.
 - **The page end stays today's** (Dec 14, Adi's word; `/proto/page-end`, deleted, code in b87f8ee, set aside; in the collapsed record): Margin's contract column keeps its 40vh spacer and the notes' grow-only `floor + 200`.
 - **Sizes stay today's** (Dec 14, Adi's word; `/proto/sizes3`, deleted, code in 6f7bd8c, set aside; in the tablet and button records): the tablet theme switch's icons stay 13.5px and Margin's decision buttons 36px.
+- **A dismissal-reasons round is in progress** (Dec 14, `/proto/dismiss`; no role changed, production and `/review` unchanged):
+  - `DismissReasons` in `flag-box.tsx`: today the question and every button are `space-y-1.5` (6px) apart at every width, the reasons' labels sit at the left, and Cancel is muted text (32px, 44 on touch).
+  - One pair of sliders for every width: the question to the first reason, and between options (the last reason to Cancel included), both from 6px.
+  - Toggles, on by default: the reasons' labels centred, and Cancel styled exactly as the reasons (a bordered pill in `btn-border` on `btn-bg`, `btn-border-hover` on hover, `sunken` when pressed, 36px in Margin's note with a mouse and 44px on touch and on the phone's card), its words and action unchanged.
 
 Layout is next. Then the handoff (Dec 22).
 
