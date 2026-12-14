@@ -1,7 +1,7 @@
 // The carousel's release (motion.ts): its velocity and where it goes.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { decideSnap, releaseVelocity } from "./motion.ts";
+import { decideSnap, easing, releaseVelocity } from "./motion.ts";
 
 const STEP = 383; // a 369px card and the 14px gap, at 393 wide
 const decide = (dx: number, v: number, furthest = Math.abs(dx)) => decideSnap({ from: 0, dx, v, step: STEP, furthest, distance: 0.3, velocity: 0.5 });
@@ -54,4 +54,20 @@ test("a swipe that catches a snap moves one card on from the snap's target", () 
   // Caught early, 40% of the way to the next card: the snap's target is the start, and the swipe goes one further.
   const d = decideSnap({ from: 1, dx: -120, v: -2, step: STEP, furthest: 120, distance: 0.3, velocity: 0.5 });
   assert.equal(d.n, 2);
+});
+
+test("the unfold's curve: ends fixed, fast start, solved to the curve", () => {
+  const f = easing("cubic-bezier(0.25, 1, 0.5, 1)");
+  assert.equal(f(0), 0);
+  assert.equal(f(1), 1);
+  assert.ok(f(0.1) > 0.3, "eases out: a third of the way by a tenth of the time");
+  // Against the curve sampled finely by its parameter.
+  const g = easing("cubic-bezier(0.645, 0.045, 0.355, 1)");
+  const bez = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  for (const x of [0.1, 0.5, 0.8]) {
+    let best = 0;
+    for (let t = 0; t <= 1; t += 1e-5) if (Math.abs(bez(0.645, 0.355, t) - x) < Math.abs(bez(0.645, 0.355, best) - x)) best = t;
+    assert.ok(Math.abs(g(x) - bez(0.045, 1, best)) < 1e-4, `at ${x}`);
+  }
+  assert.equal(easing("linear")(0.3), 0.3);
 });

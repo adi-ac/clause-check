@@ -35,4 +35,4 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 
 ## Known exceptions (don't copy)
 
-These predate the rules and are listed so they aren't taken as patterns: `text-[14px]` on the parties line (`contract-document.tsx`) and the phone's decision buttons (`flag-box.tsx`); `rounded-[10px]` on the tablet menu's rows (`contract-picker.tsx`); `rounded-md` on the decided line (`flag-box.tsx`) and the switch's tooltip (`theme-switch.tsx`); the home page's literal sizes and radii (`app/page.tsx`). The roles `--color-doc-bg`, `type-heading`, `type-heading-lg`, `type-lede` and `type-tag` are defined but set by no component today.
+These predate the rules and are listed so they aren't taken as patterns: `text-[14px]` on the parties line (`contract-document.tsx`) and the phone's decision buttons (`flag-box.tsx`); `rounded-[10px]` on the tablet menu's rows (`contract-picker.tsx`); `rounded-md` on the decided line (`flag-box.tsx`); the home page's literal sizes and radii (`app/page.tsx`). The roles `--color-doc-bg`, `type-heading`, `type-heading-lg`, `type-lede` and `type-tag` are defined but set by no component today.

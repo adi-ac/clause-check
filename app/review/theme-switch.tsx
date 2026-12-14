@@ -3,9 +3,17 @@
 // group of three icon pills. System is the default and follows prefers-color-scheme live (the CSS does that on its
 // own); Light or Dark is an override, kept in localStorage and set on <html> as data-theme; picking System clears
 // it. The script in app/layout.tsx applies a kept override before first paint, so there's no flash.
+// Switching by a click moves (Adi's pick, Dec 14, from /proto/motion2: E "Pill glides behind icons"; the Motion roles
+// --motion-theme, --ease-theme, --motion-theme-fade): the page cross-fades through a View Transition, and in the switch
+// the chosen pill and a copy of the icons in ink, clipped to it, glide to the new option, so each icon turns ink where
+// the pill passes; the switch is a View Transition group of its own, shown live, so one pill shows, and its own colors
+// move to the new theme's on the page's cross-fade. The real buttons keep the radiogroup; the pill and the copy are
+// aria-hidden and take no taps. A change by keyboard doesn't move. Reduce motion: the cross-fade alone, shorter.
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { MS_VIEWBOX, SWITCH_PATHS } from "./icons.ts";
+import { motionRoles, reducedMotion } from "./motion.ts";
 
 export type Theme = "system" | "light" | "dark";
 export const THEME_KEY = "clausecheck-theme";
@@ -18,6 +26,15 @@ const OPTIONS: { id: Theme; label: string }[] = [
   { id: "light", label: "Light theme" },
   { id: "dark", label: "Dark theme" },
 ];
+
+// Each segment's box, from the switch's own roles (the same sums the flex row lays out), so the pill and the clip are
+// right from the server's first paint and at every width without measuring.
+const SEG_W = "(var(--switch-seg) + var(--switch-widen))";
+const segLeft = (i: number) => `calc(var(--switch-track) + ${i} * (${SEG_W} + var(--switch-gap)))`;
+const SEG_TOP = "calc(50% - var(--switch-seg) / 2)";
+const clipTo = (i: number) => `inset(${SEG_TOP} calc(100% - ${segLeft(i)} - ${SEG_W}) ${SEG_TOP} ${segLeft(i)} round calc(var(--switch-seg) / 2))`;
+// Each segment's classes: the copy's spans lay out as the real buttons do (whose classes are written out, for /system).
+const SEG = "grid h-(--switch-seg) w-[calc(var(--switch-seg)+var(--switch-widen))] place-items-center rounded-full";
 
 function readTheme(): Theme {
   try {
@@ -50,6 +67,10 @@ export function ThemeSwitch() {
   // already in the right theme, from the head script).
   const [theme, setTheme] = useState<Theme>("system");
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const group = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const copy = useRef<HTMLSpanElement>(null);
+  const change = useRef(0);
   useEffect(() => {
     const t = readTheme();
     setTheme(t);
@@ -60,6 +81,37 @@ export function ThemeSwitch() {
     setTheme(t);
     applyTheme(t);
     if (focus) buttons.current[OPTIONS.findIndex((o) => o.id === t)]?.focus();
+  };
+
+  // A click: the page cross-fades and the pill glides (above). Every transition is set inline for the change and taken
+  // off once it's done, so hover keeps its own and a change by keyboard or by the system doesn't move.
+  const clickPick = (t: Theme) => {
+    const sw = group.current;
+    if (t === theme || !sw) return pick(t);
+    const m = motionRoles();
+    const reduce = reducedMotion();
+    const colors = `${reduce ? m.themeFade : m.theme}ms ${reduce ? "ease" : m.easeTheme}`;
+    const glide = reduce ? "0s" : `${m.theme}ms ${m.easeTheme}`;
+    const n = ++change.current;
+    const tinted = [sw, ...buttons.current, ...(copy.current ? [...copy.current.children] : [])].filter(Boolean) as HTMLElement[];
+    tinted.forEach((el) => (el.style.transition = `color ${colors}, background-color ${colors}`));
+    if (pill.current) pill.current.style.transition = `left ${glide}, background-color ${colors}, box-shadow ${colors}`;
+    if (copy.current) copy.current.style.transition = `clip-path ${glide}`;
+    const done = () => {
+      if (change.current !== n) return;
+      [...tinted, pill.current, copy.current].forEach((el) => el && (el.style.transition = ""));
+    };
+    if (typeof document.startViewTransition !== "function") {
+      pick(t);
+      setTimeout(done, (reduce ? m.themeFade : m.theme) + 50);
+      return;
+    }
+    sw.style.viewTransitionName = "theme-switch";
+    const vt = document.startViewTransition(() => flushSync(() => pick(t)));
+    vt.finished.finally(() => {
+      if (change.current === n) sw.style.viewTransitionName = "";
+      setTimeout(done, 50);
+    });
   };
 
   // A radio group: Tab reaches the chosen option, the arrow keys (and Home and End) move and choose.
@@ -83,8 +135,17 @@ export function ThemeSwitch() {
   // (--pill-h, the picker's and the notes'; 34.3px with a mouse, 44 on touch) and each segment is that less the track
   // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way, mouse or touch;
   // from 1280 on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
+  const at = Math.max(0, OPTIONS.findIndex((o) => o.id === theme));
   return (
-    <div role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--switch-h-phone)">
+    <div ref={group} role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="relative isolate flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--switch-h-phone)">
+      {/* The chosen pill: raised like the open note (seg-on, the card's faint edge, a soft shadow; on tablet its own ring,
+          shadow-seg-tab; in dark a lighter gray), over the real icons and under the copy. */}
+      <span
+        ref={pill}
+        aria-hidden
+        className="pointer-events-none absolute z-1 h-(--switch-seg) w-[calc(var(--switch-seg)+var(--switch-widen))] rounded-full bg-seg-on shadow-seg md:max-xl:shadow-seg-tab"
+        style={{ left: segLeft(at), top: SEG_TOP }}
+      />
       {OPTIONS.map((o, i) => {
         const on = o.id === theme;
         return (
@@ -98,26 +159,33 @@ export function ThemeSwitch() {
             aria-checked={on}
             aria-label={o.label}
             tabIndex={on ? 0 : -1}
-            onClick={() => pick(o.id)}
-            className={`group/tip relative grid cursor-pointer h-(--switch-seg) w-[calc(var(--switch-seg)+var(--switch-widen))] place-items-center rounded-full transition-[color,background-color,box-shadow] duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
-              on ? "bg-seg-on text-ink shadow-seg md:max-xl:shadow-seg-tab" : "text-muted hover:text-ink"
-            }`}
+            onClick={() => clickPick(o.id)}
+            className={`relative grid h-(--switch-seg) w-[calc(var(--switch-seg)+var(--switch-widen))] place-items-center rounded-full cursor-pointer text-muted transition-colors duration-150 hover:text-ink motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus`}
           >
             {/* desktop_windows, light_mode or dark_mode, outlined, weight 600, at every width (Adi, Dec 11), at each width's
                 --switch-icon (13.52px from 1280, 13.5 on tablet, 15 on a phone). */}
             <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
               <path d={SWITCH_PATHS[o.id]} />
             </svg>
-            {/* The tooltip: the option's name, after a short pause on hover or at once on keyboard focus; none on touch. */}
-            <span
-              aria-hidden
-              className="type-small pointer-events-none absolute top-full right-0 z-50 mt-2 whitespace-nowrap rounded-md bg-decided-bg px-2 py-1 text-decided-fg opacity-0 transition-opacity duration-100 pointer-fine:group-hover/tip:opacity-100 pointer-fine:group-hover/tip:delay-500 group-focus-visible/tip:opacity-100 motion-reduce:transition-none"
-            >
-              {o.label.replace(" theme", "")}
-            </span>
           </button>
         );
       })}
+      {/* The icons again, in ink, laid exactly over the real ones and clipped to the chosen pill: an icon turns ink where
+          the pill is. */}
+      <span
+        ref={copy}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-2 flex items-center gap-(--switch-gap) p-(--switch-track)"
+        style={{ clipPath: clipTo(at) }}
+      >
+        {OPTIONS.map((o) => (
+          <span key={o.id} className={`${SEG} text-ink`}>
+            <svg viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
+              <path d={SWITCH_PATHS[o.id]} />
+            </svg>
+          </span>
+        ))}
+      </span>
     </div>
   );
 }

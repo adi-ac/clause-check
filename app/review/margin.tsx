@@ -7,10 +7,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ContractsNav,
-  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, locate, useScrollToClause, type Props, type Review,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseScrollTarget, locate, type Props, type Review,
 } from "./shared.tsx";
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
+import { installNoteMotion } from "./note-motion.ts";
 
 function anchorOf(r: RuleResult) {
   const q = r.quotes.find((x) => x.role === "primary") ?? r.quotes[0];
@@ -108,7 +109,18 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   const { items, current: r } = review;
   const page = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  useScrollToClause(page, r, 140);
+  const notesCol = useRef<HTMLDivElement>(null);
+  const placeNotes = useRef<() => void>(() => {});
+  // The open rule's cited words go 140px below the pane's top when Margin scrolls to them: with the note's unfold,
+  // on its clock (note-motion.ts), and at once when Margin mounts with a rule open (crossing 768 from Queue).
+  const rule = useRef(r);
+  rule.current = r;
+  const scrollTarget = () => (page.current && rule.current ? clauseScrollTarget(page.current, rule.current, 140) : null);
+  useEffect(() => {
+    const to = scrollTarget();
+    if (to !== null && page.current) page.current.scrollTop = to;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The chevrons flip only after the first paint, so loading the page doesn't animate them.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -146,12 +158,24 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
       // clamp the scroll, and nothing should move on its own (Dec 10).
       box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
     };
+    placeNotes.current = place;
     place();
     const ro = new ResizeObserver(place);
     box.querySelectorAll("[data-note]").forEach((n) => ro.observe(n));
     ro.observe(box);
     return () => ro.disconnect();
   });
+
+  // A note opening or closing unfolds (note-motion.ts; Adi's pick, Dec 14): it watches the notes' column for the swap
+  // and runs it as one timeline, the scroll to the clause on the same clock, then has Margin place the notes once more
+  // at rest.
+  useEffect(() => {
+    const col = notesCol.current;
+    const pane = page.current;
+    if (!col || !pane) return;
+    return installNoteMotion(col, () => placeNotes.current(), pane, scrollTarget);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className={SHELL} data-ready={ready || undefined}>
@@ -163,14 +187,14 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             <ContractsNav sample={sample} samples={samples} />
 
             {/* The contract's hairlines in note-divider, the open note's dividers' color (Adi's pick, Dec 13,
-                /proto/rule4): 0.935 in light, hairline's 0.269 in dark. The phone's sheet sets sheet-hairline. */}
+                /proto/rule4): 0.935 in light, hairline's 0.269 in dark. The phone's sheet sets note-rule. */}
             <div className="min-w-0 [--color-hairline:var(--color-note-divider)]">
               {/* The contract (contract-document.tsx), shared with the phone's contract sheet. */}
               <ContractDocument sample={sample} current={r} />
               <div className="h-[40vh]" />
             </div>
 
-            <div className={`relative ${NOTES_CELL}`}>
+            <div ref={notesCol} className={`relative ${NOTES_CELL}`}>
               {[...notFound, ...anchored].map((x) => (
                 <div key={x.ruleId} data-note={x.ruleId} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />

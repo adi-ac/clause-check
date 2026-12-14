@@ -216,26 +216,17 @@ export function clauseDomId(file: string, clauseId: string) {
   return `cl-${file.replace(/[^a-z0-9]/gi, "")}-${clauseId.replace(/[^a-z0-9]/gi, "-")}`;
 }
 
-/** `when` reruns the scroll, e.g. when a pane that was hidden on a phone is shown. */
-export function useScrollToClause(container: React.RefObject<HTMLElement | null>, r: RuleResult | undefined, offset = 96, when?: unknown) {
-  useEffect(() => {
-    // Nothing open (on load, or after a note is collapsed): nothing scrolls on its own.
-    if (!r) return;
-    const q = firstCited(r);
-    const pane = container.current;
-    if (!pane) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!q) {
-      pane.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-      return;
-    }
-    const el = pane.querySelector<HTMLElement>(`#${clauseDomId(q.file, q.clauseId)}`);
-    if (!el) return;
-    // Put the highlighted words, not the clause top, in view: long clauses run thousands of characters.
-    const mark = el.querySelector<HTMLElement>("mark[data-primary]") ?? el;
-    const top = mark.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - offset;
-    pane.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-  }, [r, container, offset, when]);
+/** Where `pane` scrolls to show a rule: its first cited words `offset` below the top (the words, not the clause top:
+ *  long clauses run thousands of characters), or the top of the contract for a rule no clause addresses. Null when the
+ *  clause isn't on the page. */
+export function clauseScrollTarget(pane: HTMLElement, r: RuleResult, offset: number): number | null {
+  const q = firstCited(r);
+  if (!q) return 0;
+  const el = pane.querySelector<HTMLElement>(`#${clauseDomId(q.file, q.clauseId)}`);
+  if (!el) return null;
+  const mark = el.querySelector<HTMLElement>("mark[data-primary]") ?? el;
+  const top = mark.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - offset;
+  return Math.max(0, Math.min(pane.scrollHeight - pane.clientHeight, top));
 }
 
 // ---------- Sections (Adi's pick, Dec 10, /proto/sections) ----------

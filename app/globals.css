@@ -27,6 +27,11 @@
   /* The highlighted row in the contract picker's menu on tablet (Adi's pick, Dec 10, /proto/tab): sunken in light;
      in dark lighter than the menu (0.285 on the menu's 0.219), where phones keep sunken (0.183, darker). */
   --color-menu-active-tab: oklch(0.96 0 0);
+  /* The contract picker's menus' companies, tablet and phone (Adi's picks, Dec 14, /proto/menu-titles): in light both
+     0.3, a step lighter than ink's 0.25; in dark the chosen in ink (0.943) and the others in ink-2 (0.88), as the
+     sidebar draws them. Weights stay 570 chosen, 500 others. */
+  --color-menu-company: oklch(0.3 0.001 80);
+  --color-menu-company-other: oklch(0.3 0.001 80);
   --color-inset: oklch(0.985 0 0);
   /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
      and lighter than the card in dark. */
@@ -35,7 +40,9 @@
      the note's dividers' value since /proto/phone5); in dark 0.3, lighter than line's 0.269. */
   --color-excerpt-rule: oklch(0.935 0.001 80);
   /* Every other divider inside the phone note: between the rows and over the decision bar (Adi's pick, Dec 11,
-     /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. */
+     /proto/phone5): lighter than line's 0.9 in light, stronger than its 0.269 in dark. The note sets line to it. The
+     phone's contract sheet sets hairline to it (Adi's pick, Dec 14; was its own sheet-hairline, 0.922 light and 0.32
+     dark, so dark is unchanged). */
   --color-note-rule: oklch(0.935 0.001 80);
   /* Margin's open note's dividers (Adi's pick, Dec 13, /proto/rule2): note-rule's value in light, as the phone note
      draws them; line's in dark, so dark is unchanged. The open note sets line to it. Margin's contract sets hairline
@@ -74,14 +81,10 @@
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too; since Dec 13 Margin's contract sets it to
-     note-divider and the phone's sheet to sheet-hairline, so in the app it draws only /system's section lines), decision buttons at rest and on hover. */
+     note-divider and the phone's sheet to note-rule, so in the app it draws only /system's section lines), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
   --color-hairline: oklch(0.922 0 0);
-  /* The hairline between clauses in the phone's contract sheet, on its ground (excerpt, the note's contract box's;
-     Adi's pick, Dec 11, /proto/phone8): hairline's value in light (1.22:1 on 0.99); in dark 0.32, where hairline's
-     0.269 nearly vanished on 0.245 (1.07:1; 0.32 is 1.28:1). The sheet sets hairline to it. */
-  --color-sheet-hairline: oklch(0.922 0 0);
   /* The phone's contract sheet's close button: surface's white in light; in dark 0.285, lighter than the sheet behind
      it (excerpt, 0.245; 1.13:1), where surface's 0.219 was darker (Adi's pick, Dec 11, /proto/phone11). */
   --color-sheet-close: oklch(1 0 0);
@@ -105,7 +108,7 @@
   --color-suggest-hover: oklch(0.945 0.002 80);
   --color-suggest-border: oklch(0.32 0.035 55);
   /* The decision's ground in light is a pure gray at the brown's L (Adi's pick, Dec 12, /proto/refine: the contract's
-     brown, 0.26 0.035 55, read as an orange tint); the chosen button's border and the theme switch's tooltip take it too. */
+     brown, 0.26 0.035 55, read as an orange tint); the chosen button's border takes it too (the theme switch's tooltip did until Dec 14). */
   --color-decided-bg: oklch(0.26 0 0);
   --color-decided-fg: oklch(0.985 0.001 80);
 
@@ -186,6 +189,9 @@
   --radius-note-top: 18px;
   --radius-note-bottom: 24px;
   --radius-card: 24px;
+  /* The phone's contract menu (the bottom bar's): its top corners 16px (Adi's pick, Dec 14, /proto/menu-radius; were
+     rounded-card's 24); its bottom corners stay rounded-card, which its last row's are concentric with. */
+  --radius-menu-bar-top: 16px;
   /* The contracts sidebar: each contract's corners (the selected one is a raised card; 12px, Adi's pick, Dec 13). */
   --radius-contract: 12px;
   /* The chosen contract's company in the contract menus (the tablet header picker's and the phone bar's; Adi's pick,
@@ -218,6 +224,8 @@
   --color-note-divider: oklch(0.269 0 0);
   --color-sunken: oklch(0.183 0 0);
   --color-menu-active-tab: oklch(0.285 0 0);
+  --color-menu-company: oklch(0.943 0 0);
+  --color-menu-company-other: oklch(0.88 0 0);
   --color-seg-on: oklch(0.245 0 0);
   --color-seg-edge-tab: oklch(0 0 0 / 0);
   --color-seg-stroke: oklch(1 0 0 / 0.1);
@@ -245,7 +253,6 @@
   --color-line: oklch(0.269 0 0);
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
-  --color-sheet-hairline: oklch(0.32 0 0);
   --color-sheet-close: oklch(0.285 0 0);
   --color-btn-border: oklch(0.37 0 0);
   --color-btn-border-note: oklch(0.37 0 0);
@@ -301,6 +308,8 @@
     --color-note-divider: oklch(0.269 0 0);
     --color-sunken: oklch(0.183 0 0);
     --color-menu-active-tab: oklch(0.285 0 0);
+    --color-menu-company: oklch(0.943 0 0);
+    --color-menu-company-other: oklch(0.88 0 0);
     --color-seg-on: oklch(0.245 0 0);
     --color-seg-edge-tab: oklch(0 0 0 / 0);
     --color-seg-stroke: oklch(1 0 0 / 0.1);
@@ -328,7 +337,6 @@
     --color-line: oklch(0.269 0 0);
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
-    --color-sheet-hairline: oklch(0.32 0 0);
     --color-sheet-close: oklch(0.285 0 0);
     --color-btn-border: oklch(0.37 0 0);
     --color-btn-border-note: oklch(0.37 0 0);
@@ -534,6 +542,10 @@ body {
   --menu-bar-edge: 1px; --menu-bar-gap: 5px; --menu-bar-row-x: 11px;
   --menu-bar-row-radius: 12px;
   --menu-bar-row-radius-end: calc(var(--radius-card) - var(--menu-bar-edge) - var(--menu-bar-gap));
+  /* The first row's top corners, near the menu's own top corners (16px since Dec 14), concentric with them:
+     16 - 1 - 5 = 10px (Adi's pick, Dec 14, /proto/menu-rows, option C: concentric only where a row meets the menu's
+     corners; every other row corner stays 12px). */
+  --menu-bar-row-radius-start: calc(var(--radius-menu-bar-top) - var(--menu-bar-edge) - var(--menu-bar-gap));
   /* The gap from a state icon to its label: in the open box's Finding row 4.5px, 4px for Flagged (its flag sits
      further from its label than the round icons do), and 8px on the collapsed notes. */
   --state-gap-box: 4.5px; --state-gap-box-flag: 4px; --state-gap-note: 8px;
@@ -556,20 +568,45 @@ body {
      sheet's ground at 100% over the safe area and at the bottom, fading to nothing over --sheet-fade above it, on the
      header's --nav-blur fading with it. The sheet's scroller ends with as much room. */
   --sheet-fade: 40px;
-  /* ---------- Motion roles (phones; Adi's picks, Dec 13, from /proto/motion; docs/decisions/2026-12-12-motion.md) ----------
+  /* ---------- Motion roles (Adi's picks, Dec 13 from /proto/motion and Dec 14 from /proto/motion2; docs/decisions/2026-12-12-motion.md) ----------
      Springs are critically damped unless a bounce is given: response is the spring's period (SwiftUI's and UIKit's
      response; stiffness (2π/response)², damping ratio 1 − bounce), sampled once a frame into keyframes
      (app/review/motion.ts, read through motionRoles()). Under Reduce motion nothing slides: the fades below.
      The contract sheet: up on a 0.3s spring, down on a 0.5s one, the scrim on the same spring; a drag that lets go
      short springs back on 0.3s; Reduce motion, a 200ms fade. */
   --motion-sheet-in: 0.3s; --motion-sheet-out: 0.5s; --motion-sheet-back: 0.3s; --motion-sheet-fade: 200ms;
-  /* The contract menu (the bottom bar's picker): it rises 6px from the bar's side while it fades in and grows from
-     0.98, over 300ms on the Drawer curve; it leaves faster, 200ms, back to 0.98 and 4px down; Reduce motion, a fade
-     150ms in and 100ms out. */
-  --motion-menu-in: 300ms; --motion-menu-out: 200ms; --motion-menu-rise: 6px; --motion-menu-sink: 4px; --motion-menu-scale: 0.98;
-  --motion-menu-fade-in: 150ms; --motion-menu-fade-out: 100ms;
-  /* Ease-out for what enters or settles (Vaul's Drawer curve): fast start, long soft landing. */
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The contract menu, the bottom bar's on a phone and the header's on tablet (Adi's pick, Dec 14, from /proto/motion2,
+     B "From trigger"; docs/decisions/2026-12-12-motion.md): it grows from --motion-menu-scale-in (0.95) and fades in
+     over --motion-menu-in (180ms) on --ease-menu-in, from the trigger (its transform origin is the trigger's centre,
+     on the menu's side nearest it); it leaves over --motion-menu-out (120ms) on --ease-menu-out, to
+     --motion-menu-scale-out (0.97), inside its frame as it looks open (mounted until it has gone); Reduce motion, a
+     fade, 120ms in and 100ms out. */
+  --motion-menu-in: 180ms; --motion-menu-out: 120ms; --motion-menu-scale-in: 0.95; --motion-menu-scale-out: 0.97;
+  --ease-menu-in: cubic-bezier(0.23, 1, 0.32, 1); --ease-menu-out: ease-out;
+  --motion-menu-fade-in: 120ms; --motion-menu-fade-out: 100ms;
+  /* Switching themes, every width (Adi's pick, Dec 14, /proto/motion2, E "Pill glides behind icons"): the page
+     cross-fades (a View Transition) over --motion-theme (220ms) on --ease-theme; in the switch the chosen pill and a
+     copy of the icons in ink, clipped to it, glide to the new option on the same, so each icon turns ink where the pill
+     passes, and the switch's own colors move to the new theme's on the same (it's out of the page's cross-fade, so
+     one pill shows). A change by keyboard doesn't move. Reduce motion: a --motion-theme-fade (150ms) cross-fade, the
+     pill and the clip jump. */
+  --motion-theme: 220ms; --ease-theme: cubic-bezier(0.645, 0.045, 0.355, 1); --motion-theme-fade: 150ms;
+  /* Margin's note opening and closing, 768 and up (Adi's pick, Dec 14, /proto/motion2, C "Unfold"): on the click, the
+     card grows out of the pill to the box over --motion-unfold (260ms) on --ease-unfold, its edge and shadow there from
+     the first frame, the box's content revealed as it grows; the pill's label goes by --unfold-label-out (30%) of
+     the way as the box's title comes in from --unfold-title-from to --unfold-title-to (10% to 40%), on one line; the
+     notes that move go on the same; closing, the card shrinks back to the pill over --motion-fold (208ms), the box's
+     title going from --fold-title-from to --fold-title-to (45% to 85%) and the card from --fold-card-from (60%) over
+     the pill's label. Reduce motion: the box fades in over --motion-unfold-fade-in (150ms) and out over
+     --motion-unfold-fade-out (100ms); the notes jump, and the scroll, when there is one. */
+  --motion-unfold: 260ms; --motion-fold: 208ms; --ease-unfold: cubic-bezier(0.25, 1, 0.5, 1);
+  --unfold-label-out: 0.3; --unfold-title-from: 0.1; --unfold-title-to: 0.4;
+  --fold-title-from: 0.45; --fold-title-to: 0.85; --fold-card-from: 0.6;
+  --motion-unfold-fade-in: 150ms; --motion-unfold-fade-out: 100ms;
+  /* Opening a note scrolls the contract only when the cited line is out of view: above the glass header's fade
+     (--nav-fade under the header) or less than --unfold-room above the bottom; then the pane scrolls on the unfold's
+     own clock, curve and duration (note-motion.ts), the cited words 140px from the top, as before (Dec 14). */
+  --unfold-room: 160px;
   /* Between notes: the notes are full-width cards on one track, --note-card-gap apart. A release goes to the card
      nearest where it would come to rest, iOS paging's way: its velocity (over the last 80ms of moves) carried
      --motion-snap-projection ahead, one card at most; or on, as fallbacks, past --motion-snap-distance of a card or
@@ -886,6 +923,28 @@ body {
   }
   [data-ready] .chevron[data-chevron="down"] {
     animation: chevron-down 180ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+}
+
+/* Switching themes by a click (theme-switch.tsx; Adi's pick, Dec 14): the page cross-fades over --motion-theme on
+   --ease-theme (Reduce motion: --motion-theme-fade, ease). The switch is a group of its own (theme-switch), shown live
+   with no animation of its own, so only its pill glides and its colors move on their transitions; its old snapshot
+   doesn't show. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: var(--motion-theme);
+  animation-timing-function: var(--ease-theme);
+}
+::view-transition-group(theme-switch), ::view-transition-new(theme-switch) {
+  animation: none;
+}
+::view-transition-old(theme-switch) {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: var(--motion-theme-fade);
+    animation-timing-function: ease;
   }
 }
 

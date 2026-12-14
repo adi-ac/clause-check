@@ -285,11 +285,13 @@ export default function SystemPage() {
                   </div>
                 ))}
                 <div className="rounded-note border border-card-edge bg-surface p-4">
-                  <div className="relative h-16 rounded-card border border-line-2 bg-sunken p-[5px]">
-                    <div className="h-full rounded-(--menu-bar-row-radius) rounded-b-(--menu-bar-row-radius-end) bg-surface" />
+                  <div className="relative flex h-28 flex-col gap-1 rounded-t-menu-bar-top rounded-b-card border border-line-2 bg-sunken p-[5px]">
+                    <div className="flex-1 rounded-(--menu-bar-row-radius) rounded-t-(--menu-bar-row-radius-start) bg-surface" />
+                    <div className="flex-1 rounded-(--menu-bar-row-radius) bg-surface" />
+                    <div className="flex-1 rounded-(--menu-bar-row-radius) rounded-b-(--menu-bar-row-radius-end) bg-surface" />
                   </div>
-                  <div className="mt-3"><Code>--menu-bar-row-radius</Code> 12px, <Code>--menu-bar-row-radius-end</Code> 18px</div>
-                  <p className="mt-1 type-small leading-snug text-muted">The phone menu: 24px outside, a 1px edge, rows 5px in; the last row&apos;s bottom corners concentric with the menu&apos;s.</p>
+                  <div className="mt-3"><Code>--menu-bar-row-radius-start</Code> 10px, <Code>--menu-bar-row-radius</Code> 12px, <Code>--menu-bar-row-radius-end</Code> 18px</div>
+                  <p className="mt-1 type-small leading-snug text-muted">The phone menu: 16px top and 24px bottom outside, a 1px edge, rows 5px in; the first row&apos;s top corners and the last row&apos;s bottom corners concentric with the menu&apos;s (16 − 6, 24 − 6), every other row corner 12px.</p>
                 </div>
               </div>
             </Sub>
@@ -358,7 +360,7 @@ export default function SystemPage() {
               <Frame w={1440} h={860} theme="light" scale={0.58} label="Desktop, 1440 wide: Margin with the contracts sidebar, the contract centred" action="open-note" />
             </Sub>
 
-            <Sub id="motion" title="Motion" note={<><p>The phone has three motions, Adi&apos;s picks (Dec 13, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). The contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss. The contract menu rises and fades in from the bar on the Drawer curve and leaves faster. The notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce).</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides: each motion has its fade. Tablet and desktop have no motion beyond the short timings listed last.</p></>}>
+            <Sub id="motion" title="Motion" note={<><p>Adi&apos;s picks (Dec 13 and Dec 14, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). On a phone the contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss; the notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce). On phones and tablet the contract menu grows from its trigger and leaves faster, inside its frame. At every width a click on the theme switch cross-fades the page while the chosen pill, with the icons turning ink under it, glides to the new option. From 768 a note unfolds: the card grows out of the pill to the box, the pill&apos;s label and the box&apos;s title cross-fading on one line, the notes below moving on the same curve; when the cited line is out of view the contract scrolls to it on the same clock and curve, so each click is one movement, and the page never clamps at the bottom while it runs.</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides or grows: each motion has its fade.</p></>}>
               <VarTable title="Motion roles" rows={vars.motion} />
               <div className="space-y-2">
                 <Eyebrow>Every timing in the code ({motion.length})</Eyebrow>
@@ -388,11 +390,11 @@ export default function SystemPage() {
               </div>
             </Component>
 
-            <Component name="Theme switch" use="The only theme control: System (default, follows the device live), Light, Dark, kept in localStorage. A radio group: arrows move, Tab reaches the chosen one. Sized per width: 31px from 1280, the pill's height on tablet, 40px on a phone." roles="inset (track), seg-on, shadow-seg (shadow-seg-tab on tablet), ink, muted" cls={classAfter("app/review/theme-switch.tsx", 'role="radio"')} file="app/review/theme-switch.tsx">
+            <Component name="Theme switch" use="The only theme control: System (default, follows the device live), Light, Dark, kept in localStorage. A radio group: arrows move, Tab reaches the chosen one. Sized per width: 31px from 1280, the pill's height on tablet, 40px on a phone." roles="inset (track), seg-on, shadow-seg (shadow-seg-tab on tablet) on the gliding pill, ink (the copy of the icons clipped to it), muted (the real icons)" cls={classAfter("app/review/theme-switch.tsx", 'role="radio"')} file="app/review/theme-switch.tsx">
               <Both>{<ThemeSwitch />}</Both>
             </Component>
 
-            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), picker-icon, rounded-note / rounded-card (menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
+            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), menu-company and menu-company-other (the companies), picker-icon, rounded-note (tablet menu) / rounded-t-menu-bar-top and rounded-b-card (phone menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
               <Both>{<PickerDemo data={data} />}</Both>
               <div className="grid items-start gap-6 md:grid-cols-3">
                 <Frame w={900} h={420} theme="light" scale={0.46} action="menu" label="Tablet, open" />
@@ -424,7 +426,7 @@ export default function SystemPage() {
               <p className={`${SUB_BODY} text-ink-2`}>The three labels: <span className="font-semibold text-ink"><DecisionWords /></span>. Suggested and chosen look are shown in the flag box above.</p>
             </Component>
 
-            <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline (note-divider in Margin, sheet-hairline in the sheet); type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
+            <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline (note-divider in Margin, note-rule in the sheet); type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
               <Both pad={false}>{<DocDemo sample={data.sample} cited />}</Both>
             </Component>
 
@@ -444,7 +446,7 @@ export default function SystemPage() {
               <States cls={classConst("app/review/queue.tsx", "ICON_BTN")} file="ICON_BTN, app/review/queue.tsx" />
             </Component>
 
-            <Component name="Contract sheet (drawer)" use="The full contract on a phone, from the bottom. Its top corners are the card's 24px; its header is a close button on glass. It remembers where the reader left it, per contract, for the session. The page behind is inert; a tap outside or Escape closes it." roles="excerpt (ground), sheet-hairline, sheet-close, scrim (the sheet's spread shadow), --sheet-title-size 30, --sheet-parties-gap 12, --sheet-close 40" cls={classConst("app/review/queue.tsx", "CLOSE_BTN")} file="app/review/queue.tsx">
+            <Component name="Contract sheet (drawer)" use="The full contract on a phone, from the bottom. Its top corners are the card's 24px; its header is a close button on glass. It remembers where the reader left it, per contract, for the session. The page behind is inert; a tap outside or Escape closes it." roles="excerpt (ground), note-rule (its hairlines), sheet-close, scrim (the sheet's spread shadow), --sheet-title-size 30, --sheet-parties-gap 11, --sheet-close 40" cls={classConst("app/review/queue.tsx", "CLOSE_BTN")} file="app/review/queue.tsx">
               <div className="grid items-start gap-6 sm:grid-cols-3">
                 <Frame w={393} h={852} theme="light" scale={0.46} action="drawer" label="Open (light)" />
                 <Frame w={393} h={852} theme="dark" scale={0.46} action="drawer" label="Open (dark)" />
@@ -642,7 +644,7 @@ const A11Y = [
   { title: "Tap targets", body: "44px on touch: the phone's bar and switch (--bar-h, --switch-h-phone with a 10px ::before), the pills on a coarse pointer (--pill-h 44), the sheet's close (40px with a 44px ::before), the decision buttons (h-11). With a mouse the pills are 34.3px." },
   { title: "Focus", body: "Every control shows a 2px ring in the focus role, 2px out, on keyboard focus only (:focus-visible). The sheet takes focus to its close button and gives it back when it closes; the picker's list takes focus and returns it." },
   { title: "Keyboard", body: "No shortcuts (Adi removed them on Dec 8). Tab and Enter or Space reach everything; the switch and the picker's list use the arrow keys, Home and End; Escape closes the sheet and the list." },
-  { title: "Reduced motion and transparency", body: "Under Reduce motion the chevrons don't turn, nothing slides (the phone's notes cross-fade in 150ms, its contract sheet fades in 200ms and its contract menu fades 150ms in and 100ms out) and scrolling jumps. Under Reduce transparency the glass header is solid with a hairline." },
+  { title: "Reduced motion and transparency", body: "Under Reduce motion the chevrons don't turn, nothing slides or grows (the phone's notes cross-fade in 150ms, its contract sheet fades in 200ms, the contract menus fade 120ms in and 100ms out, a theme change is a 150ms cross-fade with the pill jumping, and Margin's box fades in over 150ms and out over 100ms while the notes jump) and scrolling jumps. Under Reduce transparency the glass header is solid with a hairline." },
   { title: "Screen readers", body: "Icons are aria-hidden; the words beside them carry the meaning. The phone announces each note (\"title, n of N\") in a polite live region. Every icon button has a label (below); decision buttons use aria-pressed; notes use aria-expanded." },
 ];
 
@@ -679,7 +681,7 @@ function camel(prop: string) {
 function classifyVars(vars: { name: string; value: string; note: string }[]) {
   const isType = (n: string) => /^--font-|-(size|leading|weight|tracking|features|style|transform|numeric|font)$|^--(ui|clause|ref|title|heading|box-title|wordmark|eyebrow|tag|button|lede|small)-/.test(n) && !/-(gap|pad|above|below)/.test(n);
   const isSpace = (n: string) => /gap|pad|above|below|space|indent|-x(-|$)|bottom|page-top|value-at|offset|edge-extra|-at-/.test(n);
-  const isMotion = (n: string) => /^--(motion-|ease-)|^--note-card-gap$|^--chevron-press-fade$/.test(n);
+  const isMotion = (n: string) => /^--(motion-|ease-|unfold-|fold-)|^--note-card-gap$|^--chevron-press-fade$/.test(n);
   const rest = vars.filter((v) => !isMotion(v.name));
   return {
     type: rest.filter((v) => isType(v.name)),
