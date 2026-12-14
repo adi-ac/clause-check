@@ -360,7 +360,7 @@ export default function SystemPage() {
               <Frame w={1440} h={860} theme="light" scale={0.58} label="Desktop, 1440 wide: Margin with the contracts sidebar, the contract centred" action="open-note" />
             </Sub>
 
-            <Sub id="motion" title="Motion" note={<><p>The phone has three motions, Adi&apos;s picks (Dec 13, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). The contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss. The contract menu rises and fades in from the bar on the Drawer curve and leaves faster. The notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce).</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides: each motion has its fade. Tablet and desktop have no motion beyond the short timings listed last.</p></>}>
+            <Sub id="motion" title="Motion" note={<><p>Adi&apos;s picks (Dec 13 and Dec 14, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). On a phone the contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss; the notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce). On phones and tablet the contract menu grows from its trigger and leaves faster, inside its frame. At every width a click on the theme switch cross-fades the page while the chosen pill, with the icons turning ink under it, glides to the new option. From 768 a note unfolds: the card grows out of the pill to the box, the pill&apos;s label and the box&apos;s title cross-fading on one line, the notes below moving on the same curve.</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides or grows: each motion has its fade.</p></>}>
               <VarTable title="Motion roles" rows={vars.motion} />
               <div className="space-y-2">
                 <Eyebrow>Every timing in the code ({motion.length})</Eyebrow>
@@ -390,7 +390,7 @@ export default function SystemPage() {
               </div>
             </Component>
 
-            <Component name="Theme switch" use="The only theme control: System (default, follows the device live), Light, Dark, kept in localStorage. A radio group: arrows move, Tab reaches the chosen one. Sized per width: 31px from 1280, the pill's height on tablet, 40px on a phone." roles="inset (track), seg-on, shadow-seg (shadow-seg-tab on tablet), ink, muted" cls={classAfter("app/review/theme-switch.tsx", 'role="radio"')} file="app/review/theme-switch.tsx">
+            <Component name="Theme switch" use="The only theme control: System (default, follows the device live), Light, Dark, kept in localStorage. A radio group: arrows move, Tab reaches the chosen one. Sized per width: 31px from 1280, the pill's height on tablet, 40px on a phone." roles="inset (track), seg-on, shadow-seg (shadow-seg-tab on tablet) on the gliding pill, ink (the copy of the icons clipped to it), muted (the real icons)" cls={classAfter("app/review/theme-switch.tsx", 'role="radio"')} file="app/review/theme-switch.tsx">
               <Both>{<ThemeSwitch />}</Both>
             </Component>
 
@@ -644,7 +644,7 @@ const A11Y = [
   { title: "Tap targets", body: "44px on touch: the phone's bar and switch (--bar-h, --switch-h-phone with a 10px ::before), the pills on a coarse pointer (--pill-h 44), the sheet's close (40px with a 44px ::before), the decision buttons (h-11). With a mouse the pills are 34.3px." },
   { title: "Focus", body: "Every control shows a 2px ring in the focus role, 2px out, on keyboard focus only (:focus-visible). The sheet takes focus to its close button and gives it back when it closes; the picker's list takes focus and returns it." },
   { title: "Keyboard", body: "No shortcuts (Adi removed them on Dec 8). Tab and Enter or Space reach everything; the switch and the picker's list use the arrow keys, Home and End; Escape closes the sheet and the list." },
-  { title: "Reduced motion and transparency", body: "Under Reduce motion the chevrons don't turn, nothing slides (the phone's notes cross-fade in 150ms, its contract sheet fades in 200ms and its contract menu fades 150ms in and 100ms out) and scrolling jumps. Under Reduce transparency the glass header is solid with a hairline." },
+  { title: "Reduced motion and transparency", body: "Under Reduce motion the chevrons don't turn, nothing slides or grows (the phone's notes cross-fade in 150ms, its contract sheet fades in 200ms, the contract menus fade 120ms in and 100ms out, a theme change is a 150ms cross-fade with the pill jumping, and Margin's box fades in over 150ms and out over 100ms while the notes jump) and scrolling jumps. Under Reduce transparency the glass header is solid with a hairline." },
   { title: "Screen readers", body: "Icons are aria-hidden; the words beside them carry the meaning. The phone announces each note (\"title, n of N\") in a polite live region. Every icon button has a label (below); decision buttons use aria-pressed; notes use aria-expanded." },
 ];
 
@@ -681,7 +681,7 @@ function camel(prop: string) {
 function classifyVars(vars: { name: string; value: string; note: string }[]) {
   const isType = (n: string) => /^--font-|-(size|leading|weight|tracking|features|style|transform|numeric|font)$|^--(ui|clause|ref|title|heading|box-title|wordmark|eyebrow|tag|button|lede|small)-/.test(n) && !/-(gap|pad|above|below)/.test(n);
   const isSpace = (n: string) => /gap|pad|above|below|space|indent|-x(-|$)|bottom|page-top|value-at|offset|edge-extra|-at-/.test(n);
-  const isMotion = (n: string) => /^--(motion-|ease-)|^--note-card-gap$|^--chevron-press-fade$/.test(n);
+  const isMotion = (n: string) => /^--(motion-|ease-|unfold-|fold-)|^--note-card-gap$|^--chevron-press-fade$/.test(n);
   const rest = vars.filter((v) => !isMotion(v.name));
   return {
     type: rest.filter((v) => isType(v.name)),

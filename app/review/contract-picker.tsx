@@ -20,19 +20,23 @@ import { CONTRACTS_HEADING, Chevron, SHORT, type Props } from "./shared.tsx";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 import { motionRoles, reducedMotion } from "./motion.ts";
 
-/** The phone menu's way in or out (the Motion roles): a fade and rise from the bar's side; a fade alone under Reduce
- *  motion. Leaving, it holds its last frame until the menu unmounts. */
-function menuMotion(el: HTMLElement, entering: boolean) {
+/** A contract menu's way in or out (Adi's pick, Dec 14, from /proto/motion2: "From trigger"; the Motion roles): it grows
+ *  from the trigger, its transform origin at the trigger's centre on the menu's side nearest it (the bottom on a phone,
+ *  where the menu is above the bar; the top on tablet, under the header's pill), from --motion-menu-scale-in and
+ *  opacity 0 over --motion-menu-in on --ease-menu-in; it leaves over --motion-menu-out on --ease-menu-out to
+ *  --motion-menu-scale-out, still in its frame, holding its last frame until it unmounts. Reduce motion: a fade alone. */
+function menuMotion(el: HTMLElement, trigger: HTMLElement | null, bar: boolean, entering: boolean) {
   const m = motionRoles();
   const fill: FillMode = entering ? "none" : "forwards";
   if (reducedMotion()) {
     return el.animate([{ opacity: entering ? 0 : 1 }, { opacity: entering ? 1 : 0 }], { duration: entering ? m.menuFadeIn : m.menuFadeOut, easing: "ease-out", fill });
   }
-  const away = `translate3d(0,${entering ? m.menuRise : m.menuSink}px,0) scale(${m.menuScale})`;
-  return el.animate(
-    entering ? [{ opacity: 0, transform: away }, { opacity: 1, transform: "none" }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: away }],
-    { duration: entering ? m.menuIn : m.menuOut, easing: m.easeDrawer, fill },
-  );
+  const t = trigger?.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  el.style.transformOrigin = `${Math.round(t ? t.left + t.width / 2 - r.left : r.width / 2)}px ${bar ? "100%" : "0"}`;
+  return entering
+    ? el.animate([{ opacity: 0, transform: `scale(${m.menuScaleIn})` }, { opacity: 1, transform: "none" }], { duration: m.menuIn, easing: m.easeMenuIn, fill })
+    : el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `scale(${m.menuScaleOut})` }], { duration: m.menuOut, easing: m.easeMenuOut, fill });
 }
 
 function go(id: string) {
@@ -48,17 +52,14 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   const [active, setActive] = useState(chosen);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  // The menu's frame (the overline and the list); only the phone's moves.
+  // The menu's frame (the overline and the list), which moves.
   const menu = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const name = (s: { id: string; label: string }) => SHORT[s.id] ?? s.label;
 
-  // The phone's menu (place="bar") moves (Adi's pick, Dec 13, from /proto/motion; the Motion roles in globals.css): it
-  // stays mounted while it leaves, so it can go the way it came. In, from the bar's side (transform-origin bottom): it
-  // rises --motion-menu-rise (6px) while it fades in and grows from --motion-menu-scale (0.98), over --motion-menu-in
-  // (300ms) on --ease-drawer; out faster, --motion-menu-out (200ms), back to 0.98 and --motion-menu-sink (4px) down.
-  // Reduce motion: opacity only, 150ms in and 100ms out. On tablet the menu appears and goes in one frame.
+  // The menu moves (menuMotion above), on a phone and on tablet: it stays mounted while it leaves, so it can go the way
+  // it came, inside its frame.
   const [mounted, setMounted] = useState(false);
   useLayoutEffect(() => {
     if (open) {
@@ -66,19 +67,19 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       return;
     }
     const el = menu.current;
-    if (!bar || !el || !mounted) {
+    if (!el || !mounted) {
       setMounted(false);
       return;
     }
-    const a = menuMotion(el, false);
+    const a = menuMotion(el, button.current, bar, false);
     a.onfinish = () => setMounted(false);
     return () => a.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useLayoutEffect(() => {
     const el = menu.current;
-    if (!open || !mounted || !bar || !el || preview) return;
-    menuMotion(el, true);
+    if (!open || !mounted || !el || preview) return;
+    menuMotion(el, button.current, bar, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);
 
@@ -200,7 +201,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           <span className="ml-(--picker-chevron-gap) flex shrink-0"><Chevron key={String(open)} up={open} /></span>
         )}
       </button>
-      {(open || (bar && mounted)) &&
+      {(open || mounted) &&
         (bar ? (
           // On a phone (Adi's picks, Dec 11, /proto/phone3 and phone4): as wide as the note, at its side margins, its
           // bottom on the note's bottom just above the bar, its top corners 16px (rounded-t-menu-bar-top, Adi's pick, Dec 14;
@@ -215,7 +216,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
               menu.current = el;
             }}
             data-picker-menu="bar"
-            className={`fixed z-40 left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] origin-bottom rounded-t-menu-bar-top rounded-b-card border-(length:--menu-bar-edge) border-card-edge bg-surface p-(--menu-bar-gap) shadow-card has-[[role=listbox]:focus-visible]:outline-2 has-[[role=listbox]:focus-visible]:outline-offset-2 has-[[role=listbox]:focus-visible]:outline-focus ${open ? "" : "pointer-events-none"}`}
+            className={`fixed z-40 left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[calc(var(--bar-h)+max(0.75rem,env(safe-area-inset-bottom,0px))+var(--note-gap-bottom))] rounded-t-menu-bar-top rounded-b-card border-(length:--menu-bar-edge) border-card-edge bg-surface p-(--menu-bar-gap) shadow-card has-[[role=listbox]:focus-visible]:outline-2 has-[[role=listbox]:focus-visible]:outline-offset-2 has-[[role=listbox]:focus-visible]:outline-focus ${open ? "" : "pointer-events-none"}`}
           >
             <div id={`${id}-heading`} className="px-(--menu-bar-row-x) pt-2 type-eyebrow text-faint">
               {CONTRACTS_HEADING}
@@ -232,7 +233,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
               menu.current = el;
             }}
             data-picker-menu="header"
-            className="absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card"
+            className={`absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card ${open ? "" : "pointer-events-none"}`}
           >
             <div id={`${id}-heading`} className="px-2.5 pt-2 type-eyebrow text-faint">
               {CONTRACTS_HEADING}

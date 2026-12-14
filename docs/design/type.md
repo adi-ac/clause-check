@@ -22,7 +22,7 @@ Is it the contract's words?
       │   (11px, 600, caps). A bigger heading for the tool's own words has no settled role: ask Adi (type-heading
       │   exists but no component sets it).
       ├── A decision button → type-button (the button sets its size)
-      ├── A secondary line (the quote check outside a box row, a tooltip) → type-small (12px)
+      ├── A secondary line (the quote check outside a box row) → type-small (12px)
       └── Everything else the tool says → type-ui (14px / 1.45), inherited from the frame
 ```
 

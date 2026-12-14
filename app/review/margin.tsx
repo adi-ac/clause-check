@@ -11,6 +11,7 @@ import {
 } from "./shared.tsx";
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
+import { installNoteMotion } from "./note-motion.ts";
 
 function anchorOf(r: RuleResult) {
   const q = r.quotes.find((x) => x.role === "primary") ?? r.quotes[0];
@@ -108,6 +109,8 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   const { items, current: r } = review;
   const page = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const notesCol = useRef<HTMLDivElement>(null);
+  const placeNotes = useRef<() => void>(() => {});
   useScrollToClause(page, r, 140);
   // The chevrons flip only after the first paint, so loading the page doesn't animate them.
   const [ready, setReady] = useState(false);
@@ -146,12 +149,21 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
       // clamp the scroll, and nothing should move on its own (Dec 10).
       box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
     };
+    placeNotes.current = place;
     place();
     const ro = new ResizeObserver(place);
     box.querySelectorAll("[data-note]").forEach((n) => ro.observe(n));
     ro.observe(box);
     return () => ro.disconnect();
   });
+
+  // A note opening or closing unfolds (note-motion.ts; Adi's pick, Dec 14): it watches the notes' column for the swap
+  // and runs it as one timeline, then has Margin place the notes once more at rest.
+  useEffect(() => {
+    const col = notesCol.current;
+    if (!col) return;
+    return installNoteMotion(col, () => placeNotes.current());
+  }, []);
 
   return (
     <div className={SHELL} data-ready={ready || undefined}>
@@ -170,7 +182,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
               <div className="h-[40vh]" />
             </div>
 
-            <div className={`relative ${NOTES_CELL}`}>
+            <div ref={notesCol} className={`relative ${NOTES_CELL}`}>
               {[...notFound, ...anchored].map((x) => (
                 <div key={x.ruleId} data-note={x.ruleId} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />

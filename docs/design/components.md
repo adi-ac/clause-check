@@ -12,11 +12,11 @@ One per view: `layout="margin"` (glass, sticky, on Margin's grid) or `layout="qu
 
 ## Theme switch (`ThemeSwitch`)
 
-The only theme control: System, Light, Dark, as a radio group. One variant; it sizes itself per width. Never add a second theme control or a `dark:` toggle.
+The only theme control: System, Light, Dark, as a radio group. One variant; it sizes itself per width. Never add a second theme control or a `dark:` toggle. The chosen option is a pill layer (`bg-seg-on shadow-seg`, `shadow-seg-tab` on tablet) with a copy of the icons in `ink` clipped to it, both aria-hidden over the real radio buttons, which draw no ground and keep the radiogroup; a click glides them (the Motion roles; content-and-access.md). No tooltips (gone Dec 14).
 
 ## Contract picker (`ContractPicker`)
 
-Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1279: a note's pill with the blue description icon and a chevron; menu below) and `place="bar"` (under 768: 44px, unfold_more/unfold_less; menu upward, as wide as the note). In both menus the chosen contract's company is `font-menu-chosen` (570), the others `font-medium`. Both menus open with the sidebar's "Contracts" heading (`CONTRACTS_HEADING`, `type-eyebrow` in `faint`) as an overline over their rows, in line with the rows' text, 8px under the menu's padding and 8px above the first row, naming the listbox. From 1280 use `ContractsNav` (the sidebar), not the picker. `preview` is for /proto pages only (the menu held open, no focus, rows that don't load a contract); never pass it in the app.
+Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1279: a note's pill with the blue description icon and a chevron; menu below) and `place="bar"` (under 768: 44px, unfold_more/unfold_less; menu upward, as wide as the note). In both menus the chosen contract's company is `font-menu-chosen` (570), the others `font-medium`. Both menus open with the sidebar's "Contracts" heading (`CONTRACTS_HEADING`, `type-eyebrow` in `faint`) as an overline over their rows, in line with the rows' text, 8px under the menu's padding and 8px above the first row, naming the listbox. From 1280 use `ContractsNav` (the sidebar), not the picker. Both menus grow from the trigger and leave inside their frame (`menuMotion`; the Motion roles). `preview` is for /proto pages only (the menu held open, no focus, rows that don't load a contract); never pass it in the app.
 
 ```tsx
 // Correct (queue.tsx)
@@ -28,7 +28,7 @@ Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1
 
 ## Note (`Note` in `margin.tsx`)
 
-One per rule in Margin's notes column. Collapsed: a pill (`h-(--pill-h) rounded-full border-card-edge`) with `StateIcon`, the title and `Chevron`. Open: the flag box in a raised card (`shadow-card`; corners `rounded-t-note-top` 18px and `rounded-b-note-bottom` 24px over the decision buttons, `rounded-b-note-top` 18px for a Passed note, which has none). One open at a time; none at first. On a phone the note is the whole screen (`FlagBox mode="card"` in `queue.tsx`), not a `Note`.
+One per rule in Margin's notes column. Collapsed: a pill (`h-(--pill-h) rounded-full border-card-edge`) with `StateIcon`, the title and `Chevron`. Open: the flag box in a raised card (`shadow-card`; corners `rounded-t-note-top` 18px and `rounded-b-note-bottom` 24px over the decision buttons, `rounded-b-note-top` 18px for a Passed note, which has none). One open at a time; none at first. Opening and closing unfold (`note-motion.ts`, installed by Margin on the notes' column; the Motion roles): don't animate a note anywhere else. On a phone the note is the whole screen (`FlagBox mode="card"` in `queue.tsx`), not a `Note`.
 
 ## Flag box (`FlagBox` in `flag-box.tsx`)
 

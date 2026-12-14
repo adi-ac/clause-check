@@ -1,14 +1,18 @@
 "use client";
-// The phone's motion (Adi's picks, Dec 13, from /proto/motion; docs/decisions/2026-12-12-motion.md): the contract
-// sheet (sheet-motion.ts), the bar's contract menu (contract-picker.tsx) and moving between notes (carousel.tsx).
+// The app's motion (Adi's picks, Dec 13 from /proto/motion and Dec 14 from /proto/motion2;
+// docs/decisions/2026-12-12-motion.md): the phone's contract sheet (sheet-motion.ts), the contract menus on phones and
+// tablet (contract-picker.tsx), moving between notes on a phone (carousel.tsx), switching themes (theme-switch.tsx)
+// and Margin's notes opening and closing (note-motion.ts).
 // Their timings, springs and curve are roles in app/globals.css (the Motion roles); motionRoles() reads them once.
 // Here: the reader, the spring sampler and the drag helpers they share.
 
 /** The motion roles from app/globals.css, as numbers: durations and spring responses in ms, the rest as written. */
 export type MotionRoles = {
   sheetIn: number; sheetOut: number; sheetBack: number; sheetFade: number;
-  menuIn: number; menuOut: number; menuRise: number; menuSink: number; menuScale: number; menuFadeIn: number; menuFadeOut: number;
-  easeDrawer: string;
+  menuIn: number; menuOut: number; menuScaleIn: number; menuScaleOut: number; easeMenuIn: string; easeMenuOut: string; menuFadeIn: number; menuFadeOut: number;
+  theme: number; easeTheme: string; themeFade: number;
+  unfold: number; fold: number; easeUnfold: string; unfoldLabelOut: number; unfoldTitleFrom: number; unfoldTitleTo: number;
+  foldTitleFrom: number; foldTitleTo: number; foldCardFrom: number; unfoldFadeIn: number; unfoldFadeOut: number;
   noteGap: number; snapProjection: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
 };
 
@@ -25,9 +29,13 @@ export function motionRoles(): MotionRoles {
   const num = (name: string) => parseFloat(raw(name));
   roles = {
     sheetIn: ms("--motion-sheet-in"), sheetOut: ms("--motion-sheet-out"), sheetBack: ms("--motion-sheet-back"), sheetFade: ms("--motion-sheet-fade"),
-    menuIn: ms("--motion-menu-in"), menuOut: ms("--motion-menu-out"), menuRise: num("--motion-menu-rise"), menuSink: num("--motion-menu-sink"),
-    menuScale: num("--motion-menu-scale"), menuFadeIn: ms("--motion-menu-fade-in"), menuFadeOut: ms("--motion-menu-fade-out"),
-    easeDrawer: raw("--ease-drawer"),
+    menuIn: ms("--motion-menu-in"), menuOut: ms("--motion-menu-out"), menuScaleIn: num("--motion-menu-scale-in"), menuScaleOut: num("--motion-menu-scale-out"),
+    easeMenuIn: raw("--ease-menu-in"), easeMenuOut: raw("--ease-menu-out"), menuFadeIn: ms("--motion-menu-fade-in"), menuFadeOut: ms("--motion-menu-fade-out"),
+    theme: ms("--motion-theme"), easeTheme: raw("--ease-theme"), themeFade: ms("--motion-theme-fade"),
+    unfold: ms("--motion-unfold"), fold: ms("--motion-fold"), easeUnfold: raw("--ease-unfold"),
+    unfoldLabelOut: num("--unfold-label-out"), unfoldTitleFrom: num("--unfold-title-from"), unfoldTitleTo: num("--unfold-title-to"),
+    foldTitleFrom: num("--fold-title-from"), foldTitleTo: num("--fold-title-to"), foldCardFrom: num("--fold-card-from"),
+    unfoldFadeIn: ms("--motion-unfold-fade-in"), unfoldFadeOut: ms("--motion-unfold-fade-out"),
     noteGap: num("--note-card-gap"), snapProjection: ms("--motion-snap-projection"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
     note: ms("--motion-note"), noteBounce: num("--motion-note-bounce"), noteBack: ms("--motion-note-back"), noteFade: ms("--motion-note-fade"),
   };
