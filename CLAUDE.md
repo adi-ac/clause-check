@@ -45,6 +45,7 @@ This is a portfolio project for B2B SaaS product design roles.
   - the reasons' labels centred; Cancel stays muted text, centred across the box's width; both weights stay 400 (`type-ui`);
   - the reasons stroked in `btn-border-note`, as the decision buttons that aren't recommended (0.88 in light; dark unchanged at 0.37), the hover border unchanged;
   - `btn-border` is gone; Cancel as a fourth pill was set aside.
+- **A dismissal round is in progress** (Dec 14, `/proto/dismiss2`; no role changed, production and `/review` unchanged): one slider for every width sets the gap from the last reason to Cancel on its own (today `--dismiss-gap`, 10px); the reasons stay `--dismiss-gap` apart and the question `--dismiss-question-gap` above them.
 
 Layout is next. Then the handoff (Dec 22).
 
