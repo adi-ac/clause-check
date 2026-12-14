@@ -12,6 +12,8 @@
 // icon, a trailing unfold_more when closed and unfold_less when open (Material Symbols Rounded, outlined, weight 400
 // since Dec 12, at the state icons' size); its menu's highlighted row is menu-active-tab, as on tablet (Dec 12; was
 // sunken, the same value in light), and its menu opens upward, as wide as the note with its bottom on the note's (since Dec 11).
+// `preview` (prototypes only; production never passes it): the menu is open from the first render and stays open, takes
+// no focus, closes on nothing, and its rows don't load a contract, so a /proto page can show the real menu as a preview.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CONTRACTS_HEADING, Chevron, SHORT, type Props } from "./shared.tsx";
@@ -39,9 +41,9 @@ function go(id: string) {
   location.href = url.toString();
 }
 
-export function ContractPicker({ sample, samples, className = "", place = "header" }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar" }) {
+export function ContractPicker({ sample, samples, className = "", place = "header", preview = false }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar"; preview?: boolean }) {
   const bar = place === "bar";
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(preview);
   const chosen = Math.max(0, samples.findIndex((s) => s.id === sample.id));
   const [active, setActive] = useState(chosen);
   const button = useRef<HTMLButtonElement>(null);
@@ -75,19 +77,20 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   }, [open]);
   useLayoutEffect(() => {
     const el = menu.current;
-    if (!open || !mounted || !bar || !el) return;
+    if (!open || !mounted || !bar || !el || preview) return;
     menuMotion(el, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);
 
   const close = (focus: boolean) => {
+    if (preview) return;
     setOpen(false);
     if (focus) button.current?.focus();
   };
 
   // Open: the chosen contract is active and the list takes focus; a pointer press outside closes it.
   useEffect(() => {
-    if (!open) return;
+    if (!open || preview) return;
     setActive(chosen);
     list.current?.focus();
     const outside = (e: PointerEvent) => {
@@ -98,6 +101,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   }, [open, chosen]);
 
   const onListKey = (e: React.KeyboardEvent) => {
+    if (preview) return;
     const last = samples.length - 1;
     if (e.key === "ArrowDown") setActive((a) => Math.min(last, a + 1));
     else if (e.key === "ArrowUp") setActive((a) => Math.max(0, a - 1));
@@ -135,7 +139,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           role="option"
           aria-selected={i === chosen}
           onPointerEnter={() => setActive(i)}
-          onClick={() => (i === chosen ? close(true) : go(s.id))}
+          onClick={() => (preview ? undefined : i === chosen ? close(true) : go(s.id))}
           className={`block cursor-pointer py-2 ${bar ? "rounded-(--menu-bar-row-radius) last:rounded-b-(--menu-bar-row-radius-end) px-(--menu-bar-row-x)" : "rounded-[10px] px-2.5"} ${i === active ? "bg-menu-active-tab" : ""}`}
         >
           {/* No check (Adi, Dec 10): the chosen contract's company is in --font-weight-menu-chosen (570, Adi's pick,
@@ -148,14 +152,14 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   );
 
   return (
-    <div ref={root} className={`relative min-w-0 ${className}`}>
+    <div ref={root} data-picker-preview={preview || undefined} className={`relative min-w-0 ${className}`}>
       <button
         ref={button}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={`${id}-list`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => !preview && setOpen((o) => !o)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
