@@ -598,11 +598,15 @@ body {
      notes that move go on the same; closing, the card shrinks back to the pill over --motion-fold (208ms), the box's
      title going from --fold-title-from to --fold-title-to (45% to 85%) and the card from --fold-card-from (60%) over
      the pill's label. Reduce motion: the box fades in over --motion-unfold-fade-in (150ms) and out over
-     --motion-unfold-fade-out (100ms); the notes jump. */
+     --motion-unfold-fade-out (100ms); the notes jump, and the scroll, when there is one. */
   --motion-unfold: 260ms; --motion-fold: 208ms; --ease-unfold: cubic-bezier(0.25, 1, 0.5, 1);
   --unfold-label-out: 0.3; --unfold-title-from: 0.1; --unfold-title-to: 0.4;
   --fold-title-from: 0.45; --fold-title-to: 0.85; --fold-card-from: 0.6;
   --motion-unfold-fade-in: 150ms; --motion-unfold-fade-out: 100ms;
+  /* Opening a note scrolls the contract only when the cited line is out of view: above the glass header's fade
+     (--nav-fade under the header) or less than --unfold-room above the bottom; then the pane scrolls on the unfold's
+     own clock, curve and duration (note-motion.ts), the cited words 140px from the top, as before (Dec 14). */
+  --unfold-room: 160px;
   /* Between notes: the notes are full-width cards on one track, --note-card-gap apart. A release goes to the card
      nearest where it would come to rest, iOS paging's way: its velocity (over the last 80ms of moves) carried
      --motion-snap-projection ahead, one card at most; or on, as fallbacks, past --motion-snap-distance of a card or

@@ -12,7 +12,7 @@ export type MotionRoles = {
   menuIn: number; menuOut: number; menuScaleIn: number; menuScaleOut: number; easeMenuIn: string; easeMenuOut: string; menuFadeIn: number; menuFadeOut: number;
   theme: number; easeTheme: string; themeFade: number;
   unfold: number; fold: number; easeUnfold: string; unfoldLabelOut: number; unfoldTitleFrom: number; unfoldTitleTo: number;
-  foldTitleFrom: number; foldTitleTo: number; foldCardFrom: number; unfoldFadeIn: number; unfoldFadeOut: number;
+  foldTitleFrom: number; foldTitleTo: number; foldCardFrom: number; unfoldFadeIn: number; unfoldFadeOut: number; unfoldRoom: number; navFade: number;
   noteGap: number; snapProjection: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
 };
 
@@ -36,10 +36,45 @@ export function motionRoles(): MotionRoles {
     unfoldLabelOut: num("--unfold-label-out"), unfoldTitleFrom: num("--unfold-title-from"), unfoldTitleTo: num("--unfold-title-to"),
     foldTitleFrom: num("--fold-title-from"), foldTitleTo: num("--fold-title-to"), foldCardFrom: num("--fold-card-from"),
     unfoldFadeIn: ms("--motion-unfold-fade-in"), unfoldFadeOut: ms("--motion-unfold-fade-out"),
+    unfoldRoom: num("--unfold-room"), navFade: num("--nav-fade"),
     noteGap: num("--note-card-gap"), snapProjection: ms("--motion-snap-projection"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
     note: ms("--motion-note"), noteBounce: num("--motion-note-bounce"), noteBack: ms("--motion-note-back"), noteFade: ms("--motion-note-fade"),
   };
   return roles;
+}
+
+/** A CSS easing as a function of progress (0–1), for motion that can't be an animation on an element (Margin's scroll
+ *  to the clause runs on the unfold's curve): `cubic-bezier(x1, y1, x2, y2)`, solved for x by Newton's method with
+ *  bisection as the fallback; `linear` otherwise. */
+export function easing(css: string): (t: number) => number {
+  const m = /cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(css);
+  if (!m) return (t) => t;
+  const [x1, y1, x2, y2] = m.slice(1).map(Number);
+  const bez = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  const dx = (t: number) => 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const e = bez(x1, x2, t) - x;
+      const d = dx(t);
+      if (Math.abs(e) < 1e-6) return bez(y1, y2, t);
+      if (Math.abs(d) < 1e-6) break;
+      t -= e / d;
+    }
+    let lo = 0;
+    let hi = 1;
+    t = x;
+    for (let i = 0; i < 40; i++) {
+      const e = bez(x1, x2, t) - x;
+      if (Math.abs(e) < 1e-7) break;
+      if (e > 0) hi = t;
+      else lo = t;
+      t = (lo + hi) / 2;
+    }
+    return bez(y1, y2, t);
+  };
 }
 
 export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

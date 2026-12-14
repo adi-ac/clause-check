@@ -32,6 +32,12 @@ This is a portfolio project for B2B SaaS product design roles.
   - at the end Margin places the notes once more;
   - Reduce motion: the box fades in over 150ms and out over 100ms, and the notes jump;
   - the chevron's 180ms turn on mount is kept, and the copies' chevrons hold.
+- **One movement per click** (Dec 14, after abd44f7, from Adi's recording; in the motion record):
+  - Margin no longer asks the browser for a smooth scroll (`useScrollToClause` is gone). `note-motion.ts` drives the scroll to the opened rule's clause on the toggle's own clock, curve and duration, so the scroll and the unfold start and end together.
+  - It scrolls only when the cited line is out of view: above the glass header's fade, or within `--unfold-room` (160px) of the bottom. Where it scrolls, it lands where it did before: the cited words 140px from the top, or the top for a rule no clause addresses (`clauseScrollTarget` in `shared.tsx`).
+  - A new click or the reader's wheel, touch or keys stop it where it is.
+  - While a toggle runs, Margin's grid holds the page's scrollable height. At the end it is released, but never below what keeps the reader's scroll position, so the page never clamps (the copies and sliding notes had briefly added height, and a reader at the bottom was pulled back 83–107px when it went).
+  - Reduce motion: the scroll jumps.
 
 Layout is next. Then the handoff (Dec 22).
 

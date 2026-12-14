@@ -18,13 +18,19 @@
 //     from where it was drawn, starting no higher than 6px under the card above (Margin's stacking), so no note is
 //     ever seen over a box.
 //   - Interruptible: clicked mid-unfold, the closing card starts from the height and place it had reached.
-//   - The contract's smooth scroll to the clause (useScrollToClause) moves the whole column together, so it moves
-//     nothing relative to anything else and nothing waits for it.
+//   - One movement per click (Dec 14, after Adi's recording showed the browser's smooth scroll, longer and on its own
+//     curve, carrying the column on after the unfold had ended): the scroll to the opened rule's clause is driven
+//     here, on the timeline's clock, curve and duration, so it starts and ends with the unfold; and only when the
+//     cited line is out of view (above the glass header's fade, or within --unfold-room of the bottom). A wheel, touch
+//     or key from the reader takes the scroll back at once.
+//   - The page never clamps: while a toggle runs the page's scrollable height is held at least where it was (the
+//     closing box's copy and the sliding notes add to it and take it away again); at the end it goes back to Margin's
+//     own height, but never below what keeps the reader's scroll position where it is.
 // Every animation fills both ways while it runs, and at the end every one is let go and every inline style taken off,
 // leaving exactly the state Margin drew. Reduce motion: the box fades in over --motion-unfold-fade-in, a closed box's
 // copy out over --motion-unfold-fade-out, and the notes jump.
 
-import { motionRoles, reducedMotion } from "./motion.ts";
+import { easing, motionRoles, reducedMotion } from "./motion.ts";
 
 const ty = (n: HTMLElement, style = n.style.transform) => Number(/translateY\((-?[\d.]+)px\)/.exec(style ?? "")?.[1] ?? 0);
 const drawnOffset = (n: HTMLElement) => parseFloat(getComputedStyle(n).translate.split(" ")[1] ?? "0") || 0;
@@ -43,8 +49,86 @@ type Timeline = {
   cleanup: (() => void)[];
 };
 
-export function installNoteMotion(column: HTMLElement, place: () => void) {
+/** `pane` scrolls (Margin's main); `target()` is where it scrolls to show the open rule (clauseScrollTarget in
+ *  shared.tsx), or null. */
+export function installNoteMotion(column: HTMLElement, place: () => void, pane: HTMLElement, target: () => number | null) {
   let timeline: Timeline | null = null;
+  // Margin's grid, whose min-height Margin grows as notes need it; the space after it in the pane.
+  const grid = column.parentElement as HTMLElement;
+  const gridTop = () => grid.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+  const after = Math.max(0, pane.scrollHeight - (gridTop() + grid.offsetHeight));
+  const minH = () => parseFloat(grid.style.minHeight) || 0;
+
+  /** Holds the page's scrollable height at least where it is now, while a toggle runs. `base` is Margin's own
+   *  min-height from before the first hold of a run of toggles. */
+  let base: number | null = null;
+  const hold = () => {
+    if (base === null) base = minH();
+    grid.style.minHeight = `${Math.max(minH(), pane.scrollHeight - gridTop() - after)}px`;
+  };
+  /** Lets it go, around `finish` (which removes the copies and the inline styles): first the height that keeps the
+   *  reader's scroll position, so nothing the toggle takes away can clamp it; then back to Margin's own (grown as it
+   *  needs), but never below that. */
+  const release = (finish: () => void) => {
+    const keep = pane.scrollTop + pane.clientHeight - gridTop() - after;
+    grid.style.minHeight = `${Math.max(minH(), keep)}px`;
+    finish();
+    grid.style.minHeight = `${Math.max(base ?? 0, keep)}px`;
+    base = null;
+    place();
+  };
+
+  /** The scroll to the opened rule's clause, on the timeline's own clock: each frame it reads how far the timeline
+   *  is (so a slowed one slows it too) and puts the pane there on the same curve. Stopped by a new toggle or by the
+   *  reader. */
+  let scrolling: (() => void) | null = null;
+  const stopScroll = () => scrolling?.();
+  const userScroll = (e: Event) => {
+    if (e.type !== "keydown" || ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes((e as KeyboardEvent).key)) stopScroll();
+  };
+  for (const type of ["wheel", "touchstart", "keydown"]) pane.addEventListener(type, userScroll, { passive: true });
+  /** Where the opened box's title (on its cited line) is in the pane, and whether that counts as in view: below the
+   *  glass header's fade and at least --unfold-room above the bottom. */
+  const inView = (box: HTMLElement) => {
+    const m = motionRoles();
+    const line = (box.querySelector("[data-note-line]") ?? box).getBoundingClientRect();
+    const pr = pane.getBoundingClientRect();
+    const bar = pane.querySelector<HTMLElement>(".app-bar")?.getBoundingClientRect();
+    const top = (bar ? bar.bottom - pr.top : 0) + m.navFade;
+    const y = line.top - pr.top;
+    return y >= top && line.bottom - pr.top <= pane.clientHeight - m.unfoldRoom;
+  };
+  const scrollFor = (tl: Timeline | null, box: HTMLElement) => {
+    stopScroll();
+    const to = target();
+    if (to === null || inView(box)) return;
+    const from = pane.scrollTop;
+    if (Math.abs(to - from) < 0.5) return;
+    if (!tl) {
+      pane.scrollTop = to;
+      return;
+    }
+    const ease = easing(tl.t.easing);
+    // The clock: an animation of nothing, on the timeline (its start, duration and speed).
+    const clock = add(tl, column, [], { duration: tl.t.duration });
+    let id = 0;
+    const step = () => {
+      // Cancelled (a new toggle took over): leave the pane where it is.
+      if (clock.playState === "idle") {
+        scrolling = null;
+        return;
+      }
+      const k = Math.min(1, Math.max(0, Number(clock.currentTime ?? 0) / tl.t.duration));
+      pane.scrollTop = lerp(from, to, ease(k));
+      if (k < 1) id = requestAnimationFrame(step);
+      else scrolling = null;
+    };
+    scrolling = () => {
+      cancelAnimationFrame(id);
+      scrolling = null;
+    };
+    step();
+  };
 
   const endTimeline = () => {
     if (!timeline) return;
@@ -184,19 +268,28 @@ export function installNoteMotion(column: HTMLElement, place: () => void) {
       const fr = f.getBoundingClientRect();
       reached.set(n, { h: fr.height, off: fr.top - n.getBoundingClientRect().top });
     }
+    stopScroll();
     endTimeline();
     column.querySelectorAll(":scope > [data-note] > [data-unfold-copy]").forEach((g) => g.remove());
     const openedNote = tg.opened ? (tg.opened.box.parentElement as HTMLElement) : null;
     const pillEl = column.querySelector<HTMLElement>(":scope > [data-note] > button");
     const p = pillEl?.offsetHeight || 34.3;
 
+    hold();
     if (reducedMotion()) {
-      // The box fades; the notes jump.
-      if (tg.opened) tg.opened.box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: m.unfoldFadeIn, easing: "ease" });
-      for (const { note, box } of tg.closed) {
-        const g = ghost(note, box);
-        g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: m.unfoldFadeOut, easing: "ease-out", fill: "forwards" }).onfinish = () => g.remove();
+      // The box fades; the notes jump; the scroll, when there is one, jumps.
+      if (tg.opened) {
+        tg.opened.box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: m.unfoldFadeIn, easing: "ease" });
+        scrollFor(null, tg.opened.box);
       }
+      const fades = tg.closed.map(({ note, box }) => {
+        const g = ghost(note, box);
+        return { g, a: g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: m.unfoldFadeOut, easing: "ease-out", fill: "forwards" }) };
+      });
+      Promise.all(fades.map((f) => f.a.finished.catch(() => undefined))).then(() => {
+        if (timeline) return;
+        release(() => fades.forEach((f) => f.g.remove()));
+      });
       return;
     }
 
@@ -259,6 +352,7 @@ export function installNoteMotion(column: HTMLElement, place: () => void) {
       unfold(tl, openedNote, box, reached.has(openedNote) ? null : tg.opened.pill, box.offsetHeight, p, radiiOf(box), cards.get(openedNote)!);
     }
     for (const [note, g] of copies) fold(tl, note, g, p, radiiOf(g), cards.get(note)!);
+    if (tg.opened) scrollFor(tl, tg.opened.box);
 
     // At the end: let every animation go, take every inline style off, and let Margin place the notes once more at
     // rest (WebKit measures a title line a fraction of a pixel off while its note is mid-slide).
@@ -266,9 +360,10 @@ export function installNoteMotion(column: HTMLElement, place: () => void) {
       raised.forEach((n) => (n.style.zIndex = ""));
       if (timeline !== tl) return;
       timeline = null;
-      tl.anims.forEach((a) => a.cancel());
-      tl.cleanup.forEach((f) => f());
-      place();
+      release(() => {
+        tl.anims.forEach((a) => a.cancel());
+        tl.cleanup.forEach((f) => f());
+      });
     });
   };
 
@@ -320,6 +415,8 @@ export function installNoteMotion(column: HTMLElement, place: () => void) {
   observer.observe(column, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"], attributeOldValue: true });
 
   return () => {
+    stopScroll();
+    for (const type of ["wheel", "touchstart", "keydown"]) pane.removeEventListener(type, userScroll);
     observer.disconnect();
     endTimeline();
     column.querySelectorAll("[data-unfold-copy]").forEach((g) => g.remove());

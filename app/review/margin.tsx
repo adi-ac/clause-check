@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
 import {
   AppHeader, Chevron, ContractsNav,
-  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, locate, useScrollToClause, type Props, type Review,
+  MARGIN_GRID, NOTES_CELL, SHELL, StateIcon, clauseScrollTarget, locate, type Props, type Review,
 } from "./shared.tsx";
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
@@ -111,7 +111,16 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   const content = useRef<HTMLDivElement>(null);
   const notesCol = useRef<HTMLDivElement>(null);
   const placeNotes = useRef<() => void>(() => {});
-  useScrollToClause(page, r, 140);
+  // The open rule's cited words go 140px below the pane's top when Margin scrolls to them: with the note's unfold,
+  // on its clock (note-motion.ts), and at once when Margin mounts with a rule open (crossing 768 from Queue).
+  const rule = useRef(r);
+  rule.current = r;
+  const scrollTarget = () => (page.current && rule.current ? clauseScrollTarget(page.current, rule.current, 140) : null);
+  useEffect(() => {
+    const to = scrollTarget();
+    if (to !== null && page.current) page.current.scrollTop = to;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The chevrons flip only after the first paint, so loading the page doesn't animate them.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -158,11 +167,14 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   });
 
   // A note opening or closing unfolds (note-motion.ts; Adi's pick, Dec 14): it watches the notes' column for the swap
-  // and runs it as one timeline, then has Margin place the notes once more at rest.
+  // and runs it as one timeline, the scroll to the clause on the same clock, then has Margin place the notes once more
+  // at rest.
   useEffect(() => {
     const col = notesCol.current;
-    if (!col) return;
-    return installNoteMotion(col, () => placeNotes.current());
+    const pane = page.current;
+    if (!col || !pane) return;
+    return installNoteMotion(col, () => placeNotes.current(), pane, scrollTarget);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
