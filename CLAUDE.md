@@ -39,6 +39,10 @@ This is a portfolio project for B2B SaaS product design roles.
   - While a toggle runs, Margin's grid holds the page's scrollable height. At the end it is released, but never below what keeps the reader's scroll position, so the page never clamps (the copies and sliding notes had briefly added height, and a reader at the bottom was pulled back 83–107px when it went).
   - Reduce motion: the scroll jumps.
 - **The page end stays today's** (Dec 14, Adi's word; `/proto/page-end`, deleted, code in b87f8ee, set aside; in the collapsed record): Margin's contract column keeps its 40vh spacer and the notes' grow-only `floor + 200`.
+- **A sizes round is in progress** (Dec 14, `/proto/sizes3`; no role changed, production and `/review` unchanged):
+  - On tablet (768–1279), the theme switch's icon size (`--switch-icon`, 13.5px). The segments stay 29.1px with a mouse and 38.8px on touch, so only the icons change; the card shows the icon-to-segment ratio.
+  - From 768, the height of the decision buttons in Margin's open note, in every look, and of the dismissal reasons' buttons, which share it (`h-9`, 36px with a mouse; 44px on touch, unchanged). The card flags heights under 32px, under 30px (where the bar's 16px above and 14px under outweigh the buttons) and over 44px.
+  - Phones are untouched.
 
 Layout is next. Then the handoff (Dec 22).
 
