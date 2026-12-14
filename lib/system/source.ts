@@ -60,7 +60,7 @@ export const COLOR_JOBS = [
   { id: "marks", title: "Cited words", purpose: "The underlines under the open rule's quote (solid) and its other quotes (dotted).", names: ["mark-line", "mark-line-other"] },
   { id: "states", title: "States", purpose: "Each rule state's icon and its word: Flagged and Not found share a red, the two Passed states a green.", names: ["flag-icon", "flag-ink", "notfound-icon", "notfound-ink", "pass-icon", "pass-ink", "depends-icon", "depends-ink"] },
   { id: "decisions", title: "Decisions", purpose: "The suggested button (outlined on a tint), the chosen one (filled in ink) and the others.", names: ["suggest-bg", "suggest-fg", "suggest-hover", "suggest-border", "decided-bg", "decided-fg", "btn-border", "btn-border-hover"] },
-  { id: "lines", title: "Lines and edges", purpose: "Dividers, hairlines between clauses, card edges and the theme switch's strokes.", names: ["line", "line-2", "hairline", "sheet-hairline", "excerpt-rule", "note-rule", "card-edge", "sheet-edge", "seg-edge", "seg-edge-tab", "seg-stroke"] },
+  { id: "lines", title: "Lines and edges", purpose: "Dividers, hairlines between clauses, card edges and the theme switch's strokes.", names: ["line", "line-2", "hairline", "excerpt-rule", "note-rule", "card-edge", "sheet-edge", "seg-edge", "seg-edge-tab", "seg-stroke"] },
   { id: "brand", title: "Brand and accents", purpose: "The brand orange for the mark, and the picker's blue icon.", names: ["brand", "picker-icon"] },
   { id: "shadows", title: "Shadows", purpose: "The colors inside the shadow roles; transparent in dark.", names: ["card-shadow", "card-shadow-near", "note-shadow", "note-shadow-near", "sheet-shadow", "seg-shadow"] },
 ] as const;

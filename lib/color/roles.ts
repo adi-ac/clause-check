@@ -160,7 +160,7 @@ export function reportDividers(r: Roles) {
     { fg: "excerpt" as Paint, bg: "surface" as Paint, what: "Phone note's contract box against the card" },
     { fg: "excerpt-rule" as Paint, bg: "surface" as Paint, what: "Lines above and below the phone note's contract box, on the card" },
     { fg: "excerpt-rule" as Paint, bg: "excerpt" as Paint, what: "The line under the phone note's contract box, against the box" },
-    { fg: "sheet-hairline" as Paint, bg: "excerpt" as Paint, what: "Hairline between clauses in the phone's contract sheet (excerpt)" },
+    { fg: "note-rule" as Paint, bg: "excerpt" as Paint, what: "Hairline between clauses in the phone's contract sheet (note-rule, on excerpt)" },
     { fg: "sheet-close" as Paint, bg: "excerpt" as Paint, what: "The phone's contract sheet's close button against the sheet" },
     { fg: "note-rule" as Paint, bg: "surface" as Paint, what: "Phone note's dividers (rows, over the decision bar), on the card" },
     { fg: "note-divider" as Paint, bg: "surface" as Paint, what: "Margin's open note's dividers, on the note" },

@@ -424,7 +424,7 @@ export default function SystemPage() {
               <p className={`${SUB_BODY} text-ink-2`}>The three labels: <span className="font-semibold text-ink"><DecisionWords /></span>. Suggested and chosen look are shown in the flag box above.</p>
             </Component>
 
-            <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline (note-divider in Margin, sheet-hairline in the sheet); type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
+            <Component name="Contract document" use="The contract as a document, in Margin and in the phone's sheet, from one component (ContractDocument). The title, the parties line, then each clause: § number beside its heading, a run's section heading once, paragraphs, a hairline between clauses. With an open rule its quotes are underlined and its § number heavier; the sheet passes none." roles="doc-ink, doc-text, doc-faint, muted (parties), hairline (note-divider in Margin, note-rule in the sheet); type-title, type-clause, type-clause-head, type-section-head, type-ref; --clause-above/below 32, --parties-space 40, --run-gap 24">
               <Both pad={false}>{<DocDemo sample={data.sample} cited />}</Both>
             </Component>
 
@@ -444,7 +444,7 @@ export default function SystemPage() {
               <States cls={classConst("app/review/queue.tsx", "ICON_BTN")} file="ICON_BTN, app/review/queue.tsx" />
             </Component>
 
-            <Component name="Contract sheet (drawer)" use="The full contract on a phone, from the bottom. Its top corners are the card's 24px; its header is a close button on glass. It remembers where the reader left it, per contract, for the session. The page behind is inert; a tap outside or Escape closes it." roles="excerpt (ground), sheet-hairline, sheet-close, scrim (the sheet's spread shadow), --sheet-title-size 30, --sheet-parties-gap 12, --sheet-close 40" cls={classConst("app/review/queue.tsx", "CLOSE_BTN")} file="app/review/queue.tsx">
+            <Component name="Contract sheet (drawer)" use="The full contract on a phone, from the bottom. Its top corners are the card's 24px; its header is a close button on glass. It remembers where the reader left it, per contract, for the session. The page behind is inert; a tap outside or Escape closes it." roles="excerpt (ground), note-rule (its hairlines), sheet-close, scrim (the sheet's spread shadow), --sheet-title-size 30, --sheet-parties-gap 11, --sheet-close 40" cls={classConst("app/review/queue.tsx", "CLOSE_BTN")} file="app/review/queue.tsx">
               <div className="grid items-start gap-6 sm:grid-cols-3">
                 <Frame w={393} h={852} theme="light" scale={0.46} action="drawer" label="Open (light)" />
                 <Frame w={393} h={852} theme="dark" scale={0.46} action="drawer" label="Open (dark)" />
