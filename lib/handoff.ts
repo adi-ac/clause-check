@@ -253,7 +253,8 @@ export function buildHandoff(input: HandoffInput): Handoff {
   };
 }
 
-/** What Copy puts on the clipboard: the subject, then the body. */
+/** The whole email as one text, the subject first. Copy takes the body only (Adi, Dec 15: it pastes cleanly into an
+ *  email's body) and the subject has its own Copy; this is for tests and for reading a handoff whole. */
 export function handoffText(h: Handoff) {
   return `Subject: ${h.subject}\n\n${h.body}`;
 }
