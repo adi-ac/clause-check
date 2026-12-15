@@ -1,0 +1,139 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { buildHandoff, handoffText, shortTitle, type HandoffDecision } from "../lib/handoff.ts";
+import { playbook, samples } from "../lib/samples.ts";
+import type { RuleResult } from "../lib/pipeline/types.ts";
+
+const prepared = new Date("2026-12-15T12:00:00Z");
+const build = (id: string, decisions: Record<string, HandoffDecision> = {}, patch?: (r: RuleResult) => RuleResult) => {
+  const s = samples.find((x) => x.id === id)!;
+  const run = patch ? { ...s.run, results: s.run.results.map(patch) } : s.run;
+  return buildHandoff({ run, documents: s.documents, playbook, vendor: s.vendor, decisions, prepared });
+};
+
+for (const s of samples) {
+  test(`${s.id}: with no decisions, every counsel suggestion is an item, left as suggested, and nothing the model wrote`, () => {
+    const h = build(s.id);
+    const flags = s.run.results.filter((r) => r.state !== "passed");
+    const counsel = flags.filter((r) => r.suggestedRoute === "counsel");
+    assert.equal(h.items.length, counsel.length);
+    assert.deepEqual(h.tally, { items: counsel.length, flags: flags.length, confirmed: 0, leftAsSuggested: flags.length });
+    for (const it of h.items) {
+      assert.equal(it.sentBy, "routing");
+      assert.ok(it.leftAsSuggested);
+      assert.ok(it.reasons.length > 0, `${it.ruleId} has a routing reason`);
+    }
+    // Every verified primary quote of an item is in the body, word for word.
+    for (const r of counsel) for (const q of r.quotes.filter((x) => x.role === "primary" && x.check === "verified")) assert.ok(h.body.includes(`“${q.text}”`), `${r.ruleId}'s quote`);
+    // Nothing in the model's own words: no finding, Explain or basis.
+    for (const r of s.run.results) {
+      for (const prose of [r.reason, r.explain, r.confidence.basis]) if (prose.length > 40) assert.ok(!h.body.includes(prose), `${r.ruleId}'s prose leaked`);
+    }
+    // Every result lands somewhere: an item, a line, or a count.
+    const n = h.items.length + h.handled.length + h.dismissed.length + h.toRequest.length + h.notListed.passed + h.notListed.preferredDismissed + h.notListed.preferredHandled;
+    assert.equal(n, s.run.results.length);
+    assert.match(h.body, /Checked with ClauseCheck on .* against your playbook \(10 rules, approved Dec 6\)\./);
+    assert.ok(!/named above/.test(h.body));
+    // Missing documents only on what depends on them: never a list of their own.
+    assert.ok(!/^MISSING|^DOCUMENTS/m.test(h.body));
+    // Same run, same decisions, same date: same handoff.
+    assert.equal(handoffText(build(s.id)), handoffText(h));
+  });
+
+  test(`${s.id}: Dana's decisions move rules between items, lines and counts`, () => {
+    const flags = s.run.results.filter((r) => r.state !== "passed");
+    const handleOne = flags.find((r) => r.suggestedRoute === "handle");
+    const reqCounsel = flags.find((r) => r.suggestedRoute === "counsel" && r.tag === "Required");
+    const decisions: Record<string, HandoffDecision> = {};
+    if (handleOne) decisions[handleOne.ruleId] = { kind: "counsel" };
+    if (reqCounsel) decisions[reqCounsel.ruleId] = { kind: "dismiss", reason: "Acceptable for this vendor" };
+    const h = build(s.id, decisions);
+    if (handleOne) {
+      const it = h.items.find((x) => x.ruleId === handleOne.ruleId)!;
+      assert.equal(it.sentBy, "reviewer");
+      assert.ok(!it.leftAsSuggested);
+    }
+    if (reqCounsel) {
+      const l = h.dismissed.find((x) => x.ruleId === reqCounsel.ruleId)!;
+      assert.equal(l.reason, "Acceptable for this vendor");
+      assert.ok(l.overrode?.length, "the line says routing had suggested counsel");
+      assert.ok(h.body.includes("Acceptable for this vendor. Routing suggested counsel"));
+    }
+    assert.equal(h.tally.confirmed, Object.keys(decisions).length);
+  });
+}
+
+test("Northwind, as the brief's example: subject, Required lines, Partially Passed, counts", () => {
+  const h = build("northwind");
+  assert.equal(h.subject, "Contract review: Northwind Cloud MSA, 4 items for you");
+  // r1 and r6 are Required and suggested as I'll handle it: listed, left as suggested; r2 is Preferred: counted.
+  assert.deepEqual(h.handled.map((l) => l.ruleId).sort(), ["r1", "r6"]);
+  assert.ok(h.handled.every((l) => l.leftAsSuggested));
+  assert.equal(h.notListed.preferredHandled, 1);
+  // r10 passed but depends on Exhibit B: a line to request it.
+  assert.deepEqual(h.toRequest.map((l) => [l.ruleId, l.documents]), [["r10", ["Exhibit B"]]]);
+  // r3 is Not found: no quote, the uploaded documents counted.
+  assert.ok(h.body.includes("No clause in the 1 uploaded document covers it."));
+});
+
+test("a Preferred dismissal is counted, a Required one is listed with its reason", () => {
+  const h = build("northwind", { r2: { kind: "dismiss", reason: "AI misread the clause" }, r1: { kind: "dismiss", reason: "Covered elsewhere in the contract" } });
+  assert.equal(h.notListed.preferredDismissed, 1);
+  assert.deepEqual(h.dismissed.map((l) => [l.ruleId, l.reason]), [["r1", "Covered elsewhere in the contract"]]);
+});
+
+test("1Password r5 depends on three documents: all three named on the item", () => {
+  const it = build("1password").items.find((x) => x.ruleId === "r5")!;
+  assert.deepEqual(it.dependsOn, ["Backup Policy", "Data Processing Agreement", "Privacy Policy"]);
+});
+
+test("a failed quote shows the § only, marked, never the model's words", () => {
+  const h = build("northwind", {}, (r) => (r.ruleId === "r1" ? { ...r, suggestedRoute: "counsel", quotes: r.quotes.map((q) => ({ ...q, check: "unverified", text: "words the model made up" })) } : r));
+  const it = h.items.find((x) => x.ruleId === "r1")!;
+  assert.deepEqual(it.reasons, ["Quote not verified"]);
+  assert.equal(it.quotes.length, 0);
+  assert.ok(h.body.includes(": Quote not verified."));
+  assert.ok(!h.body.includes("words the model made up"));
+});
+
+test("a conflict shows both quotes and the order-of-precedence clause, deciding nothing", () => {
+  const h = build("northwind", {}, (r) =>
+    r.ruleId === "r1"
+      ? {
+          ...r,
+          conflict: true,
+          suggestedRoute: "counsel",
+          quotes: [
+            { ...r.quotes[0], role: "primary" },
+            { file: r.quotes[0].file, clauseId: "4.1", role: "conflicting", check: "verified", text: "the other side" },
+            { file: r.quotes[0].file, clauseId: "15.2", role: "precedence", check: "verified", text: "the MSA governs" },
+          ],
+        }
+      : r,
+  );
+  const it = h.items.find((x) => x.ruleId === "r1")!;
+  assert.ok(it.reasons.includes("Two documents conflict"));
+  assert.ok(h.body.includes("§4.1: “the other side”"));
+  assert.ok(h.body.includes("§15.2 (order of precedence): “the MSA governs”"));
+});
+
+test("a rule with no standard fix says so", () => {
+  const s = samples[0];
+  const pb = { ...playbook, rules: playbook.rules.map((r) => (r.id === "r3" ? { ...r, standardFix: undefined } : r)) };
+  const h = buildHandoff({ run: s.run, documents: s.documents, playbook: pb, vendor: s.vendor, decisions: {}, prepared });
+  assert.ok(h.body.includes("Your playbook has no standard fix for this rule."));
+});
+
+test("nothing for counsel: the subject and body say so", () => {
+  const s = samples[0];
+  const decisions = Object.fromEntries(s.run.results.filter((r) => r.state !== "passed").map((r) => [r.ruleId, { kind: "handle" as const }]));
+  const h = build("northwind", decisions);
+  assert.equal(h.subject, "Contract review: Northwind Cloud MSA, nothing for you");
+  assert.ok(h.body.includes("Nothing needs you this time."));
+  assert.ok(!h.body.includes("FOR YOU"));
+});
+
+test("short titles", () => {
+  assert.equal(shortTitle("Master Subscription Agreement (version 2.0.0)"), "MSA");
+  assert.equal(shortTitle("Cloud Service Agreement"), "CSA");
+});
