@@ -16,6 +16,8 @@ import { ContractPicker } from "../review/contract-picker.tsx";
 import { FlagBox } from "../review/flag-box.tsx";
 import { Note } from "../review/margin.tsx";
 import { ContractDocument } from "../review/contract-document.tsx";
+import { buildHandoff } from "../../lib/handoff.ts";
+import { HandoffActions, HandoffContext, HandoffPill, HandoffPreview, HandoffSummary } from "../review/handoff.tsx";
 
 type Theme = "light" | "dark";
 
@@ -131,6 +133,30 @@ export function ChevronDemo() {
   );
 }
 
+/** The handoff's pieces on the Northwind sample with no decisions (every flag left as suggested): the header's pill, the
+ *  page's summary and actions, and the email as counsel gets it. */
+export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook"> }) {
+  const pill = useRef<HTMLButtonElement | null>(null);
+  const h = useMemo(
+    () => buildHandoff({ run: data.sample.run, documents: data.sample.documents, playbook: data.playbook, vendor: data.sample.vendor, decisions: {}, prepared: new Date(data.sample.run.ranAt) }),
+    [data],
+  );
+  return (
+    <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, pill }}>
+      <div className="space-y-5">
+        <HandoffPill />
+        <div className="max-w-(--handoff-summary) space-y-5">
+          <HandoffSummary h={h} />
+          <HandoffActions h={h} size="note" />
+        </div>
+        <div className="max-h-[420px] overflow-hidden">
+          <HandoffPreview h={h} />
+        </div>
+      </div>
+    </HandoffContext.Provider>
+  );
+}
+
 export function PickerDemo({ data }: { data: Pick<Props, "sample" | "samples"> }) {
   return <ContractPicker sample={data.sample} samples={data.samples} />;
 }
@@ -231,7 +257,7 @@ export function FixedWords({ pipeline }: { pipeline: string[] }) {
 
 // ---------- The real screen, in frames ----------
 
-export type FrameAction = "none" | "drawer" | "drawer-scrolled" | "picker" | "decide" | "dismiss" | "open-note" | "menu";
+export type FrameAction = "none" | "drawer" | "drawer-scrolled" | "picker" | "decide" | "dismiss" | "open-note" | "menu" | "handoff";
 
 /** The review screen at a given size, in a given theme, optionally after a few taps (open the sheet, the picker, a
  *  decision). Same origin, so the frame's theme is set on its <html> and held there (the app's switch would reset it
@@ -273,6 +299,7 @@ export function Frame({ w, h, theme, action = "none", run = "northwind", label }
         }
         if (action === "picker") click('nav[aria-label="Contract and rules"] button[aria-haspopup="listbox"]');
         if (action === "menu") click('header button[aria-haspopup="listbox"]');
+        if (action === "handoff") click("header [data-handoff-pill]");
         if (action === "decide") click('[data-note-bar] button[aria-pressed]');
         if (action === "dismiss") [...doc.querySelectorAll<HTMLButtonElement>("[data-note-bar] button")].find((b) => b.textContent === "Dismiss")?.click();
         if (action === "open-note") q<HTMLElement>('[data-note] button[aria-expanded="false"]')?.click();

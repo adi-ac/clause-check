@@ -8,7 +8,7 @@
 // 3. the bottom bar: the full contract (a sheet from the bottom, as before), the contract picker, previous and next.
 // From 768 up the screen is Margin instead.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   AppHeader, PHONE_SHELL, SAFE_BOTTOM,
   type Props, type Review,
@@ -19,6 +19,7 @@ import { ContractPicker } from "./contract-picker.tsx";
 import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
 import { NoteCarousel, type CarouselApi } from "./carousel.tsx";
 import { useSheetMotion } from "./sheet-motion.ts";
+import { HandoffContext, HandoffSheet } from "./handoff.tsx";
 
 /** A round icon button in the bottom bar: 44px (--bar-h), white, with the theme switch's chosen segment's edge and
  *  shadow (shadow-seg; Adi's pick, Dec 11, /proto/phone): in light a 5% ring and a 4% shadow, in dark the 1px inward
@@ -29,7 +30,7 @@ const ICON_BTN =
 /** The contract sheet's close button (Adi's pick, Dec 11, /proto/phone7): the bar button at 40px (--sheet-close),
  *  its icon still 19px, its tap area still 44px (--bar-h) through a transparent ::before 2px around it. Its ground is
  *  sheet-close: white in light, and in dark lighter than the sheet (Adi's pick, Dec 11, /proto/phone11). */
-const CLOSE_BTN =
+export const CLOSE_BTN =
   "relative grid size-(--sheet-close) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-sheet-close text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out before:absolute before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)] before:rounded-full hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them).
@@ -61,6 +62,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   }, [index, select]);
 
   const [drawer, setDrawerState] = useState(false);
+  const handoff = useContext(HandoffContext);
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLElement>(null);
@@ -155,7 +157,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   return (
     <div className={PHONE_SHELL}>
       {/* While the sheet is open everything behind it is inert: a tap there lands on the shell and closes the sheet. */}
-      <div className="contents" inert={drawer || undefined}>
+      <div className="contents" inert={drawer || handoff?.open || undefined}>
       <AppHeader sample={sample} samples={samples} layout="queue" />
       <main className="flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {/* The notes, full-width cards on one track that the finger moves (carousel.tsx): each fills the height whatever
@@ -280,6 +282,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         <div aria-hidden className="sheet-fade" />
         </div>
       </aside>
+      {/* The handoff to counsel, as a sheet like this one (handoff.tsx), opened from the header's pill. */}
+      <HandoffSheet />
     </div>
   );
 }

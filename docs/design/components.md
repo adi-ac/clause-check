@@ -8,7 +8,7 @@ The header's left edge on every screen. It links home. Use `BrandMark` alone onl
 
 ## Header (`AppHeader` in `shared.tsx`)
 
-One per view: `layout="margin"` (glass, sticky, on Margin's grid) or `layout="queue"` (phone: the page's ground, no glass). Holds the lockup and the theme switch, and from 768 to 1279 the contract picker. Nothing else goes in it.
+One per view: `layout="margin"` (glass, sticky, on Margin's grid) or `layout="queue"` (phone: the page's ground, no glass). Holds the lockup, the handoff's pill and the theme switch, and from 768 to 1279 the contract picker (the pill left of it). Nothing else goes in it.
 
 ## Theme switch (`ThemeSwitch`)
 
@@ -66,6 +66,22 @@ The contract as a document, in Margin and in the phone's sheet. Pass `current` t
 
 - Bottom bar: the full-contract button (`ICON_BTN`), the picker (`place="bar"`), previous and next in one pill (`CHEVRON_BTN` halves). All 44px, round, on no ground. The chevrons disable at the ends; they never wrap.
 - Contract sheet: from the bottom, top corners `rounded-t-card`, ground `excerpt`, header `.app-bar` with the close button (`CLOSE_BTN`, 40px). It dims the page with its own spread shadow (`--color-scrim`), never a fixed scrim element (Safari 26 keeps a fixed element's color in the status bar). The page behind is `inert`.
+
+## Handoff (`handoff.tsx`)
+
+The handoff to counsel, built from Dana's decisions by `buildHandoff` (`lib/handoff.ts`), held by `review-screen.tsx` (`HandoffContext`).
+
+- **Pill** (`HandoffPill`, `PILL`): "Handoff" and the number of items for counsel, a collapsed note's look, in the header. From 1280 it sits left of the switch, from 768 to 1279 left of the picker, and on a phone between the lockup and the switch (the fine pill's height, 44px on touch through `::before`). One variant.
+- **Page** (`HandoffPage`, from 768): takes the review's place under the review's own header, which doesn't move. The review stays mounted and hidden, so back (the `arrow_back` button, `BACK_BTN`, "Back to the review", or Escape) returns to it as it was.
+  - The summary column holds the back button, the company (`type-heading-lg`) with the contract's title under it, `HandoffSummary` (no divider above its first row) and `HandoffActions`.
+  - Beside it is `HandoffPreview`.
+  - No overline, no count lines, no attaching line.
+- **Sheet** (`HandoffSheet`, under 768, in Queue): the contract sheet's motion, corners and dimming; the page behind `inert`. It shows `HandoffTally`, `HandoffActions`, `HandoffAttach` and `HandoffPreview`. Focus goes to Close when it opens and back to the pill when it closes.
+- **Actions:**
+  - Copy is the step's one recommended action (`BTN_SUGGESTED`, then `BTN_CHOSEN` "Copied" for a moment) and takes the body only.
+  - Open in email (`BTN_OTHER`) fills in the subject and copies the body.
+  - The subject has its own small Copy in the preview.
+  - Never a third action, and never a send: ClauseCheck sends no mail.
 
 ## Adding a component
 

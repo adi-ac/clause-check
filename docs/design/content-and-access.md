@@ -20,6 +20,7 @@ Read them from their constants; never retype or vary them.
 | Why dismiss this flag? · Cancel · Undo · confirmed suggestion · overrides the suggestion · No decision needed. | `BOX_WORDS` (`flag-box.tsx`) |
 | Flagged · Not found · Passed · Needs your judgment | the pipeline's labels (`lib/pipeline/run.ts`) |
 | Partially Passed | `DependsLabel` (`shared.tsx`) |
+| Handoff · Handoff to counsel · Back to the review · Copy · Copied · Copy the subject · Open in email · For counsel · You'll handle · You dismissed · To request · Counted only | `HANDOFF_WORDS` (`handoff.tsx`); the email's own words are `lib/handoff.ts`'s |
 
 New words (a new screen's heading, an empty state, a count) go in one exported constant beside their component, like `BOX_WORDS`, and are listed for Adi when the change is handed over. `BRIEF.md` has the product's words where it has them (the handoff's "Sent by routing", "Sent by Dana"): use those first.
 
@@ -35,7 +36,7 @@ Text |Lc| 75 and 4.5:1 on its ground; icons, rings and bars 3:1, checked by `npm
 
 - Every control shows the 2px `focus` ring on `:focus-visible` (globals.css). Never remove an outline without replacing it.
 - No keyboard shortcuts (removed Dec 8). Tab, Enter and Space reach everything. A radio group (the switch) and a listbox (the picker) use arrows, Home and End.
-- A dialog (the sheet) takes focus on open, returns it on close, closes on Escape and makes the page behind `inert`.
+- A dialog (the contract sheet, the handoff's sheet) takes focus on open, returns it on close, closes on Escape and makes the page behind `inert`. The handoff's page from 768 focuses its back button on open, closes on Escape and returns focus to the pill.
 
 ## Screen readers
 

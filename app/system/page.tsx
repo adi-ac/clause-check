@@ -10,9 +10,9 @@ import {
   surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
 } from "../../lib/system/source.ts";
 import { ColorViews } from "./color-views.tsx";
-import { BAR_PATHS, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
+import { BACK_PATH_600, BAR_PATHS, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
-  BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
+  BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, HandoffDemo, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
   QuoteChecks, StatesDemo, SystemHeader,
 } from "./live.tsx";
 import { Lockup } from "../review/shared.tsx";
@@ -336,6 +336,7 @@ export default function SystemPage() {
                     <IconRow label="Theme switch, 600 outlined" items={Object.entries(SWITCH_PATHS)} cls={["text-ink", "text-ink", "text-ink"]} />
                     <IconRow label="Phone bar and sheet, 400 outlined" items={Object.entries(BAR_PATHS)} cls={Object.keys(BAR_PATHS).map(() => "text-ink-2")} />
                     <IconRow label="Tablet picker, 400 filled" items={Object.entries(PICKER_PATHS)} cls={["text-picker-icon"]} />
+                    <IconRow label="Handoff page's back, 600 outlined" items={[["arrow_back", BACK_PATH_600]]} cls={["text-ink-2"]} />
                     <div className="flex items-center gap-6"><ChevronDemo /><span className="text-brand"><Lockup /></span></div>
                   </div>
                 )}
@@ -381,7 +382,7 @@ export default function SystemPage() {
               <Both>{<Lockup />}</Both>
             </Component>
 
-            <Component name="Header and glass bar" use="One header per view, sticky at the top of its scroll area, laid out on Margin's grid. It holds the lockup and the theme switch; from 768 to 1279 the contract picker too. On a phone it sits on the page's ground with no glass (nothing scrolls under it)." roles=".app-bar, --header-h 48, --header-pad-top 12, --nav-blur 40, --nav-fade 48, --nav-top 100%">
+            <Component name="Header and glass bar" use="One header per view, sticky at the top of its scroll area, laid out on Margin's grid. It holds the lockup, the handoff's pill and the theme switch; from 768 to 1279 the contract picker too, the pill left of it. On a phone it sits on the page's ground with no glass (nothing scrolls under it)." roles=".app-bar, --header-h 48, --header-pad-top 12, --nav-blur 40, --nav-fade 48, --nav-top 100%">
               <div className="grid items-start gap-6 md:grid-cols-2">
                 <Frame w={1280} h={300} theme="light" scale={0.42} label="1280 and up: lockup on the sidebar's edge, switch on the notes'" />
                 <Frame w={1280} h={300} theme="dark" scale={0.42} label="Dark" />
@@ -451,6 +452,15 @@ export default function SystemPage() {
                 <Frame w={393} h={852} theme="light" scale={0.46} action="drawer" label="Open (light)" />
                 <Frame w={393} h={852} theme="dark" scale={0.46} action="drawer" label="Open (dark)" />
                 <Frame w={393} h={852} theme="light" scale={0.46} action="drawer-scrolled" label="Scrolled: the words fade under the glass" />
+              </div>
+            </Component>
+
+            <Component name="Handoff to counsel" use="What Dana pastes into the email she sends counsel, built from her decisions by lib/handoff.ts (structured fields only, nothing the model wrote in its own words). The entry is the header's pill, Handoff and the number of items for counsel: from 1280 left of the theme switch, from 768 to 1279 left of the contract picker, on a phone between the lockup and the switch. Sending needs nothing first: untouched flags travel on their suggestion. From 768 it opens a page in place of the review, under the review's own header, which doesn't move; the review stays mounted, so the back button (arrow_back, Back to the review) or Escape returns to it with the same scroll and note open. The page: the back button, the contract as the sidebar names it (company, then title), the summary (no divider above its first row), Copy and Open in email, beside the email as counsel gets it. On a phone it's a sheet like the contract's: the count, Copy and Open in email, the line about attaching the files and the email; focus moves to Close and back to the pill. Copy takes the body only; the subject has its own Copy. Words: HANDOFF_WORDS." roles="surface, card-edge (the pill and the back button), inset (the email), faint (Subject), ink-2 (summary labels), line (summary rows), suggest-* (Copy), btn-border-note (Open in email, the subject's Copy), decided-* (Copied); --handoff-summary 256 (288 from 1280), --handoff-gap 40, --handoff-measure 72ch; type-heading-lg (the company), type-heading (the sheet's title and count)" cls={classConst("app/review/handoff.tsx", "PILL")} file="PILL, app/review/handoff.tsx">
+              <Both>{<HandoffDemo data={data} />}</Both>
+              <div className="grid items-start gap-6 md:grid-cols-3">
+                <Frame w={1280} h={760} theme="light" scale={0.42} action="handoff" label="1280 and up: the page, the summary beside the email" />
+                <Frame w={900} h={760} theme="dark" scale={0.42} action="handoff" label="768 to 1279 (dark): the pill left of the picker" />
+                <Frame w={393} h={852} theme="light" scale={0.46} action="handoff" label="Under 768: the sheet" />
               </div>
             </Component>
           </Section>

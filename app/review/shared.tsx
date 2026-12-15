@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { normalize } from "../../lib/pipeline/quote-check.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
+import { HandoffPill } from "./handoff.tsx";
 import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
@@ -475,7 +476,11 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
       <header className="flex-none bg-page pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]">
         <div className="flex h-(--header-h) items-center justify-between gap-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
           <Lockup />
-          <ThemeSwitch />
+          {/* The handoff's pill (handoff.tsx) beside the switch. */}
+          <div className="flex items-center gap-2">
+            <HandoffPill />
+            <ThemeSwitch />
+          </div>
         </div>
       </header>
     );
@@ -487,8 +492,12 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
           <Lockup />
         </div>
         <div className="max-xl:hidden" />
-        {/* Below 1280 (no sidebar) the contract picker sits left of the switch, at the notes' right edge. */}
-        <div className={`flex items-center justify-end gap-2 ${NOTES_CELL}`}>
+        {/* Below 1280 (no sidebar) the contract picker sits left of the switch, at the notes' right edge. From 768 to 1279
+            the group is as wide as what it holds (the handoff's pill, the picker, the switch), reaching left past the notes'
+            340px into the contract's empty header, so the picker keeps its width (Dec 15). */}
+        <div className={`flex items-center justify-end gap-2 ${NOTES_CELL} max-xl:w-max max-xl:justify-self-end`}>
+          {/* The handoff's pill (handoff.tsx): left of the picker from 768 to 1279, left of the switch from 1280. */}
+          <HandoffPill />
           <ContractPicker sample={sample} samples={samples} className="xl:hidden" />
           <ThemeSwitch />
         </div>
