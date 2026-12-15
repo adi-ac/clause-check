@@ -47,7 +47,7 @@ This is a portfolio project for B2B SaaS product design roles.
   - `btn-border` is gone; Cancel as a fourth pill was set aside.
 - **The gap to Cancel is decided** (Dec 14, Adi's pick from `/proto/dismiss2`, deleted; code in 1094749 and 22b44bf; in the button record), every width: the last reason to Cancel 7px, `--dismiss-cancel-gap` (was `--dismiss-gap`'s 10), Cancel outside the reasons' list with `mt-(--dismiss-cancel-gap)`; the reasons stay 10px apart and the question 14.5px above them; Cancel as a borderless reason, a suggested-button hover and that Cancel's hover lightness were set aside.
 
-Layout is next. Then the handoff (Dec 22).
+The handoff (Dec 15): BRIEF.md's handoff section, Build, link 2 and 3, Measuring it and Open were rewritten from the product-thinking interview, which Claude answered on Adi's behalf and Adi had committed; the handoff prototype is next (Dec 22).
 
 ## Pipeline
 
