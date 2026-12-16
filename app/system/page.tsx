@@ -10,7 +10,7 @@ import {
   surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
 } from "../../lib/system/source.ts";
 import { ColorViews } from "./color-views.tsx";
-import { BACK_PATH_600, BAR_PATHS, HANDOFF_PATH, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
+import { BAR_PATHS, HANDOFF_PATH, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
   BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, HandoffDemo, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
   QuoteChecks, StatesDemo, SystemHeader,
@@ -336,7 +336,6 @@ export default function SystemPage() {
                     <IconRow label="Theme switch, 600 outlined" items={Object.entries(SWITCH_PATHS)} cls={["text-ink", "text-ink", "text-ink"]} />
                     <IconRow label="Phone bar and sheet, 400 outlined" items={Object.entries(BAR_PATHS)} cls={Object.keys(BAR_PATHS).map(() => "text-ink-2")} />
                     <IconRow label="Tablet picker, 400 filled" items={Object.entries(PICKER_PATHS)} cls={["text-picker-icon"]} />
-                    <IconRow label="Handoff page's back, 600 outlined" items={[["arrow_back", BACK_PATH_600]]} cls={["text-ink-2"]} />
                     <IconRow label="Handoff pill, 400 filled" items={[["inbox_text", HANDOFF_PATH]]} cls={["text-picker-icon"]} />
                     <div className="flex items-center gap-6"><ChevronDemo /><span className="text-brand"><Lockup /></span></div>
                   </div>
@@ -456,11 +455,11 @@ export default function SystemPage() {
               </div>
             </Component>
 
-            <Component name="Handoff to counsel" use="What Dana pastes into the email she sends counsel, built from her decisions by lib/handoff.ts (structured fields only, nothing the model wrote in its own words). The entry is the header's pill, in the tablet contract picker's look: inbox_text (filled, 400) in picker-icon before Handoff, the number of items for counsel in a dot on the icon's corner. From 1280 it sits left of the theme switch, from 768 to 1279 left of the contract picker, on a phone between the lockup and the switch. Sending needs nothing first: untouched flags travel on their suggestion. From 768 it opens a page in place of the review, under the review's own header, which doesn't move, aligned with the review: the summary column under the lockup (the sidebar's cell from 1280), the email from the contract column's left edge, both starting where the review's content starts. The review stays mounted, so the back button (arrow_back, Back to the review, on the phone bar's ground and shadow) or Escape returns to it with the same scroll and note open. The summary column: the back button, the contract as the sidebar names it, the summary (no divider above its first row), Copy, Open in email and Copy subject. The email: the subject as a title (Contract review: and the contract), then the body, on the inset ground; no Copy of its own. On a phone it's a sheet like the contract's: the count, Copy, Open in email, Copy subject, the line about attaching the files and the email; focus moves to Close and back to the pill. Copy takes the body only; Copy subject the email's full subject line. Words: HANDOFF_WORDS." roles="surface, card-edge (the pill), picker-icon (its icon), handoff-dot and page (the dot and its number), shadow-seg (the back button), inset (the email), doc-ink with type-title (the subject), ink-2 (summary labels), line (summary rows), suggest-* (Copy), btn-border-note (Open in email, Copy subject), decided-* (Copied); --handoff-dot 13, --handoff-dot-num 9, --handoff-summary 256 (768 to 1279), --handoff-gap 40, --handoff-measure 72ch, --doc-page-top; type-heading-lg (the company), type-heading (the sheet's title and count)" cls={classConst("app/review/handoff.tsx", "PILL")} file="PILL, app/review/handoff.tsx">
+            <Component name="Handoff to counsel" use="What Dana pastes into the email she sends counsel, built from her decisions by lib/handoff.ts (structured fields only, nothing the model wrote in its own words). The entry is the header's pill, in the tablet contract picker's look: inbox_text (filled, 400) in picker-icon before Handoff, the number of items for counsel in a dot on the icon's corner. From 1280 it sits left of the theme switch, from 768 to 1279 left of the contract picker, on a phone between the lockup and the switch. Sending needs nothing first: untouched flags travel on their suggestion. From 768 it opens a dialog over the review: the overlay the page's ground at 60% over an 8px blur; the dialog at most 72 characters wide and 40px clear of the screen's top and bottom. Its header is the glass bar on the dialog's ground, with Copy Email, Open in app and Close on the right, 12px from every edge. Below it the subject as a title (Drummond 450 at 24px), then the email in the tool's text, scrolling under the header. It comes in over 240ms from 0.97 and 8px down, and goes over 160ms; a close while it opens turns around. Focus moves to the email (keys scroll it) and stays inside; Escape and the overlay close it and focus returns to the pill; the review behind is inert. On a phone it's a sheet like the contract's: the count, Copy, Open in email, Copy subject, the line about attaching the files and the email; focus moves to Close and back to the pill. Copy (Copy Email) takes the body only; Open in email (Open in app) fills in the subject. Words: HANDOFF_WORDS." roles="surface, card-edge (the pill, the dialog), picker-icon (its icon), handoff-dot and page (the dot and its number), page at --handoff-veil over --handoff-blur (the overlay), shadow-card (the dialog), shadow-seg (Close), doc-ink with type-handoff-title (the dialog's subject), inset (the phone's email), suggest-* (Copy Email, Copy), btn-border-note (Open in app, Open in email, Copy subject), decided-* (Copied); --handoff-dot 13, --handoff-dot-num 9, --handoff-measure 72ch, --handoff-dialog-x 24, --handoff-dialog-y 40, --handoff-bar-pad 12, --handoff-btn 36 (44 on touch), --motion-handoff-in 240ms, --motion-handoff-out 160ms, --motion-handoff-scale 0.97, --motion-handoff-rise 8px, --motion-handoff-fade-in 150ms, --motion-handoff-fade-out 100ms; type-heading (the sheet's title and count)" cls={classConst("app/review/handoff.tsx", "PILL")} file="PILL, app/review/handoff.tsx">
               <Both>{<HandoffDemo data={data} />}</Both>
               <div className="grid items-start gap-6 md:grid-cols-3">
-                <Frame w={1280} h={760} theme="light" scale={0.42} action="handoff" label="1280 and up: the page, the summary beside the email" />
-                <Frame w={900} h={760} theme="dark" scale={0.42} action="handoff" label="768 to 1279 (dark): the pill left of the picker" />
+                <Frame w={1280} h={760} theme="light" scale={0.42} action="handoff" label="1280 and up: the dialog over the review" />
+                <Frame w={900} h={760} theme="dark" scale={0.42} action="handoff" label="768 to 1279 (dark): the dialog, the pill left of the picker" />
                 <Frame w={393} h={852} theme="light" scale={0.46} action="handoff" label="Under 768: the sheet" />
               </div>
             </Component>
@@ -672,6 +671,7 @@ const SPECIMEN: Record<string, string> = {
   "type-wordmark": "ClauseCheck",
   "type-box-title": "Auto-renewal term ≤ 12 months",
   "type-box-title-lg": "Auto-renewal term ≤ 12 months",
+  "type-handoff-title": "Contract review: Northwind Cloud MSA",
   "type-lede": "The first pass before counsel.",
   "type-small": "Matches the contract word for word",
   "type-eyebrow": "Finding",

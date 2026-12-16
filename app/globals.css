@@ -444,10 +444,15 @@ body {
      14.5px above the first reason; the reasons 10px apart (both were 6px, space-y-1.5). The last reason to Cancel 7px
      (Adi's pick, Dec 14, /proto/dismiss2; was --dismiss-gap's 10). */
   --dismiss-question-gap: 14.5px; --dismiss-gap: 10px; --dismiss-cancel-gap: 7px;
-  /* The handoff page from 768 (Adi's picks, Dec 15 and 16, /proto/handoff and /proto/handoff2): from 1280 the summary
-     column is the sidebar's cell (--col-side); from 768 to 1279 it's 256px wide, 40px from the email. The email is at
-     most 72 characters of the tool's text wide. */
-  --handoff-summary: 256px; --handoff-gap: 40px; --handoff-measure: 72ch;
+  /* The handoff dialog from 768 (Adi's picks, Dec 16, /proto/handoff3): at most 72 characters of the tool's text wide
+     plus its 24px sides (--handoff-measure, --handoff-dialog-x), at least 40px from the screen's top and bottom
+     (--handoff-dialog-y) and 24 from its sides; its header's buttons --handoff-btn tall (36px, 44 on touch, below) with
+     --handoff-bar-pad (12px) on every side, so Close is as far from the top as from the right. The subject: Drummond 450
+     at 24px, leading 1.22 (type-handoff-title). The overlay: the page's ground at --handoff-veil (60%) over a
+     --handoff-blur (8px) backdrop blur. */
+  --handoff-measure: 72ch; --handoff-dialog-x: 24px; --handoff-dialog-y: 40px; --handoff-bar-pad: 12px; --handoff-btn: 36px;
+  --handoff-title-size: 24px; --handoff-title-weight: 450; --handoff-title-leading: 1.22;
+  --handoff-veil: 60%; --handoff-blur: 8px;
   /* The handoff pill's dot (Adi's picks, Dec 16, /proto/handoff2): 13px, its number 9px. It sits on the icon's top-right
      corner (0.45 of its size above, 0.4 past the right edge), and the gap to "Handoff" grows by that 0.4 so the picker's
      6.5px stays clear. */
@@ -597,6 +602,12 @@ body {
      fade, 120ms in and 100ms out. */
   --motion-menu-in: 180ms; --motion-menu-out: 120ms; --motion-menu-scale-in: 0.95; --motion-menu-scale-out: 0.97;
   --ease-menu-in: cubic-bezier(0.23, 1, 0.32, 1); --ease-menu-out: ease-out;
+  /* The handoff dialog (Adi's picks, Dec 16, /proto/handoff3; .handoff-dialog below): in over --motion-handoff-in
+     (240ms) on --ease-menu-in from --motion-handoff-scale (0.97) and --motion-handoff-rise (8px) down; out over
+     --motion-handoff-out (160ms) on --ease-menu-out; the overlay on the same. Reduce motion: opacity only, 150ms in and
+     100ms out. */
+  --motion-handoff-in: 240ms; --motion-handoff-out: 160ms; --motion-handoff-scale: 0.97; --motion-handoff-rise: 8px;
+  --motion-handoff-fade-in: 150ms; --motion-handoff-fade-out: 100ms;
   --motion-menu-fade-in: 120ms; --motion-menu-fade-out: 100ms;
   /* Switching themes, every width (Adi's pick, Dec 14, /proto/motion2, E "Pill glides behind icons"): the page
      cross-fades (a View Transition) over --motion-theme (220ms) on --ease-theme; in the switch the chosen pill and a
@@ -685,7 +696,7 @@ body {
    company's name 84px. Fixed Dec 11 (branch ipad): on Adi's iPad the pills were rounded rectangles, the switch
    shorter than the picker and its chosen segment an oval (28px wide, 29.1 tall). */
 @media (pointer: coarse) {
-  :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); }
+  :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); --handoff-btn: 44px; }
 }
 
 /* On a phone (under 768) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
@@ -748,6 +759,14 @@ body {
   font-size: var(--title-size);
   line-height: var(--title-leading);
   font-weight: var(--title-weight);
+  letter-spacing: var(--title-tracking);
+}
+/* The handoff dialog's subject (Dec 16): the title's family and tracking at 24px, 450, leading 1.22. */
+@utility type-handoff-title {
+  font-family: var(--font-doc-head);
+  font-size: var(--handoff-title-size);
+  line-height: var(--handoff-title-leading);
+  font-weight: var(--handoff-title-weight);
   letter-spacing: var(--title-tracking);
 }
 /* A rule's title where it fills the screen (Queue). */
@@ -982,4 +1001,51 @@ button,
 [role="button"] {
   user-select: none; /* long-press on a control doesn't select its label */
   -webkit-user-select: none;
+}
+
+/* The handoff dialog (handoff.tsx; Dec 16): CSS transitions between two states, so a close while it opens (or an open
+   while it closes) turns around from where it is. Mounted closed, [data-open] on the next frame; on close it goes at
+   once and the overlay and the dialog stop taking clicks. The overlay and the dialog share each direction's duration
+   and curve. Reduce motion: opacity only. */
+.handoff-overlay {
+  background: color-mix(in oklch, var(--color-page) var(--handoff-veil), transparent);
+  -webkit-backdrop-filter: blur(var(--handoff-blur));
+  backdrop-filter: blur(var(--handoff-blur));
+  opacity: 0;
+  transition: opacity var(--motion-handoff-out) var(--ease-menu-out);
+}
+.handoff-dialog {
+  opacity: 0;
+  transform: translateY(var(--motion-handoff-rise)) scale(var(--motion-handoff-scale));
+  transition:
+    opacity var(--motion-handoff-out) var(--ease-menu-out),
+    transform var(--motion-handoff-out) var(--ease-menu-out);
+}
+.handoff-overlay[data-open],
+.handoff-dialog[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.handoff-overlay[data-open] {
+  transition: opacity var(--motion-handoff-in) var(--ease-menu-in);
+}
+.handoff-dialog[data-open] {
+  transform: none;
+  transition:
+    opacity var(--motion-handoff-in) var(--ease-menu-in),
+    transform var(--motion-handoff-in) var(--ease-menu-in);
+}
+@media (prefers-reduced-motion: reduce) {
+  .handoff-dialog,
+  .handoff-dialog[data-open] {
+    transform: none;
+  }
+  .handoff-overlay,
+  .handoff-dialog {
+    transition: opacity var(--motion-handoff-fade-out) ease-out;
+  }
+  .handoff-overlay[data-open],
+  .handoff-dialog[data-open] {
+    transition: opacity var(--motion-handoff-fade-in) ease-out;
+  }
 }

@@ -64,10 +64,6 @@ export const BAR_PATHS = {
   next: "M530-481 353-658q-9-9-8.5-21t9.5-21q9-9 21.5-9t21.5 9l198 198q5 5 7 10t2 11q0 6-2 11t-7 10L396-261q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5l176-176Z",
 } as const;
 
-/** The handoff page's back button (Dec 15): Material Symbols Rounded arrow_back, outlined, at weight 600 like the theme
- *  switch's icons beside it in the header, from @material-symbols/svg-600 0.51.0 (Google, Apache License 2.0). */
-export const BACK_PATH_600 = "m297.18-440.39 210.6 210.61q11.83 11.87 12.11 28.09.28 16.21-11.54 28.28-11.83 12.15-28.25 11.87-16.42-.29-28.45-12.11l-278-278q-6.08-6.23-9.23-13.5-3.16-7.28-3.16-14.91 0-7.64 3.16-14.87 3.15-7.23 9.23-13.42l278.57-278.56q12.67-11.83 28.49-11.83 15.81 0 27.64 11.83 11.82 12.39 11.82 28.31 0 15.92-11.82 27.82L297.18-519.61h477.34q16.89 0 28.53 11.33Q814.7-496.96 814.7-480t-11.65 28.28q-11.64 11.33-28.53 11.33H297.18Z";
-
 /** The handoff's pill (Dec 16): Material Symbols Rounded inbox_text, filled, at weight 400 like the contract picker's
  *  description icon, from @material-symbols/svg-400 0.51.0, rounded/inbox_text-fill.svg (Google, Apache License 2.0). */
 export const HANDOFF_PATH = "M307-476h346q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H307q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-144h346q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H307q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm300-173q35 0 63.9-18.15T591-359q6-11 18-14t24-3h147v-404H180v404h147q12 0 24 3t18 14q18.2 29.7 47.1 47.85Q445-293 480-293Z";

@@ -5,44 +5,48 @@
 //   The entry is a pill in the header, "Handoff" and the number of items for counsel (HandoffPill; AppHeader places it):
 //   from 1280 left of the theme switch, from 768 to 1279 left of the contract picker, on a phone between the lockup and
 //   the switch. Sending needs nothing first: untouched flags travel on their suggestion.
-//   From 768 it opens a page of its own in place of the review (HandoffPage; review-screen.tsx keeps the review mounted
-//   and hidden under it, so the back button, or Escape, returns to it as Dana left it: the same scroll, the same note
-//   open). The header is the review's own (AppHeader), so nothing in it moves. The page: the back button, the contract
-//   (its company as the title, its title under it), the summary (what's in the handoff, counted) and Copy and Open in
-//   email, beside the email as counsel gets it.
+//   From 768 it opens a dialog over the review (HandoffDialog; Adi's pick, Dec 16, from /proto/handoff3, "C"; the page
+//   of Dec 15 is set aside). Its header, a glass bar on the dialog's ground, holds Copy Email, Open in app and Close on
+//   its right edge; below it the subject as a title in Drummond, then the email as counsel gets it, scrolling under the
+//   header. It opens and closes on CSS transitions (globals.css, .handoff-dialog), so a close while it opens turns
+//   around from where it is; focus moves to the email and stays in the dialog, and returns to the pill; Escape and a
+//   click on the overlay close it; the review behind is inert.
 //   On a phone it opens a sheet like the contract's (HandoffSheet, in queue.tsx): the count, Copy and Open in email, the
 //   line about attaching the files, and the email.
-//   Copy takes the body only, so it pastes cleanly into an email's body; the subject has its own Copy beside it. Open in
-//   email fills in the subject and copies the body (half-built on purpose: BRIEF.md). ClauseCheck never sends mail.
+//   Copy (Copy Email in the dialog) takes the body only, so it pastes cleanly into an email's body; on a phone the subject
+//   has its own Copy. Open in email (Open in app in the dialog) fills in the subject and copies the body (half-built on
+//   purpose: BRIEF.md). ClauseCheck never sends mail.
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Handoff } from "../../lib/handoff.ts";
 import { mailtoSubject } from "../../lib/handoff.ts";
-import { AppHeader, MARGIN_GRID, SHELL, SHORT, SIDE_CELL, type Props } from "./shared.tsx";
 import { BTN_CHOSEN, BTN_OTHER, BTN_SUGGESTED } from "./flag-box.tsx";
-import { BACK_PATH_600, BAR_PATHS, HANDOFF_PATH, MS_VIEWBOX } from "./icons.ts";
+import { BAR_PATHS, HANDOFF_PATH, MS_VIEWBOX } from "./icons.ts";
 import { CLOSE_BTN } from "./queue.tsx";
+import { motionRoles } from "./motion.ts";
 import { useSheetMotion } from "./sheet-motion.ts";
 
 /** Every word the handoff's screens say (the email's own words are lib/handoff.ts's). */
 export const HANDOFF_WORDS = {
   pill: "Handoff",
   sheetTitle: "Handoff to counsel",
-  back: "Back to the review",
   close: "Close",
   copy: "Copy",
   copied: "Copied",
   copySubject: "Copy subject",
   subjectCopied: "Subject copied",
   openEmail: "Open in email",
+  copyEmail: "Copy Email",
+  openApp: "Open in app",
+  copiedEmail: "Copied the email. Paste it into your message.",
+  openedApp: "Your mail app has the subject, and the email is copied: paste it into the message.",
   copiedBody: "Copied the body. The subject has its own Copy, above the email.",
   emailed: "The subject is filled in and the body is copied: paste it into the email.",
   preview: "What counsel gets",
   email: "The email",
-  summary: { items: "For counsel", handled: "You'll handle", dismissed: "You dismissed", request: "To request", counted: "Counted only" },
 } as const;
 
-/** The handoff and its open state, held by the review screen (review-screen.tsx) for the pill, the page and the sheet. */
+/** The handoff and its open state, held by the review screen (review-screen.tsx) for the pill, the dialog and the sheet. */
 export interface HandoffState {
   h: Handoff;
   open: boolean;
@@ -215,81 +219,193 @@ export function HandoffPreview({ h }: { h: Handoff }) {
   );
 }
 
-/** What's in the handoff, counted: the page's summary. No divider above the first row (Adi, Dec 15). */
-export function HandoffSummary({ h }: { h: Handoff }) {
-  const w = HANDOFF_WORDS.summary;
-  const rows: [string, number][] = [
-    [w.items, h.items.length],
-    [w.handled, h.handled.length],
-    [w.dismissed, h.dismissed.length],
-    [w.request, h.toRequest.length],
-    [w.counted, h.notListed.passed + h.notListed.preferredDismissed + h.notListed.preferredHandled],
-  ];
+// ---------- From 768: the dialog ----------
+
+/** The dialog's buttons: the decision buttons' looks at --handoff-btn (36px, 44 on touch); Close round, on the phone
+ *  bar's buttons' ground and shadow (shadow-seg). */
+const DIALOG_BTN = "h-(--handoff-btn) px-3";
+const CLOSE_ROUND =
+  "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
+
+function DialogButton({ look, label, onClick }: { look: "suggested" | "other"; label: string; onClick: () => Promise<void> }) {
+  const [done, setDone] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <dl className="divide-y divide-line border-b border-line">
-      {rows.map(([k, n]) => (
-        <div key={k} className="flex items-baseline justify-between gap-4 py-2 first:pt-0">
-          <dt className="text-ink-2">{k}</dt>
-          <dd className="font-medium tabular-nums text-ink">{n}</dd>
-        </div>
-      ))}
-    </dl>
+    <button
+      type="button"
+      onClick={async () => {
+        await onClick();
+        if (look !== "suggested") return;
+        setDone(true);
+        clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setDone(false), 2000);
+      }}
+      className={`${done ? BTN_CHOSEN : look === "suggested" ? BTN_SUGGESTED : BTN_OTHER} ${DIALOG_BTN}`}
+    >
+      {done ? HANDOFF_WORDS.copied : label}
+    </button>
   );
 }
 
-// ---------- From 768: the page ----------
+/** The dialog's card: the glass header (Copy Email, Open in app, Close, all on the right, --handoff-bar-pad on every
+ *  side, so Close sits as far from the top as from the right), then the email, which scrolls under it: the subject as a
+ *  title (type-handoff-title, Drummond 450 at 24px), then the body in the tool's text. /system draws it in place. */
+export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...rest }: { h: Handoff; onClose: () => void; body?: React.RefObject<HTMLDivElement | null>; ref?: React.Ref<HTMLDivElement> } & React.HTMLAttributes<HTMLDivElement>) {
+  const said = useRef<HTMLParagraphElement>(null);
+  const say = (t: string) => {
+    if (said.current) said.current.textContent = t;
+  };
+  return (
+    <div ref={ref} {...rest} className={`relative flex flex-col rounded-card border border-card-edge bg-surface shadow-card ${className}`}>
+      {/* The glass bar on the dialog's ground, a layer over the scroller with the dialog's top corners, so nothing has to
+          clip it (the phone sheet's way); it takes no clicks but its buttons'. */}
+      <div className="app-bar pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-card [--color-page:var(--color-surface)]">
+        <div className="flex items-center justify-end gap-2 p-(--handoff-bar-pad) [&>*]:pointer-events-auto">
+          <DialogButton
+            look="suggested"
+            label={HANDOFF_WORDS.copyEmail}
+            onClick={async () => {
+              await writeClipboard(h.body);
+              say(HANDOFF_WORDS.copiedEmail);
+            }}
+          />
+          <DialogButton
+            look="other"
+            label={HANDOFF_WORDS.openApp}
+            onClick={async () => {
+              await writeClipboard(h.body);
+              say(HANDOFF_WORDS.openedApp);
+              const a = document.createElement("a");
+              a.href = mailtoSubject(h);
+              a.click();
+            }}
+          />
+          <button type="button" aria-label={HANDOFF_WORDS.close} onClick={onClose} className={CLOSE_ROUND}>
+            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
+              <path d={BAR_PATHS.close} />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p ref={said} aria-live="polite" className="sr-only" />
+      {/* The email: a tab stop that takes focus when the dialog opens, so the keys scroll it. */}
+      <div
+        ref={body}
+        tabIndex={0}
+        aria-label={HANDOFF_WORDS.email}
+        className="min-h-0 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-pad)*2+var(--handoff-btn)+var(--doc-page-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+      >
+        <h2 id="handoff-subject" className="text-balance type-handoff-title text-doc-ink [overflow-wrap:anywhere]">
+          Contract review: {h.contract}
+        </h2>
+        <div className="mt-6 leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
+      </div>
+    </div>
+  );
+}
 
-/** The back button: icon only, a pill's height and round, arrow_back at weight 600 and the switch's icon size, like the
- *  header's icon buttons; its ground, shadow and stroke the phone bar's buttons' (Adi's pick, Dec 16: bg-surface,
- *  shadow-seg, no visible border). */
-const BACK_BTN =
-  "grid size-(--pill-h) cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
+const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const isShown = (el: Element | null) => !!el && (el as HTMLElement).offsetParent !== null;
 
-export function HandoffPage({ sample, samples }: Pick<Props, "sample" | "samples">) {
+/** From 768: the dialog over the review. Mounted closed, shown on the next frame (so the transition has a start); on
+ *  close [data-open] goes at once (the overlay and the dialog stop taking clicks) and it unmounts when the dialog's
+ *  opacity transition ends, with a timer as the floor. An open while it closes cancels that and turns it around. */
+export function HandoffDialog() {
   const s = useContext(HandoffContext);
-  const back = useRef<HTMLButtonElement>(null);
+  const open = !!s?.open;
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const floor = useRef(0);
   const close = useCallback(() => s?.setOpen(false), [s]);
-  useEffect(() => back.current?.focus({ preventScroll: true }), []);
+
+  useLayoutEffect(() => {
+    clearTimeout(floor.current);
+    if (open) {
+      // Still on screen (closing): turn around at once, from where it is.
+      if (dialog.current) {
+        setShown(true);
+        return;
+      }
+      setMounted(true);
+      let b = 0;
+      const a = requestAnimationFrame(() => (b = requestAnimationFrame(() => setShown(true))));
+      return () => {
+        cancelAnimationFrame(a);
+        cancelAnimationFrame(b);
+      };
+    }
+    setShown(false);
+    // The floor, only for a close whose transitionend never comes: --motion-handoff-out (in ms through motionRoles(); the
+    // built CSS writes it as .16s) and a second's margin, so a close slowed in DevTools isn't cut. Until then it's
+    // invisible and takes no clicks.
+    floor.current = window.setTimeout(() => setMounted(false), motionRoles().handoffOut + 1000);
+    return () => clearTimeout(floor.current);
+  }, [open]);
+  const onEnd = (e: React.TransitionEvent) => {
+    if (e.target === dialog.current && e.propertyName === "opacity" && !s?.open) {
+      clearTimeout(floor.current);
+      setMounted(false);
+    }
+  };
+
+  // Focus: to the email when it opens (the keys scroll it), back to the pill showing when it closes.
+  const was = useRef(false);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    if (open && mounted) {
+      body.current?.focus({ preventScroll: true });
+      if (body.current) body.current.scrollTop = 0;
+    }
+    if (!open && was.current) [...document.querySelectorAll<HTMLElement>("[data-handoff-pill]")].find(isShown)?.focus({ preventScroll: true });
+    was.current = open;
+  }, [open, mounted]);
+
+  // Escape closes; Tab stays inside.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab" || !dialog.current) return;
+      const f = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isShown);
+      if (!f.length) return;
+      const at = document.activeElement;
+      if (e.shiftKey && (at === f[0] || !dialog.current.contains(at))) {
+        e.preventDefault();
+        f[f.length - 1].focus();
+      } else if (!e.shiftKey && (at === f[f.length - 1] || !dialog.current.contains(at))) {
+        e.preventDefault();
+        f[0].focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [close]);
-  if (!s) return null;
-  const { h } = s;
+  }, [open, close]);
+
+  if (!s || !mounted) return null;
   return (
-    <div className={SHELL}>
-      {/* The same scroller and header as Margin's. It always scrolls (overflow-y: scroll), as Margin's long contract
-          does, so a short email keeps the header where the review had it where scrollbars take room. */}
-      <main className="min-h-0 flex-1 overflow-y-scroll overscroll-contain">
-        <AppHeader sample={sample} samples={samples} layout="margin" />
-        {/* Aligned with the review (Adi's pick, Dec 16): Margin's grid, the summary column in the sidebar's cell from 1280
-            (under the lockup) and at the grid's left edge below; the email from the contract column's left edge, across
-            the notes' too. Both start --doc-page-top under the header, where the review's Contracts heading and the
-            contract's title start, so nothing moves vertically between the two screens. */}
-        <div className={`${MARGIN_GRID} pb-16`}>
-          <aside className={`sticky top-[calc(var(--header-pad-top)+var(--header-h))] row-start-1 space-y-5 self-start pt-(--doc-page-top) max-xl:col-start-1 max-xl:w-(--handoff-summary) ${SIDE_CELL}`}>
-            <button ref={back} type="button" aria-label={HANDOFF_WORDS.back} onClick={close} className={BACK_BTN}>
-              <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
-                <path d={BACK_PATH_600} />
-              </svg>
-            </button>
-            {/* The contract, as the sidebar names it (its company, then its title), at a page title's size. */}
-            <div>
-              <h1 className="type-heading-lg text-ink">{SHORT[sample.id] ?? sample.vendor}</h1>
-              <p className="mt-1 text-muted">{sample.documents[0]?.title}</p>
-            </div>
-            <HandoffSummary h={h} />
-            <div className="space-y-2">
-              <HandoffActions h={h} size="note" />
-              <HandoffSubjectCopy h={h} size="note" />
-            </div>
-          </aside>
-          <section aria-label={HANDOFF_WORDS.email} className="row-start-1 min-w-0 pt-(--doc-page-top) max-xl:col-span-full max-xl:ml-[calc(var(--handoff-summary)+var(--handoff-gap))] xl:col-span-2 xl:col-start-2">
-            <HandoffPreview h={h} />
-          </section>
-        </div>
-      </main>
+    // The layer takes no clicks of its own: only the overlay and the dialog do, and only while open, so a click while it
+    // closes goes through to the review.
+    <div className="pointer-events-none fixed inset-0 z-50">
+      {/* The overlay: the page's ground (white, black in dark) at --handoff-veil over a --handoff-blur backdrop blur. */}
+      <div aria-hidden data-open={shown || undefined} onClick={close} className="handoff-overlay absolute inset-0" />
+      {/* One row as tall as the layer less its padding, so the dialog's max-h-full holds it on screen and its email
+          scrolls. */}
+      <div className="absolute inset-0 grid grid-rows-[minmax(0,1fr)] place-items-center px-(--handoff-dialog-x) py-(--handoff-dialog-y)">
+        <HandoffDialogCard
+          ref={dialog}
+          h={s.h}
+          onClose={close}
+          body={body}
+          role="dialog"
+          aria-modal
+          aria-labelledby="handoff-subject"
+          data-open={shown || undefined}
+          onTransitionEnd={onEnd}
+          className="handoff-dialog max-h-full w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]"
+        />
+      </div>
     </div>
   );
 }

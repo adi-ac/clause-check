@@ -17,7 +17,7 @@ import { FlagBox } from "../review/flag-box.tsx";
 import { Note } from "../review/margin.tsx";
 import { ContractDocument } from "../review/contract-document.tsx";
 import { buildHandoff } from "../../lib/handoff.ts";
-import { HandoffActions, HandoffContext, HandoffPill, HandoffPreview, HandoffSubjectCopy, HandoffSummary } from "../review/handoff.tsx";
+import { HandoffActions, HandoffContext, HandoffDialogCard, HandoffPill, HandoffPreview, HandoffSubjectCopy } from "../review/handoff.tsx";
 
 type Theme = "light" | "dark";
 
@@ -134,7 +134,7 @@ export function ChevronDemo() {
 }
 
 /** The handoff's pieces on the Northwind sample with no decisions (every flag left as suggested): the header's pill, the
- *  page's summary and actions, and the email as counsel gets it. */
+ *  dialog's card (from 768), and the phone sheet's actions and email. */
 export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook"> }) {
   const pill = useRef<HTMLButtonElement | null>(null);
   const h = useMemo(
@@ -145,15 +145,17 @@ export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook">
     <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, pill }}>
       <div className="space-y-5">
         <HandoffPill />
-        <div className="max-w-(--col-side) space-y-5">
-          <HandoffSummary h={h} />
+        {/* The dialog's card in place (from 768), its email scrolling under the glass header. */}
+        <HandoffDialogCard h={h} onClose={() => {}} className="max-h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
+        {/* The phone's sheet's pieces (under 768). */}
+        <div className="max-w-[360px] space-y-4">
           <div className="space-y-2">
-            <HandoffActions h={h} size="note" />
-            <HandoffSubjectCopy h={h} size="note" />
+            <HandoffActions h={h} size="card" />
+            <HandoffSubjectCopy h={h} size="card" />
           </div>
-        </div>
-        <div className="max-h-[420px] overflow-hidden">
-          <HandoffPreview h={h} />
+          <div className="max-h-[300px] overflow-hidden">
+            <HandoffPreview h={h} />
+          </div>
         </div>
       </div>
     </HandoffContext.Provider>
