@@ -122,6 +122,9 @@
      holds 0.136 at hue 160 that light) near its lightness, held to 3:1 as graphics (4.29:1, 3.70:1), beside the
      labels' inks above. In dark, as intense as the orange (chroma 0.12). Passed, depends draws its dot in flag-icon. */
   --color-flag-icon: oklch(0.6 0.18 32);
+  /* The handoff pill's dot (Dec 16): flag-icon's red at the lightness where its number in page (white) keeps 4.5:1 in light
+     (0.5875, 4.52:1, Lc 75.8; flag-icon's 0.6 gave 4.29:1); flag-icon's value in dark (black number, 8.69:1, Lc 56.7, Adi's choice). */
+  --color-handoff-dot: oklch(0.5875 0.18 32);
   --color-notfound-icon: oklch(0.6 0.18 32);
   --color-pass-icon: oklch(0.6 0.136 160);
   --color-depends-icon: oklch(0.6 0.136 160);
@@ -269,6 +272,7 @@
   /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
      0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
   --color-flag-icon: oklch(0.74 0.12 32);
+  --color-handoff-dot: oklch(0.74 0.12 32);
   --color-notfound-icon: oklch(0.74 0.12 32);
   --color-pass-icon: oklch(0.72 0.12 160);
   --color-depends-icon: oklch(0.72 0.12 160);
@@ -352,6 +356,7 @@
     /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
        0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
     --color-flag-icon: oklch(0.74 0.12 32);
+    --color-handoff-dot: oklch(0.74 0.12 32);
     --color-notfound-icon: oklch(0.74 0.12 32);
     --color-pass-icon: oklch(0.72 0.12 160);
     --color-depends-icon: oklch(0.72 0.12 160);
@@ -439,9 +444,14 @@ body {
      14.5px above the first reason; the reasons 10px apart (both were 6px, space-y-1.5). The last reason to Cancel 7px
      (Adi's pick, Dec 14, /proto/dismiss2; was --dismiss-gap's 10). */
   --dismiss-question-gap: 14.5px; --dismiss-gap: 10px; --dismiss-cancel-gap: 7px;
-  /* The handoff page from 768 (Adi's pick, Dec 15, /proto/handoff): the summary column 256px wide on tablet and 288 from
-     1280, 40px from the email, which is at most 72 characters of the tool's text wide. */
-  --handoff-summary: 256px; --handoff-summary-xl: 288px; --handoff-gap: 40px; --handoff-measure: 72ch;
+  /* The handoff page from 768 (Adi's picks, Dec 15 and 16, /proto/handoff and /proto/handoff2): from 1280 the summary
+     column is the sidebar's cell (--col-side); from 768 to 1279 it's 256px wide, 40px from the email. The email is at
+     most 72 characters of the tool's text wide. */
+  --handoff-summary: 256px; --handoff-gap: 40px; --handoff-measure: 72ch;
+  /* The handoff pill's dot (Adi's picks, Dec 16, /proto/handoff2): 13px, its number 9px. It sits on the icon's top-right
+     corner (0.45 of its size above, 0.4 past the right edge), and the gap to "Handoff" grows by that 0.4 so the picker's
+     6.5px stays clear. */
+  --handoff-dot: 13px; --handoff-dot-num: 9px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the

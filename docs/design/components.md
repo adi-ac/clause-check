@@ -71,17 +71,18 @@ The contract as a document, in Margin and in the phone's sheet. Pass `current` t
 
 The handoff to counsel, built from Dana's decisions by `buildHandoff` (`lib/handoff.ts`), held by `review-screen.tsx` (`HandoffContext`).
 
-- **Pill** (`HandoffPill`, `PILL`): "Handoff" and the number of items for counsel, a collapsed note's look, in the header. From 1280 it sits left of the switch, from 768 to 1279 left of the picker, and on a phone between the lockup and the switch (the fine pill's height, 44px on touch through `::before`). One variant.
+- **Pill** (`HandoffPill`, `PILL`, `DOT`): the tablet contract picker's look, `inbox_text` (`HANDOFF_PATH`, filled, 400) in `picker-icon`, then "Handoff". The number of items for counsel is in a dot on the icon's top-right corner: `--handoff-dot` 13px, its number `--handoff-dot-num` 9px, `page` on `handoff-dot`, ringed 2px in `surface`, and none when there are no items. A screen reader hears ", N items for counsel". From 1280 it sits left of the switch, from 768 to 1279 left of the picker, and on a phone between the lockup and the switch (the fine pill's height, 44px on touch through `::before`). One variant.
 - **Page** (`HandoffPage`, from 768): takes the review's place under the review's own header, which doesn't move. The review stays mounted and hidden, so back (the `arrow_back` button, `BACK_BTN`, "Back to the review", or Escape) returns to it as it was.
-  - The summary column holds the back button, the company (`type-heading-lg`) with the contract's title under it, `HandoffSummary` (no divider above its first row) and `HandoffActions`.
-  - Beside it is `HandoffPreview`.
+  - The page is aligned with the review on Margin's grid: from 1280 the summary column is the sidebar's cell (`SIDE_CELL`, under the lockup), and from 768 to 1279 it sits at the grid's left edge, `--handoff-summary` wide. The email starts at the contract column's left edge (from 768 to 1279, `--handoff-gap` after the summary) and is at most `--handoff-measure` wide. Both start `--doc-page-top` under the header, where the review's Contracts heading and the contract's title start.
+  - The summary column holds the back button (`BACK_BTN`: the phone bar's buttons' `bg-surface` and `shadow-seg`, no visible border), the company (`type-heading-lg`) with the contract's title under it, `HandoffSummary` (no divider above its first row), `HandoffActions` and `HandoffSubjectCopy`.
+  - `HandoffPreview` holds the subject as a title (`type-title`, `doc-ink`: "Contract review: <contract>"), then the body, on `inset` with the card edge, in Acumin. It has no Copy of its own.
   - No overline, no count lines, no attaching line.
-- **Sheet** (`HandoffSheet`, under 768, in Queue): the contract sheet's motion, corners and dimming; the page behind `inert`. It shows `HandoffTally`, `HandoffActions`, `HandoffAttach` and `HandoffPreview`. Focus goes to Close when it opens and back to the pill when it closes.
+- **Sheet** (`HandoffSheet`, under 768, in Queue): the contract sheet's motion, corners and dimming; the page behind `inert`. It shows `HandoffTally`, `HandoffActions` with `HandoffSubjectCopy` under them, `HandoffAttach` and `HandoffPreview`. Focus goes to Close when it opens and back to the pill when it closes.
 - **Actions:**
   - Copy is the step's one recommended action (`BTN_SUGGESTED`, then `BTN_CHOSEN` "Copied" for a moment) and takes the body only.
   - Open in email (`BTN_OTHER`) fills in the subject and copies the body.
-  - The subject has its own small Copy in the preview.
-  - Never a third action, and never a send: ClauseCheck sends no mail.
+  - Copy subject (`HandoffSubjectCopy`, `BTN_OTHER`, full width under them) takes the email's subject line, which is the full sentence whatever the title shows.
+  - Never another action, and never a send: ClauseCheck sends no mail.
 
 ## Adding a component
 

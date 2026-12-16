@@ -17,7 +17,7 @@ import { FlagBox } from "../review/flag-box.tsx";
 import { Note } from "../review/margin.tsx";
 import { ContractDocument } from "../review/contract-document.tsx";
 import { buildHandoff } from "../../lib/handoff.ts";
-import { HandoffActions, HandoffContext, HandoffPill, HandoffPreview, HandoffSummary } from "../review/handoff.tsx";
+import { HandoffActions, HandoffContext, HandoffPill, HandoffPreview, HandoffSubjectCopy, HandoffSummary } from "../review/handoff.tsx";
 
 type Theme = "light" | "dark";
 
@@ -145,9 +145,12 @@ export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook">
     <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, pill }}>
       <div className="space-y-5">
         <HandoffPill />
-        <div className="max-w-(--handoff-summary) space-y-5">
+        <div className="max-w-(--col-side) space-y-5">
           <HandoffSummary h={h} />
-          <HandoffActions h={h} size="note" />
+          <div className="space-y-2">
+            <HandoffActions h={h} size="note" />
+            <HandoffSubjectCopy h={h} size="note" />
+          </div>
         </div>
         <div className="max-h-[420px] overflow-hidden">
           <HandoffPreview h={h} />

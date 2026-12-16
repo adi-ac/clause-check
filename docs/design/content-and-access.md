@@ -20,7 +20,7 @@ Read them from their constants; never retype or vary them.
 | Why dismiss this flag? · Cancel · Undo · confirmed suggestion · overrides the suggestion · No decision needed. | `BOX_WORDS` (`flag-box.tsx`) |
 | Flagged · Not found · Passed · Needs your judgment | the pipeline's labels (`lib/pipeline/run.ts`) |
 | Partially Passed | `DependsLabel` (`shared.tsx`) |
-| Handoff · Handoff to counsel · Back to the review · Copy · Copied · Copy the subject · Open in email · For counsel · You'll handle · You dismissed · To request · Counted only | `HANDOFF_WORDS` (`handoff.tsx`); the email's own words are `lib/handoff.ts`'s |
+| Handoff · Handoff to counsel · Back to the review · Copy · Copied · Copy subject · Subject copied · Open in email · For counsel · You'll handle · You dismissed · To request · Counted only | `HANDOFF_WORDS` (`handoff.tsx`); the email's own words are `lib/handoff.ts`'s |
 
 New words (a new screen's heading, an empty state, a count) go in one exported constant beside their component, like `BOX_WORDS`, and are listed for Adi when the change is handed over. `BRIEF.md` has the product's words where it has them (the handoff's "Sent by routing", "Sent by Dana"): use those first.
 

@@ -83,3 +83,5 @@ Every role has a dark value. Grounds are neutral gray with no tint; the page and
 ## Adi's choices
 
 Pairs under target in one theme, marked `choice` in `PAIRS`: the cited words' solid underline in light (2.70:1 and 2.63:1); in dark the state labels (Lc 53 to 55, over 7:1), the links and § numbers on `excerpt` (Lc 74.4 to 74.5, 10.26:1) and the tablet menu's highlighted title. Only Adi adds a choice.
+
+The handoff pill's dot is `handoff-dot`: `flag-icon`'s red at lightness 0.5875 in light, so its number in `page` (white) keeps 4.5:1 (4.52:1, Lc 75.8), and `flag-icon`'s value in dark, where the black number is 8.69:1 at Lc 56.7 (Adi's choice, as the state inks in dark). The dot is used nowhere else.

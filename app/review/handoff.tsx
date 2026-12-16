@@ -18,9 +18,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { Handoff } from "../../lib/handoff.ts";
 import { mailtoSubject } from "../../lib/handoff.ts";
-import { AppHeader, SHELL, SHORT, type Props } from "./shared.tsx";
+import { AppHeader, MARGIN_GRID, SHELL, SHORT, SIDE_CELL, type Props } from "./shared.tsx";
 import { BTN_CHOSEN, BTN_OTHER, BTN_SUGGESTED } from "./flag-box.tsx";
-import { BACK_PATH_600, BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
+import { BACK_PATH_600, BAR_PATHS, HANDOFF_PATH, MS_VIEWBOX } from "./icons.ts";
 import { CLOSE_BTN } from "./queue.tsx";
 import { useSheetMotion } from "./sheet-motion.ts";
 
@@ -32,12 +32,11 @@ export const HANDOFF_WORDS = {
   close: "Close",
   copy: "Copy",
   copied: "Copied",
-  copySubject: "Copy the subject",
+  copySubject: "Copy subject",
   subjectCopied: "Subject copied",
   openEmail: "Open in email",
   copiedBody: "Copied the body. The subject has its own Copy, above the email.",
   emailed: "The subject is filled in and the body is copied: paste it into the email.",
-  subject: "Subject",
   preview: "What counsel gets",
   email: "The email",
   summary: { items: "For counsel", handled: "You'll handle", dismissed: "You dismissed", request: "To request", counted: "Counted only" },
@@ -68,18 +67,35 @@ async function writeClipboard(text: string) {
   }
 }
 
-/** The header's pill: a collapsed note's look (margin.tsx), "Handoff" and the number of items for counsel. On a phone it
+/** The header's pill (Adi's picks, Dec 16, /proto/handoff2): the tablet contract picker's look (contract-picker.tsx):
+ *  a collapsed note's pill with the picker's padding, Material Symbols Rounded inbox_text (filled, 400) at a note's
+ *  state icon's size in picker-icon, then "Handoff". The number of items for counsel is in a dot on the icon's top-right
+ *  corner (--handoff-dot 13px, its number --handoff-dot-num 9px, page on handoff-dot, flag-icon's red raised to 4.5:1, ringed 2px in surface so it reads
+ *  cut out of the icon; none when there are no items); the gap to the label grows by the dot's overhang. On a phone it
  *  keeps the fine pill's height and reaches 44px on touch through ::before, as the contract picker does there. */
 const PILL =
-  "relative flex h-(--pill-h) max-md:h-(--pill-h-fine) shrink-0 cursor-pointer items-center gap-2 rounded-full border border-card-edge bg-surface px-2.5 whitespace-nowrap text-ink transition-[border-color,background-color] duration-150 ease-out hover:border-line-2 active:bg-sunken max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]";
+  "relative flex h-(--pill-h) max-md:h-(--pill-h-fine) shrink-0 cursor-pointer items-center rounded-full border border-card-edge bg-surface pl-(--picker-pad-left) pr-(--picker-pad-right) whitespace-nowrap text-ink transition-[border-color,background-color] duration-150 ease-out hover:border-line-2 active:bg-sunken max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]";
+const DOT =
+  "absolute top-[calc(var(--handoff-dot)*-0.45)] right-[calc(var(--handoff-dot)*-0.4)] grid size-(--handoff-dot) place-items-center rounded-full bg-handoff-dot text-(length:--handoff-dot-num) leading-none font-semibold tabular-nums text-page shadow-[0_0_0_2px_var(--color-surface)]";
 
 export function HandoffPill() {
   const s = useContext(HandoffContext);
   if (!s) return null;
+  const n = s.h.tally.items;
   return (
     <button ref={s.pill} type="button" data-handoff-pill aria-expanded={s.open} onClick={() => s.setOpen(!s.open)} className={PILL}>
+      <span className={`relative inline-grid ${n ? "mr-[calc(var(--picker-icon-gap)+var(--handoff-dot)*0.4)]" : "mr-(--picker-icon-gap)"}`}>
+        <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--state-icon) text-picker-icon">
+          <path d={HANDOFF_PATH} />
+        </svg>
+        {n > 0 && (
+          <span aria-hidden className={DOT}>
+            {n}
+          </span>
+        )}
+      </span>
       <span className="font-medium">{HANDOFF_WORDS.pill}</span>
-      <span className="text-muted tabular-nums">{s.h.tally.items}</span>
+      <span className="sr-only">{`, ${n} ${n === 1 ? "item" : "items"} for counsel`}</span>
     </button>
   );
 }
@@ -99,7 +115,7 @@ export function HandoffTally({ h }: { h: Handoff }) {
   );
 }
 
-const H = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3" } as const;
+const H = { note: "h-9 px-2 pointer-coarse:h-11", card: "h-11 px-3" } as const;
 
 /** Copy (the suggested look: the step's one recommended action; filled, "Copied", for a moment after) and Open in email
  *  (the other look), with what each did said once it's done. */
@@ -162,38 +178,37 @@ export function HandoffAttach({ h }: { h: Handoff }) {
   );
 }
 
-function SubjectCopy({ h }: { h: Handoff }) {
+/** Copy subject (Adi's pick, Dec 16): under Copy and Open in email, full width, the other look; "Subject copied" for a
+ *  moment after. The email shows no Copy of its own. */
+export function HandoffSubjectCopy({ h, size }: { h: Handoff; size: keyof typeof H }) {
   const [done, setDone] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <button
       type="button"
-      aria-label={done ? HANDOFF_WORDS.subjectCopied : HANDOFF_WORDS.copySubject}
       onClick={async () => {
         await writeClipboard(h.subject);
         setDone(true);
         clearTimeout(timer.current);
         timer.current = window.setTimeout(() => setDone(false), 2000);
       }}
-      className={`${done ? BTN_CHOSEN : BTN_OTHER} h-8 shrink-0 px-3 type-small pointer-coarse:h-11`}
+      className={`${done ? BTN_CHOSEN : BTN_OTHER} ${H[size]} w-full`}
     >
-      {done ? HANDOFF_WORDS.copied : HANDOFF_WORDS.copy}
+      {done ? HANDOFF_WORDS.subjectCopied : HANDOFF_WORDS.copySubject}
     </button>
   );
 }
 
-/** Exactly what counsel gets: the subject, with its own Copy, then the plain-text body, on the inset ground, at most
- *  --handoff-measure wide. */
+/** Exactly what counsel gets: the subject shown as a title, then the plain-text body, on the inset ground, at most
+ *  --handoff-measure wide. No Copy of its own (Dec 16): Copy and Copy subject are beside it, or above it on a phone. */
 export function HandoffPreview({ h }: { h: Handoff }) {
   return (
     <figure aria-label={HANDOFF_WORDS.preview} className="m-0 max-w-[calc(var(--handoff-measure)+2rem+2px)] rounded-note border border-card-edge bg-inset">
-      <div className="flex items-start gap-3 border-b border-line px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <p className="type-eyebrow text-faint">{HANDOFF_WORDS.subject}</p>
-          <p className="mt-1 font-medium text-ink [overflow-wrap:anywhere]">{h.subject}</p>
-        </div>
-        <SubjectCopy h={h} />
+      {/* The subject as a title (Adi's pick, Dec 16): the contract's title role, "Contract review: <vendor> <MSA>"; the
+          email's subject line itself (what Copy subject takes) is unchanged. */}
+      <div className="border-b border-line px-4 py-3">
+        <h2 className="text-balance type-title text-doc-ink [overflow-wrap:anywhere]">Contract review: {h.contract}</h2>
       </div>
       <div className="px-4 py-4 leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
     </figure>
@@ -225,9 +240,10 @@ export function HandoffSummary({ h }: { h: Handoff }) {
 // ---------- From 768: the page ----------
 
 /** The back button: icon only, a pill's height and round, arrow_back at weight 600 and the switch's icon size, like the
- *  header's icon buttons. */
+ *  header's icon buttons; its ground, shadow and stroke the phone bar's buttons' (Adi's pick, Dec 16: bg-surface,
+ *  shadow-seg, no visible border). */
 const BACK_BTN =
-  "grid size-(--pill-h) cursor-pointer place-items-center rounded-full border border-card-edge bg-surface text-ink-2 transition-[border-color,background-color,color] duration-150 ease-out hover:border-line-2 hover:text-ink active:bg-sunken";
+  "grid size-(--pill-h) cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
 
 export function HandoffPage({ sample, samples }: Pick<Props, "sample" | "samples">) {
   const s = useContext(HandoffContext);
@@ -247,8 +263,12 @@ export function HandoffPage({ sample, samples }: Pick<Props, "sample" | "samples
           does, so a short email keeps the header where the review had it where scrollbars take room. */}
       <main className="min-h-0 flex-1 overflow-y-scroll overscroll-contain">
         <AppHeader sample={sample} samples={samples} layout="margin" />
-        <div className="mx-auto grid max-w-[calc(var(--handoff-summary-xl)+var(--handoff-gap)+var(--handoff-measure)+2rem+2px)] grid-cols-[var(--handoff-summary)_minmax(0,1fr)] gap-x-(--handoff-gap) px-6 pb-16 xl:grid-cols-[var(--handoff-summary-xl)_minmax(0,1fr)]">
-          <aside className="sticky top-[calc(var(--header-pad-top)+var(--header-h)+1rem)] space-y-5 self-start pt-6">
+        {/* Aligned with the review (Adi's pick, Dec 16): Margin's grid, the summary column in the sidebar's cell from 1280
+            (under the lockup) and at the grid's left edge below; the email from the contract column's left edge, across
+            the notes' too. Both start --doc-page-top under the header, where the review's Contracts heading and the
+            contract's title start, so nothing moves vertically between the two screens. */}
+        <div className={`${MARGIN_GRID} pb-16`}>
+          <aside className={`sticky top-[calc(var(--header-pad-top)+var(--header-h))] row-start-1 space-y-5 self-start pt-(--doc-page-top) max-xl:col-start-1 max-xl:w-(--handoff-summary) ${SIDE_CELL}`}>
             <button ref={back} type="button" aria-label={HANDOFF_WORDS.back} onClick={close} className={BACK_BTN}>
               <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--switch-icon)">
                 <path d={BACK_PATH_600} />
@@ -260,9 +280,12 @@ export function HandoffPage({ sample, samples }: Pick<Props, "sample" | "samples
               <p className="mt-1 text-muted">{sample.documents[0]?.title}</p>
             </div>
             <HandoffSummary h={h} />
-            <HandoffActions h={h} size="note" />
+            <div className="space-y-2">
+              <HandoffActions h={h} size="note" />
+              <HandoffSubjectCopy h={h} size="note" />
+            </div>
           </aside>
-          <section aria-label={HANDOFF_WORDS.email} className="pt-6">
+          <section aria-label={HANDOFF_WORDS.email} className="row-start-1 min-w-0 pt-(--doc-page-top) max-xl:col-span-full max-xl:ml-[calc(var(--handoff-summary)+var(--handoff-gap))] xl:col-span-2 xl:col-start-2">
             <HandoffPreview h={h} />
           </section>
         </div>
@@ -342,7 +365,10 @@ export function HandoffSheet() {
         <div ref={body} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="space-y-4">
             <HandoffTally h={h} />
-            <HandoffActions h={h} size="card" />
+            <div className="space-y-2">
+              <HandoffActions h={h} size="card" />
+              <HandoffSubjectCopy h={h} size="card" />
+            </div>
             <HandoffAttach h={h} />
             <HandoffPreview h={h} />
           </div>
