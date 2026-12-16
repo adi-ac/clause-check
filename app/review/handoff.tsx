@@ -53,6 +53,8 @@ export interface HandoffState {
   setOpen: (o: boolean) => void;
   /** The pill, so focus can return to it when the page or the sheet closes. */
   pill: React.RefObject<HTMLButtonElement | null>;
+  /** For /proto pages only: other words for the pill and the phone sheet's title. /review never sets it. */
+  words?: { pill?: string; sheetTitle?: string; count?: (n: number) => string };
 }
 export const HandoffContext = createContext<HandoffState | null>(null);
 
@@ -98,8 +100,8 @@ export function HandoffPill() {
           </span>
         )}
       </span>
-      <span className="font-medium">{HANDOFF_WORDS.pill}</span>
-      <span className="sr-only">{`, ${n} ${n === 1 ? "item" : "items"} for counsel`}</span>
+      <span className="font-medium">{s.words?.pill ?? HANDOFF_WORDS.pill}</span>
+      <span className="sr-only">{s.words?.count ? s.words.count(n) : `, ${n} ${n === 1 ? "item" : "items"} for counsel`}</span>
     </button>
   );
 }
@@ -482,7 +484,7 @@ export function HandoffSheet() {
   return (
     <aside
       ref={sheet}
-      aria-label={HANDOFF_WORDS.sheetTitle}
+      aria-label={s?.words?.sheetTitle ?? HANDOFF_WORDS.sheetTitle}
       role="dialog"
       aria-modal={open || undefined}
       inert={!open}
@@ -494,7 +496,7 @@ export function HandoffSheet() {
         <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 rounded-t-card bg-surface shadow-[var(--shadow-sheet)] ${!open && shown ? "" : "invisible"}`} />
         <div ref={scrim} aria-hidden className={`pointer-events-none absolute inset-0 rounded-t-card shadow-[0_0_0_100vmax_var(--color-scrim)] ${open ? "opacity-100" : "opacity-0"}`} />
         <div className="relative flex h-14 flex-none items-center justify-between pl-4 pr-3">
-          <h2 className="type-heading text-ink">{HANDOFF_WORDS.sheetTitle}</h2>
+          <h2 className="type-heading text-ink">{s?.words?.sheetTitle ?? HANDOFF_WORDS.sheetTitle}</h2>
           <button ref={closeBtn} type="button" aria-label={HANDOFF_WORDS.close} onClick={() => setOpen(false)} className={CLOSE_BTN}>
             <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
               <path d={BAR_PATHS.close} />
