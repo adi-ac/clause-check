@@ -227,7 +227,9 @@ const DIALOG_BTN = "h-(--handoff-btn) px-3";
 const CLOSE_ROUND =
   "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
 
-function DialogButton({ look, label, onClick }: { look: "suggested" | "other"; label: string; onClick: () => Promise<void> }) {
+/** A header button in the regular look (Adi, Dec 16: Copy Email isn't the recommended one); `confirm` shows "Copied" on
+ *  it for two seconds. */
+function DialogButton({ confirm = false, label, onClick }: { confirm?: boolean; label: string; onClick: () => Promise<void> }) {
   const [done, setDone] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -236,56 +238,80 @@ function DialogButton({ look, label, onClick }: { look: "suggested" | "other"; l
       type="button"
       onClick={async () => {
         await onClick();
-        if (look !== "suggested") return;
+        if (!confirm) return;
         setDone(true);
         clearTimeout(timer.current);
         timer.current = window.setTimeout(() => setDone(false), 2000);
       }}
-      className={`${done ? BTN_CHOSEN : look === "suggested" ? BTN_SUGGESTED : BTN_OTHER} ${DIALOG_BTN}`}
+      className={`${BTN_OTHER} ${DIALOG_BTN}`}
     >
       {done ? HANDOFF_WORDS.copied : label}
     </button>
   );
 }
 
-/** The dialog's card: the glass header (Copy Email, Open in app, Close, all on the right, --handoff-bar-pad on every
- *  side, so Close sits as far from the top as from the right), then the email, which scrolls under it: the subject as a
- *  title (type-handoff-title, Drummond 450 at 24px), then the body in the tool's text. /system draws it in place. */
+/** The dialog's card: the glass header (the subject on the left, --handoff-subject-x from the dialog's edge, in
+ *  type-heading, two lines at most; Copy Email, Open in app and Close on the right, --handoff-bar-pad on every side, so
+ *  Close sits as far from the top as from the right), then the email, which scrolls under it in the tool's text.
+ *  /system draws it in place. */
 export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...rest }: { h: Handoff; onClose: () => void; body?: React.RefObject<HTMLDivElement | null>; ref?: React.Ref<HTMLDivElement> } & React.HTMLAttributes<HTMLDivElement>) {
   const said = useRef<HTMLParagraphElement>(null);
   const say = (t: string) => {
     if (said.current) said.current.textContent = t;
   };
+  // The header's height (one line of subject or two), for the email's top padding: --handoff-bar-h on the card.
+  const bar = useRef<HTMLDivElement>(null);
+  const [barH, setBarH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div ref={ref} {...rest} className={`relative flex flex-col rounded-card border border-card-edge bg-surface shadow-card ${className}`}>
+    <div
+      ref={ref}
+      {...rest}
+      style={barH === null ? rest.style : { ...rest.style, ["--handoff-bar-h" as string]: `${barH}px` }}
+      className={`relative flex flex-col rounded-card border border-card-edge bg-surface shadow-card ${className}`}
+    >
       {/* The glass bar on the dialog's ground, a layer over the scroller with the dialog's top corners, so nothing has to
           clip it (the phone sheet's way); it takes no clicks but its buttons'. */}
-      <div className="app-bar pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-card [--color-page:var(--color-surface)]">
-        <div className="flex items-center justify-end gap-2 p-(--handoff-bar-pad) [&>*]:pointer-events-auto">
-          <DialogButton
-            look="suggested"
-            label={HANDOFF_WORDS.copyEmail}
-            onClick={async () => {
-              await writeClipboard(h.body);
-              say(HANDOFF_WORDS.copiedEmail);
-            }}
-          />
-          <DialogButton
-            look="other"
-            label={HANDOFF_WORDS.openApp}
-            onClick={async () => {
-              await writeClipboard(h.body);
-              say(HANDOFF_WORDS.openedApp);
-              const a = document.createElement("a");
-              a.href = mailtoSubject(h);
-              a.click();
-            }}
-          />
-          <button type="button" aria-label={HANDOFF_WORDS.close} onClick={onClose} className={CLOSE_ROUND}>
-            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
-              <path d={BAR_PATHS.close} />
-            </svg>
-          </button>
+      <div ref={bar} className="app-bar pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-card [--color-page:var(--color-surface)]">
+        <div className="flex items-start gap-2 p-(--handoff-bar-pad)">
+          {/* The subject: as tall as the buttons for one line, two lines at most. It takes no pointer, so the wheel over
+              it still scrolls the email. */}
+          <div className="flex min-h-(--handoff-btn) min-w-0 flex-1 items-center pl-[calc(var(--handoff-subject-x)-var(--handoff-bar-pad))]">
+            <h2 id="handoff-subject" className="line-clamp-2 text-balance type-heading text-ink">
+              Contract review: {h.contract}
+            </h2>
+          </div>
+          <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+            <DialogButton
+              confirm
+              label={HANDOFF_WORDS.copyEmail}
+              onClick={async () => {
+                await writeClipboard(h.body);
+                say(HANDOFF_WORDS.copiedEmail);
+              }}
+            />
+            <DialogButton
+              label={HANDOFF_WORDS.openApp}
+              onClick={async () => {
+                await writeClipboard(h.body);
+                say(HANDOFF_WORDS.openedApp);
+                const a = document.createElement("a");
+                a.href = mailtoSubject(h);
+                a.click();
+              }}
+            />
+            <button type="button" aria-label={HANDOFF_WORDS.close} onClick={onClose} className={CLOSE_ROUND}>
+              <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
+                <path d={BAR_PATHS.close} />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
       <p ref={said} aria-live="polite" className="sr-only" />
@@ -294,12 +320,9 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
         ref={body}
         tabIndex={0}
         aria-label={HANDOFF_WORDS.email}
-        className="min-h-0 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-pad)*2+var(--handoff-btn)+var(--doc-page-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--doc-page-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
-        <h2 id="handoff-subject" className="text-balance type-handoff-title text-doc-ink [overflow-wrap:anywhere]">
-          Contract review: {h.contract}
-        </h2>
-        <div className="mt-6 leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
+        <div className="leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
       </div>
     </div>
   );
@@ -403,7 +426,7 @@ export function HandoffDialog() {
           aria-labelledby="handoff-subject"
           data-open={shown || undefined}
           onTransitionEnd={onEnd}
-          className="handoff-dialog max-h-full w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]"
+          className="handoff-dialog h-(--handoff-dialog-h) max-h-full w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]"
         />
       </div>
     </div>

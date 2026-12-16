@@ -446,12 +446,13 @@ body {
   --dismiss-question-gap: 14.5px; --dismiss-gap: 10px; --dismiss-cancel-gap: 7px;
   /* The handoff dialog from 768 (Adi's picks, Dec 16, /proto/handoff3): at most 72 characters of the tool's text wide
      plus its 24px sides (--handoff-measure, --handoff-dialog-x), at least 40px from the screen's top and bottom
-     (--handoff-dialog-y) and 24 from its sides; its header's buttons --handoff-btn tall (36px, 44 on touch, below) with
-     --handoff-bar-pad (12px) on every side, so Close is as far from the top as from the right. The subject: Drummond 450
-     at 24px, leading 1.22 (type-handoff-title). The overlay: the page's ground at --handoff-veil (60%) over a
-     --handoff-blur (8px) backdrop blur. */
+     (--handoff-dialog-y) and 24 from its sides, and --handoff-dialog-h (80dvh) tall, centred (Adi's pick, Dec 16,
+     /proto/handoff4); its header's buttons --handoff-btn tall (36px, 44 on touch, below) with --handoff-bar-pad (12px)
+     on every side, so Close is as far from the top as from the right; the subject at the header's left,
+     --handoff-subject-x (22px) from the dialog's edge, in type-heading (/proto/handoff4). The overlay: the page's ground
+     at --handoff-veil (60%) over a --handoff-blur (8px) backdrop blur. */
   --handoff-measure: 72ch; --handoff-dialog-x: 24px; --handoff-dialog-y: 40px; --handoff-bar-pad: 12px; --handoff-btn: 36px;
-  --handoff-title-size: 24px; --handoff-title-weight: 450; --handoff-title-leading: 1.22;
+  --handoff-dialog-h: 80dvh; --handoff-subject-x: 22px;
   --handoff-veil: 60%; --handoff-blur: 8px;
   /* The handoff pill's dot (Adi's picks, Dec 16, /proto/handoff2): 13px, its number 9px. It sits on the icon's top-right
      corner (0.45 of its size above, 0.4 past the right edge), and the gap to "Handoff" grows by that 0.4 so the picker's
@@ -759,14 +760,6 @@ body {
   font-size: var(--title-size);
   line-height: var(--title-leading);
   font-weight: var(--title-weight);
-  letter-spacing: var(--title-tracking);
-}
-/* The handoff dialog's subject (Dec 16): the title's family and tracking at 24px, 450, leading 1.22. */
-@utility type-handoff-title {
-  font-family: var(--font-doc-head);
-  font-size: var(--handoff-title-size);
-  line-height: var(--handoff-title-leading);
-  font-weight: var(--handoff-title-weight);
   letter-spacing: var(--title-tracking);
 }
 /* A rule's title where it fills the screen (Queue). */

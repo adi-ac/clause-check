@@ -146,7 +146,7 @@ export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook">
       <div className="space-y-5">
         <HandoffPill />
         {/* The dialog's card in place (from 768), its email scrolling under the glass header. */}
-        <HandoffDialogCard h={h} onClose={() => {}} className="max-h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
+        <HandoffDialogCard h={h} onClose={() => {}} className="h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
         {/* The phone's sheet's pieces (under 768). */}
         <div className="max-w-[360px] space-y-4">
           <div className="space-y-2">
