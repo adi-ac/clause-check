@@ -64,12 +64,12 @@ export const BAR_PATHS = {
   next: "M530-481 353-658q-9-9-8.5-21t9.5-21q9-9 21.5-9t21.5 9l198 198q5 5 7 10t2 11q0 6-2 11t-7 10L396-261q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5l176-176Z",
 } as const;
 
-/** The handoff's pill (Dec 17, /proto/handoff7): Material Symbols Rounded mail, filled, at weight 600 like the note box's
- *  state icons, from @material-symbols/svg-600 0.51.0, rounded/mail-fill.svg (Google, Apache License 2.0). */
-export const MAIL_PATH_600 = "M145.09-145.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-509.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h669.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v509.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H145.09Zm345.95-308.09q4.92-1.78 10.69-4.94l300.92-199.32q5-2.71 8.63-8.99 3.63-6.27 3.63-14.11 0-15.47-14.32-25.05-14.33-9.59-29.16.67L480-516.91 189.57-705.7q-14.83-9.69-29.66-1.56-14.82 8.13-14.82 25 0 7.62 4.13 14.05 4.13 6.43 8.8 10.03L458.28-458.9q5.76 3.16 10.68 4.94 4.91 1.79 11.04 1.79 6.13 0 11.04-1.79Z";
-/** The phone bar's mail button (Dec 17, /proto/handoff7): mail, outlined, weight 400 like the bar's description icon, from
- *  @material-symbols/svg-400 0.51.0, rounded/mail.svg. */
-export const MAIL_PATH = "M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm680-525L496-473q-4 2-7.5 3.5T480-468q-5 0-8.5-1.5T464-473L140-685v465h680v-465ZM480-522l336-218H145l335 218ZM140-685v7-39.32.73V-740v23-.91V-678v-7 465-465Z";
+/** The handoff's pill (Dec 17, /proto/handoff8): Material Symbols Rounded ballot, filled, at weight 600 like the note box's
+ *  state icons, from @material-symbols/svg-600 0.51.0, rounded/ballot-fill.svg (Google, Apache License 2.0). */
+export const BALLOT_PATH_600 = "M651-565q13 0 21.5-8.5T681-595q0-13-8.5-21.5T651-625H483q-13 0-21.5 8.5T453-595q0 13 8.5 21.5T483-565h168Zm0 230q13 0 21.5-8.5T681-365q0-13-8.5-21.5T651-395H483q-13 0-21.5 8.5T453-365q0 13 8.5 21.5T483-335h168ZM384.5-558.5Q400-574 400-595t-15.5-36.5Q369-647 348-647t-36.5 15.5Q296-616 296-595t15.5 36.5Q327-543 348-543t36.5-15.5Zm0 230Q400-344 400-365t-15.5-36.5Q369-417 348-417t-36.5 15.5Q296-386 296-365t15.5 36.5Q327-313 348-313t36.5-15.5ZM185.09-105.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-589.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h589.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v589.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H185.09Z";
+/** The phone bar's brief button (Dec 17, /proto/handoff8): ballot, outlined, weight 400 like the bar's description icon,
+ *  from @material-symbols/svg-400 0.51.0, rounded/ballot.svg. */
+export const BALLOT_PATH = "M651-565q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H483q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h168Zm0 230q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H483q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h168ZM384.5-558.5Q400-574 400-595t-15.5-36.5Q369-647 348-647t-36.5 15.5Q296-616 296-595t15.5 36.5Q327-543 348-543t36.5-15.5Zm0 230Q400-344 400-365t-15.5-36.5Q369-417 348-417t-36.5 15.5Q296-386 296-365t15.5 36.5Q327-313 348-313t36.5-15.5ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z";
 
 /** The handoff dialog's copy button (Dec 17, /proto/handoff6): Material Symbols Rounded content_copy, outlined, at weight
  *  400 like the close icon, from @material-symbols/svg-400 0.51.0 (Google, Apache License 2.0). */

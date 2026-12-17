@@ -48,9 +48,6 @@ export const ROW_LABELS = {
 export const BOX_WORDS = {
   dismissPrompt: "Why dismiss this flag?",
   cancel: "Cancel",
-  undo: "Undo",
-  confirmed: " · confirmed suggestion",
-  overrides: " · overrides the suggestion",
   noDecision: "No decision needed.",
   noFix: "The playbook has no standard fix for this rule.",
 } as const;
@@ -90,7 +87,9 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
     <button
       type="button"
       aria-pressed={chosen}
-      onClick={() => (k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
+      // The chosen button, clicked again, clears the decision (Dec 17): with the decided line gone, it's how Dana undoes
+      // one, at every width; aria-pressed says which is chosen.
+      onClick={() => (chosen ? review.decide(r.ruleId, null) : k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
       className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : BTN_OTHER} ${H[size]} flex-auto !px-2`}
     >
       {DECISION_LABEL[k]}
@@ -125,37 +124,17 @@ function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; si
   );
 }
 
-/** "Send to counsel · overrides the suggestion (I'll handle it)", with Undo. */
-function DecidedLine({ r, review, className = "" }: { r: RuleResult; review: Review; className?: string }) {
-  const d = review.decisions[r.ruleId];
-  if (!d) return null;
-  const s = r.suggestedRoute;
-  return (
-    <div className={`flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2 ${className}`}>
-      <span>
-        <span className="font-semibold">{DECISION_LABEL[d.kind]}</span>
-        {d.reason ? `: ${d.reason}` : ""}
-        <span className="text-muted">{d.kind === s ? BOX_WORDS.confirmed : s ? `${BOX_WORDS.overrides} (${DECISION_LABEL[s]})` : ""}</span>
-      </span>
-      <button type="button" onClick={() => review.decide(r.ruleId, null)} className="-my-1 shrink-0 px-1 font-medium text-ink underline underline-offset-2 pointer-coarse:-my-3 pointer-coarse:min-h-11 pointer-coarse:px-2">
-        {BOX_WORDS.undo}
-      </button>
-    </div>
-  );
-}
-
 function Buttons({ r, review, playbook, size }: Pick<BoxProps, "r" | "review" | "playbook"> & { size: Mode }) {
   const f = facts(r, review, playbook);
   if (f.passed) return null;
   if (f.dismissing) return <DismissReasons r={r} review={review} size={size} />;
   return (
-    <div className="space-y-2">
-      {f.d && <DecidedLine r={r} review={review} className={size === "card" ? "type-small leading-snug" : ""} />}
-      <div className="flex flex-wrap gap-1.5">
-        {KINDS.map((k) => (
-          <DecisionButton key={k} r={r} review={review} k={k} size={size} />
-        ))}
-      </div>
+    // No line recording the decision above the buttons (Dec 17): the chosen button's filled look shows it, and clicking
+    // it again clears it.
+    <div className="flex flex-wrap gap-1.5">
+      {KINDS.map((k) => (
+        <DecisionButton key={k} r={r} review={review} k={k} size={size} />
+      ))}
     </div>
   );
 }
@@ -350,7 +329,7 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
         </h2>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
         {r.state !== "passed" && (
-          <div className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
+          <div data-note-bar className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
             <Buttons r={r} review={review} playbook={playbook} size="note" />
           </div>
         )}

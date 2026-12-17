@@ -20,9 +20,9 @@ Is it the contract's words?
       ├── The wordmark → type-wordmark (only in Lockup)
       ├── A label, or the heading of a section of the tool (the box's row labels, "Contracts") → type-eyebrow
       │   (11px, 600, caps).
-      ├── The handoff dialog's subject ("Contract review: <contract>") and the phone sheet's subject line →
+      ├── The handoff's subject ("Contract review: <contract>", in the dialog and the phone's sheet) →
       │   type-heading (Acumin 600, 16px). Any other bigger heading for the tool's own words: ask Adi.
-      ├── The handoff's info alert → type-alert (14px, 450, leading 1.43); the copy tooltip's words --tip-size 12.5px at 500
+      ├── The handoff's info alert → type-alert (14px, 450, at --box-leading); "Copied" --tip-size 12.5px at 500
       ├── A decision button → type-button (the button sets its size)
       ├── A secondary line (the quote check outside a box row) → type-small (12px)
       └── Everything else the tool says → type-ui (14px / 1.45), inherited from the frame

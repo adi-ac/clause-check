@@ -16,7 +16,7 @@ import {
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
-import { BAR_PATHS, MAIL_PATH, MS_VIEWBOX } from "./icons.ts";
+import { BAR_PATHS, BALLOT_PATH, MS_VIEWBOX } from "./icons.ts";
 import { NoteCarousel, type CarouselApi } from "./carousel.tsx";
 import { useSheetMotion } from "./sheet-motion.ts";
 import { entryName, HANDOFF_WORDS, HandoffContext, HandoffSheet } from "./handoff.tsx";
@@ -51,8 +51,8 @@ export function BarIcon({ d, className = "" }: { d: string; className?: string }
 }
 
 /** The bar's contract button (Adi's picks, Dec 17, /proto/handoff7): its container, the chevron pill's look (one ground,
- *  shadow and stroke), is one --bar-h wide; once "Send to counsel" is chosen on a note it widens to two to hold a mail
- *  button (outlined, 400, like the description icon) that opens the email sheet (.bar-contract[data-open] in
+ *  shadow and stroke), is one --bar-h wide; once "Send to counsel" is chosen on a note it widens to two to hold the brief
+ *  button (ballot, outlined, 400, like the description icon; Dec 17) that opens the email sheet (.bar-contract[data-open] in
  *  globals.css: over 260ms, the icon fading up from 0.9 60ms behind; back shorter; Reduce motion, the width jumps and the
  *  icon fades). It sits alone in the bar's left track, so the picker and the chevrons never move. */
 function BarContract({ openContract }: { openContract: () => void }) {
@@ -73,9 +73,9 @@ function BarContract({ openContract }: { openContract: () => void }) {
         aria-expanded={handoff?.open}
         inert={!sent}
         onClick={() => handoff?.setOpen(true)}
-        className={`${CHEVRON_BTN} bar-mail rounded-full`}
+        className={`${CHEVRON_BTN} bar-brief rounded-full`}
       >
-        <BarIcon d={MAIL_PATH} />
+        <BarIcon d={BALLOT_PATH} />
       </button>
     </div>
   );

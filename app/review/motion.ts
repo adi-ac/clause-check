@@ -15,7 +15,7 @@ export type MotionRoles = {
   foldTitleFrom: number; foldTitleTo: number; foldCardFrom: number; unfoldFadeIn: number; unfoldFadeOut: number; unfoldRoom: number; navFade: number;
   noteGap: number; snapProjection: number; snapDistance: number; snapVelocity: number; note: number; noteBounce: number; noteBack: number; noteFade: number;
   handoffOut: number;
-  tipDelay: number; tipHold: number; tipHoldSheet: number;
+  tipHold: number;
 };
 
 let roles: MotionRoles | null = null;
@@ -42,7 +42,7 @@ export function motionRoles(): MotionRoles {
     noteGap: num("--note-card-gap"), snapProjection: ms("--motion-snap-projection"), snapDistance: num("--motion-snap-distance"), snapVelocity: num("--motion-snap-velocity"),
     note: ms("--motion-note"), noteBounce: num("--motion-note-bounce"), noteBack: ms("--motion-note-back"), noteFade: ms("--motion-note-fade"),
     handoffOut: ms("--motion-handoff-out"),
-    tipDelay: ms("--tip-delay"), tipHold: ms("--tip-hold"), tipHoldSheet: ms("--tip-hold-sheet"),
+    tipHold: ms("--tip-hold"),
   };
   return roles;
 }

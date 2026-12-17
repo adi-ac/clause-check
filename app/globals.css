@@ -188,9 +188,9 @@
   --shadow-seg-outer: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   /* rounded-note: the tablet header picker's menu (and /system's cards). */
   --radius-note: 16px;
-  /* The handoff's info alert (Dec 17, /proto/handoff7, MUI's): 4px. The copy tooltip: half its height, a pill. */
-  --radius-alert: 4px;
-  --radius-tip: 14px;
+  /* The handoff's info alert (Adi's pick, Dec 17, /proto/handoff8): 11px. The copy tooltip's "Copied": 8px. */
+  --radius-alert: 11px;
+  --radius-tip: 8px;
   /* Margin's open note (Adi's picks, Dec 13, /proto/margin-motion): its top corners 18px; its bottom corners 24px
      when the decision buttons sit at its bottom; a Passed note (no buttons) takes the top's 18px at the bottom too
      (rounded-b-note-top), so it's even all round. */
@@ -464,14 +464,19 @@ body {
   --handoff-measure: 72ch; --handoff-dialog-x: 24px; --handoff-dialog-y: 40px; --handoff-bar-pad: 12px; --handoff-btn: 36px;
   --handoff-dialog-h: 80dvh; --handoff-subject-x: 22px;
   --handoff-veil: 60%; --handoff-blur: 8px;
-  /* The info alert (Adi's picks, Dec 17, /proto/handoff7, MUI's standard info Alert): 6px 16px around, and the text 8px
-     more above and below; the icon 22px, 7px from the top and 12px from the text; the text 14px at weight 450, leading
-     1.43 (type-alert). */
-  --alert-pad-y: 6px; --alert-pad-x: 16px; --alert-text-pad-y: 8px; --alert-icon: 22px; --alert-icon-y: 7px; --alert-icon-gap: 12px;
-  --alert-size: 14px; --alert-weight: 450; --alert-leading: 1.43;
-  /* The dialog's copy tooltip and the phone sheet's "Copied" (Dec 17, /proto/handoff7): 28px tall, 8px under the button,
-     10px of padding, 12.5px at weight 500 on decided-bg, the check 14px and 5px from its word. */
-  --tip-h: 28px; --tip-gap: 8px; --tip-pad-x: 10px; --tip-size: 12.5px; --tip-icon: 14px; --tip-icon-gap: 5px;
+  /* The info alert (Adi's picks, Dec 17, /proto/handoff7 and handoff8, after MUI's standard info Alert): 6px 16px around,
+     and the text 8px more above and below; the icon 22px, centred on the words, 12px from them; the words at the email
+     body's size and leading, 14px at --box-leading, weight 450 (type-alert). */
+  --alert-pad-y: 6px; --alert-pad-x: 16px; --alert-text-pad-y: 8px; --alert-icon: 22px; --alert-icon-gap: 12px;
+  --alert-size: 14px; --alert-weight: 450; --alert-leading: var(--box-leading);
+  /* "Copied", under the copy button in the dialog and the phone's sheet (Dec 17, /proto/handoff7 and handoff8): 28px tall,
+     8px under the button, 10px of padding, 12.5px at weight 500 on decided-bg. */
+  --tip-h: 28px; --tip-gap: 8px; --tip-pad-x: 10px; --tip-size: 12.5px;
+  /* The header's pill's right padding (Adi's pick, Dec 17, /proto/handoff8): 15.5px (the picker's 9.5 on its left). */
+  --handoff-pill-pad-right: 15.5px;
+  /* Where the email starts under its header: in the dialog, --doc-page-top (32px) under the measured header; in the
+     phone's sheet, 8px under the bar. */
+  --handoff-body-top: var(--doc-page-top); --handoff-sheet-body-top: 8px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
@@ -635,11 +640,10 @@ body {
      --motion-bar-out-delay (40ms) behind. Reduce motion: the width jumps, the icon fades, 150ms in and 100ms out. */
   --motion-bar-in: 260ms; --motion-bar-out: 200ms; --motion-bar-out-delay: 40ms;
   --motion-bar-icon-in: 200ms; --motion-bar-icon-out: 100ms; --motion-bar-icon-delay: 60ms; --motion-bar-icon-scale: 0.9;
-  /* The copy tooltip (Adi's pick, Dec 17, /proto/handoff7): it shows after --tip-delay (500ms) of hover, at once on
-     keyboard focus or a click; in over --motion-tip-in (150ms) from 0.97, out over --motion-tip-out (100ms); its width
-     follows its words over --motion-tip-width (180ms) on --ease-menu-in, the words cross-fading. "Copied" holds for
-     --tip-hold (1500ms) in the dialog and --tip-hold-sheet (1200ms) in the phone's sheet. */
-  --tip-delay: 500ms; --tip-hold: 1500ms; --tip-hold-sheet: 1200ms; --motion-tip-in: 150ms; --motion-tip-out: 100ms; --motion-tip-width: 180ms;
+  /* "Copied" (Adi's pick, Dec 17, /proto/handoff8): shows on a copy, under the button, for --tip-hold (1200ms) in the
+     dialog and the phone's sheet; in over --motion-tip-in (150ms) from 0.97, out over --motion-tip-out (100ms). No hover
+     tooltip. */
+  --tip-hold: 1200ms; --motion-tip-in: 150ms; --motion-tip-out: 100ms;
   --motion-menu-fade-in: 120ms; --motion-menu-fade-out: 100ms;
   /* Switching themes, every width (Adi's pick, Dec 14, /proto/motion2, E "Pill glides behind icons"): the page
      cross-fades (a View Transition) over --motion-theme (220ms) on --ease-theme; in the switch the chosen pill and a
@@ -1132,12 +1136,12 @@ button,
   width: calc(var(--bar-h) * 2);
   transition: width var(--motion-bar-in) var(--ease-unfold);
 }
-.bar-contract .bar-mail > svg {
+.bar-contract .bar-brief > svg {
   opacity: 0;
   transform: scale(var(--motion-bar-icon-scale));
   transition: opacity var(--motion-bar-icon-out) ease-out, transform var(--motion-bar-icon-out) ease-out;
 }
-.bar-contract[data-open] .bar-mail > svg {
+.bar-contract[data-open] .bar-brief > svg {
   opacity: 1;
   transform: none;
   transition:
@@ -1149,18 +1153,17 @@ button,
   .bar-contract[data-open] {
     transition: none;
   }
-  .bar-contract .bar-mail > svg {
+  .bar-contract .bar-brief > svg {
     transform: none;
     transition: opacity 100ms ease-out;
   }
-  .bar-contract[data-open] .bar-mail > svg {
+  .bar-contract[data-open] .bar-brief > svg {
     transition: opacity 150ms ease-out;
   }
 }
 
-/* The copy tooltip (.copy-tip, under its button; .copy-tip-start, from the button's left edge): decided-bg and
-   decided-fg, --radius-tip, in from 0.97 at its top. Its width (set from the words' measured widths) follows them; the
-   words fade in. */
+/* "Copied" (.copy-tip), centred under the copy button in the dialog and the phone's sheet: decided-bg and decided-fg,
+   --radius-tip, in from 0.97 at its top. */
 .copy-tip {
   position: absolute;
   top: calc(100% + var(--tip-gap));
@@ -1169,53 +1172,23 @@ button,
   display: flex;
   height: var(--tip-h);
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  padding: 0 var(--tip-pad-x);
   border-radius: var(--radius-tip);
   background: var(--color-decided-bg);
   color: var(--color-decided-fg);
+  font-size: var(--tip-size);
+  font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   transform: translateX(-50%) scale(0.97);
   transform-origin: top center;
-  transition: opacity var(--motion-tip-out) ease-out, transform var(--motion-tip-out) ease-out, width var(--motion-tip-width) var(--ease-menu-in);
+  transition: opacity var(--motion-tip-out) ease-out, transform var(--motion-tip-out) ease-out;
 }
 .copy-tip[data-shown] {
   opacity: 1;
   transform: translateX(-50%);
-  transition: opacity var(--motion-tip-in) ease-out, transform var(--motion-tip-in) ease-out, width var(--motion-tip-width) var(--ease-menu-in);
-}
-.copy-tip-start {
-  left: 0;
-  transform: scale(0.97);
-  transform-origin: top left;
-}
-.copy-tip-start[data-shown] {
-  transform: none;
-}
-.copy-tip > span,
-.copy-tip-measure > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tip-icon-gap);
-  padding: 0 var(--tip-pad-x);
-  font-size: var(--tip-size);
-  font-weight: 500;
-}
-.copy-tip > span {
-  animation: copy-tip-words var(--motion-tip-in) ease-out;
-}
-@keyframes copy-tip-words {
-  from {
-    opacity: 0;
-  }
-}
-.copy-tip-measure {
-  position: absolute;
-  visibility: hidden;
-  white-space: nowrap;
-  pointer-events: none;
+  transition: opacity var(--motion-tip-in) ease-out, transform var(--motion-tip-in) ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .copy-tip,
@@ -1223,9 +1196,4 @@ button,
     transform: translateX(-50%);
     transition: opacity 120ms ease-out;
   }
-  .copy-tip-start,
-  .copy-tip-start[data-shown] {
-    transform: none;
-  }
 }
-
