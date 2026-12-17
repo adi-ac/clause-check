@@ -129,10 +129,11 @@ export function HandoffPill() {
 
 // ---------- From 768: the dialog ----------
 
-/** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on the
- *  phone bar's buttons' ground and shadow (shadow-seg). */
+/** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on their
+ *  own ground (dialog-btn: white in light; in dark 0.285, lighter than the dialog's 0.219; Adi's pick, Dec 17) and the
+ *  phone bar's buttons' shadow (shadow-seg, its white-10% inward stroke in dark). */
 export const CLOSE_ROUND =
-  "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
+  "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-dialog-btn text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
 
 /** The copy button, in the dialog (a CLOSE_ROUND) and the phone's sheet (a CLOSE_BTN): content_copy (outlined), which
  *  never changes. A click copies the body and shows "Copied" under it (.copy-tip, words only, --radius-tip) for --tip-hold

@@ -89,3 +89,5 @@ The handoff's info alert, after MUI's standard info Alert, has three roles on `p
 The handoff's copy tip has two looks. "Copied" is `decided-bg` with `decided-fg`. "Couldn’t copy" (`.copy-tip[data-failed]`) has roles of its own, `tip-error-bg` and `tip-error-fg`:
 - light: the Not found label's red, oklch(0.545 0.207 32) (`notfound-ink`'s value, not the icon's 0.6 0.18 32, where white was 4.29:1), with white text, 5.49:1, Lc 80.8;
 - dark: oklch(0.74 0.12 32), the label's and icon's red there, with black text, 8.69:1, Lc 56.7 (Adi's choice, `choice: "dark"`, as the dark state labels; white would be 2.42:1).
+
+The brief dialog's copy and Close circles have their own ground, `dialog-btn`: `surface`'s white in light, and in dark oklch(0.285 0 0), `sheet-close`'s gray, lighter than the dialog's own `surface` (0.219), 1.21:1. Their icon stays `ink-2` (10.00:1, Lc 78.7 in dark), `ink` on hover (12.15:1, Lc 91.6), with `shadow-seg`'s white-10% inward stroke.
