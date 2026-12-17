@@ -4,8 +4,12 @@
 // see docs/decisions/. Both views work on one review held here, so the selected rule, decisions, Explain
 // and a half-made dismissal carry over when the window crosses 768 (rotating a tablet, resizing a window).
 // Queue's open contract sheet doesn't: it only exists below 768.
+// The handoff to counsel (handoff.tsx) is held here too, built from the review's decisions: from 768 a dialog over the
+// review (Dec 16), the review inert behind it; under 768 Queue shows it as a sheet.
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { buildHandoff } from "../../lib/handoff.ts";
+import { HandoffContext, HandoffDialog, type HandoffState } from "./handoff.tsx";
 import { Margin } from "./margin.tsx";
 import { Queue } from "./queue.tsx";
 import { useReview, type Props } from "./shared.tsx";
@@ -26,6 +30,27 @@ export default function ReviewScreen(props: Props) {
     () => (window.matchMedia(WIDE).matches ? "wide" : "narrow"),
     () => "unknown",
   );
+
+  // The handoff: built from the decisions as they are, dated when the review opened.
+  const [prepared] = useState(() => new Date());
+  const h = useMemo(
+    () => buildHandoff({ run: props.sample.run, documents: props.sample.documents, playbook: props.playbook, vendor: props.sample.vendor, decisions: review.decisions, prepared }),
+    [props.sample, props.playbook, review.decisions, prepared],
+  );
+  const [open, setOpen] = useState(false);
+  const pill = useRef<HTMLButtonElement | null>(null);
+  // The pill (and on a phone the bar's mail button) shows once "Send to counsel" is chosen on any note (Dec 17).
+  const sent = Object.values(review.decisions).some((d) => d.kind === "counsel");
+  const handoff = useMemo<HandoffState>(() => ({ h, open, setOpen, sent, pill }), [h, open, sent]);
+
   if (size === "unknown") return null;
-  return size === "wide" ? <Margin {...props} review={review} /> : <Queue {...props} review={review} />;
+  const wide = size === "wide";
+  return (
+    <HandoffContext.Provider value={handoff}>
+      <div className="contents" inert={(wide && open) || undefined}>
+        {wide ? <Margin {...props} review={review} /> : <Queue {...props} review={review} />}
+      </div>
+      {wide && <HandoffDialog />}
+    </HandoffContext.Provider>
+  );
 }

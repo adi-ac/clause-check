@@ -10,9 +10,9 @@ import {
   surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
 } from "../../lib/system/source.ts";
 import { ColorViews } from "./color-views.tsx";
-import { BAR_PATHS, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
+import { BAR_PATHS, COPY_PATH, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, INFO_PATH, BALLOT_PATH, BALLOT_PATH_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
-  BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
+  BoxDemo, ChevronDemo, CitedDemo, CopyTipDemo, DecisionWords, DocDemo, FixedWords, Frame, HandoffDemo, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
   QuoteChecks, StatesDemo, SystemHeader,
 } from "./live.tsx";
 import { Lockup } from "../review/shared.tsx";
@@ -336,6 +336,10 @@ export default function SystemPage() {
                     <IconRow label="Theme switch, 600 outlined" items={Object.entries(SWITCH_PATHS)} cls={["text-ink", "text-ink", "text-ink"]} />
                     <IconRow label="Phone bar and sheet, 400 outlined" items={Object.entries(BAR_PATHS)} cls={Object.keys(BAR_PATHS).map(() => "text-ink-2")} />
                     <IconRow label="Tablet picker, 400 filled" items={Object.entries(PICKER_PATHS)} cls={["text-picker-icon"]} />
+                    <IconRow label="Handoff pill, 600 filled" items={[["ballot", BALLOT_PATH_600]]} cls={["text-picker-icon"]} />
+                    <IconRow label="Phone bar's brief button, 400 outlined" items={[["ballot", BALLOT_PATH]]} cls={["text-ink-2"]} />
+                    <IconRow label="Handoff copy, 400 outlined" items={[["content_copy", COPY_PATH]]} cls={["text-ink-2"]} />
+                    <IconRow label="Handoff alert, 400 outlined" items={[["info", INFO_PATH]]} cls={["text-alert-icon"]} />
                     <div className="flex items-center gap-6"><ChevronDemo /><span className="text-brand"><Lockup /></span></div>
                   </div>
                 )}
@@ -381,7 +385,7 @@ export default function SystemPage() {
               <Both>{<Lockup />}</Both>
             </Component>
 
-            <Component name="Header and glass bar" use="One header per view, sticky at the top of its scroll area, laid out on Margin's grid. It holds the lockup and the theme switch; from 768 to 1279 the contract picker too. On a phone it sits on the page's ground with no glass (nothing scrolls under it)." roles=".app-bar, --header-h 48, --header-pad-top 12, --nav-blur 40, --nav-fade 48, --nav-top 100%">
+            <Component name="Header and glass bar" use="One header per view, sticky at the top of its scroll area, laid out on Margin's grid. It holds the lockup, the handoff's pill and the theme switch; from 768 to 1279 the contract picker too, the pill left of it. On a phone it sits on the page's ground with no glass (nothing scrolls under it)." roles=".app-bar, --header-h 48, --header-pad-top 12, --nav-blur 40, --nav-fade 48, --nav-top 100%">
               <div className="grid items-start gap-6 md:grid-cols-2">
                 <Frame w={1280} h={300} theme="light" scale={0.42} label="1280 and up: lockup on the sidebar's edge, switch on the notes'" />
                 <Frame w={1280} h={300} theme="dark" scale={0.42} label="Dark" />
@@ -452,6 +456,24 @@ export default function SystemPage() {
                 <Frame w={393} h={852} theme="dark" scale={0.46} action="drawer" label="Open (dark)" />
                 <Frame w={393} h={852} theme="light" scale={0.46} action="drawer-scrolled" label="Scrolled: the words fade under the glass" />
               </div>
+            </Component>
+
+            <Component name="Handoff to counsel" use="What the reviewer pastes into the email to counsel, built from the review's decisions by lib/handoff.ts (structured fields only, nothing the model wrote in its own words): a memo, a brief rather than an email: a header block (Contract, Playbook, Checked, For counsel: N), the numbered issues, then Handled without counsel, To request from the vendor, Not listed and who decided what, with no greeting, sign-off or letter voice. Its entry appears only once Send to counsel is chosen on a note. From 768 it's the header's pill, in the tablet contract picker's look: ballot (filled, 600, the note box's state-icon size) in picker-icon and Counsel Brief, 15.5px on its right, the count spoken, not shown; it fades in from 0.95 over 200ms and keeps its place while hidden, so nothing beside it moves. On a phone the bottom bar's contract button widens to 91px to hold a ballot button, 47px wide with 15.5px right of its icon. From 768 it opens a dialog over the review: the overlay the page's ground at 60% over an 8px blur; the dialog at most 72 characters wide, 80% of the viewport tall and centred. Its glass header holds the subject on the left and the copy button and Close on the right, each in its own circle; a copy shows Copied under the button for 1.2s. Below, while notes are undecided, the info alert (MUI's standard info style at the email's size), then the email. On a phone it's a sheet like the contract's, on its ground, with its header: copy and close at the right edge, then, where the contract sheet's title starts, the overline Counsel brief 6px above the subject, the alert and the email. Copy takes the body only. Words: HANDOFF_WORDS." roles="surface, card-edge (the pill, the dialog), picker-icon (the pill's icon), page at --handoff-veil over --handoff-blur (the overlay), shadow-card (the dialog), shadow-seg (copy, Close, the bar's container), excerpt (the phone's sheet), ink with type-heading (the subject), decided-bg and decided-fg (Copied, --radius-tip, --tip-*), alert-bg, alert-fg, alert-icon with type-alert (the alert, rounded-alert, --alert-*); --handoff-pill-pad-right 15.5, --handoff-measure 72ch, --handoff-dialog-x 24, --handoff-dialog-y 40, --handoff-dialog-h 80dvh, --handoff-subject-x 22, --handoff-bar-pad 12, --handoff-btn 36 (44 on touch), --handoff-body-top, --handoff-sheet-body-top; --motion-pill-*, --motion-bar-*, --motion-tip-*, --tip-hold, --motion-handoff-*" cls={classConst("app/review/handoff.tsx", "PILL")} file="PILL, app/review/handoff.tsx">
+              <Both>{<HandoffDemo data={data} />}</Both>
+              <div className="grid items-start gap-6 md:grid-cols-3">
+                <Frame w={1280} h={760} theme="light" scale={0.42} action="handoff" label="1280 and up: the dialog over the review" />
+                <Frame w={900} h={760} theme="dark" scale={0.42} action="handoff" label="768 to 1279 (dark): the dialog, the pill left of the picker" />
+                <Frame w={393} h={852} theme="light" scale={0.46} action="handoff" label="Under 768: the sheet, from the bar's brief button" />
+              </div>
+            </Component>
+
+            <Component
+              id="copy-tip"
+              name="Copy tip"
+              use="What the copy button says under itself for 1.2s after a click, in the handoff's dialog and its phone sheet: Copied, or Couldn’t copy when nothing reached the clipboard (writeClipboard returns whether it worked). Words only, no icon, no hover tooltip; aria-hidden, the copy announced in a polite live region (Email copied, or Couldn’t copy). It keeps its words while it fades. Drawn here from CopyTip held open (its preview prop, /system only), beside each placement's Close."
+              roles="decided-bg and decided-fg (Copied), tip-error-bg and tip-error-fg (Couldn’t copy: the Not found label's red with white in light, 5.49:1; 0.74 0.12 32 with black in dark, 8.69:1, Lc 56.7, Adi's choice), --tip-h 28, --tip-gap 8, --tip-pad-x 10, --tip-size 12.5 at 500, --radius-tip 8, --tip-hold 1.2s, --motion-tip-in 150, --motion-tip-out 100"
+            >
+              <Both>{<CopyTipDemo />}</Both>
             </Component>
           </Section>
 
@@ -561,9 +583,9 @@ function IconRow({ label, items, cls, depends }: { label: string; items: [string
   );
 }
 
-function Component({ name, use, roles, cls, file, children }: { name: string; use: string; roles: string; cls?: string; file?: string; children?: React.ReactNode }) {
+function Component({ name, use, roles, cls, file, id, children }: { name: string; use: string; roles: string; cls?: string; file?: string; id?: string; children?: React.ReactNode }) {
   return (
-    <div className="space-y-4">
+    <div id={id} className="scroll-mt-24 space-y-4">
       <h3 className="type-box-title-lg text-doc-ink">{name}</h3>
       <div className={`space-y-2 ${SUB_BODY}`}>
         <p className="text-ink">{use}</p>
@@ -620,7 +642,7 @@ const PRINCIPLES = [
 
 const PATTERNS = [
   { name: "Reviewing a rule", steps: ["Open its note (Margin) or reach it with the chevrons or a swipe (phone).", "Read the Finding beside the underlined quote.", "Read the Rule, Impact and Counter rows, then the Suggestion."], note: "Margin opens nothing at first; the phone opens the first note." },
-  { name: "Deciding", steps: ["Choose one of the three buttons; the suggested one is outlined on a tint.", "The decided line replaces the Suggestion row: the decision, whether it confirms or overrides the suggestion, and Undo.", "The review moves to the next flag with no decision."] },
+  { name: "Deciding", steps: ["Choose one of the three buttons; the suggested one is outlined on a tint.", "The chosen button fills; no line records the decision above the buttons. Clicking it again clears the decision.", "The review moves to the next flag with no decision."] },
   { name: "Dismissing with a reason", steps: ["Choose Dismiss.", "Pick one of the three reasons: no free text.", "Cancel goes back to the three buttons."], note: "A dismissal without a reason doesn't exist." },
   { name: "Explain (the Impact row)", steps: ["Impact explains what the clause means for the reader, always shown, no toggle.", "It cites only the contract or the playbook."], note: "BRIEF.md calls it Explain; the box has shown it as the Impact row since Dec 8." },
   { name: "Not found", steps: ["The note sits beside the parties line (no clause to sit by).", "The Contract row says what was searched: \"Searched all N clauses. None addresses this rule.\"", "It's suggested for counsel."] },

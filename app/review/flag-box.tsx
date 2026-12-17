@@ -48,9 +48,6 @@ export const ROW_LABELS = {
 export const BOX_WORDS = {
   dismissPrompt: "Why dismiss this flag?",
   cancel: "Cancel",
-  undo: "Undo",
-  confirmed: " · confirmed suggestion",
-  overrides: " · overrides the suggestion",
   noDecision: "No decision needed.",
   noFix: "The playbook has no standard fix for this rule.",
 } as const;
@@ -74,11 +71,11 @@ function facts(r: RuleResult, review: Review, playbook: Playbook) {
 const BTN = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border type-button whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
 /** The suggested button's outline: its 1px border, plus --suggest-edge-extra drawn inward as an inset shadow in the
  *  border's color, so a heavier outline never changes the button's size (0 today; /proto/button tries more). */
-const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover shadow-[inset_0_0_0_var(--suggest-edge-extra)_var(--color-suggest-border)]`;
-const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-fg`;
+export const BTN_SUGGESTED = `${BTN} border-suggest-border bg-suggest-bg text-suggest-fg hover:bg-suggest-hover shadow-[inset_0_0_0_var(--suggest-edge-extra)_var(--color-suggest-border)]`;
+export const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-fg`;
 /** The others: stroked in btn-border-note, lighter than btn-border in light (Adi's picks, Dec 13: Margin's open note,
  *  then the phone's note); btn-border-hover on hover. */
-const BTN_OTHER = `${BTN} border-btn-border-note bg-btn-bg text-ink hover:border-btn-border-hover`;
+export const BTN_OTHER = `${BTN} border-btn-border-note bg-btn-bg text-ink hover:border-btn-border-hover`;
 const H: Record<Mode, string> = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3 text-[14px]" };
 
 /** One decision button, in the review's three looks: suggested (outlined on a tint), chosen (filled), other. */
@@ -90,7 +87,9 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
     <button
       type="button"
       aria-pressed={chosen}
-      onClick={() => (k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
+      // The chosen button, clicked again, clears the decision (Dec 17): with the decided line gone, it's how Dana undoes
+      // one, at every width; aria-pressed says which is chosen.
+      onClick={() => (chosen ? review.decide(r.ruleId, null) : k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
       className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : BTN_OTHER} ${H[size]} flex-auto !px-2`}
     >
       {DECISION_LABEL[k]}
@@ -125,37 +124,17 @@ function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; si
   );
 }
 
-/** "Send to counsel · overrides the suggestion (I'll handle it)", with Undo. */
-function DecidedLine({ r, review, className = "" }: { r: RuleResult; review: Review; className?: string }) {
-  const d = review.decisions[r.ruleId];
-  if (!d) return null;
-  const s = r.suggestedRoute;
-  return (
-    <div className={`flex items-center justify-between gap-3 rounded-md bg-sunken px-3 py-2 ${className}`}>
-      <span>
-        <span className="font-semibold">{DECISION_LABEL[d.kind]}</span>
-        {d.reason ? `: ${d.reason}` : ""}
-        <span className="text-muted">{d.kind === s ? BOX_WORDS.confirmed : s ? `${BOX_WORDS.overrides} (${DECISION_LABEL[s]})` : ""}</span>
-      </span>
-      <button type="button" onClick={() => review.decide(r.ruleId, null)} className="-my-1 shrink-0 px-1 font-medium text-ink underline underline-offset-2 pointer-coarse:-my-3 pointer-coarse:min-h-11 pointer-coarse:px-2">
-        {BOX_WORDS.undo}
-      </button>
-    </div>
-  );
-}
-
 function Buttons({ r, review, playbook, size }: Pick<BoxProps, "r" | "review" | "playbook"> & { size: Mode }) {
   const f = facts(r, review, playbook);
   if (f.passed) return null;
   if (f.dismissing) return <DismissReasons r={r} review={review} size={size} />;
   return (
-    <div className="space-y-2">
-      {f.d && <DecidedLine r={r} review={review} className={size === "card" ? "type-small leading-snug" : ""} />}
-      <div className="flex flex-wrap gap-1.5">
-        {KINDS.map((k) => (
-          <DecisionButton key={k} r={r} review={review} k={k} size={size} />
-        ))}
-      </div>
+    // No line recording the decision above the buttons (Dec 17): the chosen button's filled look shows it, and clicking
+    // it again clears it.
+    <div className="flex flex-wrap gap-1.5">
+      {KINDS.map((k) => (
+        <DecisionButton key={k} r={r} review={review} k={k} size={size} />
+      ))}
     </div>
   );
 }
@@ -350,7 +329,7 @@ export function FlagBox({ r, review, playbook, sample, mode }: BoxProps) {
         </h2>
         <Rows r={r} review={review} playbook={playbook} sample={sample} mode="note" />
         {r.state !== "passed" && (
-          <div className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
+          <div data-note-bar className="mt-(--box-pad-above) border-t border-line pt-(--box-pad-below)">
             <Buttons r={r} review={review} playbook={playbook} size="note" />
           </div>
         )}

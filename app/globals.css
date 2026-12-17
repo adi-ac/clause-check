@@ -78,6 +78,12 @@
   /* The header's contract picker's description icon (Adi, Dec 10): a blue as intense as the brand orange and the
      state icons, L 0.6 at the most chroma sRGB holds near 0.18 at hue 255, 4.00:1 on white (3:1 as a graphic). */
   --color-picker-icon: oklch(0.6 0.18 255);
+  /* The handoff's info alert, after MUI's standard info Alert (Adi's picks, Dec 17, /proto/handoff7), on picker-icon's
+     hue: a light blue ground (1.14:1 on the card), dark blue text on it (9.57:1, Lc 86.1), the icon a stronger blue
+     (4.14:1). No border. */
+  --color-alert-bg: oklch(0.955 0.02 255);
+  --color-alert-fg: oklch(0.36 0.09 255);
+  --color-alert-icon: oklch(0.56 0.17 255);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too; since Dec 13 Margin's contract sets it to
@@ -110,6 +116,11 @@
      brown, 0.26 0.035 55, read as an orange tint); the chosen button's border takes it too (the theme switch's tooltip did until Dec 14). */
   --color-decided-bg: oklch(0.26 0 0);
   --color-decided-fg: oklch(0.985 0.001 80);
+  /* The copy tip when nothing reached the clipboard ("Couldn't copy", Adi, Dec 17): the Not found label's red,
+     notfound-ink's value (not the icon's 0.6 0.18 32, where white text was 4.3:1), white text on it; in dark the same red
+     as the label and icon there, with dark text. */
+  --color-tip-error-bg: oklch(0.545 0.207 32);
+  --color-tip-error-fg: oklch(1 0 0);
 
   /* Rule states: each state's ink, for its label in the open box (Finding row). Flagged and not found share a color,
      as do the two passed states: the icons' shapes and the words tell them apart. In light, since Dec 10 (/proto/tone),
@@ -182,6 +193,9 @@
   --shadow-seg-outer: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   /* rounded-note: the tablet header picker's menu (and /system's cards). */
   --radius-note: 16px;
+  /* The handoff's info alert (Adi's pick, Dec 17, /proto/handoff8): 11px. The copy tooltip's "Copied": 8px. */
+  --radius-alert: 11px;
+  --radius-tip: 8px;
   /* Margin's open note (Adi's picks, Dec 13, /proto/margin-motion): its top corners 18px; its bottom corners 24px
      when the decision buttons sit at its bottom; a Passed note (no buttons) takes the top's 18px at the bottom too
      (rounded-b-note-top), so it's even all round. */
@@ -243,6 +257,9 @@
   --color-mark-ink: oklch(0.943 0 0);
   --color-link: oklch(0.85 0.074 260);
   --color-picker-icon: oklch(0.74 0.12 255);
+  --color-alert-bg: oklch(0.255 0.045 255);
+  --color-alert-fg: oklch(0.88 0.045 255);
+  --color-alert-icon: oklch(0.74 0.13 255);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -266,6 +283,8 @@
   --color-suggest-border: oklch(0.8 0 0);
   --color-decided-bg: oklch(0.943 0 0);
   --color-decided-fg: oklch(0 0 0);
+  --color-tip-error-bg: oklch(0.74 0.12 32);
+  --color-tip-error-fg: oklch(0 0 0);
   /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
      0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
   --color-flag-icon: oklch(0.74 0.12 32);
@@ -326,6 +345,9 @@
     --color-mark-ink: oklch(0.943 0 0);
     --color-link: oklch(0.85 0.074 260);
     --color-picker-icon: oklch(0.74 0.12 255);
+    --color-alert-bg: oklch(0.255 0.045 255);
+    --color-alert-fg: oklch(0.88 0.045 255);
+    --color-alert-icon: oklch(0.74 0.13 255);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -349,10 +371,12 @@
     --color-suggest-border: oklch(0.8 0 0);
     --color-decided-bg: oklch(0.943 0 0);
     --color-decided-fg: oklch(0 0 0);
+    --color-tip-error-bg: oklch(0.74 0.12 32);
+    --color-tip-error-fg: oklch(0 0 0);
     /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
        0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
     --color-flag-icon: oklch(0.74 0.12 32);
-    --color-notfound-icon: oklch(0.74 0.12 32);
+      --color-notfound-icon: oklch(0.74 0.12 32);
     --color-pass-icon: oklch(0.72 0.12 160);
     --color-depends-icon: oklch(0.72 0.12 160);
     /* The labels (the open box's Finding row) take exactly their icon's color (Adi's choice, Dec 10): over 7:1 but
@@ -439,6 +463,33 @@ body {
      14.5px above the first reason; the reasons 10px apart (both were 6px, space-y-1.5). The last reason to Cancel 7px
      (Adi's pick, Dec 14, /proto/dismiss2; was --dismiss-gap's 10). */
   --dismiss-question-gap: 14.5px; --dismiss-gap: 10px; --dismiss-cancel-gap: 7px;
+  /* The handoff dialog from 768 (Adi's picks, Dec 16, /proto/handoff3): at most 72 characters of the tool's text wide
+     plus its 24px sides (--handoff-measure, --handoff-dialog-x), at least 40px from the screen's top and bottom
+     (--handoff-dialog-y) and 24 from its sides, and --handoff-dialog-h (80dvh) tall, centred (Adi's pick, Dec 16,
+     /proto/handoff4); its header's buttons --handoff-btn tall (36px, 44 on touch, below) with --handoff-bar-pad (12px)
+     on every side, so Close is as far from the top as from the right; the subject at the header's left,
+     --handoff-subject-x (22px) from the dialog's edge, in type-heading (/proto/handoff4). The overlay: the page's ground
+     at --handoff-veil (60%) over a --handoff-blur (8px) backdrop blur. */
+  --handoff-measure: 72ch; --handoff-dialog-x: 24px; --handoff-dialog-y: 40px; --handoff-bar-pad: 12px; --handoff-btn: 36px;
+  --handoff-dialog-h: 80dvh; --handoff-subject-x: 22px;
+  --handoff-veil: 60%; --handoff-blur: 8px;
+  /* The info alert (Adi's picks, Dec 17, /proto/handoff7 and handoff8, after MUI's standard info Alert): 6px 16px around,
+     and the text 8px more above and below; the icon 22px, centred on the words, 12px from them; the words at the email
+     body's size and leading, 14px at --box-leading, weight 450 (type-alert). */
+  --alert-pad-y: 6px; --alert-pad-x: 16px; --alert-text-pad-y: 8px; --alert-icon: 22px; --alert-icon-gap: 12px;
+  --alert-size: 14px; --alert-weight: 450; --alert-leading: var(--box-leading);
+  /* "Copied", under the copy button in the dialog and the phone's sheet (Dec 17, /proto/handoff7 and handoff8): 28px tall,
+     8px under the button, 10px of padding, 12.5px at weight 500 on decided-bg. */
+  --tip-h: 28px; --tip-gap: 8px; --tip-pad-x: 10px; --tip-size: 12.5px;
+  /* The header's pill's right padding (Adi's pick, Dec 17, /proto/handoff8): 15.5px (the picker's 9.5 on its left). */
+  --handoff-pill-pad-right: 15.5px;
+  /* Where the email starts under its header in the dialog: --doc-page-top (32px) under the measured header (Adi's pick,
+     Dec 17, /proto/handoff9: today's). */
+  --handoff-body-top: var(--doc-page-top);
+  /* The phone's sheets: where the content starts under the header's bar, one role for the contract sheet (its title;
+     the sheet sets it as its --doc-page-top) and the brief's sheet (its overline), so they can't drift (Adi, Dec 17,
+     /proto/handoff9): Margin's --doc-page-top, 32px. And the brief's overline, "Counsel brief", 6px above its subject. */
+  --sheet-body-top: var(--doc-page-top); --handoff-overline-gap: 6px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
@@ -530,6 +581,11 @@ body {
   /* The bottom bar's icons (description, previous, next) 19px (Adi's pick, Dec 11, /proto/phone2; were 16.1, the
      state icons'; the picker's unfold_more and unfold_less (expand_all and collapse_all until Dec 12) keep 16.1), and the gaps above and below the note: 10px
      from the header, 16px to the bottom bar (were 8 and 12). */
+  /* The bar's widened container (Adi's pick, Dec 17, /proto/handoff11): 15.5px right of the ballot icon, so ballot's
+     button is the icon's inset (half of --bar-h less --bar-icon, 12.5), the icon and that padding, 47px, and the
+     container 91px (was 88). */
+  --bar-brief-pad-right: 15.5px;
+  --bar-brief-w: calc((var(--bar-h) - var(--bar-icon)) / 2 + var(--bar-icon) + var(--bar-brief-pad-right));
   --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
   /* A tapped chevron (Adi's pick, Dec 12, /proto/refine5): a sunken circle behind its icon, the pill's height (so it
      meets the pill's top and bottom and fills its round outer end), fading out over --chevron-press-fade after the
@@ -584,6 +640,28 @@ body {
      fade, 120ms in and 100ms out. */
   --motion-menu-in: 180ms; --motion-menu-out: 120ms; --motion-menu-scale-in: 0.95; --motion-menu-scale-out: 0.97;
   --ease-menu-in: cubic-bezier(0.23, 1, 0.32, 1); --ease-menu-out: ease-out;
+  /* The handoff dialog (Adi's picks, Dec 16, /proto/handoff3; .handoff-dialog below): in over --motion-handoff-in
+     (240ms) on --ease-menu-in from --motion-handoff-scale (0.97) and --motion-handoff-rise (8px) down; out over
+     --motion-handoff-out (160ms) on --ease-menu-out; the overlay on the same. Reduce motion: opacity only, 150ms in and
+     100ms out. */
+  --motion-handoff-in: 240ms; --motion-handoff-out: 160ms; --motion-handoff-scale: 0.97; --motion-handoff-rise: 8px;
+  --motion-handoff-fade-in: 150ms; --motion-handoff-fade-out: 100ms;
+  /* The header's pill, 768 and up (Adi's pick A, Dec 17, /proto/handoff7): it appears once "Send to counsel" is chosen
+     on a note, fading in from --motion-pill-scale (0.95) at its right edge over --motion-pill-in (200ms) on
+     --ease-menu-in, and leaves over --motion-pill-out (140ms) ease-out when the last is undone; Reduce motion, a fade,
+     150ms in and 100ms out. It keeps its place while hidden, so nothing beside it moves (.handoff-pill). */
+  --motion-pill-in: 200ms; --motion-pill-out: 140ms; --motion-pill-scale: 0.95; --motion-pill-fade-in: 150ms; --motion-pill-fade-out: 100ms;
+  /* The phone bar's contract button, once "Send to counsel" is chosen (Adi's pick A, Dec 17, /proto/handoff7): its
+     container widens from one --bar-h to two over --motion-bar-in (260ms) on --ease-unfold, the mail icon fading up from
+     --motion-bar-icon-scale (0.9) over --motion-bar-icon-in (200ms), --motion-bar-icon-delay (60ms) behind; back, the
+     icon goes over --motion-bar-icon-out (100ms) and the width over --motion-bar-out (200ms) ease-out,
+     --motion-bar-out-delay (40ms) behind. Reduce motion: the width jumps, the icon fades, 150ms in and 100ms out. */
+  --motion-bar-in: 260ms; --motion-bar-out: 200ms; --motion-bar-out-delay: 40ms;
+  --motion-bar-icon-in: 200ms; --motion-bar-icon-out: 100ms; --motion-bar-icon-delay: 60ms; --motion-bar-icon-scale: 0.9;
+  /* "Copied" (Adi's pick, Dec 17, /proto/handoff8): shows on a copy, under the button, for --tip-hold (1200ms) in the
+     dialog and the phone's sheet; in over --motion-tip-in (150ms) from 0.97, out over --motion-tip-out (100ms). No hover
+     tooltip. */
+  --tip-hold: 1200ms; --motion-tip-in: 150ms; --motion-tip-out: 100ms;
   --motion-menu-fade-in: 120ms; --motion-menu-fade-out: 100ms;
   /* Switching themes, every width (Adi's pick, Dec 14, /proto/motion2, E "Pill glides behind icons"): the page
      cross-fades (a View Transition) over --motion-theme (220ms) on --ease-theme; in the switch the chosen pill and a
@@ -672,7 +750,7 @@ body {
    company's name 84px. Fixed Dec 11 (branch ipad): on Adi's iPad the pills were rounded rectangles, the switch
    shorter than the picker and its chosen segment an oval (28px wide, 29.1 tall). */
 @media (pointer: coarse) {
-  :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); }
+  :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); --handoff-btn: 44px; }
 }
 
 /* On a phone (under 768) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
@@ -746,6 +824,12 @@ body {
   letter-spacing: var(--heading-lg-tracking);
 }
 /* A rule's title in an open margin note. */
+/* The handoff's info alert's words (Dec 17, /proto/handoff7, MUI's body2): 14px at 450, leading 1.43. */
+@utility type-alert {
+  font-size: var(--alert-size);
+  line-height: var(--alert-leading);
+  font-weight: var(--alert-weight);
+}
 @utility type-heading {
   font-family: var(--font-head);
   font-size: var(--heading-size);
@@ -969,4 +1053,182 @@ button,
 [role="button"] {
   user-select: none; /* long-press on a control doesn't select its label */
   -webkit-user-select: none;
+}
+
+/* The handoff dialog (handoff.tsx; Dec 16): CSS transitions between two states, so a close while it opens (or an open
+   while it closes) turns around from where it is. Mounted closed, [data-open] on the next frame; on close it goes at
+   once and the overlay and the dialog stop taking clicks. The overlay and the dialog share each direction's duration
+   and curve. Reduce motion: opacity only. */
+.handoff-overlay {
+  background: color-mix(in oklch, var(--color-page) var(--handoff-veil), transparent);
+  -webkit-backdrop-filter: blur(var(--handoff-blur));
+  backdrop-filter: blur(var(--handoff-blur));
+  opacity: 0;
+  transition: opacity var(--motion-handoff-out) var(--ease-menu-out);
+}
+.handoff-dialog {
+  opacity: 0;
+  transform: translateY(var(--motion-handoff-rise)) scale(var(--motion-handoff-scale));
+  transition:
+    opacity var(--motion-handoff-out) var(--ease-menu-out),
+    transform var(--motion-handoff-out) var(--ease-menu-out);
+}
+.handoff-overlay[data-open],
+.handoff-dialog[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.handoff-overlay[data-open] {
+  transition: opacity var(--motion-handoff-in) var(--ease-menu-in);
+}
+.handoff-dialog[data-open] {
+  transform: none;
+  transition:
+    opacity var(--motion-handoff-in) var(--ease-menu-in),
+    transform var(--motion-handoff-in) var(--ease-menu-in);
+}
+@media (prefers-reduced-motion: reduce) {
+  .handoff-dialog,
+  .handoff-dialog[data-open] {
+    transform: none;
+  }
+  .handoff-overlay,
+  .handoff-dialog {
+    transition: opacity var(--motion-handoff-fade-out) ease-out;
+  }
+  .handoff-overlay[data-open],
+  .handoff-dialog[data-open] {
+    transition: opacity var(--motion-handoff-fade-in) ease-out;
+  }
+}
+
+/* ---------- The handoff's pill, phone bar button, tooltip and alert (Dec 17, /proto/handoff7) ---------- */
+
+/* The header's pill (768 and up) shows once "Send to counsel" is chosen on a note ([data-shown]); until then it keeps its
+   place in the header's right-aligned group, invisible and out of reach, so the picker and the switch never move. CSS
+   transitions, so an undo mid-entrance turns around from where it is. */
+.handoff-pill {
+  transform-origin: right center;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    opacity var(--motion-pill-out) ease-out,
+    transform var(--motion-pill-out) ease-out,
+    visibility 0s linear var(--motion-pill-out);
+  opacity: 0;
+  transform: scale(var(--motion-pill-scale));
+  visibility: hidden;
+  pointer-events: none;
+}
+.handoff-pill[data-shown] {
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    opacity var(--motion-pill-in) var(--ease-menu-in),
+    transform var(--motion-pill-in) var(--ease-menu-in),
+    visibility 0s;
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .handoff-pill {
+    transform: none;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, opacity var(--motion-pill-fade-out) ease-out, visibility 0s linear var(--motion-pill-fade-out);
+  }
+  .handoff-pill[data-shown] {
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, opacity var(--motion-pill-fade-in) ease-out, visibility 0s;
+  }
+}
+
+/* The phone bar's contract button's container: one --bar-h wide, and once "Send to counsel" is chosen ([data-open])
+   that plus ballot's button (--bar-brief-w, 47px), 91px in all (Adi's pick, Dec 17, /proto/handoff11; was two --bar-h).
+   It sits alone in the bar's left track, so the picker and the chevrons never move; its width is the one layout
+   property animated here. */
+.bar-contract {
+  width: var(--bar-h);
+  overflow: hidden;
+  transition: width var(--motion-bar-out) ease-out var(--motion-bar-out-delay);
+}
+.bar-contract[data-open] {
+  width: calc(var(--bar-h) + var(--bar-brief-w));
+  transition: width var(--motion-bar-in) var(--ease-unfold);
+}
+/* Ballot's button: --bar-brief-w wide, its tap area 47px, the icon where it sat in a 44px button (its inset from the
+   button's left, less the 1px transparent border CHEVRON_BTN draws), 15.5px of the button to its right; its press
+   circle centred on the icon. */
+.bar-contract .bar-brief {
+  width: var(--bar-brief-w);
+  justify-items: start;
+  padding-left: calc((var(--bar-h) - var(--bar-icon)) / 2 - 1px);
+}
+.bar-contract .bar-brief::before {
+  left: calc(var(--bar-h) / 2 - 1px);
+}
+.bar-contract .bar-brief > svg {
+  opacity: 0;
+  transform: scale(var(--motion-bar-icon-scale));
+  transition: opacity var(--motion-bar-icon-out) ease-out, transform var(--motion-bar-icon-out) ease-out;
+}
+.bar-contract[data-open] .bar-brief > svg {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-bar-icon-in) ease-out var(--motion-bar-icon-delay),
+    transform var(--motion-bar-icon-in) var(--ease-menu-in) var(--motion-bar-icon-delay);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-contract,
+  .bar-contract[data-open] {
+    transition: none;
+  }
+  .bar-contract .bar-brief > svg {
+    transform: none;
+    transition: opacity 100ms ease-out;
+  }
+  .bar-contract[data-open] .bar-brief > svg {
+    transition: opacity 150ms ease-out;
+  }
+}
+
+/* "Copied" (.copy-tip), centred under the copy button in the dialog and the phone's sheet: decided-bg and decided-fg,
+   --radius-tip, in from 0.97 at its top. */
+.copy-tip {
+  position: absolute;
+  top: calc(100% + var(--tip-gap));
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  height: var(--tip-h);
+  align-items: center;
+  padding: 0 var(--tip-pad-x);
+  border-radius: var(--radius-tip);
+  background: var(--color-decided-bg);
+  color: var(--color-decided-fg);
+  font-size: var(--tip-size);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.97);
+  transform-origin: top center;
+  transition: opacity var(--motion-tip-out) ease-out, transform var(--motion-tip-out) ease-out;
+}
+/* "Couldn't copy": the failure's own ground and text (tip-error-bg, tip-error-fg); "Copied" keeps decided-bg. */
+.copy-tip[data-failed] {
+  background: var(--color-tip-error-bg);
+  color: var(--color-tip-error-fg);
+}
+.copy-tip[data-shown] {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition: opacity var(--motion-tip-in) ease-out, transform var(--motion-tip-in) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-tip,
+  .copy-tip[data-shown] {
+    transform: translateX(-50%);
+    transition: opacity 120ms ease-out;
+  }
 }

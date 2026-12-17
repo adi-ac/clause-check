@@ -8,7 +8,7 @@
 // 3. the bottom bar: the full contract (a sheet from the bottom, as before), the contract picker, previous and next.
 // From 768 up the screen is Margin instead.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   AppHeader, PHONE_SHELL, SAFE_BOTTOM,
   type Props, type Review,
@@ -16,20 +16,21 @@ import {
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
-import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
+import { BAR_PATHS, BALLOT_PATH, MS_VIEWBOX } from "./icons.ts";
 import { NoteCarousel, type CarouselApi } from "./carousel.tsx";
 import { useSheetMotion } from "./sheet-motion.ts";
+import { entryName, HANDOFF_WORDS, HandoffContext, HandoffSheet } from "./handoff.tsx";
 
 /** A round icon button in the bottom bar: 44px (--bar-h), white, with the theme switch's chosen segment's edge and
  *  shadow (shadow-seg; Adi's pick, Dec 11, /proto/phone): in light a 5% ring and a 4% shadow, in dark the 1px inward
  *  stroke of white at 0.1. Its 1px border is kept, transparent, so its size doesn't change. */
-const ICON_BTN =
+export const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
 /** The contract sheet's close button (Adi's pick, Dec 11, /proto/phone7): the bar button at 40px (--sheet-close),
  *  its icon still 19px, its tap area still 44px (--bar-h) through a transparent ::before 2px around it. Its ground is
  *  sheet-close: white in light, and in dark lighter than the sheet (Adi's pick, Dec 11, /proto/phone11). */
-const CLOSE_BTN =
+export const CLOSE_BTN =
   "relative grid size-(--sheet-close) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-sheet-close text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out before:absolute before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)] before:rounded-full hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** One half of the chevrons' pill: the bar button without its own ground, round or shadow (the pill has them).
@@ -37,15 +38,47 @@ const CLOSE_BTN =
  *  stroke): a sunken circle behind the icon (::before, --chevron-press, the pill's height), fading out over
  *  --chevron-press-fade, none under Reduce motion; the disabled half shows none. The hover color is mouse-only
  *  (Tailwind's hover: is under @media (hover: hover)), so nothing sticks after a tap. */
-const CHEVRON_BTN =
+export const CHEVRON_BTN =
   "relative grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 hover:text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--chevron-press) before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-sunken before:opacity-0 before:transition-opacity before:duration-(--chevron-press-fade) before:ease-out active:before:opacity-100 disabled:active:before:opacity-0 motion-reduce:before:transition-none [&>svg]:relative focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2";
 
-function BarIcon({ d, className = "" }: { d: string; className?: string }) {
+export function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   // Material Symbols Rounded, outlined, at weight 400 (Dec 11; 600 drew it heavier than the switch), 19px (--bar-icon), in the button's ink.
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
       <path d={d} />
     </svg>
+  );
+}
+
+/** The bar's contract button (Adi's picks, Dec 17, /proto/handoff7): its container, the chevron pill's look (one ground,
+ *  shadow and stroke), is one --bar-h wide; once "Send to counsel" is chosen on a note it widens to two to hold the brief
+ *  button (ballot, outlined, 400, like the description icon; Dec 17) that opens the email sheet (.bar-contract[data-open] in
+ *  globals.css: over 260ms, the icon fading up from 0.9 60ms behind; back shorter; Reduce motion, the width jumps and the
+ *  icon fades). It sits alone in the bar's left track, so the picker and the chevrons never move. */
+function BarContract({ openContract }: { openContract: () => void }) {
+  const handoff = useContext(HandoffContext);
+  const sent = !!handoff?.sent;
+  return (
+    <div
+      data-open={sent || undefined}
+      className="bar-contract relative flex justify-self-start rounded-full bg-surface shadow-seg-outer after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-seg-stroke)]"
+    >
+      <button type="button" aria-label="Full contract" onClick={openContract} className={`${CHEVRON_BTN} rounded-full`}>
+        <BarIcon d={BAR_PATHS.contract} />
+      </button>
+      <button
+        type="button"
+        data-handoff-entry
+        aria-label={handoff ? entryName(handoff) : HANDOFF_WORDS.pill}
+        aria-haspopup="dialog"
+        aria-expanded={handoff?.open}
+        inert={!sent}
+        onClick={() => handoff?.setOpen(true)}
+        className={`${CHEVRON_BTN} bar-brief rounded-full`}
+      >
+        <BarIcon d={BALLOT_PATH} />
+      </button>
+    </div>
   );
 }
 
@@ -61,6 +94,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   }, [index, select]);
 
   const [drawer, setDrawerState] = useState(false);
+  const handoff = useContext(HandoffContext);
   const drawerBody = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLElement>(null);
@@ -155,7 +189,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
   return (
     <div className={PHONE_SHELL}>
       {/* While the sheet is open everything behind it is inert: a tap there lands on the shell and closes the sheet. */}
-      <div className="contents" inert={drawer || undefined}>
+      <div className="contents" inert={drawer || handoff?.open || undefined}>
       <AppHeader sample={sample} samples={samples} layout="queue" />
       <main className="flex min-h-0 flex-1 flex-col pt-(--note-gap-top) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {/* The notes, full-width cards on one track that the finger moves (carousel.tsx): each fills the height whatever
@@ -182,9 +216,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       {/* Above the note in the stacking order (its own stacking context, z-10), so the note's shadow passes under the
           buttons, not over them; the open drawer (z-30 and z-40, outside it) still covers it. */}
       <nav aria-label="Contract and rules" className={`relative z-10 grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
-        <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
-          <BarIcon d={BAR_PATHS.contract} />
-        </button>
+        {handoff?.barContract ? handoff.barContract(() => setDrawer(true)) : <BarContract openContract={() => setDrawer(true)} />}
         <ContractPicker sample={sample} samples={samples} place="bar" />
         {/* Previous and next share one pill (Adi's pick, Dec 11, /proto/phone5): the pill has the bar buttons' ground,
             round and shadow, and each half is its own 44px button. No divider. A pressed half shows a circle as tall as the
@@ -256,10 +288,11 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
               note's contract box's (excerpt), with its hairline in note-rule, the phone note's dividers' color (Adi's pick, Dec 14; sheet-hairline before, /proto/phone8), and the
-              title's size (--sheet-title-size, 30px; /proto/phone9), its gap to the parties line (--sheet-parties-gap,
+              title's size (--sheet-title-size, 30px; /proto/phone9), where the title starts under the header (--sheet-body-top,
+              32px, the brief's sheet's role too, Dec 17), its gap to the parties line (--sheet-parties-gap,
               11px; /proto/phone10 and phone13) and the parties line's size and leading (--sheet-parties-size 15px, --sheet-parties-leading
               1.9; /proto/phone12). */}
-          <div className="px-4 pb-5">
+          <div className="px-4 pb-5 [--doc-page-top:var(--sheet-body-top)]">
             <ContractDocument sample={sample} />
           </div>
         </div>
@@ -280,6 +313,8 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
         <div aria-hidden className="sheet-fade" />
         </div>
       </aside>
+      {/* The handoff to counsel, as a sheet like this one (handoff.tsx), opened from the header's pill. */}
+      <HandoffSheet />
     </div>
   );
 }

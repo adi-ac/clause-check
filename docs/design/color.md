@@ -83,3 +83,9 @@ Every role has a dark value. Grounds are neutral gray with no tint; the page and
 ## Adi's choices
 
 Pairs under target in one theme, marked `choice` in `PAIRS`: the cited words' solid underline in light (2.70:1 and 2.63:1); in dark the state labels (Lc 53 to 55, over 7:1), the links and § numbers on `excerpt` (Lc 74.4 to 74.5, 10.26:1) and the tablet menu's highlighted title. Only Adi adds a choice.
+
+The handoff's info alert, after MUI's standard info Alert, has three roles on `picker-icon`'s hue (255): `alert-bg`, its ground (oklch 0.955 0.02 255 in light, 1.14:1 on the card; 0.255 0.045 255 in dark); `alert-fg`, its words (0.36 0.09 255, 9.57:1, Lc 86.1; 0.88 0.045 255 in dark, 11.01:1, Lc 80.0); and `alert-icon`, its icon (0.56 0.17 255, 4.14:1; 0.74 0.13 255 in dark, 6.84:1). No border. Used nowhere else. "Copied", under the copy button, is `decided-fg` on `decided-bg`, the decided button's pair.
+
+The handoff's copy tip has two looks. "Copied" is `decided-bg` with `decided-fg`. "Couldn’t copy" (`.copy-tip[data-failed]`) has roles of its own, `tip-error-bg` and `tip-error-fg`:
+- light: the Not found label's red, oklch(0.545 0.207 32) (`notfound-ink`'s value, not the icon's 0.6 0.18 32, where white was 4.29:1), with white text, 5.49:1, Lc 80.8;
+- dark: oklch(0.74 0.12 32), the label's and icon's red there, with black text, 8.69:1, Lc 56.7 (Adi's choice, `choice: "dark"`, as the dark state labels; white would be 2.42:1).

@@ -16,6 +16,10 @@ import { ContractPicker } from "../review/contract-picker.tsx";
 import { FlagBox } from "../review/flag-box.tsx";
 import { Note } from "../review/margin.tsx";
 import { ContractDocument } from "../review/contract-document.tsx";
+import { buildHandoff } from "../../lib/handoff.ts";
+import { CLOSE_ROUND, CopyTip, HANDOFF_WORDS, HandoffContext, HandoffDialogCard, HandoffPill, HandoffSheetInside } from "../review/handoff.tsx";
+import { CLOSE_BTN } from "../review/queue.tsx";
+import { BAR_PATHS, MS_VIEWBOX } from "../review/icons.ts";
 
 type Theme = "light" | "dark";
 
@@ -131,6 +135,83 @@ export function ChevronDemo() {
   );
 }
 
+/** The handoff's pieces on the Northwind sample with no decisions (every flag left as suggested), drawn as if "Send to
+ *  counsel" were chosen: the header's pill, the dialog's card (from 768) and the inside of the phone's sheet. */
+export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook"> }) {
+  const pill = useRef<HTMLButtonElement | null>(null);
+  const sheetClose = useRef<HTMLButtonElement | null>(null);
+  const sheetBody = useRef<HTMLDivElement | null>(null);
+  const h = useMemo(
+    () => buildHandoff({ run: data.sample.run, documents: data.sample.documents, playbook: data.playbook, vendor: data.sample.vendor, decisions: {}, prepared: new Date(data.sample.run.ranAt) }),
+    [data],
+  );
+  return (
+    <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, sent: true, pill }}>
+      <div className="space-y-5">
+        <HandoffPill />
+        {/* The dialog's card in place (from 768), its email scrolling under the glass header. */}
+        <HandoffDialogCard h={h} onClose={() => {}} className="h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
+        {/* The inside of the phone's sheet (under 768), on the sheet's ground (excerpt), as production draws it. */}
+        <div className="flex h-[480px] max-w-[390px] flex-col overflow-hidden rounded-t-card bg-excerpt shadow-card">
+          <HandoffSheetInside h={h} close={() => {}} closeRef={sheetClose} bodyRef={sheetBody} />
+        </div>
+      </div>
+    </HandoffContext.Provider>
+  );
+}
+
+/** The copy tip in both its states and both placements, from the real component held open (CopyTip's `preview`):
+ *  the dialog's (CLOSE_ROUND buttons on the dialog's ground, --handoff-bar-pad around them) and the phone sheet's
+ *  (CLOSE_BTN buttons in the sheet header's 56px row, on excerpt). Each copy button sits beside its Close, as there. */
+export function CopyTipDemo() {
+  const noCopy = async () => true;
+  const close = (cls: string) => (
+    <button type="button" tabIndex={-1} aria-hidden className={cls}>
+      <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
+        <path d={BAR_PATHS.close} />
+      </svg>
+    </button>
+  );
+  const states = [
+    ["copied", HANDOFF_WORDS.copied],
+    ["failed", HANDOFF_WORDS.copyFailed],
+  ] as const;
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <div className="type-eyebrow text-faint">The dialog (768 and up)</div>
+        <div className="grid grid-cols-2 gap-3">
+          {states.map(([k, label]) => (
+            <div key={k} className="space-y-1.5">
+              <div className="type-small text-muted">{label}</div>
+              <div className="flex justify-end gap-2 rounded-card border border-card-edge bg-surface p-(--handoff-bar-pad) pb-[calc(var(--handoff-bar-pad)+var(--tip-gap)+var(--tip-h))]">
+                <CopyTip preview={k} copy={noCopy} />
+                {close(CLOSE_ROUND)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <div className="type-eyebrow text-faint">The phone sheet (under 768)</div>
+        <div className="grid grid-cols-2 gap-3">
+          {states.map(([k, label]) => (
+            <div key={k} className="space-y-1.5">
+              <div className="type-small text-muted">{label}</div>
+              <div className="rounded-t-card bg-excerpt pb-[calc(var(--tip-gap)+var(--tip-h))] shadow-card">
+                <div className="flex h-14 items-center justify-end gap-2 px-3">
+                  <CopyTip preview={k} copy={noCopy} className={CLOSE_BTN} />
+                  {close(CLOSE_BTN)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PickerDemo({ data }: { data: Pick<Props, "sample" | "samples"> }) {
   return <ContractPicker sample={data.sample} samples={data.samples} />;
 }
@@ -231,7 +312,7 @@ export function FixedWords({ pipeline }: { pipeline: string[] }) {
 
 // ---------- The real screen, in frames ----------
 
-export type FrameAction = "none" | "drawer" | "drawer-scrolled" | "picker" | "decide" | "dismiss" | "open-note" | "menu";
+export type FrameAction = "none" | "drawer" | "drawer-scrolled" | "picker" | "decide" | "dismiss" | "open-note" | "menu" | "handoff";
 
 /** The review screen at a given size, in a given theme, optionally after a few taps (open the sheet, the picker, a
  *  decision). Same origin, so the frame's theme is set on its <html> and held there (the app's switch would reset it
@@ -273,10 +354,27 @@ export function Frame({ w, h, theme, action = "none", run = "northwind", label }
         }
         if (action === "picker") click('nav[aria-label="Contract and rules"] button[aria-haspopup="listbox"]');
         if (action === "menu") click('header button[aria-haspopup="listbox"]');
+        // The handoff opens once "Send to counsel" is chosen on a note (Dec 17): open notes until one offers it (Margin's
+        // are collapsed; a phone's is open), choose it, then the entry that shows (the header's pill, or the bar's mail).
+        if (action === "handoff") {
+          const send = () => [...doc.querySelectorAll<HTMLButtonElement>("[data-note-bar] button")].find((b) => b.textContent === "Send to counsel");
+          const notes = [...doc.querySelectorAll<HTMLElement>('[data-note] button[aria-expanded="false"]')];
+          const tryNote = (i: number) => {
+            const b = send();
+            if (b) {
+              b.click();
+              setTimeout(() => [...doc.querySelectorAll<HTMLElement>("[data-handoff-entry]")].find((e) => e.offsetParent !== null)?.click(), 450);
+            } else if (i < notes.length) {
+              notes[i].click();
+              setTimeout(() => tryNote(i + 1), 350);
+            }
+          };
+          tryNote(0);
+        }
         if (action === "decide") click('[data-note-bar] button[aria-pressed]');
         if (action === "dismiss") [...doc.querySelectorAll<HTMLButtonElement>("[data-note-bar] button")].find((b) => b.textContent === "Dismiss")?.click();
         if (action === "open-note") q<HTMLElement>('[data-note] button[aria-expanded="false"]')?.click();
-        setTimeout(() => setReady(true), 250);
+        setTimeout(() => setReady(true), action === "handoff" ? 2200 : 250);
       }, 700);
     };
     f.addEventListener("load", onLoad);
