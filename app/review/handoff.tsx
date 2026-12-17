@@ -21,7 +21,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import type { Handoff } from "../../lib/handoff.ts";
 import { mailtoSubject } from "../../lib/handoff.ts";
 import { BTN_CHOSEN, BTN_OTHER, BTN_SUGGESTED } from "./flag-box.tsx";
-import { BAR_PATHS, HANDOFF_PATH, MS_VIEWBOX } from "./icons.ts";
+import { BAR_PATHS, CHECK_PATH, COPY_PATH, HANDOFF_PATH, INFO_PATH, MS_VIEWBOX } from "./icons.ts";
 import { CLOSE_BTN } from "./queue.tsx";
 import { motionRoles } from "./motion.ts";
 import { useSheetMotion } from "./sheet-motion.ts";
@@ -36,10 +36,10 @@ export const HANDOFF_WORDS = {
   copySubject: "Copy subject",
   subjectCopied: "Subject copied",
   openEmail: "Open in email",
-  copyEmail: "Copy Email",
-  openApp: "Open in app",
-  copiedEmail: "Copied the email. Paste it into your message.",
-  openedApp: "Your mail app has the subject, and the email is copied: paste it into the message.",
+  copyEmail: "Copy email",
+  emailCopied: "Email copied",
+  /** The info alert above the email while some notes have no decision of Dana's (Dec 17, /proto/handoff6, wording A). */
+  alert: (n: number) => `This email gathers every note sent to counsel. You haven’t decided ${n === 1 ? "1 note" : `${n} notes`} yet, so you can come back once you have.`,
   copiedBody: "Copied the body. The subject has its own Copy, above the email.",
   emailed: "The subject is filled in and the body is copied: paste it into the email.",
   preview: "What counsel gets",
@@ -229,38 +229,58 @@ export function HandoffPreview({ h }: { h: Handoff }) {
 
 // ---------- From 768: the dialog ----------
 
-/** The dialog's buttons: the decision buttons' looks at --handoff-btn (36px, 44 on touch); Close round, on the phone
- *  bar's buttons' ground and shadow (shadow-seg). */
-const DIALOG_BTN = "h-(--handoff-btn) px-3";
+/** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on the
+ *  phone bar's buttons' ground and shadow (shadow-seg). */
 const CLOSE_ROUND =
   "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
 
-/** A header button in the regular look (Adi, Dec 16: Copy Email isn't the recommended one); `confirm` shows "Copied" on
- *  it for two seconds. */
-function DialogButton({ confirm = false, label, onClick }: { confirm?: boolean; label: string; onClick: () => Promise<void> }) {
+/** The dialog's copy button (Dec 17, /proto/handoff6): content_copy (outlined) in its own circle beside Close's; it
+ *  copies the email's body, its icon is check for 1.5s, and "Email copied" is announced (polite). */
+function CopyRound({ h, say }: { h: Handoff; say: (t: string) => void }) {
   const [done, setDone] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <button
       type="button"
+      aria-label={done ? HANDOFF_WORDS.emailCopied : HANDOFF_WORDS.copyEmail}
       onClick={async () => {
-        await onClick();
-        if (!confirm) return;
+        await writeClipboard(h.body);
+        say("");
+        requestAnimationFrame(() => say(HANDOFF_WORDS.emailCopied));
         setDone(true);
         clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setDone(false), 2000);
+        timer.current = window.setTimeout(() => setDone(false), 1500);
       }}
-      className={`${BTN_OTHER} ${DIALOG_BTN}`}
+      className={CLOSE_ROUND}
     >
-      {done ? HANDOFF_WORDS.copied : label}
+      <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
+        <path d={done ? CHECK_PATH : COPY_PATH} />
+      </svg>
     </button>
   );
 }
 
+/** The info alert above the email (Dec 17, /proto/handoff6), from 768 in the dialog and on a phone in the sheet: it
+ *  says the email gathers every note sent to counsel and how many notes have no decision of Dana's; shown only while
+ *  some don't. info (outlined) in the info role on a light blue ground (info-bg, info-edge), the text in ink. */
+export function HandoffAlert({ h, className = "" }: { h: Handoff; className?: string }) {
+  const n = h.tally.leftAsSuggested;
+  if (!n) return null;
+  return (
+    <div role="note" className={`flex gap-2.5 rounded-alert border border-info-edge bg-info-bg py-3 pr-3.5 pl-3 leading-(--box-leading) ${className}`}>
+      <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="mt-[calc((1lh-var(--alert-icon))/2)] size-(--alert-icon) shrink-0 text-info">
+        <path d={INFO_PATH} />
+      </svg>
+      <p className="text-ink">{HANDOFF_WORDS.alert(n)}</p>
+    </div>
+  );
+}
+
 /** The dialog's card: the glass header (the subject on the left, --handoff-subject-x from the dialog's edge, in
- *  type-heading, two lines at most; Copy Email, Open in app and Close on the right, --handoff-bar-pad on every side, so
- *  Close sits as far from the top as from the right), then the email, which scrolls under it in the tool's text.
+ *  type-heading, two lines at most; on the right the copy button and Close, each in its own circle (Dec 17,
+ *  /proto/handoff6), --handoff-bar-pad on every side, so Close sits as far from the top as from the right), then the info
+ *  alert while some notes are undecided, then the email, which scrolls under it in the tool's text.
  *  /system draws it in place. */
 export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...rest }: { h: Handoff; onClose: () => void; body?: React.RefObject<HTMLDivElement | null>; ref?: React.Ref<HTMLDivElement> } & React.HTMLAttributes<HTMLDivElement>) {
   const s = useContext(HandoffContext);
@@ -297,24 +317,7 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
             </h2>
           </div>
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-            <DialogButton
-              confirm
-              label={HANDOFF_WORDS.copyEmail}
-              onClick={async () => {
-                await writeClipboard(h.body);
-                say(HANDOFF_WORDS.copiedEmail);
-              }}
-            />
-            <DialogButton
-              label={HANDOFF_WORDS.openApp}
-              onClick={async () => {
-                await writeClipboard(h.body);
-                say(HANDOFF_WORDS.openedApp);
-                const a = document.createElement("a");
-                a.href = mailtoSubject(h);
-                a.click();
-              }}
-            />
+            <CopyRound h={h} say={say} />
             <button type="button" aria-label={HANDOFF_WORDS.close} onClick={onClose} className={CLOSE_ROUND}>
               <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
                 <path d={BAR_PATHS.close} />
@@ -331,7 +334,7 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
         aria-label={HANDOFF_WORDS.email}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--doc-page-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
-        {s?.aboveEmail}
+        {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} className="mb-5" />}
         <div className="leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
       </div>
     </div>
@@ -519,7 +522,7 @@ export function HandoffSheet() {
               <HandoffSubjectCopy h={h} size="card" />
             </div>
             <HandoffAttach h={h} />
-            {s?.aboveEmail}
+            {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} />}
             <HandoffPreview h={h} />
           </div>
         </div>

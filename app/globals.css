@@ -78,6 +78,11 @@
   /* The header's contract picker's description icon (Adi, Dec 10): a blue as intense as the brand orange and the
      state icons, L 0.6 at the most chroma sRGB holds near 0.18 at hue 255, 4.00:1 on white (3:1 as a graphic). */
   --color-picker-icon: oklch(0.6 0.18 255);
+  /* The handoff's info alert (Dec 17, /proto/handoff6): on picker-icon's hue. Its icon picker-icon's value (3.69:1 on its
+     ground), its ground a light blue (1.08:1 on the card), its edge decorative; ink on the ground 14.76:1, Lc 97.4. */
+  --color-info: oklch(0.6 0.18 255);
+  --color-info-bg: oklch(0.972 0.013 255);
+  --color-info-edge: oklch(0.9 0.04 255);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too; since Dec 13 Margin's contract sets it to
@@ -185,6 +190,8 @@
   --shadow-seg-outer: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   /* rounded-note: the tablet header picker's menu (and /system's cards). */
   --radius-note: 16px;
+  /* The handoff's info alert (Dec 17, /proto/handoff6). */
+  --radius-alert: 14px;
   /* Margin's open note (Adi's picks, Dec 13, /proto/margin-motion): its top corners 18px; its bottom corners 24px
      when the decision buttons sit at its bottom; a Passed note (no buttons) takes the top's 18px at the bottom too
      (rounded-b-note-top), so it's even all round. */
@@ -246,6 +253,9 @@
   --color-mark-ink: oklch(0.943 0 0);
   --color-link: oklch(0.85 0.074 260);
   --color-picker-icon: oklch(0.74 0.12 255);
+  --color-info: oklch(0.74 0.12 255);
+  --color-info-bg: oklch(0.255 0.035 255);
+  --color-info-edge: oklch(0.36 0.06 255);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -330,6 +340,9 @@
     --color-mark-ink: oklch(0.943 0 0);
     --color-link: oklch(0.85 0.074 260);
     --color-picker-icon: oklch(0.74 0.12 255);
+    --color-info: oklch(0.74 0.12 255);
+    --color-info-bg: oklch(0.255 0.035 255);
+    --color-info-edge: oklch(0.36 0.06 255);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -458,6 +471,8 @@ body {
      corner (0.45 of its size above, 0.4 past the right edge), and the gap to "Handoff" grows by that 0.4 so the picker's
      6.5px stays clear. */
   --handoff-dot: 13px; --handoff-dot-num: 9px;
+  /* The info alert's icon (Dec 17, /proto/handoff6): 18px, its middle on the first line's. */
+  --alert-icon: 18px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the

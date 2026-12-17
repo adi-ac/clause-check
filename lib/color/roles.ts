@@ -74,6 +74,8 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "doc-faint", bg: "page", what: "§ numbers not cited (Margin)", kind: "ui" },
   { fg: "doc-faint", bg: "doc-bg", what: "§ gutter, neighbouring lines (Queue)", kind: "small" },
   { fg: "ink", bg: "surface", what: "Tool text on notes, cards, header, the handoff dialog's subject and email", kind: "ui" },
+  { fg: "ink", bg: "info-bg", what: "The handoff's info alert: its text", kind: "ui" },
+  { fg: "info", bg: "info-bg", what: "The handoff's info alert: its icon", kind: "nontext" },
   { fg: "ink", bg: "page", what: "Tool text on the page", kind: "ui" },
   { fg: "ink", bg: "sunken", what: "Tool text in Explain, decided row", kind: "ui" },
   { fg: "ink-2", bg: "surface", what: "Secondary tool text", kind: "ui" },
