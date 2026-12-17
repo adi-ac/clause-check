@@ -70,6 +70,7 @@ function BarContract({ openContract }: { openContract: () => void }) {
         type="button"
         data-handoff-entry
         aria-label={handoff ? entryName(handoff) : HANDOFF_WORDS.pill}
+        aria-haspopup="dialog"
         aria-expanded={handoff?.open}
         inert={!sent}
         onClick={() => handoff?.setOpen(true)}

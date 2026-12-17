@@ -16,7 +16,7 @@
 //   copy and close buttons at the right edge ("Copied" under copy), then the subject, the alert and the email.
 //   Copy takes the body only, so it pastes cleanly into an email's body. ClauseCheck never sends mail.
 
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { Handoff } from "../../lib/handoff.ts";
 import { BALLOT_PATH_600, BAR_PATHS, COPY_PATH, INFO_PATH, MS_VIEWBOX } from "./icons.ts";
 import { CLOSE_BTN } from "./queue.tsx";
@@ -34,6 +34,8 @@ export const HANDOFF_WORDS = {
   copyEmail: "Copy email",
   copied: "Copied",
   emailCopied: "Email copied",
+  /** Under the copy button and announced when nothing reached the clipboard (Adi, Dec 17). */
+  copyFailed: "Couldn’t copy",
   /** The alert's words while some notes have no decision made in review (Adi's words, Dec 17). They speak to whoever is
    *  using the app; the brief itself names no one. */
   alert: (n: number) =>
@@ -59,24 +61,34 @@ export interface HandoffState {
   /** For /proto pages only: the phone bar's contract button and its container, given what opens the contract. */
   barContract?: (openContract: () => void) => React.ReactNode;
   /** For /proto pages only: the dialog's copy button, given what copies the email and announces it. */
-  copyButton?: (copy: () => Promise<void>) => React.ReactNode;
+  copyButton?: (copy: () => Promise<boolean>) => React.ReactNode;
   /** For /proto pages only: everything inside the phone's sheet (its header and its scroller), given its parts. */
   sheetInside?: (p: { h: Handoff; close: () => void; closeRef: React.RefObject<HTMLButtonElement | null>; bodyRef: React.RefObject<HTMLDivElement | null> }) => React.ReactNode;
 }
 export const HandoffContext = createContext<HandoffState | null>(null);
 
-export async function writeClipboard(text: string) {
+/** Copies the text and says whether it worked: the Clipboard API, else a hidden textarea and execCommand, whose result
+ *  counts. False when neither reached the clipboard (permissions refused, an old embedded browser). */
+export async function writeClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     const el = document.createElement("textarea");
     el.value = text;
+    el.setAttribute("readonly", "");
     el.style.position = "fixed";
     el.style.opacity = "0";
     document.body.appendChild(el);
     el.select();
-    document.execCommand("copy");
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
     el.remove();
+    return ok;
   }
 }
 
@@ -100,7 +112,7 @@ export function HandoffPill() {
   if (!s) return null;
   const n = s.h.tally.items;
   return (
-    <button ref={s.pill} type="button" data-handoff-pill data-handoff-entry data-shown={s.sent || undefined} aria-expanded={s.open} aria-label={entryName(s)} onClick={() => s.setOpen(!s.open)} className={PILL}>
+    <button ref={s.pill} type="button" data-handoff-pill data-handoff-entry data-shown={s.sent || undefined} aria-haspopup="dialog" aria-expanded={s.open} aria-label={entryName(s)} onClick={() => s.setOpen(!s.open)} className={PILL}>
       {s.pillIcon ? (
         s.pillIcon(n)
       ) : (
@@ -124,9 +136,12 @@ export const CLOSE_ROUND =
 
 /** The copy button, in the dialog (a CLOSE_ROUND) and the phone's sheet (a CLOSE_BTN): content_copy (outlined), which
  *  never changes. A click copies the body and shows "Copied" under it (.copy-tip, words only, --radius-tip) for --tip-hold
- *  (1.2s); no hover tooltip (Adi, Dec 17). "Email copied" is announced (polite) through `copy`. */
-export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise<void>; className?: string }) {
-  const [done, setDone] = useState(false);
+ *  (1.2s), or "Couldn’t copy" when nothing reached the clipboard (Dec 17); no hover tooltip (Adi, Dec 17). `copy` says
+ *  whether it worked, and announces it (polite): "Email copied" or "Couldn’t copy". */
+export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise<boolean>; className?: string }) {
+  // What the tip says, kept while it fades out, so a failure's words don't turn into "Copied" on the way out.
+  const [shown, setShown] = useState(false);
+  const [failed, setFailed] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
@@ -135,10 +150,11 @@ export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise
         type="button"
         aria-label={HANDOFF_WORDS.copyEmail}
         onClick={async () => {
-          await copy();
-          setDone(true);
+          const ok = await copy();
+          setFailed(!ok);
+          setShown(true);
           clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => setDone(false), motionRoles().tipHold);
+          timer.current = window.setTimeout(() => setShown(false), motionRoles().tipHold);
         }}
         className={className}
       >
@@ -146,8 +162,8 @@ export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise
           <path d={COPY_PATH} />
         </svg>
       </button>
-      <span aria-hidden data-copy-tip className="copy-tip" data-shown={done || undefined}>
-        {HANDOFF_WORDS.copied}
+      <span aria-hidden data-copy-tip data-failed={failed || undefined} className="copy-tip" data-shown={shown || undefined}>
+        {failed ? HANDOFF_WORDS.copyFailed : HANDOFF_WORDS.copied}
       </span>
     </div>
   );
@@ -182,6 +198,14 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
   const say = (t: string) => {
     if (said.current) said.current.textContent = t;
   };
+  const copyEmail = async () => {
+    const ok = await writeClipboard(h.body);
+    say("");
+    requestAnimationFrame(() => say(ok ? HANDOFF_WORDS.emailCopied : HANDOFF_WORDS.copyFailed));
+    return ok;
+  };
+  // The subject's id, unique per card (/system draws two), labels the dialog.
+  const subjectId = useId();
   // The header's height (one line of subject or two), for the email's top padding: --handoff-bar-h on the card.
   const bar = useRef<HTMLDivElement>(null);
   const [barH, setBarH] = useState<number | null>(null);
@@ -197,6 +221,7 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
       ref={ref}
       {...rest}
       style={barH === null ? rest.style : { ...rest.style, ["--handoff-bar-h" as string]: `${barH}px` }}
+      aria-labelledby={rest.role === "dialog" ? subjectId : undefined}
       className={`relative flex flex-col rounded-card border border-card-edge bg-surface shadow-card ${className}`}
     >
       {/* The glass bar on the dialog's ground, a layer over the scroller with the dialog's top corners, so nothing has to
@@ -206,25 +231,15 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
           {/* The subject: as tall as the buttons for one line, two lines at most. It takes no pointer, so the wheel over
               it still scrolls the email. */}
           <div className="flex min-h-(--handoff-btn) min-w-0 flex-1 items-center pl-[calc(var(--handoff-subject-x)-var(--handoff-bar-pad))]">
-            <h2 id="handoff-subject" className="line-clamp-2 text-balance type-heading text-ink">
+            <h2 id={subjectId} className="line-clamp-2 text-balance type-heading text-ink">
               Contract review: {h.contract}
             </h2>
           </div>
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
             {s?.copyButton ? (
-              s.copyButton(async () => {
-                await writeClipboard(h.body);
-                say("");
-                requestAnimationFrame(() => say(HANDOFF_WORDS.emailCopied));
-              })
+              s.copyButton(copyEmail)
             ) : (
-              <CopyTip
-                copy={async () => {
-                  await writeClipboard(h.body);
-                  say("");
-                  requestAnimationFrame(() => say(HANDOFF_WORDS.emailCopied));
-                }}
-              />
+              <CopyTip copy={copyEmail} />
             )}
             <button type="button" aria-label={HANDOFF_WORDS.close} onClick={onClose} className={CLOSE_ROUND}>
               <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
@@ -239,6 +254,7 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
       <div
         ref={body}
         tabIndex={0}
+        role="region"
         aria-label={HANDOFF_WORDS.email}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--handoff-body-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
@@ -251,6 +267,21 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 const isShown = (el: Element | null) => !!el && (el as HTMLElement).offsetParent !== null;
+/** Keeps Tab inside a modal (the dialog from 768, the sheet below): past the last stop to the first, before the first to
+ *  the last, and from anywhere outside to the nearer end. */
+function trapTab(e: KeyboardEvent, box: HTMLElement | null) {
+  if (e.key !== "Tab" || !box) return;
+  const f = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isShown);
+  if (!f.length) return;
+  const at = document.activeElement;
+  if (e.shiftKey && (at === f[0] || !box.contains(at))) {
+    e.preventDefault();
+    f[f.length - 1].focus();
+  } else if (!e.shiftKey && (at === f[f.length - 1] || !box.contains(at))) {
+    e.preventDefault();
+    f[0].focus();
+  }
+}
 
 /** From 768: the dialog over the review. Mounted closed, shown on the next frame (so the transition has a start); on
  *  close [data-open] goes at once (the overlay and the dialog stop taking clicks) and it unmounts when the dialog's
@@ -311,17 +342,7 @@ export function HandoffDialog() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return close();
-      if (e.key !== "Tab" || !dialog.current) return;
-      const f = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isShown);
-      if (!f.length) return;
-      const at = document.activeElement;
-      if (e.shiftKey && (at === f[0] || !dialog.current.contains(at))) {
-        e.preventDefault();
-        f[f.length - 1].focus();
-      } else if (!e.shiftKey && (at === f[f.length - 1] || !dialog.current.contains(at))) {
-        e.preventDefault();
-        f[0].focus();
-      }
+      trapTab(e, dialog.current);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -344,7 +365,6 @@ export function HandoffDialog() {
           body={body}
           role="dialog"
           aria-modal
-          aria-labelledby="handoff-subject"
           data-open={shown || undefined}
           onTransitionEnd={onEnd}
           className="handoff-dialog h-(--handoff-dialog-h) max-h-full w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]"
@@ -382,13 +402,17 @@ export function HandoffSheet() {
     was.current = open;
   }, [open, s]);
 
-  // A tap outside closes it; Escape too (added after the click that opened it has finished).
+  // A tap outside closes it; Escape too (added after the click that opened it has finished); Tab stays inside, as in the
+  // dialog (Dec 17).
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
       if (!sheet.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen(false);
+      trapTab(e, sheet.current);
+    };
     const id = setTimeout(() => window.addEventListener("click", onClick));
     document.addEventListener("keydown", onKey);
     return () => {
@@ -439,7 +463,14 @@ export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff
   const said = useRef<HTMLParagraphElement>(null);
   return (
     <>
-      <div ref={bodyRef} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-14 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* The email, named and a tab stop as in the dialog (Dec 17), so the keys scroll it. */}
+      <div
+        ref={bodyRef}
+        tabIndex={0}
+        role="region"
+        aria-label={HANDOFF_WORDS.email}
+        className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-14 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
+      >
         <div className="space-y-4 pt-(--sheet-body-top)">
           <div>
             <p className="mb-(--handoff-overline-gap) type-eyebrow text-faint">{HANDOFF_WORDS.overline}</p>
@@ -455,9 +486,10 @@ export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff
           <CopyTip
             className={CLOSE_BTN}
             copy={async () => {
-              await writeClipboard(h.body);
+              const ok = await writeClipboard(h.body);
               if (said.current) said.current.textContent = "";
-              requestAnimationFrame(() => said.current && (said.current.textContent = HANDOFF_WORDS.emailCopied));
+              requestAnimationFrame(() => said.current && (said.current.textContent = ok ? HANDOFF_WORDS.emailCopied : HANDOFF_WORDS.copyFailed));
+              return ok;
             }}
           />
           <button ref={closeRef} type="button" aria-label={HANDOFF_WORDS.close} onClick={close} className={CLOSE_BTN}>
