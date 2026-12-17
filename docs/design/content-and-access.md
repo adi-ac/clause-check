@@ -20,7 +20,7 @@ Read them from their constants; never retype or vary them.
 | Why dismiss this flag? · Cancel · No decision needed. (A decision is undone by clicking its chosen button again.) | `BOX_WORDS` (`flag-box.tsx`) |
 | Flagged · Not found · Passed · Needs your judgment | the pipeline's labels (`lib/pipeline/run.ts`) |
 | Partially Passed | `DependsLabel` (`shared.tsx`) |
-| Counsel Brief (the pill, the phone bar's brief button and the sheet's name, with ", N items") · Close · Copy email · Copied · Email copied (announced) · the alert ("This brief gathers every note sent to counsel. You have N undecided notes. Once you've decided them, check back here for a consolidated brief.", "1 undecided note … decided it" for one) | `HANDOFF_WORDS` (`handoff.tsx`); the email's own words are `lib/handoff.ts`'s |
+| Counsel Brief (the pill, the phone bar's brief button and the sheet's name, with ", N items") · Close · Counsel brief (the phone sheet’s overline) · Copy email · Copied · Email copied (announced) · the alert ("This brief gathers every note sent to counsel. You have N undecided notes. Once you've decided them, check back here for a consolidated brief.", "1 undecided note … decided it" for one) | `HANDOFF_WORDS` (`handoff.tsx`); the email's own words are `lib/handoff.ts`'s |
 
 New words (a new screen's heading, an empty state, a count) go in one exported constant beside their component, like `BOX_WORDS`, and are listed for Adi when the change is handed over. `BRIEF.md` has the product's words where it has them (the handoff's "Sent by routing", "Sent by Dana"): use those first.
 

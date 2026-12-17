@@ -287,10 +287,11 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
               their § numbers and headings, section headings for runs, hairlines and spacing roles; no open rule, so no
               underlines. The sheet's own: the side padding (16px; Margin's column sits in its grid), and its ground, the
               note's contract box's (excerpt), with its hairline in note-rule, the phone note's dividers' color (Adi's pick, Dec 14; sheet-hairline before, /proto/phone8), and the
-              title's size (--sheet-title-size, 30px; /proto/phone9), its gap to the parties line (--sheet-parties-gap,
+              title's size (--sheet-title-size, 30px; /proto/phone9), where the title starts under the header (--sheet-body-top,
+              32px, the brief's sheet's role too, Dec 17), its gap to the parties line (--sheet-parties-gap,
               11px; /proto/phone10 and phone13) and the parties line's size and leading (--sheet-parties-size 15px, --sheet-parties-leading
               1.9; /proto/phone12). */}
-          <div className="px-4 pb-5">
+          <div className="px-4 pb-5 [--doc-page-top:var(--sheet-body-top)]">
             <ContractDocument sample={sample} />
           </div>
         </div>

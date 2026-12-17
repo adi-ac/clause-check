@@ -204,40 +204,48 @@ function closing(h: Handoff, c: Ctx) {
 
 const lineTail = (l: HandoffLine) => (l.overrode?.length ? ` ${routingSaid(l.overrode)}` : "");
 
-/** The body: a short letter from the reviewer to counsel, in the first person, with no sign-off (her own email signature
- *  covers it). What she needs from counsel (each item's reason in plain words, said once, then the contract's words, the
- *  rule and the standard fix), what she's handling, what she'll request from the vendor, what isn't listed, and one
- *  closing sentence on the check: its date (the only date: the email carries the date it's sent), the playbook, the
- *  decisions, and what wasn't checked. No leading spaces, never two blank lines in a row, so a paste keeps it. */
-function letter(h: Handoff, c: Ctx) {
+/** Joins blocks with one blank line between them, dropping empty ones, so there are never two blank lines in a row. */
+const blocks = (...bs: (string[] | false | 0)[]) =>
+  bs
+    .filter((b): b is string[] => Array.isArray(b))
+    .map((b) => b.join("\n"))
+    .filter((b) => b.trim())
+    .join("\n\n");
+
+/** The body (Adi's pick B, Dec 17, /proto/handoff9; the letter before it, /proto/handoff5): short headed sections in
+ *  sentence case, from the reviewer in the first person, with no sign-off (her own email signature covers it). A
+ *  greeting and one line on what needs review; "For your review (N)", each item numbered with its title and tag, then
+ *  its reason in plain words said once, the contract's words, the rule and the standard fix; "I’m handling (N)"; "I’ll
+ *  request from the vendor (N)"; "Not listed"; "About this check": its date (the only date: the email carries the date
+ *  it's sent), the playbook, the decisions and what wasn't checked. A section with nothing in it is left out. No
+ *  leading spaces, never two blank lines in a row, nothing in all caps, so a paste keeps it. */
+function brief(h: Handoff, c: Ctx) {
   const n = h.items.length;
-  const out: string[] = ["Hi,", ""];
-  out.push(
-    n
-      ? `I’ve checked the attached contract against your playbook with ClauseCheck. ${cap(word(n))} ${n === 1 ? "point needs" : "points need"} your review; ${n === 1 ? "it’s" : "they’re"} below with the contract’s exact words and your standard fix.`
-      : "I’ve checked the attached contract against your playbook with ClauseCheck. Nothing needs your review this time; here’s what I’m doing with the rest.",
-  );
-  if (n) {
-    out.push("", "What I need from you:");
-    h.items.forEach((it, i) => {
-      out.push("", `${i + 1}. ${it.title} (${it.tag}). ${why(it, c).filter((s) => s !== "Your playbook has no standard fix for it." || !it.standardFix).join(" ")}`.trimEnd());
-      out.push(...quoteLines(it, "The contract, "));
-      if (it.ruleText) out.push(`Your rule: ${it.ruleText}`);
-      if (it.standardFix) out.push(`Your standard fix: “${it.standardFix}”`);
-    });
-  }
-  if (h.handled.length || h.dismissed.length) {
-    out.push("", "What I’m handling:");
-    for (const l of h.handled) out.push(`- ${l.title}: I’ll send your standard fix.${lineTail(l)}`);
-    for (const l of h.dismissed) out.push(`- ${l.title}: I’ve dismissed it (${l.reason ?? "no reason given"}).${lineTail(l)}`);
-  }
-  if (h.toRequest.length) {
-    out.push("", "What I’ll request from the vendor:");
-    for (const l of h.toRequest) out.push(`- ${cap(docs(l.documents!))}, for ${l.title}. The contract meets the rule but relies on ${l.documents!.length === 1 ? "it" : "them"}.`);
-  }
+  const handling = [
+    ...h.handled.map((l) => `- ${l.title}: I’ll send your standard fix.${lineTail(l)}`),
+    ...h.dismissed.map((l) => `- ${l.title}: I’ve dismissed it (${l.reason ?? "no reason given"}).${lineTail(l)}`),
+  ];
+  const request = h.toRequest.map((l) => `- ${cap(docs(l.documents!))}, for ${l.title}. The contract meets the rule but relies on ${l.documents!.length === 1 ? "it" : "them"}.`);
   const nl = notListed(h, true);
-  out.push("", `${nl ? `I haven’t listed ${nl}. ` : ""}${closing(h, c)}`);
-  return out.join("\n");
+  return blocks(
+    ["Hi,"],
+    [`Here’s my first pass on ${attached(c)}. ${n ? `${cap(word(n))} ${n === 1 ? "point needs" : "points need"} your review.` : "Nothing needs your review this time."}`],
+    n > 0 && [`For your review (${n})`],
+    ...h.items.map((it, i) => {
+      const w = why(it, c).filter((x) => x !== "Your playbook has no standard fix for it." || !it.standardFix);
+      return [
+        `${i + 1}. ${it.title} (${it.tag})`,
+        ...(w.length ? [w.join(" ")] : []),
+        ...quoteLines(it, "The contract, "),
+        ...(it.ruleText ? [`Your rule: ${it.ruleText}`] : []),
+        ...(it.standardFix ? [`Your standard fix: “${it.standardFix}”`] : []),
+      ];
+    }),
+    handling.length > 0 && [`I’m handling (${handling.length})`, ...handling],
+    request.length > 0 && [`I’ll request from the vendor (${request.length})`, ...request],
+    !!nl && ["Not listed", `${cap(nl)}.`],
+    ["About this check", closing(h, c)],
+  );
 }
 
 export function buildHandoff(input: HandoffInput): Handoff {
@@ -308,8 +316,8 @@ export function buildHandoff(input: HandoffInput): Handoff {
     : `Contract review: ${contract}, nothing for you`;
   const tally = { items: items.length, flags, confirmed, leftAsSuggested: flags - confirmed };
 
-  // ---- The body, plain text: a short letter from the reviewer (Adi's pick, Dec 17, /proto/handoff5) ----
-  const body = letter({ subject, body: "", tally, items, handled, dismissed, toRequest, notListed, attachments: [], contract }, { docs: documents.length, rules: playbook.rules.length, ranAt: run.ranAt, reviewer });
+  // ---- The body, plain text: short headed sections (Adi's pick B, Dec 17, /proto/handoff9) ----
+  const body = brief({ subject, body: "", tally, items, handled, dismissed, toRequest, notListed, attachments: [], contract }, { docs: documents.length, rules: playbook.rules.length, ranAt: run.ranAt, reviewer });
 
   return {
     subject,

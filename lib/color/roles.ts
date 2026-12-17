@@ -86,6 +86,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "faint", bg: "page", what: "Eyebrows on the page (11px caps)", kind: "small" },
   { fg: "faint", bg: "sunken", what: "Eyebrows in Explain (11px caps)", kind: "small" },
   { fg: "faint", bg: "surface", what: "The phone contract menu's overline, Contracts (11px caps)", kind: "small" },
+  { fg: "faint", bg: "excerpt", what: "The phone brief sheet's overline, Counsel brief (11px caps)", kind: "small", choice: "dark" },
   { fg: "doc-ink", bg: "inset", what: "The handoff email's subject, as a title (inset)", kind: "ui" },
   { fg: "ink", bg: "inset", what: "Front box headings (inset); the handoff preview's subject and body", kind: "ui" },
   { fg: "ink-2", bg: "inset", what: "Front box documents and rules (inset)", kind: "ui" },

@@ -28,6 +28,8 @@ export const HANDOFF_WORDS = {
   /** The pill's label and the phone sheet's name (Adi's pick, Dec 17, /proto/handoff7). */
   pill: "Counsel Brief",
   sheetTitle: "Counsel Brief",
+  /** The phone sheet's overline above the subject (Adi's pick, Dec 17, /proto/handoff9). */
+  overline: "Counsel brief",
   close: "Close",
   copyEmail: "Copy email",
   copied: "Copied",
@@ -426,8 +428,10 @@ export function HandoffSheet() {
  *  (excerpt): its header is the contract sheet's (queue.tsx), the handle's strip, then a 56px glass bar (.app-bar) over
  *  the scroller, solid over the strip, with the copy and close buttons at its right edge, each a CLOSE_BTN in its own
  *  circle, close where the contract's sits; a copy shows "Copied" under the copy button for --tip-hold and announces
- *  "Email copied". The scroller starts under the strip with the bar's height as padding, then --handoff-sheet-body-top;
- *  in it the subject as the dialog shows it ("Contract review: <contract>", type-heading), the alert while notes are
+ *  "Email copied". The scroller starts under the strip with the bar's height as padding, then --sheet-body-top (32px,
+ *  the contract sheet's role too, so both sheets' content starts in one place; Adi, Dec 17, /proto/handoff9); in it the
+ *  overline "Counsel brief" (type-eyebrow in faint, like the Contracts overline) --handoff-overline-gap (6px) above
+ *  the subject as the dialog shows it ("Contract review: <contract>", type-heading), the alert while notes are
  *  undecided, and the email's body. /system draws it in place. */
 export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff; close: () => void; closeRef: React.RefObject<HTMLButtonElement | null>; bodyRef: React.RefObject<HTMLDivElement | null> }) {
   const s = useContext(HandoffContext);
@@ -435,8 +439,11 @@ export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff
   return (
     <>
       <div ref={bodyRef} className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-14 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="space-y-4 pt-(--handoff-sheet-body-top)">
-          <h2 className="type-heading text-ink [overflow-wrap:anywhere]">Contract review: {h.contract}</h2>
+        <div className="space-y-4 pt-(--sheet-body-top)">
+          <div>
+            <p className="mb-(--handoff-overline-gap) type-eyebrow text-faint">{HANDOFF_WORDS.overline}</p>
+            <h2 className="type-heading text-ink [overflow-wrap:anywhere]">Contract review: {h.contract}</h2>
+          </div>
           {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} />}
           <div className="leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
         </div>

@@ -81,11 +81,13 @@ test("Northwind, as the brief's example: subject, Required lines, Partially Pass
   // r10 passed but depends on Exhibit B: a line to request it.
   assert.deepEqual(h.toRequest.map((l) => [l.ruleId, l.documents]), [["r10", ["Exhibit B"]]]);
   // r3 is Not found: no quote, said plainly for one document.
-  assert.ok(h.body.includes("Mutual liability cap (Required). The contract doesn’t address it."));
+  assert.ok(h.body.includes("1. Mutual liability cap (Required)\nThe contract doesn’t address it."));
   // r10: the document to request, by its name ("Exhibit B", no "the").
   assert.ok(h.body.includes("- Exhibit B, for Uptime SLA with service credits."));
-  // The decisions and the rules not listed, as sentences.
-  assert.ok(h.body.includes("I haven’t listed two rules the contract meets and one Preferred rule I’m handling."));
+  // The sections, in sentence case with their counts, and the rules not listed and the decisions as sentences.
+  for (const head of ["For your review (4)", "I’m handling (2)", "I’ll request from the vendor (1)", "Not listed", "About this check"]) assert.match(h.body, new RegExp(`\\n\\n${head.replace(/[()]/g, "\\$&")}\\n`));
+  assert.ok(!/\b[A-Z]{2,}\b(?<!\b(?:MSA|SLA|DPA)\b)/.test(h.body.replace(/\b(Exhibit|ClauseCheck)\b/g, "")), "nothing in all caps");
+  assert.ok(h.body.includes("Not listed\nTwo rules the contract meets and one Preferred rule I’m handling."));
   assert.ok(h.body.includes("and flagged 7; I’ve left all 7 as it suggested."));
 });
 

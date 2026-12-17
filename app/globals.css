@@ -474,9 +474,13 @@ body {
   --tip-h: 28px; --tip-gap: 8px; --tip-pad-x: 10px; --tip-size: 12.5px;
   /* The header's pill's right padding (Adi's pick, Dec 17, /proto/handoff8): 15.5px (the picker's 9.5 on its left). */
   --handoff-pill-pad-right: 15.5px;
-  /* Where the email starts under its header: in the dialog, --doc-page-top (32px) under the measured header; in the
-     phone's sheet, 8px under the bar. */
-  --handoff-body-top: var(--doc-page-top); --handoff-sheet-body-top: 8px;
+  /* Where the email starts under its header in the dialog: --doc-page-top (32px) under the measured header (Adi's pick,
+     Dec 17, /proto/handoff9: today's). */
+  --handoff-body-top: var(--doc-page-top);
+  /* The phone's sheets: where the content starts under the header's bar, one role for the contract sheet (its title;
+     the sheet sets it as its --doc-page-top) and the brief's sheet (its overline), so they can't drift (Adi, Dec 17,
+     /proto/handoff9): Margin's --doc-page-top, 32px. And the brief's overline, "Counsel brief", 6px above its subject. */
+  --sheet-body-top: var(--doc-page-top); --handoff-overline-gap: 6px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
