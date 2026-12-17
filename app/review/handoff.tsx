@@ -2,7 +2,7 @@
 // The handoff to counsel (BRIEF.md, "The handoff to counsel"; Adi's pick, Dec 15, from /proto/handoff, "Picked", with his
 // changes; docs/decisions/2026-12-15-handoff.md). What Dana pastes into the email she sends counsel, built from her
 // decisions by lib/handoff.ts (buildHandoff, structured fields only).
-//   The entry is a pill in the header, "Handoff" and the number of items for counsel (HandoffPill; AppHeader places it):
+//   The entry is a pill in the header, "Email counsel" and the number of items for counsel (HandoffPill; AppHeader places it):
 //   from 1280 left of the theme switch, from 768 to 1279 left of the contract picker, on a phone between the lockup and
 //   the switch. Sending needs nothing first: untouched flags travel on their suggestion.
 //   From 768 it opens a dialog over the review (HandoffDialog; Adi's pick, Dec 16, from /proto/handoff3, "C"; the page
@@ -28,8 +28,8 @@ import { useSheetMotion } from "./sheet-motion.ts";
 
 /** Every word the handoff's screens say (the email's own words are lib/handoff.ts's). */
 export const HANDOFF_WORDS = {
-  pill: "Handoff",
-  sheetTitle: "Handoff to counsel",
+  pill: "Email counsel",
+  sheetTitle: "Email counsel",
   close: "Close",
   copy: "Copy",
   copied: "Copied",
@@ -75,7 +75,7 @@ async function writeClipboard(text: string) {
 
 /** The header's pill (Adi's picks, Dec 16, /proto/handoff2): the tablet contract picker's look (contract-picker.tsx):
  *  a collapsed note's pill with the picker's padding, Material Symbols Rounded inbox_text (filled, 400) at a note's
- *  state icon's size in picker-icon, then "Handoff". The number of items for counsel is in a dot on the icon's top-right
+ *  state icon's size in picker-icon, then "Email counsel" (Adi's pick, Dec 17, /proto/handoff5). The number of items for counsel is in a dot on the icon's top-right
  *  corner (--handoff-dot 13px, its number --handoff-dot-num 9px, page on handoff-dot, flag-icon's red raised to 4.5:1, ringed 2px in surface so it reads
  *  cut out of the icon; none when there are no items); the gap to the label grows by the dot's overhang. On a phone it
  *  keeps the fine pill's height and reaches 44px on touch through ::before, as the contract picker does there. */
@@ -101,7 +101,7 @@ export function HandoffPill() {
         )}
       </span>
       <span className="font-medium">{s.words?.pill ?? HANDOFF_WORDS.pill}</span>
-      <span className="sr-only">{s.words?.count ? s.words.count(n) : `, ${n} ${n === 1 ? "item" : "items"} for counsel`}</span>
+      <span className="sr-only">{s.words?.count ? s.words.count(n) : `, ${n} ${n === 1 ? "item" : "items"}`}</span>
     </button>
   );
 }
