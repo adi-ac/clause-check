@@ -21,7 +21,7 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 | Color, type, spacing and size roles | `app/globals.css` |
 | Pairs and their targets | `lib/color/roles.ts` (`npm run color-report`) |
 | Review screen components | `app/review/` (`shared.tsx`, `flag-box.tsx`, `margin.tsx`, `queue.tsx`, `contract-picker.tsx`, `theme-switch.tsx`, `contract-document.tsx`, `handoff.tsx`) |
-| The handoff's text (the email counsel gets) | `lib/handoff.ts` (`buildHandoff`; `test/handoff.test.ts`) |
+| The handoff's text (the brief counsel gets, a memo: header block, numbered issues, no letter voice) | `lib/handoff.ts` (`buildHandoff`; `test/handoff.test.ts`) |
 | Icons (path data, no font) | `app/review/icons.ts` |
 | The system, rendered from the code | `/system` (`app/system/`, `lib/system/source.ts`) |
 | Why each value is what it is | `docs/decisions/` |

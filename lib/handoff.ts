@@ -132,119 +132,107 @@ interface Ctx {
   reviewer: string;
 }
 
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-/** A count in words up to ten, as a letter writes it; digits above. */
-const word = (n: number) => WORDS[n] ?? String(n);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const counted = (n: number, one: string, many = `${one}s`, inWords = false) => `${inWords ? word(n) : n} ${n === 1 ? one : many}`;
 /** "A", "A and B", "A, B and C". */
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A document's name as a sentence says it: "the Order Form", but "Exhibit C" (a lettered or numbered part takes none). */
 const the = (doc: string) => (/^the\s/i.test(doc) || /^(Exhibit|Schedule|Annex|Appendix|Attachment|Addendum|Part)\s+\S+$/i.test(doc) ? doc : `the ${doc}`);
 const docs = (ds: string[]) => list(ds.map(the));
-const contract = (c: Ctx) => (c.docs === 1 ? "the contract" : `the ${c.docs} attached documents`);
-const attached = (c: Ctx) => (c.docs === 1 ? "the attached contract" : `the ${c.docs} attached documents`);
+const notProvided = (ds: string[]) => `${docs(ds)}, which ${ds.length === 1 ? "wasn’t" : "weren’t"} provided`;
+const contractWord = (c: Ctx) => (c.docs === 1 ? "the contract" : `the ${c.docs} documents provided`);
 
-/** Why an item comes to counsel, in plain words, each reason once. */
+/** Joins blocks with one blank line between them, dropping empty ones, so there are never two blank lines in a row. */
+const blocks = (...bs: (string[] | false)[]) =>
+  bs
+    .filter((b): b is string[] => Array.isArray(b))
+    .map((b) => b.filter((x) => x !== "").join("\n"))
+    .filter((b) => b.trim())
+    .join("\n\n");
+
+/** A cited clause: "§8.1: “…”", the order-of-precedence clause marked. */
+const quoted = (q: HandoffItem["quotes"][number]) => `${q.ref}${q.role === "precedence" ? " (order of precedence)" : ""}: “${q.text}”`;
+
+/** Why an item needs counsel, in the third person, each reason once. */
 function why(it: HandoffItem, c: Ctx): string[] {
   const out: string[] = [];
-  if (it.sentBy === "reviewer") out.push("I’d like your view on this one.");
-  const missing = `${docs(it.dependsOn)}, which ${it.dependsOn.length === 1 ? "isn’t" : "aren’t"} attached`;
-  const none = c.docs === 1 ? "The contract doesn’t address it" : `None of the ${c.docs} attached documents addresses it`;
+  const none = c.docs === 1 ? "Not addressed by the contract" : `Not addressed by any of the ${c.docs} documents provided`;
   // Not found and a missing document that could cover it: one thought, as the missing document may be where it is.
-  if (it.notFound && it.dependsOn.length) out.push(`${none}; it may be in ${missing}.`);
+  if (it.notFound && it.dependsOn.length) out.push(`${none}; it may be in ${notProvided(it.dependsOn)}.`);
   else if (it.notFound) out.push(`${none}.`);
-  else if (it.dependsOn.length) out.push(`It depends on ${missing}.`);
-  if (it.unverified.length) out.push(`ClauseCheck couldn’t match its quote from ${list(it.unverified)} to ${contract(c)} word for word, so please read ${list(it.unverified)} yourself.`);
-  if (it.reasons.includes("Two documents conflict")) out.push("Two of the attached documents say different things about it.");
-  if (!it.standardFix) out.push("Your playbook has no standard fix for it.");
+  else if (it.dependsOn.length) out.push(`Depends on ${notProvided(it.dependsOn)}.`);
+  if (it.unverified.length) out.push(`The quote from ${list(it.unverified)} couldn’t be matched to ${contractWord(c)} word for word; ${list(it.unverified)} needs reading directly.`);
+  if (it.reasons.includes("Two documents conflict")) out.push("Two of the documents provided say different things about it.");
+  if (!it.standardFix) out.push("The playbook has no standard fix.");
+  if (it.sentBy === "reviewer") out.push(`Sent by ${c.reviewer} for counsel’s view; ClauseCheck had suggested otherwise.`);
   return out;
 }
 
 /** Why routing had suggested counsel, for a line Dana decided otherwise, in plain words. */
-function routingSaid(reasons: RoutingReason[]) {
-  const plain: Record<RoutingReason, string> = {
-    "Not found": "the contract doesn’t address it",
-    "Depends on a document not uploaded": "it depends on a document that isn’t attached",
-    "No standard fix": "your playbook has no standard fix for it",
-    "Quote not verified": "its quote couldn’t be matched word for word",
-    "Two documents conflict": "two documents say different things about it",
-  };
-  return `ClauseCheck suggested sending it to you, as ${list(reasons.map((r) => plain[r]))}.`;
-}
+const PLAIN: Record<RoutingReason, string> = {
+  "Not found": "the contract doesn’t address it",
+  "Depends on a document not uploaded": "it depends on a document that wasn’t provided",
+  "No standard fix": "the playbook has no standard fix",
+  "Quote not verified": "its quote couldn’t be matched word for word",
+  "Two documents conflict": "two documents say different things about it",
+};
+const overrode = (l: HandoffLine) => (l.overrode?.length ? ` ClauseCheck had suggested counsel, as ${list(l.overrode.map((r) => PLAIN[r]))}.` : "");
+/** A line not for counsel: what happens to it, "(as suggested)" when Dana left it as ClauseCheck suggested, and, where she
+ *  overrode a suggestion of counsel, why ClauseCheck had suggested it. */
+const asSuggested = (l: HandoffLine) => (l.leftAsSuggested ? " (as suggested)" : "");
 
-const quoteLines = (it: HandoffItem, lead: string) =>
-  it.quotes.map((q) => `${lead}${q.role === "precedence" ? `${q.ref}, the order of precedence` : q.ref}: “${q.text}”`);
-
-/** How many rules ClauseCheck flagged and how many Dana decided herself, as the end of the check's sentence. */
-function decisions(h: Handoff) {
-  const { flags, confirmed, leftAsSuggested: left } = h.tally;
-  const them = flags === 1 ? "it" : flags === 2 ? "both" : `all ${flags}`;
-  if (!flags) return "and flagged none of them.";
-  if (!confirmed) return `and flagged ${flags}; I’ve left ${them} as it suggested.`;
-  if (!left) return `and flagged ${flags}; I decided ${them} myself.`;
-  return `and flagged ${flags}: I decided ${confirmed} myself and left ${left} as it suggested.`;
-}
-
-/** The rules the email doesn't list, in a sentence, or nothing. */
-function notListed(h: Handoff, inWords = false) {
+/** The rules the brief doesn't list, as phrases. */
+function notListed(h: Handoff) {
   const n = h.notListed;
-  const parts = [
-    n.passed && `${counted(n.passed, "rule", "rules", inWords)} the contract meets`,
-    n.preferredHandled && `${counted(n.preferredHandled, "Preferred rule", "Preferred rules", inWords)} I’m handling`,
-    n.preferredDismissed && `${counted(n.preferredDismissed, "Preferred rule", "Preferred rules", inWords)} I dismissed`,
+  return [
+    n.passed && plural(n.passed, "rule met by the contract", "rules met by the contract"),
+    n.preferredHandled && plural(n.preferredHandled, "Preferred rule handled", "Preferred rules handled"),
+    n.preferredDismissed && plural(n.preferredDismissed, "Preferred rule dismissed", "Preferred rules dismissed"),
   ].filter(Boolean) as string[];
-  return parts.length ? list(parts) : "";
 }
 
-/** The closing line's meaning, with the check's date the only date, and the decisions in it. */
-function closing(h: Handoff, c: Ctx) {
-  return `ClauseCheck checked ${contract(c)} on ${formatDate(new Date(c.ranAt))} against your playbook (${c.rules} rules, approved ${PLAYBOOK_APPROVED}) ${decisions(h)} Every quote here was matched word for word against ${attached(c)}. Any document the contract relies on that isn’t attached wasn’t checked.`;
+/** Who decided what, in the third person. */
+function decided(h: Handoff, who: string) {
+  const { flags, confirmed, leftAsSuggested: left } = h.tally;
+  if (!flags) return "ClauseCheck flagged none.";
+  if (!confirmed) return `ClauseCheck flagged ${flags}; ${who} left ${flags === 1 ? "it" : `all ${flags}`} as suggested.`;
+  if (!left) return `ClauseCheck flagged ${flags}; ${who} decided ${flags === 1 ? "it" : `all ${flags}`}.`;
+  return `ClauseCheck flagged ${flags}; ${who} decided ${confirmed} and left ${left} as suggested.`;
 }
 
-const lineTail = (l: HandoffLine) => (l.overrode?.length ? ` ${routingSaid(l.overrode)}` : "");
-
-/** Joins blocks with one blank line between them, dropping empty ones, so there are never two blank lines in a row. */
-const blocks = (...bs: (string[] | false | 0)[]) =>
-  bs
-    .filter((b): b is string[] => Array.isArray(b))
-    .map((b) => b.join("\n"))
-    .filter((b) => b.trim())
-    .join("\n\n");
-
-/** The body (Adi's pick B, Dec 17, /proto/handoff9; the letter before it, /proto/handoff5): short headed sections in
- *  sentence case, from the reviewer in the first person, with no sign-off (her own email signature covers it). A
- *  greeting and one line on what needs review; "For your review (N)", each item numbered with its title and tag, then
- *  its reason in plain words said once, the contract's words, the rule and the standard fix; "I’m handling (N)"; "I’ll
- *  request from the vendor (N)"; "Not listed"; "About this check": its date (the only date: the email carries the date
- *  it's sent), the playbook, the decisions and what wasn't checked. A section with nothing in it is left out. No
- *  leading spaces, never two blank lines in a row, nothing in all caps, so a paste keeps it. */
-function brief(h: Handoff, c: Ctx) {
-  const n = h.items.length;
-  const handling = [
-    ...h.handled.map((l) => `- ${l.title}: I’ll send your standard fix.${lineTail(l)}`),
-    ...h.dismissed.map((l) => `- ${l.title}: I’ve dismissed it (${l.reason ?? "no reason given"}).${lineTail(l)}`),
+/** The body (Adi's pick B, Dec 17, /proto/handoff10; headed sections before it, /proto/handoff9, and a letter before
+ *  that, /proto/handoff5): a memo that reads as a brief, not an email. No greeting or sign-off, no "I"/"you" (the
+ *  reviewer is named in the third person), nothing in all caps, plain text that pastes cleanly (no leading spaces,
+ *  never two blank lines in a row). A header block (Contract, Playbook, Checked, For counsel: N), then each issue
+ *  numbered with its title and tag, the contract's words, why it needs counsel, the rule and the standard fix; then
+ *  "Handled without counsel", "To request from the vendor", what isn't listed, and the decisions and what wasn't
+ *  checked. A section with nothing in it is left out. The check's date is the only date: the email carries the date
+ *  it's sent. */
+function memo(h: Handoff, c: Ctx) {
+  const who = c.reviewer;
+  const handled = [
+    ...h.handled.map((l) => `- ${l.title}: ${who} will send the standard fix${asSuggested(l)}.${overrode(l)}`),
+    ...h.dismissed.map((l) => `- ${l.title}: dismissed by ${who} (${l.reason ?? (l.leftAsSuggested ? "as suggested" : "no reason given")}).${overrode(l)}`),
   ];
-  const request = h.toRequest.map((l) => `- ${cap(docs(l.documents!))}, for ${l.title}. The contract meets the rule but relies on ${l.documents!.length === 1 ? "it" : "them"}.`);
-  const nl = notListed(h, true);
+  const request = h.toRequest.map((l) => `- ${cap(docs(l.documents!))}, for ${l.title}: the contract meets the rule but relies on ${l.documents!.length === 1 ? "it" : "them"}.`);
+  const nl = notListed(h);
   return blocks(
-    ["Hi,"],
-    [`Here’s my first pass on ${attached(c)}. ${n ? `${cap(word(n))} ${n === 1 ? "point needs" : "points need"} your review.` : "Nothing needs your review this time."}`],
-    n > 0 && [`For your review (${n})`],
-    ...h.items.map((it, i) => {
-      const w = why(it, c).filter((x) => x !== "Your playbook has no standard fix for it." || !it.standardFix);
-      return [
-        `${i + 1}. ${it.title} (${it.tag})`,
-        ...(w.length ? [w.join(" ")] : []),
-        ...quoteLines(it, "The contract, "),
-        ...(it.ruleText ? [`Your rule: ${it.ruleText}`] : []),
-        ...(it.standardFix ? [`Your standard fix: “${it.standardFix}”`] : []),
-      ];
-    }),
-    handling.length > 0 && [`I’m handling (${handling.length})`, ...handling],
-    request.length > 0 && [`I’ll request from the vendor (${request.length})`, ...request],
-    !!nl && ["Not listed", `${cap(nl)}.`],
-    ["About this check", closing(h, c)],
+    [
+      `Contract: ${h.contract}`,
+      `Playbook: ${c.rules} rules, approved ${PLAYBOOK_APPROVED}`,
+      `Checked: ${formatDate(new Date(c.ranAt))}, by ClauseCheck; reviewed by ${who}`,
+      `For counsel: ${h.items.length}`,
+    ],
+    ...h.items.map((it, i) => [
+      `${i + 1}. ${it.title} (${it.tag})`,
+      ...it.quotes.map(quoted),
+      why(it, c).join(" "),
+      it.ruleText ? `Rule: ${it.ruleText}` : "",
+      it.standardFix ? `Standard fix: “${it.standardFix}”` : "",
+    ]),
+    handled.length > 0 && ["Handled without counsel", ...handled],
+    request.length > 0 && ["To request from the vendor", ...request],
+    nl.length > 0 && [`Not listed: ${list(nl)}.`],
+    [`${decided(h, who)} Quotes were matched word for word against ${contractWord(c)}; documents not provided weren’t checked.`],
   );
 }
 
@@ -316,8 +304,8 @@ export function buildHandoff(input: HandoffInput): Handoff {
     : `Contract review: ${contract}, nothing for you`;
   const tally = { items: items.length, flags, confirmed, leftAsSuggested: flags - confirmed };
 
-  // ---- The body, plain text: short headed sections (Adi's pick B, Dec 17, /proto/handoff9) ----
-  const body = brief({ subject, body: "", tally, items, handled, dismissed, toRequest, notListed, attachments: [], contract }, { docs: documents.length, rules: playbook.rules.length, ranAt: run.ranAt, reviewer });
+  // ---- The body, plain text: a memo (Adi's pick B, Dec 17, /proto/handoff10) ----
+  const body = memo({ subject, body: "", tally, items, handled, dismissed, toRequest, notListed, attachments: [], contract }, { docs: documents.length, rules: playbook.rules.length, ranAt: run.ranAt, reviewer });
 
   return {
     subject,

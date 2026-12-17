@@ -32,12 +32,16 @@ for (const s of samples) {
     // Every result lands somewhere: an item, a line, or a count.
     const n = h.items.length + h.handled.length + h.dismissed.length + h.toRequest.length + h.notListed.passed + h.notListed.preferredDismissed + h.notListed.preferredHandled;
     assert.equal(n, s.run.results.length);
-    assert.match(h.body, /ClauseCheck checked the contract on .* against your playbook \(10 rules, approved Dec 6\) and flagged \d+/);
+    // The memo (Dec 17, /proto/handoff10): a header block with the check's date (the only date), then the issues, and a
+    // closing line with the decisions; a brief, not an email: no greeting, sign-off or letter voice, nothing in all caps
+    // but the contract's own quoted words and its name's abbreviations, no routing jargon, no leading spaces and never two
+    // blank lines in a row, so a paste keeps it.
+    assert.match(h.body, /^Contract: .+\nPlaybook: 10 rules, approved Dec 6\nChecked: .+, by ClauseCheck; reviewed by Dana\nFor counsel: \d+\n\n/);
+    assert.match(h.body, /\n\nClauseCheck flagged \d+; Dana .+ Quotes were matched word for word against the contract; documents not provided weren’t checked\.$/);
     assert.ok(!/named above/.test(h.body));
-    // The letter (Dec 17): from Dana in the first person, no sign-off, one date, no heading line repeating the subject,
-    // no routing jargon, no leading spaces and never two blank lines in a row, so a paste keeps it.
-    assert.ok(h.body.startsWith("Hi,\n\n"));
-    assert.ok(!/Thanks,|\nDana$/.test(h.body));
+    assert.ok(!/^Hi,|Thanks,|\nDana$/.test(h.body));
+    assert.ok(!/\b(I|I’ll|I’ve|I’m|you|your)\b/.test(h.body), "no letter voice");
+    assert.ok(!/\b[A-Z]{2,}\b/.test(h.body.replace(/“[^”]*”/g, "").replace(/\b(MSA|CSA|SLA|DPA|NY|DE)\b/g, "")), "nothing in all caps");
     assert.ok(!/Prepared |WILL HANDLE|DISMISSED\n|Sent by routing|Left as suggested|uploaded document/.test(h.body));
     assert.ok(!h.body.includes(`${s.vendor}, `));
     assert.ok(!/^ +\S/m.test(h.body));
@@ -65,7 +69,7 @@ for (const s of samples) {
       const l = h.dismissed.find((x) => x.ruleId === reqCounsel.ruleId)!;
       assert.equal(l.reason, "Acceptable for this vendor");
       assert.ok(l.overrode?.length, "the line says routing had suggested counsel");
-      assert.ok(h.body.includes("I’ve dismissed it (Acceptable for this vendor). ClauseCheck suggested sending it to you, as"));
+      assert.ok(h.body.includes(`- ${l.title}: dismissed by Dana (Acceptable for this vendor). ClauseCheck had suggested counsel, as`));
     }
     assert.equal(h.tally.confirmed, Object.keys(decisions).length);
   });
@@ -81,14 +85,16 @@ test("Northwind, as the brief's example: subject, Required lines, Partially Pass
   // r10 passed but depends on Exhibit B: a line to request it.
   assert.deepEqual(h.toRequest.map((l) => [l.ruleId, l.documents]), [["r10", ["Exhibit B"]]]);
   // r3 is Not found: no quote, said plainly for one document.
-  assert.ok(h.body.includes("1. Mutual liability cap (Required)\nThe contract doesn’t address it."));
+  assert.ok(h.body.includes("For counsel: 4\n"));
+  assert.ok(h.body.includes("1. Mutual liability cap (Required)\nNot addressed by the contract."));
+  // r6 and r1, left as suggested: said so.
+  assert.ok(h.body.includes("Handled without counsel\n- "));
+  assert.ok(h.body.includes(": Dana will send the standard fix (as suggested)."));
   // r10: the document to request, by its name ("Exhibit B", no "the").
-  assert.ok(h.body.includes("- Exhibit B, for Uptime SLA with service credits."));
-  // The sections, in sentence case with their counts, and the rules not listed and the decisions as sentences.
-  for (const head of ["For your review (4)", "I’m handling (2)", "I’ll request from the vendor (1)", "Not listed", "About this check"]) assert.match(h.body, new RegExp(`\\n\\n${head.replace(/[()]/g, "\\$&")}\\n`));
-  assert.ok(!/\b[A-Z]{2,}\b(?<!\b(?:MSA|SLA|DPA)\b)/.test(h.body.replace(/\b(Exhibit|ClauseCheck)\b/g, "")), "nothing in all caps");
-  assert.ok(h.body.includes("Not listed\nTwo rules the contract meets and one Preferred rule I’m handling."));
-  assert.ok(h.body.includes("and flagged 7; I’ve left all 7 as it suggested."));
+  assert.ok(h.body.includes("To request from the vendor\n- Exhibit B, for Uptime SLA with service credits: the contract meets the rule but relies on it."));
+  // The rules not listed and the decisions, as sentences.
+  assert.ok(h.body.includes("Not listed: 2 rules met by the contract and 1 Preferred rule handled."));
+  assert.ok(h.body.includes("ClauseCheck flagged 7; Dana left all 7 as suggested."));
 });
 
 test("a Preferred dismissal is counted, a Required one is listed with its reason", () => {
@@ -107,7 +113,7 @@ test("a failed quote shows the § only, marked, never the model's words", () => 
   const it = h.items.find((x) => x.ruleId === "r1")!;
   assert.deepEqual(it.reasons, ["Quote not verified"]);
   assert.equal(it.quotes.length, 0);
-  assert.ok(h.body.includes("ClauseCheck couldn’t match its quote from §"));
+  assert.match(h.body, /The quote from §\S+ couldn’t be matched to the contract word for word; §\S+ needs reading directly\./);
   assert.ok(!h.body.includes("words the model made up"));
 });
 
@@ -128,17 +134,17 @@ test("a conflict shows both quotes and the order-of-precedence clause, deciding 
   );
   const it = h.items.find((x) => x.ruleId === "r1")!;
   assert.ok(it.reasons.includes("Two documents conflict"));
-  assert.ok(h.body.includes("The contract, §4.1: “the other side”"));
-  assert.ok(h.body.includes("The contract, §15.2, the order of precedence: “the MSA governs”"));
-  assert.ok(h.body.includes("Two of the attached documents say different things about it."));
+  assert.ok(h.body.includes("\n§4.1: “the other side”\n"));
+  assert.ok(h.body.includes("\n§15.2 (order of precedence): “the MSA governs”\n"));
+  assert.ok(h.body.includes("Two of the documents provided say different things about it."));
 });
 
 test("a rule with no standard fix says so", () => {
   const s = samples[0];
   const pb = { ...playbook, rules: playbook.rules.map((r) => (r.id === "r3" ? { ...r, standardFix: undefined } : r)) };
   const h = buildHandoff({ run: s.run, documents: s.documents, playbook: pb, vendor: s.vendor, decisions: {}, prepared });
-  assert.ok(h.body.includes("Your playbook has no standard fix for it."));
-  assert.ok(!h.body.includes("Your standard fix: “undefined”"));
+  assert.ok(h.body.includes("The playbook has no standard fix."));
+  assert.ok(!/Standard fix: “(undefined)?”/.test(h.body));
 });
 
 test("nothing for counsel: the subject and body say so", () => {
@@ -146,8 +152,8 @@ test("nothing for counsel: the subject and body say so", () => {
   const decisions = Object.fromEntries(s.run.results.filter((r) => r.state !== "passed").map((r) => [r.ruleId, { kind: "handle" as const }]));
   const h = build("northwind", decisions);
   assert.equal(h.subject, "Contract review: Northwind Cloud MSA, nothing for you");
-  assert.ok(h.body.includes("Nothing needs your review this time"));
-  assert.ok(!h.body.includes("What I need from you"));
+  assert.ok(h.body.includes("For counsel: 0\n"));
+  assert.ok(!/^1\. /m.test(h.body));
 });
 
 test("short titles", () => {

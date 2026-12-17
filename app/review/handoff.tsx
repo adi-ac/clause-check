@@ -1,7 +1,7 @@
 "use client";
 // The handoff to counsel (BRIEF.md, "The handoff to counsel"; Adi's picks Dec 15–17, /proto/handoff to /proto/handoff7;
 // docs/decisions/2026-12-15-handoff.md). What Dana pastes into the email she sends counsel, built from her decisions by
-// lib/handoff.ts (buildHandoff, structured fields only): a short letter from her.
+// lib/handoff.ts (buildHandoff, structured fields only): a memo, a brief rather than an email (Adi's pick, Dec 17).
 //   The entry appears once she chooses "Send to counsel" on a note (Dec 17). From 768 it's a pill in the header (HandoffPill;
 //   AppHeader places it, from 1280 left of the theme switch, from 768 to 1279 left of the contract picker): ballot (filled,
 //   600) and "Counsel Brief", the number of items for counsel spoken; it fades in from 0.95 and keeps its place while
