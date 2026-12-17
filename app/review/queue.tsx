@@ -24,7 +24,7 @@ import { HandoffContext, HandoffSheet } from "./handoff.tsx";
 /** A round icon button in the bottom bar: 44px (--bar-h), white, with the theme switch's chosen segment's edge and
  *  shadow (shadow-seg; Adi's pick, Dec 11, /proto/phone): in light a 5% ring and a 4% shadow, in dark the 1px inward
  *  stroke of white at 0.1. Its 1px border is kept, transparent, so its size doesn't change. */
-const ICON_BTN =
+export const ICON_BTN =
   "grid size-(--bar-h) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color] duration-150 ease-out hover:text-ink active:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2 disabled:active:bg-surface";
 
 /** The contract sheet's close button (Adi's pick, Dec 11, /proto/phone7): the bar button at 40px (--sheet-close),
@@ -38,10 +38,10 @@ export const CLOSE_BTN =
  *  stroke): a sunken circle behind the icon (::before, --chevron-press, the pill's height), fading out over
  *  --chevron-press-fade, none under Reduce motion; the disabled half shows none. The hover color is mouse-only
  *  (Tailwind's hover: is under @media (hover: hover)), so nothing sticks after a tap. */
-const CHEVRON_BTN =
+export const CHEVRON_BTN =
   "relative grid size-(--bar-h) shrink-0 cursor-pointer place-items-center border border-transparent bg-transparent text-ink-2 hover:text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--chevron-press) before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-sunken before:opacity-0 before:transition-opacity before:duration-(--chevron-press-fade) before:ease-out active:before:opacity-100 disabled:active:before:opacity-0 motion-reduce:before:transition-none [&>svg]:relative focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:text-line-2";
 
-function BarIcon({ d, className = "" }: { d: string; className?: string }) {
+export function BarIcon({ d, className = "" }: { d: string; className?: string }) {
   // Material Symbols Rounded, outlined, at weight 400 (Dec 11; 600 drew it heavier than the switch), 19px (--bar-icon), in the button's ink.
   return (
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
@@ -184,9 +184,13 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       {/* Above the note in the stacking order (its own stacking context, z-10), so the note's shadow passes under the
           buttons, not over them; the open drawer (z-30 and z-40, outside it) still covers it. */}
       <nav aria-label="Contract and rules" className={`relative z-10 grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
-        <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
-          <BarIcon d={BAR_PATHS.contract} />
-        </button>
+        {handoff?.barContract ? (
+          handoff.barContract(() => setDrawer(true))
+        ) : (
+          <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
+            <BarIcon d={BAR_PATHS.contract} />
+          </button>
+        )}
         <ContractPicker sample={sample} samples={samples} place="bar" />
         {/* Previous and next share one pill (Adi's pick, Dec 11, /proto/phone5): the pill has the bar buttons' ground,
             round and shadow, and each half is its own 44px button. No divider. A pressed half shows a circle as tall as the

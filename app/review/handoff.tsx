@@ -57,8 +57,14 @@ export interface HandoffState {
   words?: { pill?: string; sheetTitle?: string; count?: (n: number) => string };
   /** For /proto pages only: the pill's icon in place of inbox_text and its count dot, given the number of items. */
   pillIcon?: (n: number) => React.ReactNode;
-  /** For /proto pages only: something above the email, in the phone's sheet and the dialog. */
+  /** For /proto pages only: something above the email, in the phone's sheet and the dialog (set, it replaces the alert). */
   aboveEmail?: React.ReactNode;
+  /** For /proto pages only: the phone bar's full-contract button, given what opens the contract. */
+  barContract?: (openContract: () => void) => React.ReactNode;
+  /** For /proto pages only: the dialog's copy button, given what copies the email and announces it. */
+  copyButton?: (copy: () => Promise<void>) => React.ReactNode;
+  /** For /proto pages only: everything inside the phone's sheet (its header and its scroller), given its parts. */
+  sheetInside?: (p: { h: Handoff; close: () => void; closeRef: React.RefObject<HTMLButtonElement | null>; bodyRef: React.RefObject<HTMLDivElement | null> }) => React.ReactNode;
 }
 export const HandoffContext = createContext<HandoffState | null>(null);
 
@@ -231,7 +237,7 @@ export function HandoffPreview({ h }: { h: Handoff }) {
 
 /** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on the
  *  phone bar's buttons' ground and shadow (shadow-seg). */
-const CLOSE_ROUND =
+export const CLOSE_ROUND =
   "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
 
 /** The dialog's copy button (Dec 17, /proto/handoff6): content_copy (outlined) in its own circle beside Close's; it
@@ -317,7 +323,15 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
             </h2>
           </div>
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-            <CopyRound h={h} say={say} />
+            {s?.copyButton ? (
+              s.copyButton(async () => {
+                await writeClipboard(h.body);
+                say("");
+                requestAnimationFrame(() => say(HANDOFF_WORDS.emailCopied));
+              })
+            ) : (
+              <CopyRound h={h} say={say} />
+            )}
             <button type="button" aria-label={HANDOFF_WORDS.close} onClick={onClose} className={CLOSE_ROUND}>
               <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
                 <path d={BAR_PATHS.close} />
@@ -506,26 +520,32 @@ export function HandoffSheet() {
       <div className="absolute inset-0 flex flex-col">
         <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 rounded-t-card bg-surface shadow-[var(--shadow-sheet)] ${!open && shown ? "" : "invisible"}`} />
         <div ref={scrim} aria-hidden className={`pointer-events-none absolute inset-0 rounded-t-card shadow-[0_0_0_100vmax_var(--color-scrim)] ${open ? "opacity-100" : "opacity-0"}`} />
-        <div className="relative flex h-14 flex-none items-center justify-between pl-4 pr-3">
-          <h2 className="type-heading text-ink">{s?.words?.sheetTitle ?? HANDOFF_WORDS.sheetTitle}</h2>
-          <button ref={closeBtn} type="button" aria-label={HANDOFF_WORDS.close} onClick={() => setOpen(false)} className={CLOSE_BTN}>
-            <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
-              <path d={BAR_PATHS.close} />
-            </svg>
-          </button>
-        </div>
-        <div ref={body} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="space-y-4">
-            <HandoffTally h={h} />
-            <div className="space-y-2">
-              <HandoffActions h={h} size="card" />
-              <HandoffSubjectCopy h={h} size="card" />
+        {s.sheetInside ? (
+          s.sheetInside({ h, close: () => setOpen(false), closeRef: closeBtn, bodyRef: body })
+        ) : (
+          <>
+            <div className="relative flex h-14 flex-none items-center justify-between pl-4 pr-3">
+              <h2 className="type-heading text-ink">{s?.words?.sheetTitle ?? HANDOFF_WORDS.sheetTitle}</h2>
+              <button ref={closeBtn} type="button" aria-label={HANDOFF_WORDS.close} onClick={() => setOpen(false)} className={CLOSE_BTN}>
+                <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--bar-icon)">
+                  <path d={BAR_PATHS.close} />
+                </svg>
+              </button>
             </div>
-            <HandoffAttach h={h} />
-            {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} />}
-            <HandoffPreview h={h} />
-          </div>
-        </div>
+            <div ref={body} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="space-y-4">
+                <HandoffTally h={h} />
+                <div className="space-y-2">
+                  <HandoffActions h={h} size="card" />
+                  <HandoffSubjectCopy h={h} size="card" />
+                </div>
+                <HandoffAttach h={h} />
+                {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} />}
+                <HandoffPreview h={h} />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </aside>
   );
