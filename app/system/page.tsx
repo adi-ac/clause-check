@@ -12,7 +12,7 @@ import {
 import { ColorViews } from "./color-views.tsx";
 import { BAR_PATHS, COPY_PATH, DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, INFO_PATH, BALLOT_PATH, BALLOT_PATH_600, MS_VIEWBOX, PICKER_PATHS, STATE_PATHS, STATE_PATHS_600, SWITCH_PATHS } from "../review/icons.ts";
 import {
-  BoxDemo, ChevronDemo, CitedDemo, DecisionWords, DocDemo, FixedWords, Frame, HandoffDemo, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
+  BoxDemo, ChevronDemo, CitedDemo, CopyTipDemo, DecisionWords, DocDemo, FixedWords, Frame, HandoffDemo, LayoutStrings, LinkDemo, NotesDemo, PickerDemo,
   QuoteChecks, StatesDemo, SystemHeader,
 } from "./live.tsx";
 import { Lockup } from "../review/shared.tsx";
@@ -466,6 +466,15 @@ export default function SystemPage() {
                 <Frame w={393} h={852} theme="light" scale={0.46} action="handoff" label="Under 768: the sheet, from the bar's brief button" />
               </div>
             </Component>
+
+            <Component
+              id="copy-tip"
+              name="Copy tip"
+              use="What the copy button says under itself for 1.2s after a click, in the handoff's dialog and its phone sheet: Copied, or Couldn’t copy when nothing reached the clipboard (writeClipboard returns whether it worked). Words only, no icon, no hover tooltip; aria-hidden, the copy announced in a polite live region (Email copied, or Couldn’t copy). It keeps its words while it fades. Drawn here from CopyTip held open (its preview prop, /system only), beside each placement's Close."
+              roles="decided-bg and decided-fg (Copied), tip-error-bg and tip-error-fg (Couldn’t copy: the Not found label's red with white in light, 5.49:1; 0.74 0.12 32 with black in dark, 8.69:1, Lc 56.7, Adi's choice), --tip-h 28, --tip-gap 8, --tip-pad-x 10, --tip-size 12.5 at 500, --radius-tip 8, --tip-hold 1.2s, --motion-tip-in 150, --motion-tip-out 100"
+            >
+              <Both>{<CopyTipDemo />}</Both>
+            </Component>
           </Section>
 
           <Section id="patterns" title="Patterns" lede="How the pieces work together on the review. Each is what the app does today.">
@@ -574,9 +583,9 @@ function IconRow({ label, items, cls, depends }: { label: string; items: [string
   );
 }
 
-function Component({ name, use, roles, cls, file, children }: { name: string; use: string; roles: string; cls?: string; file?: string; children?: React.ReactNode }) {
+function Component({ name, use, roles, cls, file, id, children }: { name: string; use: string; roles: string; cls?: string; file?: string; id?: string; children?: React.ReactNode }) {
   return (
-    <div className="space-y-4">
+    <div id={id} className="scroll-mt-24 space-y-4">
       <h3 className="type-box-title-lg text-doc-ink">{name}</h3>
       <div className={`space-y-2 ${SUB_BODY}`}>
         <p className="text-ink">{use}</p>

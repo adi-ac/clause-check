@@ -138,10 +138,12 @@ export const CLOSE_ROUND =
  *  never changes. A click copies the body and shows "Copied" under it (.copy-tip, words only, --radius-tip) for --tip-hold
  *  (1.2s), or "Couldn’t copy" when nothing reached the clipboard (Dec 17); no hover tooltip (Adi, Dec 17). `copy` says
  *  whether it worked, and announces it (polite): "Email copied" or "Couldn’t copy". */
-export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise<boolean>; className?: string }) {
-  // What the tip says, kept while it fades out, so a failure's words don't turn into "Copied" on the way out.
-  const [shown, setShown] = useState(false);
-  const [failed, setFailed] = useState(false);
+export function CopyTip({ copy, className = CLOSE_ROUND, preview }: { copy: () => Promise<boolean>; className?: string; preview?: "copied" | "failed" }) {
+  // What the tip says, kept while it fades out, so a failure's words don't turn into "Copied" on the way out. `preview`
+  // (/system only; production never passes it): the tip is shown from the first render in that state and stays, and a
+  // click copies nothing, so /system can draw the real tip.
+  const [shown, setShown] = useState(!!preview);
+  const [failed, setFailed] = useState(preview === "failed");
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
@@ -150,6 +152,7 @@ export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise
         type="button"
         aria-label={HANDOFF_WORDS.copyEmail}
         onClick={async () => {
+          if (preview) return;
           const ok = await copy();
           setFailed(!ok);
           setShown(true);
