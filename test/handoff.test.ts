@@ -36,8 +36,8 @@ for (const s of samples) {
     // closing line with the decisions; a brief, not an email: no greeting, sign-off or letter voice, nothing in all caps
     // but the contract's own quoted words and its name's abbreviations, no routing jargon, no leading spaces and never two
     // blank lines in a row, so a paste keeps it.
-    assert.match(h.body, /^Contract: .+\nPlaybook: 10 rules, approved Dec 6\nChecked: .+, by ClauseCheck; reviewed by Dana\nFor counsel: \d+\n\n/);
-    assert.match(h.body, /\n\nClauseCheck flagged \d+; Dana .+ Quotes were matched word for word against the contract; documents not provided weren’t checked\.$/);
+    assert.match(h.body, /^Contract: .+\nPlaybook: 10 rules, approved Dec 6\nChecked: .+, by ClauseCheck\nFor counsel: \d+\n\n/);
+    assert.match(h.body, /\n\nClauseCheck flagged \d+: .+ Quotes were matched word for word against the contract; documents not provided weren’t checked\.$/);
     assert.ok(!/named above/.test(h.body));
     assert.ok(!/^Hi,|Thanks,|\nDana$/.test(h.body));
     assert.ok(!/\b(I|I’ll|I’ve|I’m|you|your)\b/.test(h.body), "no letter voice");
@@ -69,7 +69,7 @@ for (const s of samples) {
       const l = h.dismissed.find((x) => x.ruleId === reqCounsel.ruleId)!;
       assert.equal(l.reason, "Acceptable for this vendor");
       assert.ok(l.overrode?.length, "the line says routing had suggested counsel");
-      assert.ok(h.body.includes(`- ${l.title}: dismissed by Dana (Acceptable for this vendor). ClauseCheck had suggested counsel, as`));
+      assert.ok(h.body.includes(`- ${l.title}: dismissed in review, reason: Acceptable for this vendor. ClauseCheck had suggested counsel, as`));
     }
     assert.equal(h.tally.confirmed, Object.keys(decisions).length);
   });
@@ -77,7 +77,7 @@ for (const s of samples) {
 
 test("Northwind, as the brief's example: subject, Required lines, Partially Passed, counts", () => {
   const h = build("northwind");
-  assert.equal(h.subject, "Contract review: Northwind Cloud MSA, 4 items for you");
+  assert.equal(h.subject, "Contract review: Northwind Cloud MSA, 4 items for counsel");
   // r1 and r6 are Required and suggested as I'll handle it: listed, left as suggested; r2 is Preferred: counted.
   assert.deepEqual(h.handled.map((l) => l.ruleId).sort(), ["r1", "r6"]);
   assert.ok(h.handled.every((l) => l.leftAsSuggested));
@@ -89,12 +89,12 @@ test("Northwind, as the brief's example: subject, Required lines, Partially Pass
   assert.ok(h.body.includes("1. Mutual liability cap (Required)\nNot addressed by the contract."));
   // r6 and r1, left as suggested: said so.
   assert.ok(h.body.includes("Handled without counsel\n- "));
-  assert.ok(h.body.includes(": Dana will send the standard fix (as suggested)."));
+  assert.ok(h.body.includes(": standard fix to be sent (left as suggested)."));
   // r10: the document to request, by its name ("Exhibit B", no "the").
   assert.ok(h.body.includes("To request from the vendor\n- Exhibit B, for Uptime SLA with service credits: the contract meets the rule but relies on it."));
   // The rules not listed and the decisions, as sentences.
   assert.ok(h.body.includes("Not listed: 2 rules met by the contract and 1 Preferred rule handled."));
-  assert.ok(h.body.includes("ClauseCheck flagged 7; Dana left all 7 as suggested."));
+  assert.ok(h.body.includes("ClauseCheck flagged 7: all 7 left as suggested."));
 });
 
 test("a Preferred dismissal is counted, a Required one is listed with its reason", () => {
@@ -151,7 +151,7 @@ test("nothing for counsel: the subject and body say so", () => {
   const s = samples[0];
   const decisions = Object.fromEntries(s.run.results.filter((r) => r.state !== "passed").map((r) => [r.ruleId, { kind: "handle" as const }]));
   const h = build("northwind", decisions);
-  assert.equal(h.subject, "Contract review: Northwind Cloud MSA, nothing for you");
+  assert.equal(h.subject, "Contract review: Northwind Cloud MSA, nothing for counsel");
   assert.ok(h.body.includes("For counsel: 0\n"));
   assert.ok(!/^1\. /m.test(h.body));
 });
@@ -159,4 +159,30 @@ test("nothing for counsel: the subject and body say so", () => {
 test("short titles", () => {
   assert.equal(shortTitle("Master Subscription Agreement (version 2.0.0)"), "MSA");
   assert.equal(shortTitle("Cloud Service Agreement"), "CSA");
+});
+
+test("the brief names no one and speaks to no one, whatever the decisions", () => {
+  // Adi, Dec 17: a stranger trying the app shouldn't meet a persona's name or a letter's I/you. The playbook's own rule
+  // text and the contract's quoted words are left out of the check: they're quoted, not ClauseCheck's.
+  const people = /\b(Dana|reviewed by|decided by|dismissed by|sent by|from [A-Z][a-z]+)\b/;
+  const voice = /\b(I|I’ll|I’ve|I’m|I’d|me|my|you|your|you’ll|you’ve|she|her|he|his)\b/i;
+  for (const s of samples) {
+    const flags = s.run.results.filter((r) => r.state !== "passed");
+    const sets: Record<string, HandoffDecision>[] = [
+      {},
+      Object.fromEntries(flags.slice(0, 3).map((r, i) => [r.ruleId, ([{ kind: "handle" }, { kind: "dismiss", reason: "Acceptable for this vendor" }, { kind: "counsel" }] as HandoffDecision[])[i]])),
+      Object.fromEntries(flags.map((r) => [r.ruleId, { kind: "counsel" } as HandoffDecision])),
+      Object.fromEntries(flags.map((r) => [r.ruleId, { kind: "dismiss", reason: "Covered elsewhere" } as HandoffDecision])),
+    ];
+    for (const decisions of sets) {
+      // An input that still carries a name (as the brief once took one) changes nothing.
+      const h = buildHandoff({ run: s.run, documents: s.documents, playbook, vendor: s.vendor, decisions, prepared, ...({ reviewer: "Zed" } as object) });
+      const text = handoffText(h)
+        .replace(/“[^”]*”/g, "“”")
+        .replace(/^Rule: .*$/gm, "Rule:");
+      assert.ok(!text.includes("Zed"), `${s.id}: a name passed in`);
+      assert.ok(!people.test(text), `${s.id}: names a person: ${text.match(people)?.[0]}`);
+      assert.ok(!voice.test(text), `${s.id}: a letter's voice: ${text.match(new RegExp(`.{0,30}${voice.source}.{0,20}`, "i"))?.[0]}`);
+    }
+  }
 });

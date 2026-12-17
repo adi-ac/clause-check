@@ -572,6 +572,11 @@ body {
   /* The bottom bar's icons (description, previous, next) 19px (Adi's pick, Dec 11, /proto/phone2; were 16.1, the
      state icons'; the picker's unfold_more and unfold_less (expand_all and collapse_all until Dec 12) keep 16.1), and the gaps above and below the note: 10px
      from the header, 16px to the bottom bar (were 8 and 12). */
+  /* The bar's widened container (Adi's pick, Dec 17, /proto/handoff11): 15.5px right of the ballot icon, so ballot's
+     button is the icon's inset (half of --bar-h less --bar-icon, 12.5), the icon and that padding, 47px, and the
+     container 91px (was 88). */
+  --bar-brief-pad-right: 15.5px;
+  --bar-brief-w: calc((var(--bar-h) - var(--bar-icon)) / 2 + var(--bar-icon) + var(--bar-brief-pad-right));
   --bar-icon: 19px; --note-gap-top: 10px; --note-gap-bottom: 16px;
   /* A tapped chevron (Adi's pick, Dec 12, /proto/refine5): a sunken circle behind its icon, the pill's height (so it
      meets the pill's top and bottom and fills its round outer end), fading out over --chevron-press-fade after the
@@ -1128,17 +1133,29 @@ button,
   }
 }
 
-/* The phone bar's contract button's container: one --bar-h wide, two once "Send to counsel" is chosen ([data-open]),
-   holding the mail button. It sits alone in the bar's left track, so the picker and the chevrons never move; its width is
-   the one layout property animated here. */
+/* The phone bar's contract button's container: one --bar-h wide, and once "Send to counsel" is chosen ([data-open])
+   that plus ballot's button (--bar-brief-w, 47px), 91px in all (Adi's pick, Dec 17, /proto/handoff11; was two --bar-h).
+   It sits alone in the bar's left track, so the picker and the chevrons never move; its width is the one layout
+   property animated here. */
 .bar-contract {
   width: var(--bar-h);
   overflow: hidden;
   transition: width var(--motion-bar-out) ease-out var(--motion-bar-out-delay);
 }
 .bar-contract[data-open] {
-  width: calc(var(--bar-h) * 2);
+  width: calc(var(--bar-h) + var(--bar-brief-w));
   transition: width var(--motion-bar-in) var(--ease-unfold);
+}
+/* Ballot's button: --bar-brief-w wide, its tap area 47px, the icon where it sat in a 44px button (its inset from the
+   button's left, less the 1px transparent border CHEVRON_BTN draws), 15.5px of the button to its right; its press
+   circle centred on the icon. */
+.bar-contract .bar-brief {
+  width: var(--bar-brief-w);
+  justify-items: start;
+  padding-left: calc((var(--bar-h) - var(--bar-icon)) / 2 - 1px);
+}
+.bar-contract .bar-brief::before {
+  left: calc(var(--bar-h) / 2 - 1px);
 }
 .bar-contract .bar-brief > svg {
   opacity: 0;

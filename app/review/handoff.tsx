@@ -1,6 +1,6 @@
 "use client";
 // The handoff to counsel (BRIEF.md, "The handoff to counsel"; Adi's picks Dec 15–17, /proto/handoff to /proto/handoff7;
-// docs/decisions/2026-12-15-handoff.md). What Dana pastes into the email she sends counsel, built from her decisions by
+// docs/decisions/2026-12-15-handoff.md). What the reviewer pastes into the email to counsel, built from the review's decisions by
 // lib/handoff.ts (buildHandoff, structured fields only): a memo, a brief rather than an email (Adi's pick, Dec 17).
 //   The entry appears once she chooses "Send to counsel" on a note (Dec 17). From 768 it's a pill in the header (HandoffPill;
 //   AppHeader places it, from 1280 left of the theme switch, from 768 to 1279 left of the contract picker): ballot (filled,
@@ -34,7 +34,8 @@ export const HANDOFF_WORDS = {
   copyEmail: "Copy email",
   copied: "Copied",
   emailCopied: "Email copied",
-  /** The alert's words while some notes have no decision of Dana's (Adi's words, Dec 17). */
+  /** The alert's words while some notes have no decision made in review (Adi's words, Dec 17). They speak to whoever is
+   *  using the app; the brief itself names no one. */
   alert: (n: number) =>
     `This brief gathers every note sent to counsel. You have ${n === 1 ? "1 undecided note" : `${n} undecided notes`}. Once you’ve decided ${n === 1 ? "it" : "them"}, check back here for a consolidated brief.`,
   email: "The email",
@@ -153,7 +154,7 @@ export function CopyTip({ copy, className = CLOSE_ROUND }: { copy: () => Promise
 }
 
 /** The info alert above the email (Adi's picks, Dec 17, /proto/handoff7), after MUI's standard info Alert: from 768 in
- *  the dialog and on a phone in the sheet, only while some notes have no decision of Dana's. It says the email gathers
+ *  the dialog and on a phone in the sheet, only while some notes have no decision made in review. It says the email gathers
  *  every note sent to counsel and how many are undecided. A light blue ground (alert-bg), no border, --radius-alert
  *  corners; info (outlined, --alert-icon) in alert-icon on the left, --alert-icon-gap from the words; the words in
  *  alert-fg (type-alert). */

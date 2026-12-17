@@ -23,8 +23,6 @@ export interface HandoffInput {
   decisions: Record<string, HandoffDecision>;
   /** When the handoff was made (the known limit: it says when it was made). */
   prepared: Date;
-  /** Who reviewed. The brief's persona; the app has no accounts. */
-  reviewer?: string;
 }
 
 /** Why routing sent a rule to counsel, in the brief's fixed words, from structured facts only. */
@@ -76,7 +74,6 @@ export interface Handoff {
 
 /** The playbook has no version field yet (BRIEF.md, Open): the date Adi approved it. */
 export const PLAYBOOK_APPROVED = "Dec 6";
-export const REVIEWER = "Dana";
 
 /** "§8.1", or the clause's own name when it has no number (a Preamble). */
 export function sectionRef(clauseId: string) {
@@ -129,7 +126,6 @@ interface Ctx {
   rules: number;
   /** When ClauseCheck checked the contract. */
   ranAt: string;
-  reviewer: string;
 }
 
 /** "A", "A and B", "A, B and C". */
@@ -163,7 +159,7 @@ function why(it: HandoffItem, c: Ctx): string[] {
   if (it.unverified.length) out.push(`The quote from ${list(it.unverified)} couldn’t be matched to ${contractWord(c)} word for word; ${list(it.unverified)} needs reading directly.`);
   if (it.reasons.includes("Two documents conflict")) out.push("Two of the documents provided say different things about it.");
   if (!it.standardFix) out.push("The playbook has no standard fix.");
-  if (it.sentBy === "reviewer") out.push(`Sent by ${c.reviewer} for counsel’s view; ClauseCheck had suggested otherwise.`);
+  if (it.sentBy === "reviewer") out.push("Sent to counsel in review; ClauseCheck had suggested otherwise.");
   return out;
 }
 
@@ -176,9 +172,10 @@ const PLAIN: Record<RoutingReason, string> = {
   "Two documents conflict": "two documents say different things about it",
 };
 const overrode = (l: HandoffLine) => (l.overrode?.length ? ` ClauseCheck had suggested counsel, as ${list(l.overrode.map((r) => PLAIN[r]))}.` : "");
-/** A line not for counsel: what happens to it, "(as suggested)" when Dana left it as ClauseCheck suggested, and, where she
- *  overrode a suggestion of counsel, why ClauseCheck had suggested it. */
-const asSuggested = (l: HandoffLine) => (l.leftAsSuggested ? " (as suggested)" : "");
+/** A line not for counsel: whether it was chosen in review or left as ClauseCheck suggested, and, where review overrode a
+ *  suggestion of counsel, why ClauseCheck had suggested it. No person is named (Adi, Dec 17): the brief reads the same
+ *  whoever sends it. */
+const how = (l: HandoffLine) => (l.leftAsSuggested ? "left as suggested" : "chosen in review");
 
 /** The rules the brief doesn't list, as phrases. */
 function notListed(h: Handoff) {
@@ -190,28 +187,28 @@ function notListed(h: Handoff) {
   ].filter(Boolean) as string[];
 }
 
-/** Who decided what, in the third person. */
-function decided(h: Handoff, who: string) {
+/** How the flags were decided, naming no one: "ClauseCheck flagged 7: 3 decisions made in review, 4 left as suggested." */
+function decided(h: Handoff) {
   const { flags, confirmed, leftAsSuggested: left } = h.tally;
+  const all = (what: string) => `ClauseCheck flagged ${flags}: ${flags === 1 ? what : `all ${flags} ${what}`}.`;
   if (!flags) return "ClauseCheck flagged none.";
-  if (!confirmed) return `ClauseCheck flagged ${flags}; ${who} left ${flags === 1 ? "it" : `all ${flags}`} as suggested.`;
-  if (!left) return `ClauseCheck flagged ${flags}; ${who} decided ${flags === 1 ? "it" : `all ${flags}`}.`;
-  return `ClauseCheck flagged ${flags}; ${who} decided ${confirmed} and left ${left} as suggested.`;
+  if (!confirmed) return all("left as suggested");
+  if (!left) return all("decided in review");
+  return `ClauseCheck flagged ${flags}: ${plural(confirmed, "decision")} made in review, ${left} left as suggested.`;
 }
 
 /** The body (Adi's pick B, Dec 17, /proto/handoff10; headed sections before it, /proto/handoff9, and a letter before
- *  that, /proto/handoff5): a memo that reads as a brief, not an email. No greeting or sign-off, no "I"/"you" (the
- *  reviewer is named in the third person), nothing in all caps, plain text that pastes cleanly (no leading spaces,
+ *  that, /proto/handoff5): a memo that reads as a brief, not an email. No greeting or sign-off, no "I"/"you", no
+ *  person's name (Adi, Dec 17: decisions are "made in review" or "left as suggested"), nothing in all caps, plain text that pastes cleanly (no leading spaces,
  *  never two blank lines in a row). A header block (Contract, Playbook, Checked, For counsel: N), then each issue
  *  numbered with its title and tag, the contract's words, why it needs counsel, the rule and the standard fix; then
  *  "Handled without counsel", "To request from the vendor", what isn't listed, and the decisions and what wasn't
  *  checked. A section with nothing in it is left out. The check's date is the only date: the email carries the date
  *  it's sent. */
 function memo(h: Handoff, c: Ctx) {
-  const who = c.reviewer;
   const handled = [
-    ...h.handled.map((l) => `- ${l.title}: ${who} will send the standard fix${asSuggested(l)}.${overrode(l)}`),
-    ...h.dismissed.map((l) => `- ${l.title}: dismissed by ${who} (${l.reason ?? (l.leftAsSuggested ? "as suggested" : "no reason given")}).${overrode(l)}`),
+    ...h.handled.map((l) => `- ${l.title}: standard fix to be sent (${how(l)}).${overrode(l)}`),
+    ...h.dismissed.map((l) => (l.leftAsSuggested ? `- ${l.title}: dismissed (left as suggested).${overrode(l)}` : `- ${l.title}: dismissed in review, reason: ${l.reason ?? "none given"}.${overrode(l)}`)),
   ];
   const request = h.toRequest.map((l) => `- ${cap(docs(l.documents!))}, for ${l.title}: the contract meets the rule but relies on ${l.documents!.length === 1 ? "it" : "them"}.`);
   const nl = notListed(h);
@@ -219,7 +216,7 @@ function memo(h: Handoff, c: Ctx) {
     [
       `Contract: ${h.contract}`,
       `Playbook: ${c.rules} rules, approved ${PLAYBOOK_APPROVED}`,
-      `Checked: ${formatDate(new Date(c.ranAt))}, by ClauseCheck; reviewed by ${who}`,
+      `Checked: ${formatDate(new Date(c.ranAt))}, by ClauseCheck`,
       `For counsel: ${h.items.length}`,
     ],
     ...h.items.map((it, i) => [
@@ -232,14 +229,13 @@ function memo(h: Handoff, c: Ctx) {
     handled.length > 0 && ["Handled without counsel", ...handled],
     request.length > 0 && ["To request from the vendor", ...request],
     nl.length > 0 && [`Not listed: ${list(nl)}.`],
-    [`${decided(h, who)} Quotes were matched word for word against ${contractWord(c)}; documents not provided weren’t checked.`],
+    [`${decided(h)} Quotes were matched word for word against ${contractWord(c)}; documents not provided weren’t checked.`],
   );
 }
 
 export function buildHandoff(input: HandoffInput): Handoff {
   // `prepared` no longer shows in the body (Dec 17): the email carries the date it is sent.
   const { run, documents, playbook, vendor, decisions } = input;
-  const reviewer = input.reviewer ?? REVIEWER;
   const rules = new Map(playbook.rules.map((r) => [r.id, r]));
   const at = contractOrder(documents);
   const results = [...run.results].sort((a, b) => at(a) - at(b) || Number(a.ruleId.slice(1)) - Number(b.ruleId.slice(1)));
@@ -300,12 +296,12 @@ export function buildHandoff(input: HandoffInput): Handoff {
   const doc = documents[0];
   const contract = `${vendor} ${shortTitle(doc?.title ?? "contract")}`;
   const subject = items.length
-    ? `Contract review: ${contract}, ${plural(items.length, "item")} for you`
-    : `Contract review: ${contract}, nothing for you`;
+    ? `Contract review: ${contract}, ${plural(items.length, "item")} for counsel`
+    : `Contract review: ${contract}, nothing for counsel`;
   const tally = { items: items.length, flags, confirmed, leftAsSuggested: flags - confirmed };
 
   // ---- The body, plain text: a memo (Adi's pick B, Dec 17, /proto/handoff10) ----
-  const body = memo({ subject, body: "", tally, items, handled, dismissed, toRequest, notListed, attachments: [], contract }, { docs: documents.length, rules: playbook.rules.length, ranAt: run.ranAt, reviewer });
+  const body = memo({ subject, body: "", tally, items, handled, dismissed, toRequest, notListed, attachments: [], contract }, { docs: documents.length, rules: playbook.rules.length, ranAt: run.ranAt });
 
   return {
     subject,
