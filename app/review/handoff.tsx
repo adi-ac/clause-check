@@ -55,6 +55,10 @@ export interface HandoffState {
   pill: React.RefObject<HTMLButtonElement | null>;
   /** For /proto pages only: other words for the pill and the phone sheet's title. /review never sets it. */
   words?: { pill?: string; sheetTitle?: string; count?: (n: number) => string };
+  /** For /proto pages only: the pill's icon in place of inbox_text and its count dot, given the number of items. */
+  pillIcon?: (n: number) => React.ReactNode;
+  /** For /proto pages only: something above the email, in the phone's sheet and the dialog. */
+  aboveEmail?: React.ReactNode;
 }
 export const HandoffContext = createContext<HandoffState | null>(null);
 
@@ -81,7 +85,7 @@ async function writeClipboard(text: string) {
  *  keeps the fine pill's height and reaches 44px on touch through ::before, as the contract picker does there. */
 const PILL =
   "relative flex h-(--pill-h) max-md:h-(--pill-h-fine) shrink-0 cursor-pointer items-center rounded-full border border-card-edge bg-surface pl-(--picker-pad-left) pr-(--picker-pad-right) whitespace-nowrap text-ink transition-[border-color,background-color] duration-150 ease-out hover:border-line-2 active:bg-sunken max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]";
-const DOT =
+export const DOT =
   "absolute top-[calc(var(--handoff-dot)*-0.45)] right-[calc(var(--handoff-dot)*-0.4)] grid size-(--handoff-dot) place-items-center rounded-full bg-handoff-dot text-(length:--handoff-dot-num) leading-none font-semibold tabular-nums text-page shadow-[0_0_0_2px_var(--color-surface)]";
 
 export function HandoffPill() {
@@ -90,16 +94,18 @@ export function HandoffPill() {
   const n = s.h.tally.items;
   return (
     <button ref={s.pill} type="button" data-handoff-pill aria-expanded={s.open} onClick={() => s.setOpen(!s.open)} className={PILL}>
-      <span className={`relative inline-grid ${n ? "mr-[calc(var(--picker-icon-gap)+var(--handoff-dot)*0.4)]" : "mr-(--picker-icon-gap)"}`}>
-        <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--state-icon) text-picker-icon">
-          <path d={HANDOFF_PATH} />
-        </svg>
-        {n > 0 && (
-          <span aria-hidden className={DOT}>
-            {n}
-          </span>
-        )}
-      </span>
+      {s.pillIcon ? s.pillIcon(n) : (
+        <span className={`relative inline-grid ${n ? "mr-[calc(var(--picker-icon-gap)+var(--handoff-dot)*0.4)]" : "mr-(--picker-icon-gap)"}`}>
+          <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className="size-(--state-icon) text-picker-icon">
+            <path d={HANDOFF_PATH} />
+          </svg>
+          {n > 0 && (
+            <span aria-hidden className={DOT}>
+              {n}
+            </span>
+          )}
+        </span>
+      )}
       <span className="font-medium">{s.words?.pill ?? HANDOFF_WORDS.pill}</span>
       <span className="sr-only">{s.words?.count ? s.words.count(n) : `, ${n} ${n === 1 ? "item" : "items"}`}</span>
     </button>
@@ -257,6 +263,7 @@ function DialogButton({ confirm = false, label, onClick }: { confirm?: boolean; 
  *  Close sits as far from the top as from the right), then the email, which scrolls under it in the tool's text.
  *  /system draws it in place. */
 export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...rest }: { h: Handoff; onClose: () => void; body?: React.RefObject<HTMLDivElement | null>; ref?: React.Ref<HTMLDivElement> } & React.HTMLAttributes<HTMLDivElement>) {
+  const s = useContext(HandoffContext);
   const said = useRef<HTMLParagraphElement>(null);
   const say = (t: string) => {
     if (said.current) said.current.textContent = t;
@@ -324,6 +331,7 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
         aria-label={HANDOFF_WORDS.email}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--doc-page-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
+        {s?.aboveEmail}
         <div className="leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
       </div>
     </div>
@@ -511,6 +519,7 @@ export function HandoffSheet() {
               <HandoffSubjectCopy h={h} size="card" />
             </div>
             <HandoffAttach h={h} />
+            {s?.aboveEmail}
             <HandoffPreview h={h} />
           </div>
         </div>
