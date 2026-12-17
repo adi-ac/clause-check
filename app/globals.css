@@ -116,6 +116,11 @@
      brown, 0.26 0.035 55, read as an orange tint); the chosen button's border takes it too (the theme switch's tooltip did until Dec 14). */
   --color-decided-bg: oklch(0.26 0 0);
   --color-decided-fg: oklch(0.985 0.001 80);
+  /* The copy tip when nothing reached the clipboard ("Couldn't copy", Adi, Dec 17): the Not found label's red,
+     notfound-ink's value (not the icon's 0.6 0.18 32, where white text was 4.3:1), white text on it; in dark the same red
+     as the label and icon there, with dark text. */
+  --color-tip-error-bg: oklch(0.545 0.207 32);
+  --color-tip-error-fg: oklch(1 0 0);
 
   /* Rule states: each state's ink, for its label in the open box (Finding row). Flagged and not found share a color,
      as do the two passed states: the icons' shapes and the words tell them apart. In light, since Dec 10 (/proto/tone),
@@ -278,6 +283,8 @@
   --color-suggest-border: oklch(0.8 0 0);
   --color-decided-bg: oklch(0.943 0 0);
   --color-decided-fg: oklch(0 0 0);
+  --color-tip-error-bg: oklch(0.74 0.12 32);
+  --color-tip-error-fg: oklch(0 0 0);
   /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
      0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
   --color-flag-icon: oklch(0.74 0.12 32);
@@ -364,6 +371,8 @@
     --color-suggest-border: oklch(0.8 0 0);
     --color-decided-bg: oklch(0.943 0 0);
     --color-decided-fg: oklch(0 0 0);
+    --color-tip-error-bg: oklch(0.74 0.12 32);
+    --color-tip-error-fg: oklch(0 0 0);
     /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
        0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
     --color-flag-icon: oklch(0.74 0.12 32);
@@ -1205,6 +1214,11 @@ button,
   transform: translateX(-50%) scale(0.97);
   transform-origin: top center;
   transition: opacity var(--motion-tip-out) ease-out, transform var(--motion-tip-out) ease-out;
+}
+/* "Couldn't copy": the failure's own ground and text (tip-error-bg, tip-error-fg); "Copied" keeps decided-bg. */
+.copy-tip[data-failed] {
+  background: var(--color-tip-error-bg);
+  color: var(--color-tip-error-fg);
 }
 .copy-tip[data-shown] {
   opacity: 1;
