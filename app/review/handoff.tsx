@@ -253,13 +253,14 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
         </div>
       </div>
       <p ref={said} aria-live="polite" className="sr-only" />
-      {/* The email: a tab stop that takes focus when the dialog opens, so the keys scroll it. */}
+      {/* The email: a tab stop that takes focus when the dialog opens, so the keys scroll it. No scrollbar (Adi, Dec 17, as
+          the phone's note and sheet): it scrolls by wheel, trackpad, touch and keys all the same. */}
       <div
         ref={body}
         tabIndex={0}
         role="region"
         aria-label={HANDOFF_WORDS.email}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--handoff-body-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--handoff-body-top))] pb-8 outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
       >
         {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} className="mb-5" />}
         <div className="leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
