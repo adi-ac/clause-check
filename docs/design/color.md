@@ -84,6 +84,4 @@ Every role has a dark value. Grounds are neutral gray with no tint; the page and
 
 Pairs under target in one theme, marked `choice` in `PAIRS`: the cited words' solid underline in light (2.70:1 and 2.63:1); in dark the state labels (Lc 53 to 55, over 7:1), the links and § numbers on `excerpt` (Lc 74.4 to 74.5, 10.26:1) and the tablet menu's highlighted title. Only Adi adds a choice.
 
-The handoff pill's dot is `handoff-dot`: `flag-icon`'s red at lightness 0.5875 in light, so its number in `page` (white) keeps 4.5:1 (4.52:1, Lc 75.8), and `flag-icon`'s value in dark, where the black number is 8.69:1 at Lc 56.7 (Adi's choice, as the state inks in dark). The dot is used nowhere else.
-
-The handoff's info alert has three roles on `picker-icon`'s hue (255): `info`, its icon (picker-icon's value; 3.69:1 on the alert's ground in light, 6.84:1 in dark); `info-bg`, its ground (oklch 0.972 0.013 255 in light, 1.08:1 on the card; 0.255 0.035 255 in dark); and `info-edge`, its 1px edge (decorative). Its text is `ink` (14.77:1 and 13.34:1). Used nowhere else.
+The handoff's info alert, after MUI's standard info Alert, has three roles on `picker-icon`'s hue (255): `alert-bg`, its ground (oklch 0.955 0.02 255 in light, 1.14:1 on the card; 0.255 0.045 255 in dark); `alert-fg`, its words (0.36 0.09 255, 9.57:1, Lc 86.1; 0.88 0.045 255 in dark, 11.01:1, Lc 80.0); and `alert-icon`, its icon (0.56 0.17 255, 4.14:1; 0.74 0.13 255 in dark, 6.84:1). No border. Used nowhere else. The copy tooltip is `decided-fg` on `decided-bg`, the decided button's pair.

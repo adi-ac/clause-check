@@ -16,10 +16,10 @@ import {
 import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
-import { BAR_PATHS, MS_VIEWBOX } from "./icons.ts";
+import { BAR_PATHS, MAIL_PATH, MS_VIEWBOX } from "./icons.ts";
 import { NoteCarousel, type CarouselApi } from "./carousel.tsx";
 import { useSheetMotion } from "./sheet-motion.ts";
-import { HandoffContext, HandoffSheet } from "./handoff.tsx";
+import { entryName, HANDOFF_WORDS, HandoffContext, HandoffSheet } from "./handoff.tsx";
 
 /** A round icon button in the bottom bar: 44px (--bar-h), white, with the theme switch's chosen segment's edge and
  *  shadow (shadow-seg; Adi's pick, Dec 11, /proto/phone): in light a 5% ring and a 4% shadow, in dark the 1px inward
@@ -47,6 +47,37 @@ export function BarIcon({ d, className = "" }: { d: string; className?: string }
     <svg aria-hidden viewBox={MS_VIEWBOX} fill="currentColor" className={`size-(--bar-icon) ${className}`}>
       <path d={d} />
     </svg>
+  );
+}
+
+/** The bar's contract button (Adi's picks, Dec 17, /proto/handoff7): its container, the chevron pill's look (one ground,
+ *  shadow and stroke), is one --bar-h wide; once "Send to counsel" is chosen on a note it widens to two to hold a mail
+ *  button (outlined, 400, like the description icon) that opens the email sheet (.bar-contract[data-open] in
+ *  globals.css: over 260ms, the icon fading up from 0.9 60ms behind; back shorter; Reduce motion, the width jumps and the
+ *  icon fades). It sits alone in the bar's left track, so the picker and the chevrons never move. */
+function BarContract({ openContract }: { openContract: () => void }) {
+  const handoff = useContext(HandoffContext);
+  const sent = !!handoff?.sent;
+  return (
+    <div
+      data-open={sent || undefined}
+      className="bar-contract relative flex justify-self-start rounded-full bg-surface shadow-seg-outer after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-full after:shadow-[inset_0_0_0_1px_var(--color-seg-stroke)]"
+    >
+      <button type="button" aria-label="Full contract" onClick={openContract} className={`${CHEVRON_BTN} rounded-full`}>
+        <BarIcon d={BAR_PATHS.contract} />
+      </button>
+      <button
+        type="button"
+        data-handoff-entry
+        aria-label={handoff ? entryName(handoff) : HANDOFF_WORDS.pill}
+        aria-expanded={handoff?.open}
+        inert={!sent}
+        onClick={() => handoff?.setOpen(true)}
+        className={`${CHEVRON_BTN} bar-mail rounded-full`}
+      >
+        <BarIcon d={MAIL_PATH} />
+      </button>
+    </div>
   );
 }
 
@@ -184,13 +215,7 @@ export function Queue({ sample, samples, playbook, review }: Props & { review: R
       {/* Above the note in the stacking order (its own stacking context, z-10), so the note's shadow passes under the
           buttons, not over them; the open drawer (z-30 and z-40, outside it) still covers it. */}
       <nav aria-label="Contract and rules" className={`relative z-10 grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 pt-(--note-gap-bottom) pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] ${SAFE_BOTTOM}`}>
-        {handoff?.barContract ? (
-          handoff.barContract(() => setDrawer(true))
-        ) : (
-          <button type="button" aria-label="Full contract" onClick={() => setDrawer(true)} className={`${ICON_BTN} justify-self-start`}>
-            <BarIcon d={BAR_PATHS.contract} />
-          </button>
-        )}
+        {handoff?.barContract ? handoff.barContract(() => setDrawer(true)) : <BarContract openContract={() => setDrawer(true)} />}
         <ContractPicker sample={sample} samples={samples} place="bar" />
         {/* Previous and next share one pill (Adi's pick, Dec 11, /proto/phone5): the pill has the bar buttons' ground,
             round and shadow, and each half is its own 44px button. No divider. A pressed half shows a circle as tall as the

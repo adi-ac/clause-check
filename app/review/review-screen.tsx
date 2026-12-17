@@ -39,7 +39,9 @@ export default function ReviewScreen(props: Props) {
   );
   const [open, setOpen] = useState(false);
   const pill = useRef<HTMLButtonElement | null>(null);
-  const handoff = useMemo<HandoffState>(() => ({ h, open, setOpen, pill }), [h, open]);
+  // The pill (and on a phone the bar's mail button) shows once "Send to counsel" is chosen on any note (Dec 17).
+  const sent = Object.values(review.decisions).some((d) => d.kind === "counsel");
+  const handoff = useMemo<HandoffState>(() => ({ h, open, setOpen, sent, pill }), [h, open, sent]);
 
   if (size === "unknown") return null;
   const wide = size === "wide";

@@ -78,11 +78,12 @@
   /* The header's contract picker's description icon (Adi, Dec 10): a blue as intense as the brand orange and the
      state icons, L 0.6 at the most chroma sRGB holds near 0.18 at hue 255, 4.00:1 on white (3:1 as a graphic). */
   --color-picker-icon: oklch(0.6 0.18 255);
-  /* The handoff's info alert (Dec 17, /proto/handoff6): on picker-icon's hue. Its icon picker-icon's value (3.69:1 on its
-     ground), its ground a light blue (1.08:1 on the card), its edge decorative; ink on the ground 14.76:1, Lc 97.4. */
-  --color-info: oklch(0.6 0.18 255);
-  --color-info-bg: oklch(0.972 0.013 255);
-  --color-info-edge: oklch(0.9 0.04 255);
+  /* The handoff's info alert, after MUI's standard info Alert (Adi's picks, Dec 17, /proto/handoff7), on picker-icon's
+     hue: a light blue ground (1.14:1 on the card), dark blue text on it (9.57:1, Lc 86.1), the icon a stronger blue
+     (4.14:1). No border. */
+  --color-alert-bg: oklch(0.955 0.02 255);
+  --color-alert-fg: oklch(0.36 0.09 255);
+  --color-alert-icon: oklch(0.56 0.17 255);
 
   /* Dividers and control borders: tool dividers, stronger borders (inputs), the hairline between the contract's
      clauses (ChatGPT's #e5e5e5; since Dec 8 the cited clause's too; since Dec 13 Margin's contract sets it to
@@ -127,9 +128,6 @@
      holds 0.136 at hue 160 that light) near its lightness, held to 3:1 as graphics (4.29:1, 3.70:1), beside the
      labels' inks above. In dark, as intense as the orange (chroma 0.12). Passed, depends draws its dot in flag-icon. */
   --color-flag-icon: oklch(0.6 0.18 32);
-  /* The handoff pill's dot (Dec 16): flag-icon's red at the lightness where its number in page (white) keeps 4.5:1 in light
-     (0.5875, 4.52:1, Lc 75.8; flag-icon's 0.6 gave 4.29:1); flag-icon's value in dark (black number, 8.69:1, Lc 56.7, Adi's choice). */
-  --color-handoff-dot: oklch(0.5875 0.18 32);
   --color-notfound-icon: oklch(0.6 0.18 32);
   --color-pass-icon: oklch(0.6 0.136 160);
   --color-depends-icon: oklch(0.6 0.136 160);
@@ -190,8 +188,9 @@
   --shadow-seg-outer: 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
   /* rounded-note: the tablet header picker's menu (and /system's cards). */
   --radius-note: 16px;
-  /* The handoff's info alert (Dec 17, /proto/handoff6). */
-  --radius-alert: 14px;
+  /* The handoff's info alert (Dec 17, /proto/handoff7, MUI's): 4px. The copy tooltip: half its height, a pill. */
+  --radius-alert: 4px;
+  --radius-tip: 14px;
   /* Margin's open note (Adi's picks, Dec 13, /proto/margin-motion): its top corners 18px; its bottom corners 24px
      when the decision buttons sit at its bottom; a Passed note (no buttons) takes the top's 18px at the bottom too
      (rounded-b-note-top), so it's even all round. */
@@ -253,9 +252,9 @@
   --color-mark-ink: oklch(0.943 0 0);
   --color-link: oklch(0.85 0.074 260);
   --color-picker-icon: oklch(0.74 0.12 255);
-  --color-info: oklch(0.74 0.12 255);
-  --color-info-bg: oklch(0.255 0.035 255);
-  --color-info-edge: oklch(0.36 0.06 255);
+  --color-alert-bg: oklch(0.255 0.045 255);
+  --color-alert-fg: oklch(0.88 0.045 255);
+  --color-alert-icon: oklch(0.74 0.13 255);
   /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
      underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
   --color-brand: oklch(0.74 0.12 45);
@@ -282,7 +281,6 @@
   /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
      0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
   --color-flag-icon: oklch(0.74 0.12 32);
-  --color-handoff-dot: oklch(0.74 0.12 32);
   --color-notfound-icon: oklch(0.74 0.12 32);
   --color-pass-icon: oklch(0.72 0.12 160);
   --color-depends-icon: oklch(0.72 0.12 160);
@@ -340,9 +338,9 @@
     --color-mark-ink: oklch(0.943 0 0);
     --color-link: oklch(0.85 0.074 260);
     --color-picker-icon: oklch(0.74 0.12 255);
-    --color-info: oklch(0.74 0.12 255);
-    --color-info-bg: oklch(0.255 0.035 255);
-    --color-info-edge: oklch(0.36 0.06 255);
+    --color-alert-bg: oklch(0.255 0.045 255);
+    --color-alert-fg: oklch(0.88 0.045 255);
+    --color-alert-icon: oklch(0.74 0.13 255);
     /* The orange, less saturated on black: hue 45 kept, chroma down and lightness up, for the mark and the solid
        underline (a 3:1 graphic); the dotted underline a dim orange, decorative as in light. */
     --color-brand: oklch(0.74 0.12 45);
@@ -369,8 +367,7 @@
     /* States (Dec 10): the icons as intense as the orange, chroma 0.12 on their own hues (flag and not found
        0.74 like the orange, passed 0.72, about the orange's |Lc| 54 on a card). */
     --color-flag-icon: oklch(0.74 0.12 32);
-    --color-handoff-dot: oklch(0.74 0.12 32);
-    --color-notfound-icon: oklch(0.74 0.12 32);
+      --color-notfound-icon: oklch(0.74 0.12 32);
     --color-pass-icon: oklch(0.72 0.12 160);
     --color-depends-icon: oklch(0.72 0.12 160);
     /* The labels (the open box's Finding row) take exactly their icon's color (Adi's choice, Dec 10): over 7:1 but
@@ -467,12 +464,14 @@ body {
   --handoff-measure: 72ch; --handoff-dialog-x: 24px; --handoff-dialog-y: 40px; --handoff-bar-pad: 12px; --handoff-btn: 36px;
   --handoff-dialog-h: 80dvh; --handoff-subject-x: 22px;
   --handoff-veil: 60%; --handoff-blur: 8px;
-  /* The handoff pill's dot (Adi's picks, Dec 16, /proto/handoff2): 13px, its number 9px. It sits on the icon's top-right
-     corner (0.45 of its size above, 0.4 past the right edge), and the gap to "Handoff" grows by that 0.4 so the picker's
-     6.5px stays clear. */
-  --handoff-dot: 13px; --handoff-dot-num: 9px;
-  /* The info alert's icon (Dec 17, /proto/handoff6): 18px, its middle on the first line's. */
-  --alert-icon: 18px;
+  /* The info alert (Adi's picks, Dec 17, /proto/handoff7, MUI's standard info Alert): 6px 16px around, and the text 8px
+     more above and below; the icon 22px, 7px from the top and 12px from the text; the text 14px at weight 450, leading
+     1.43 (type-alert). */
+  --alert-pad-y: 6px; --alert-pad-x: 16px; --alert-text-pad-y: 8px; --alert-icon: 22px; --alert-icon-y: 7px; --alert-icon-gap: 12px;
+  --alert-size: 14px; --alert-weight: 450; --alert-leading: 1.43;
+  /* The dialog's copy tooltip and the phone sheet's "Copied" (Dec 17, /proto/handoff7): 28px tall, 8px under the button,
+     10px of padding, 12.5px at weight 500 on decided-bg, the check 14px and 5px from its word. */
+  --tip-h: 28px; --tip-gap: 8px; --tip-pad-x: 10px; --tip-size: 12.5px; --tip-icon: 14px; --tip-icon-gap: 5px;
 
   /* The contract body: Drummond Regular at 17.5px / 1.72, 30.1px (Adi's pick, Dec 10, /proto/leading; was 1.6,
      28px). Its line in Margin's column is well over 75 characters: the layout step is to narrow the column, not the
@@ -624,6 +623,23 @@ body {
      100ms out. */
   --motion-handoff-in: 240ms; --motion-handoff-out: 160ms; --motion-handoff-scale: 0.97; --motion-handoff-rise: 8px;
   --motion-handoff-fade-in: 150ms; --motion-handoff-fade-out: 100ms;
+  /* The header's pill, 768 and up (Adi's pick A, Dec 17, /proto/handoff7): it appears once "Send to counsel" is chosen
+     on a note, fading in from --motion-pill-scale (0.95) at its right edge over --motion-pill-in (200ms) on
+     --ease-menu-in, and leaves over --motion-pill-out (140ms) ease-out when the last is undone; Reduce motion, a fade,
+     150ms in and 100ms out. It keeps its place while hidden, so nothing beside it moves (.handoff-pill). */
+  --motion-pill-in: 200ms; --motion-pill-out: 140ms; --motion-pill-scale: 0.95; --motion-pill-fade-in: 150ms; --motion-pill-fade-out: 100ms;
+  /* The phone bar's contract button, once "Send to counsel" is chosen (Adi's pick A, Dec 17, /proto/handoff7): its
+     container widens from one --bar-h to two over --motion-bar-in (260ms) on --ease-unfold, the mail icon fading up from
+     --motion-bar-icon-scale (0.9) over --motion-bar-icon-in (200ms), --motion-bar-icon-delay (60ms) behind; back, the
+     icon goes over --motion-bar-icon-out (100ms) and the width over --motion-bar-out (200ms) ease-out,
+     --motion-bar-out-delay (40ms) behind. Reduce motion: the width jumps, the icon fades, 150ms in and 100ms out. */
+  --motion-bar-in: 260ms; --motion-bar-out: 200ms; --motion-bar-out-delay: 40ms;
+  --motion-bar-icon-in: 200ms; --motion-bar-icon-out: 100ms; --motion-bar-icon-delay: 60ms; --motion-bar-icon-scale: 0.9;
+  /* The copy tooltip (Adi's pick, Dec 17, /proto/handoff7): it shows after --tip-delay (500ms) of hover, at once on
+     keyboard focus or a click; in over --motion-tip-in (150ms) from 0.97, out over --motion-tip-out (100ms); its width
+     follows its words over --motion-tip-width (180ms) on --ease-menu-in, the words cross-fading. "Copied" holds for
+     --tip-hold (1500ms) in the dialog and --tip-hold-sheet (1200ms) in the phone's sheet. */
+  --tip-delay: 500ms; --tip-hold: 1500ms; --tip-hold-sheet: 1200ms; --motion-tip-in: 150ms; --motion-tip-out: 100ms; --motion-tip-width: 180ms;
   --motion-menu-fade-in: 120ms; --motion-menu-fade-out: 100ms;
   /* Switching themes, every width (Adi's pick, Dec 14, /proto/motion2, E "Pill glides behind icons"): the page
      cross-fades (a View Transition) over --motion-theme (220ms) on --ease-theme; in the switch the chosen pill and a
@@ -786,6 +802,12 @@ body {
   letter-spacing: var(--heading-lg-tracking);
 }
 /* A rule's title in an open margin note. */
+/* The handoff's info alert's words (Dec 17, /proto/handoff7, MUI's body2): 14px at 450, leading 1.43. */
+@utility type-alert {
+  font-size: var(--alert-size);
+  line-height: var(--alert-leading);
+  font-weight: var(--alert-weight);
+}
 @utility type-heading {
   font-family: var(--font-head);
   font-size: var(--heading-size);
@@ -1057,3 +1079,153 @@ button,
     transition: opacity var(--motion-handoff-fade-in) ease-out;
   }
 }
+
+/* ---------- The handoff's pill, phone bar button, tooltip and alert (Dec 17, /proto/handoff7) ---------- */
+
+/* The header's pill (768 and up) shows once "Send to counsel" is chosen on a note ([data-shown]); until then it keeps its
+   place in the header's right-aligned group, invisible and out of reach, so the picker and the switch never move. CSS
+   transitions, so an undo mid-entrance turns around from where it is. */
+.handoff-pill {
+  transform-origin: right center;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    opacity var(--motion-pill-out) ease-out,
+    transform var(--motion-pill-out) ease-out,
+    visibility 0s linear var(--motion-pill-out);
+  opacity: 0;
+  transform: scale(var(--motion-pill-scale));
+  visibility: hidden;
+  pointer-events: none;
+}
+.handoff-pill[data-shown] {
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    opacity var(--motion-pill-in) var(--ease-menu-in),
+    transform var(--motion-pill-in) var(--ease-menu-in),
+    visibility 0s;
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .handoff-pill {
+    transform: none;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, opacity var(--motion-pill-fade-out) ease-out, visibility 0s linear var(--motion-pill-fade-out);
+  }
+  .handoff-pill[data-shown] {
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, opacity var(--motion-pill-fade-in) ease-out, visibility 0s;
+  }
+}
+
+/* The phone bar's contract button's container: one --bar-h wide, two once "Send to counsel" is chosen ([data-open]),
+   holding the mail button. It sits alone in the bar's left track, so the picker and the chevrons never move; its width is
+   the one layout property animated here. */
+.bar-contract {
+  width: var(--bar-h);
+  overflow: hidden;
+  transition: width var(--motion-bar-out) ease-out var(--motion-bar-out-delay);
+}
+.bar-contract[data-open] {
+  width: calc(var(--bar-h) * 2);
+  transition: width var(--motion-bar-in) var(--ease-unfold);
+}
+.bar-contract .bar-mail > svg {
+  opacity: 0;
+  transform: scale(var(--motion-bar-icon-scale));
+  transition: opacity var(--motion-bar-icon-out) ease-out, transform var(--motion-bar-icon-out) ease-out;
+}
+.bar-contract[data-open] .bar-mail > svg {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-bar-icon-in) ease-out var(--motion-bar-icon-delay),
+    transform var(--motion-bar-icon-in) var(--ease-menu-in) var(--motion-bar-icon-delay);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-contract,
+  .bar-contract[data-open] {
+    transition: none;
+  }
+  .bar-contract .bar-mail > svg {
+    transform: none;
+    transition: opacity 100ms ease-out;
+  }
+  .bar-contract[data-open] .bar-mail > svg {
+    transition: opacity 150ms ease-out;
+  }
+}
+
+/* The copy tooltip (.copy-tip, under its button; .copy-tip-start, from the button's left edge): decided-bg and
+   decided-fg, --radius-tip, in from 0.97 at its top. Its width (set from the words' measured widths) follows them; the
+   words fade in. */
+.copy-tip {
+  position: absolute;
+  top: calc(100% + var(--tip-gap));
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  height: var(--tip-h);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-tip);
+  background: var(--color-decided-bg);
+  color: var(--color-decided-fg);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.97);
+  transform-origin: top center;
+  transition: opacity var(--motion-tip-out) ease-out, transform var(--motion-tip-out) ease-out, width var(--motion-tip-width) var(--ease-menu-in);
+}
+.copy-tip[data-shown] {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition: opacity var(--motion-tip-in) ease-out, transform var(--motion-tip-in) ease-out, width var(--motion-tip-width) var(--ease-menu-in);
+}
+.copy-tip-start {
+  left: 0;
+  transform: scale(0.97);
+  transform-origin: top left;
+}
+.copy-tip-start[data-shown] {
+  transform: none;
+}
+.copy-tip > span,
+.copy-tip-measure > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tip-icon-gap);
+  padding: 0 var(--tip-pad-x);
+  font-size: var(--tip-size);
+  font-weight: 500;
+}
+.copy-tip > span {
+  animation: copy-tip-words var(--motion-tip-in) ease-out;
+}
+@keyframes copy-tip-words {
+  from {
+    opacity: 0;
+  }
+}
+.copy-tip-measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-tip,
+  .copy-tip[data-shown] {
+    transform: translateX(-50%);
+    transition: opacity 120ms ease-out;
+  }
+  .copy-tip-start,
+  .copy-tip-start[data-shown] {
+    transform: none;
+  }
+}
+

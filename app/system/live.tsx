@@ -17,7 +17,7 @@ import { FlagBox } from "../review/flag-box.tsx";
 import { Note } from "../review/margin.tsx";
 import { ContractDocument } from "../review/contract-document.tsx";
 import { buildHandoff } from "../../lib/handoff.ts";
-import { HandoffActions, HandoffContext, HandoffDialogCard, HandoffPill, HandoffPreview, HandoffSubjectCopy } from "../review/handoff.tsx";
+import { HandoffContext, HandoffDialogCard, HandoffPill, HandoffSheetInside } from "../review/handoff.tsx";
 
 type Theme = "light" | "dark";
 
@@ -133,29 +133,25 @@ export function ChevronDemo() {
   );
 }
 
-/** The handoff's pieces on the Northwind sample with no decisions (every flag left as suggested): the header's pill, the
- *  dialog's card (from 768), and the phone sheet's actions and email. */
+/** The handoff's pieces on the Northwind sample with no decisions (every flag left as suggested), drawn as if "Send to
+ *  counsel" were chosen: the header's pill, the dialog's card (from 768) and the inside of the phone's sheet. */
 export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook"> }) {
   const pill = useRef<HTMLButtonElement | null>(null);
+  const sheetClose = useRef<HTMLButtonElement | null>(null);
+  const sheetBody = useRef<HTMLDivElement | null>(null);
   const h = useMemo(
     () => buildHandoff({ run: data.sample.run, documents: data.sample.documents, playbook: data.playbook, vendor: data.sample.vendor, decisions: {}, prepared: new Date(data.sample.run.ranAt) }),
     [data],
   );
   return (
-    <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, pill }}>
+    <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, sent: true, pill }}>
       <div className="space-y-5">
         <HandoffPill />
         {/* The dialog's card in place (from 768), its email scrolling under the glass header. */}
         <HandoffDialogCard h={h} onClose={() => {}} className="h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
-        {/* The phone's sheet's pieces (under 768). */}
-        <div className="max-w-[360px] space-y-4">
-          <div className="space-y-2">
-            <HandoffActions h={h} size="card" />
-            <HandoffSubjectCopy h={h} size="card" />
-          </div>
-          <div className="max-h-[300px] overflow-hidden">
-            <HandoffPreview h={h} />
-          </div>
+        {/* The inside of the phone's sheet (under 768). */}
+        <div className="flex h-[480px] max-w-[390px] flex-col overflow-hidden rounded-t-card bg-surface shadow-card">
+          <HandoffSheetInside h={h} close={() => {}} closeRef={sheetClose} bodyRef={sheetBody} />
         </div>
       </div>
     </HandoffContext.Provider>
@@ -304,11 +300,27 @@ export function Frame({ w, h, theme, action = "none", run = "northwind", label }
         }
         if (action === "picker") click('nav[aria-label="Contract and rules"] button[aria-haspopup="listbox"]');
         if (action === "menu") click('header button[aria-haspopup="listbox"]');
-        if (action === "handoff") click("header [data-handoff-pill]");
+        // The handoff opens once "Send to counsel" is chosen on a note (Dec 17): open notes until one offers it (Margin's
+        // are collapsed; a phone's is open), choose it, then the entry that shows (the header's pill, or the bar's mail).
+        if (action === "handoff") {
+          const send = () => [...doc.querySelectorAll<HTMLButtonElement>("[data-note-bar] button")].find((b) => b.textContent === "Send to counsel");
+          const notes = [...doc.querySelectorAll<HTMLElement>('[data-note] button[aria-expanded="false"]')];
+          const tryNote = (i: number) => {
+            const b = send();
+            if (b) {
+              b.click();
+              setTimeout(() => [...doc.querySelectorAll<HTMLElement>("[data-handoff-entry]")].find((e) => e.offsetParent !== null)?.click(), 450);
+            } else if (i < notes.length) {
+              notes[i].click();
+              setTimeout(() => tryNote(i + 1), 350);
+            }
+          };
+          tryNote(0);
+        }
         if (action === "decide") click('[data-note-bar] button[aria-pressed]');
         if (action === "dismiss") [...doc.querySelectorAll<HTMLButtonElement>("[data-note-bar] button")].find((b) => b.textContent === "Dismiss")?.click();
         if (action === "open-note") q<HTMLElement>('[data-note] button[aria-expanded="false"]')?.click();
-        setTimeout(() => setReady(true), 250);
+        setTimeout(() => setReady(true), action === "handoff" ? 2200 : 250);
       }, 700);
     };
     f.addEventListener("load", onLoad);

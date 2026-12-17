@@ -64,13 +64,15 @@ export const BAR_PATHS = {
   next: "M530-481 353-658q-9-9-8.5-21t9.5-21q9-9 21.5-9t21.5 9l198 198q5 5 7 10t2 11q0 6-2 11t-7 10L396-261q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5l176-176Z",
 } as const;
 
-/** The handoff's pill (Dec 16): Material Symbols Rounded inbox_text, filled, at weight 400 like the contract picker's
- *  description icon, from @material-symbols/svg-400 0.51.0, rounded/inbox_text-fill.svg (Google, Apache License 2.0). */
-export const HANDOFF_PATH = "M307-476h346q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H307q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-144h346q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H307q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm300-173q35 0 63.9-18.15T591-359q6-11 18-14t24-3h147v-404H180v404h147q12 0 24 3t18 14q18.2 29.7 47.1 47.85Q445-293 480-293Z";
+/** The handoff's pill (Dec 17, /proto/handoff7): Material Symbols Rounded mail, filled, at weight 600 like the note box's
+ *  state icons, from @material-symbols/svg-600 0.51.0, rounded/mail-fill.svg (Google, Apache License 2.0). */
+export const MAIL_PATH_600 = "M145.09-145.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-509.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h669.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v509.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H145.09Zm345.95-308.09q4.92-1.78 10.69-4.94l300.92-199.32q5-2.71 8.63-8.99 3.63-6.27 3.63-14.11 0-15.47-14.32-25.05-14.33-9.59-29.16.67L480-516.91 189.57-705.7q-14.83-9.69-29.66-1.56-14.82 8.13-14.82 25 0 7.62 4.13 14.05 4.13 6.43 8.8 10.03L458.28-458.9q5.76 3.16 10.68 4.94 4.91 1.79 11.04 1.79 6.13 0 11.04-1.79Z";
+/** The phone bar's mail button (Dec 17, /proto/handoff7): mail, outlined, weight 400 like the bar's description icon, from
+ *  @material-symbols/svg-400 0.51.0, rounded/mail.svg. */
+export const MAIL_PATH = "M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm680-525L496-473q-4 2-7.5 3.5T480-468q-5 0-8.5-1.5T464-473L140-685v465h680v-465ZM480-522l336-218H145l335 218ZM140-685v7-39.32.73V-740v23-.91V-678v-7 465-465Z";
 
-/** The handoff dialog's copy button (Dec 17, /proto/handoff6): Material Symbols Rounded content_copy, outlined, and check
- *  after a copy, at weight 400 like the close icon, from @material-symbols/svg-400 0.51.0 (Google, Apache License 2.0). */
+/** The handoff dialog's copy button (Dec 17, /proto/handoff6): Material Symbols Rounded content_copy, outlined, at weight
+ *  400 like the close icon, from @material-symbols/svg-400 0.51.0 (Google, Apache License 2.0). */
 export const COPY_PATH = "M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h470q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q662.75-80 650-80H180Zm120-180v-560 560Z";
-export const CHECK_PATH = "m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z";
 /** The handoff's info alert (Dec 17, /proto/handoff6): Material Symbols Rounded info, outlined, weight 400, same source. */
 export const INFO_PATH = "M504.5-288.63q8.5-8.62 8.5-21.37v-180q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v180q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Zm-1-314.57q9.5-9.2 9.5-22.8 0-14.45-9.48-24.22-9.48-9.78-23.5-9.78t-23.52 9.78Q447-640.45 447-626q0 13.6 9.48 22.8 9.48 9.2 23.5 9.2t23.52-9.2ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z";
