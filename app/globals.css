@@ -94,6 +94,15 @@
   /* The phone's contract sheet's close button: surface's white in light; in dark 0.285, lighter than the sheet behind
      it (excerpt, 0.245; 1.13:1), where surface's 0.219 was darker (Adi's pick, Dec 11, /proto/phone11). */
   --color-sheet-close: oklch(1 0 0);
+  /* The brief dialog's copy and Close circles (CLOSE_ROUND, from 768): surface's white in light; in dark 0.285,
+     sheet-close's gray, lighter than the dialog's own surface (0.219; 1.21:1), where they were the same ground
+     (Adi's pick, Dec 17, /proto/brief-dark). Icon ink-2 10.00:1, ink on hover 12.15:1. */
+  --color-dialog-btn: oklch(1 0 0);
+  /* Their hover and pressed grounds (Adi's pick, Dec 17, /proto/brief-dark2): in light as before, white on hover (only
+     the icon darkens to ink) and sunken's gray pressed; in dark hover 0.32 and pressed 0.30, lighter than the circle's
+     0.285 and the dialog's 0.219 (pressed was sunken's near-black 0.183). */
+  --color-dialog-btn-hover: oklch(1 0 0);
+  --color-dialog-btn-press: oklch(0.952 0.001 80);
   --color-btn-bg: oklch(1 0 0);
   /* The stroke of the decision buttons that aren't recommended, in Margin's open note and the phone's note (Adi's
      picks, Dec 13, /proto/rule2 and /proto/rule3), and since Dec 14 of the dismissal reasons (Adi's pick,
@@ -270,6 +279,9 @@
   --color-line-2: oklch(0.321 0 0);
   --color-hairline: oklch(0.269 0 0);
   --color-sheet-close: oklch(0.285 0 0);
+  --color-dialog-btn: oklch(0.285 0 0);
+  --color-dialog-btn-hover: oklch(0.32 0 0);
+  --color-dialog-btn-press: oklch(0.3 0 0);
   --color-btn-border-note: oklch(0.37 0 0);
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
@@ -358,6 +370,9 @@
     --color-line-2: oklch(0.321 0 0);
     --color-hairline: oklch(0.269 0 0);
     --color-sheet-close: oklch(0.285 0 0);
+    --color-dialog-btn: oklch(0.285 0 0);
+    --color-dialog-btn-hover: oklch(0.32 0 0);
+    --color-dialog-btn-press: oklch(0.3 0 0);
     --color-btn-border-note: oklch(0.37 0 0);
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);

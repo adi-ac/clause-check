@@ -129,10 +129,13 @@ export function HandoffPill() {
 
 // ---------- From 768: the dialog ----------
 
-/** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on the
- *  phone bar's buttons' ground and shadow (shadow-seg). */
+/** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on their
+ *  own ground (dialog-btn: white in light; in dark 0.285, lighter than the dialog's 0.219; Adi's pick, Dec 17) and the
+ *  phone bar's buttons' shadow (shadow-seg, its white-10% inward stroke in dark). Hover and pressed have their own grounds
+ *  (dialog-btn-hover, dialog-btn-press; Adi's pick, Dec 17, /proto/brief-dark2): in dark 0.32 and 0.30, in light white
+ *  and sunken's gray as before; the icon ink-2 at rest, ink on hover; the focus ring is the app's. */
 export const CLOSE_ROUND =
-  "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-surface text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:text-ink active:bg-sunken";
+  "grid size-(--handoff-btn) shrink-0 cursor-pointer place-items-center rounded-full border border-transparent bg-dialog-btn text-ink-2 shadow-seg transition-[background-color,color] duration-150 ease-out hover:bg-dialog-btn-hover hover:text-ink active:bg-dialog-btn-press";
 
 /** The copy button, in the dialog (a CLOSE_ROUND) and the phone's sheet (a CLOSE_BTN): content_copy (outlined), which
  *  never changes. A click copies the body and shows "Copied" under it (.copy-tip, words only, --radius-tip) for --tip-hold
@@ -253,13 +256,14 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
         </div>
       </div>
       <p ref={said} aria-live="polite" className="sr-only" />
-      {/* The email: a tab stop that takes focus when the dialog opens, so the keys scroll it. */}
+      {/* The email: a tab stop that takes focus when the dialog opens, so the keys scroll it. No scrollbar (Adi, Dec 17, as
+          the phone's note and sheet): it scrolls by wheel, trackpad, touch and keys all the same. */}
       <div
         ref={body}
         tabIndex={0}
         role="region"
         aria-label={HANDOFF_WORDS.email}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--handoff-body-top))] pb-8 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--handoff-dialog-x) pt-[calc(var(--handoff-bar-h,calc(var(--handoff-bar-pad)*2+var(--handoff-btn)))+var(--handoff-body-top))] pb-8 outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
       >
         {s?.aboveEmail !== undefined ? s.aboveEmail : <HandoffAlert h={h} className="mb-5" />}
         <div className="leading-(--box-leading) whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{h.body}</div>
