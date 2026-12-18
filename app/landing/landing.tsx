@@ -62,7 +62,7 @@ export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: 
   const title = s ? (LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title) : placeholder!.title;
   const text = (
     <>
-      <span className="truncate font-semibold text-ink">{name}</span>
+      <span className="truncate font-sample-company text-ink">{name}</span>
       <span className="mt-0.5 truncate text-muted">{title}</span>
     </>
   );

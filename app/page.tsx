@@ -17,7 +17,7 @@ export default function Home() {
           <p className="mt-(--landing-lede-gap) max-w-[34rem] text-pretty type-landing-lede text-muted">{LANDING_WORDS.lede}</p>
         </div>
 
-        <section aria-labelledby="samples" className="mt-(--landing-samples-gap)">
+        <section aria-labelledby="samples" className="mt-(--landing-section-gap)">
           <h2 id="samples" className="sr-only">{LANDING_WORDS.samples}</h2>
           {/* One column of four on phones, 3 columns from 768 (the four and two placeholders, 3 × 2), the four in a row
               from 1280. */}
@@ -35,12 +35,12 @@ export default function Home() {
           </ul>
         </section>
 
-        <section aria-labelledby="playbook" className="mt-(--landing-playbook-gap)">
-          <h2 id="playbook" className="type-heading-lg text-ink">{LANDING_WORDS.playbook}</h2>
+        <section aria-labelledby="playbook" className="mt-(--landing-section-gap)">
+          <h2 id="playbook" className="text-center type-landing-section text-doc-ink">{LANDING_WORDS.playbook}</h2>
           {/* One grid, so every rule is as tall as the tallest (rows of 1fr in a grid of no set height). From 768 two
               columns of five, reading down each (r1–r5, r6–r10), as wide as the samples; on phones one column in the same
               order. --playbook-gap across and down. */}
-          <ul className="mt-6 grid auto-rows-fr gap-(--playbook-gap) md:grid-flow-col md:grid-cols-2 md:[grid-template-rows:repeat(5,1fr)]">
+          <ul className="mt-(--landing-rules-gap) grid auto-rows-fr gap-(--playbook-gap) md:grid-flow-col md:grid-cols-2 md:[grid-template-rows:repeat(5,1fr)]">
             {playbook.rules.map((r) => (
               <li key={r.id}>
                 <PlaybookRule r={r} />

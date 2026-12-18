@@ -7,9 +7,10 @@ Every text takes one `type-*` utility. Its values live in the `:root` variables 
 ## Which role
 
 ```
-Is it the landing page's heading or the line under it?
+Is it the landing page's heading, the line under it, or a section's title?
  ├── The heading ("Your playbook, clause by clause.") → type-landing-heading (Drummond 400, 40px, 1.12), in doc-ink
- └── The line under it → type-landing-lede (Acumin 400, 16px, 1.7), in muted
+ ├── The line under it → type-landing-lede (Acumin 400, 16px, 1.7), in muted
+ └── A section's title ("Contract Rules", centred over the rules) → type-landing-section (Drummond 500, 24px, 1.15, -0.01em), in doc-ink
 Is it the contract's words?
  ├── Yes
  │    ├── The contract's title → type-title (34px; 30px in the phone's sheet through --sheet-title-size)
@@ -31,7 +32,7 @@ Is it the contract's words?
       └── Everything else the tool says → type-ui (14px / 1.45), inherited from the frame
 ```
 
-Weights inside `type-ui`: 400 for text, `font-medium` (500) for names (a contract's company, a collapsed note's title), `font-semibold` (600) for labels and actions (the Suggestion's action, a document's name in Depends on), and `font-menu-chosen` (570, `--font-weight-menu-chosen`) for the chosen contract's company in the contract menus (tablet and phone). Nothing heavier.
+Weights inside `type-ui`: 400 for text, `font-medium` (500) for names (a contract's company, a collapsed note's title), `font-semibold` (600) for labels and actions (the Suggestion's action, a document's name in Depends on), `font-sample-company` (550, `--font-weight-sample-company`) for the company on the landing page's sample cards, and `font-menu-chosen` (570, `--font-weight-menu-chosen`) for the chosen contract's company in the contract menus (tablet and phone). Nothing heavier.
 
 ## Leading roles
 
