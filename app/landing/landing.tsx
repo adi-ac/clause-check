@@ -25,7 +25,8 @@ export const LANDING_WORDS = {
     { name: "Placeholder company 5", title: "Placeholder agreement" },
     { name: "Placeholder company 6", title: "Placeholder agreement" },
   ],
-  rows: { rule: "Rule", subjects: "Subjects", fix: "Standard fix" },
+  /** The rule card's labels. The standard fix is "Counter", the review box's word for it (Adi, Dec 18). */
+  rows: { rule: "Rule", subjects: "Subjects", fix: "Counter" },
 };
 
 /** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. */
@@ -120,13 +121,14 @@ export function SectionTitle({ id, children }: { id: string; children: ReactNode
 }
 
 /** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Subjects
- *  and Standard fix in the box's label-and-value rows. Nothing on it can be pressed. It fills its grid cell (h-full), so
- *  in the landing page's grid every rule is as tall as the tallest. */
-export function PlaybookRule({ r }: { r: Rule }) {
+ *  and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
+ *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so in the landing page's grid every rule
+ *  is as tall as the tallest. `subjectsLabel` is for /proto pages only. */
+export function PlaybookRule({ r, subjectsLabel }: { r: Rule; subjectsLabel?: string }) {
   const rows: [string, string][] = [
     [LANDING_WORDS.rows.rule, r.text],
-    [LANDING_WORDS.rows.subjects, r.subjects.join(", ")],
-    [LANDING_WORDS.rows.fix, r.standardFix ? `“${r.standardFix}”` : "None"],
+    [subjectsLabel ?? LANDING_WORDS.rows.subjects, r.subjects.join(", ")],
+    [LANDING_WORDS.rows.fix, r.standardFix || "None"],
   ];
   return (
     <article className="h-full rounded-note border border-card-edge bg-surface p-3.5 pb-(--note-pad-end) [--color-line:var(--color-note-divider)]">
