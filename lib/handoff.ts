@@ -214,7 +214,9 @@ function memo(h: Handoff, c: Ctx) {
   const nl = notListed(h);
   return blocks(
     [
-      `Contract: ${h.contract}`,
+      // Not "Contract:" (Dec 18): a plain text that starts with a scheme-shaped word and a colon is pasted as one link
+      // in Safari and Notes, its address the whole brief, percent-encoded. "Contract review" has a space before the colon.
+      `Contract review: ${h.contract}`,
       `Playbook: ${c.rules} rules, approved ${PLAYBOOK_APPROVED}`,
       `Checked: ${formatDate(new Date(c.ranAt))}, by ClauseCheck`,
       `For counsel: ${h.items.length}`,

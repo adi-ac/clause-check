@@ -36,7 +36,7 @@ for (const s of samples) {
     // closing line with the decisions; a brief, not an email: no greeting, sign-off or letter voice, nothing in all caps
     // but the contract's own quoted words and its name's abbreviations, no routing jargon, no leading spaces and never two
     // blank lines in a row, so a paste keeps it.
-    assert.match(h.body, /^Contract: .+\nPlaybook: 10 rules, approved Dec 6\nChecked: .+, by ClauseCheck\nFor counsel: \d+\n\n/);
+    assert.match(h.body, /^Contract review: .+\nPlaybook: 10 rules, approved Dec 6\nChecked: .+, by ClauseCheck\nFor counsel: \d+\n\n/);
     assert.match(h.body, /\n\nClauseCheck flagged \d+: .+ Quotes were matched word for word against the contract; documents not provided weren’t checked\.$/);
     assert.ok(!/named above/.test(h.body));
     assert.ok(!/^Hi,|Thanks,|\nDana$/.test(h.body));
@@ -196,6 +196,18 @@ for (const s of samples) {
     for (const h of [build(s.id), build(s.id, decisions)]) {
       const text = `${h.subject}\n${handoffText(h)}`;
       assert.deepEqual(text.match(/https?:\/\/|www\.|[^\s@]+@[^\s@]+|\b[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g), null);
+    }
+  });
+}
+
+// No scheme at the start (Dec 18): Safari and Notes paste a plain text that begins with a scheme-shaped word and a
+// colon ("Contract:") as one link whose address is the whole brief, percent-encoded. Copy takes the body.
+for (const s of samples) {
+  test(`${s.id}: the brief doesn't start with a URL scheme`, () => {
+    const flags = s.run.results.filter((r) => r.state !== "passed");
+    const all = (d: HandoffDecision) => Object.fromEntries(flags.map((r) => [r.ruleId, d]));
+    for (const h of [build(s.id), build(s.id, all({ kind: "counsel" })), build(s.id, all({ kind: "handle" })), build(s.id, all({ kind: "dismiss", reason: "Not relevant" }))]) {
+      assert.doesNotMatch(h.body, /^[A-Za-z][A-Za-z0-9+.-]*:/);
     }
   });
 }
