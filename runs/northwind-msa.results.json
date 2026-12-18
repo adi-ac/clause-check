@@ -407,7 +407,7 @@
           "clauseId": "8.4",
           "role": "primary",
           "check": "verified",
-          "text": "A current list of Subprocessors is available at northwind.example/subprocessors."
+          "text": "A current list of Subprocessors is available from Provider on request."
         }
       ],
       "confidence": {
@@ -415,8 +415,8 @@
         "band": "Medium",
         "basis": "§8.4 contains no advance-notice obligation. Exhibit C (not uploaded) is listed as able to change this rule."
       },
-      "reason": "Provider may use subprocessors and only publishes a list on its website, with no commitment to tell you before adding a new one. Your playbook prefers advance notice.",
-      "explain": "With only a web list under §8.4, you would have to check the site yourself to learn that a new party is handling your Customer Data. There is no notice step that lets you know beforehand.",
+      "reason": "Provider may use subprocessors and only gives a list on request, with no commitment to tell you before adding a new one. Your playbook prefers advance notice.",
+      "explain": "With only a list on request under §8.4, you would have to keep asking Provider to learn that a new party is handling your Customer Data. There is no notice step that lets you know beforehand.",
       "missingDocumentChecks": [
         {
           "document": "Exhibit B",
