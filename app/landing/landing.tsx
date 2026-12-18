@@ -1,0 +1,150 @@
+// The landing page's pieces (Dec 18; Adi's picks from /proto/landing, deleted, code in 52067ba;
+// docs/decisions/2026-12-18-landing.md). Server components: nothing here needs the browser but the theme switch.
+//   - LandingHeader: the review's lockup and theme switch.
+//   - Illustration: Adi's drawing, inline, still.
+//   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale, its top-right
+//     corner curled (Adi's pick from /proto/curl, deleted; code in 5d0d5d8); or a placeholder.
+//   - PlaybookRule: one playbook rule, read-only, in the open note box's label-and-value rows.
+import type { ReactNode } from "react";
+import type { PlaybookRule as Rule } from "../../lib/pipeline/types.ts";
+import { ContractDocument } from "../review/contract-document.tsx";
+import { Lockup, type SampleProps } from "../review/shared.tsx";
+import { ThemeSwitch } from "../review/theme-switch.tsx";
+import { ILLUSTRATION_SVG } from "./illustration.ts";
+
+export const LANDING_WORDS = {
+  heading: "Your playbook, clause by clause.",
+  lede: "Open one of the contracts below. Each playbook rule has a verdict, the contract’s exact words, and a suggested decision you can change.",
+  /** The samples' section name, for screen readers only (the overline above the cards is gone, Dec 18). */
+  samples: "Sample contracts",
+  playbook: "Contract Rules",
+  /** A card's second line where it isn't the contract's own title (Dec 18): Trelica's drops "(version 2.0.0)". */
+  cardTitles: { "1password": "Master Subscription Agreement" } as Record<string, string>,
+  /** The two cards that fill the third column's second row from 768 to 1279 (6 in 3 × 2). Not links. */
+  placeholders: [
+    { name: "Placeholder company 5", title: "Placeholder agreement" },
+    { name: "Placeholder company 6", title: "Placeholder agreement" },
+  ],
+  /** The rule card's labels. The subject is "Clause" (Adi's pick, Dec 18, /proto/landing9; was "Subjects"; each rule has
+   *  one), and the standard fix is "Counter", the review box's word for it (Adi, Dec 18). */
+  rows: { rule: "Rule", subjects: "Clause", fix: "Counter" },
+};
+
+/** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. */
+export const LANDING_MAX = "mx-auto max-w-[1168px] px-6";
+
+export function LandingHeader() {
+  return (
+    <header className="app-bar sticky top-0 z-30 pt-(--header-pad-top)">
+      <div className={`${LANDING_MAX} flex h-(--header-h) items-center justify-between`}>
+        <Lockup />
+        <ThemeSwitch />
+      </div>
+    </header>
+  );
+}
+
+/** Adi's illustration, inline so its --color-brand and --color-page follow the theme, still (its animation rules are
+ *  dropped from the string). Decorative. */
+export function Illustration() {
+  return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
+}
+
+/** A sample as a portrait card (3:4): the preview box (sample-ground) holding the contract's first page as a page
+ *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text, cut off at the box's
+ *  bottom, its top-right corner curled (PageCurl); then the company and the contract's title, one line each (a longer title ends in an
+ *  ellipsis; the link's name keeps it whole), --sample-text-pad (16px) on every side, so the text box is the same height
+ *  at every width and the preview takes the rest of the card. The page is as wide as the box less its inset: its width
+ *  is the box's (a container) divided by the zoom, which zoom multiplies back.
+ *  The link is the company and the title, stretched over the whole card (its ::after), not wrapped round it: the
+ *  preview can hold links of its own (an address in the contract), and a link can't sit inside another. The preview is
+ *  hidden from screen readers and inert, so its links take no focus or clicks. A placeholder (no `s`) is the same card
+ *  with a blank page, a placeholder company and title, and no link. */
+export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: { name: string; title: string } }) {
+  const name = s ? s.vendor : placeholder!.name;
+  const title = s ? (LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title) : placeholder!.title;
+  const text = (
+    <>
+      <span className="truncate font-sample-company text-ink">{name}</span>
+      <span className="mt-0.5 truncate text-muted">{title}</span>
+    </>
+  );
+  return (
+    <div
+      className={`relative flex aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
+    >
+      <div aria-hidden inert className="@container relative min-h-0 flex-1 overflow-hidden bg-sample-ground pt-(--sample-inset)">
+        {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
+        <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
+          <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
+            {s && <ContractDocument sample={s} />}
+          </div>
+        </div>
+        <PageCurl />
+      </div>
+      {s ? (
+        <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
+          {text}
+        </a>
+      ) : (
+        <div className="flex flex-col border-t border-card-edge p-(--sample-text-pad)">{text}</div>
+      )}
+    </div>
+  );
+}
+
+/** The curled corner over the page's top-right corner (the page is cut along the fold above): the flap, the corner
+ *  folded flat over the page, back up, in --color-sample-flap, over its shadow. Its box is --sample-curl-cut square, its
+ *  top-right corner on the page's. Decorative, in the preview, which is hidden from screen readers. */
+function PageCurl() {
+  return (
+    <div className="pointer-events-none absolute top-(--sample-inset) right-(--sample-inset) size-(--sample-curl-cut)">
+      <div className="absolute inset-0 translate-x-(--sample-curl-shadow-x) translate-y-(--sample-curl-shadow-y) blur-(--sample-curl-shadow-blur)">
+        <div className="absolute inset-0 bg-sample-curl-shadow [clip-path:var(--sample-curl-flap)]" />
+      </div>
+      <div className="absolute inset-0 bg-sample-flap [clip-path:var(--sample-curl-flap)]" />
+    </div>
+  );
+}
+
+/** A section's title on the landing page ("Contract Rules"): type-landing-section in doc-ink, centred, with a 1px line
+ *  in note-divider on each side from the section's edge to --landing-section-rule-gap from the title (Adi's pick, Dec 18,
+ *  /proto/landing6). The lines are decorative. */
+export function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+  const line = <span aria-hidden className="h-px min-w-0 flex-1 bg-note-divider" />;
+  return (
+    <div className="flex items-center gap-(--landing-section-rule-gap)">
+      {line}
+      <h2 id={id} className="shrink-0 text-center type-landing-section text-doc-ink">{children}</h2>
+      {line}
+    </div>
+  );
+}
+
+/** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Clause
+ *  (its subject) and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
+ *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so in the landing page's grid every rule
+ *  is as tall as the tallest. */
+export function PlaybookRule({ r }: { r: Rule }) {
+  const rows: [string, string][] = [
+    [LANDING_WORDS.rows.rule, r.text],
+    [LANDING_WORDS.rows.subjects, r.subjects.join(", ")],
+    [LANDING_WORDS.rows.fix, r.standardFix || "None"],
+  ];
+  return (
+    <article className="h-full rounded-note border border-card-edge bg-surface p-3.5 pb-(--note-pad-end) [--color-line:var(--color-note-divider)]">
+      <header className="flex items-baseline justify-between gap-3">
+        <h3 className="type-box-title text-ink">{r.title}</h3>
+        <span className="shrink-0 type-eyebrow text-faint">{r.tag}</span>
+      </header>
+      <dl className="mt-3 border-t border-line pt-(--box-pad-below)">
+        {rows.map(([label, value]) => (
+          <div key={label} className="grid grid-cols-[92px_minmax(0,1fr)] gap-x-3 border-t border-line pt-(--box-pad-below) pb-(--box-pad-above) divider-from-value [--value-at:var(--box-value-at-note)] first:border-t-0 first:pt-0 last:pb-0">
+            <dt className="pt-[3px] type-eyebrow text-faint">{label}</dt>
+            <dd className="min-w-0 text-pretty leading-(--box-leading) text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </article>
+  );
+}

@@ -30,7 +30,7 @@ A chat answers; it doesn't show its work or keep Dana's decisions.
 
 1. **Every rule is accounted for.** Each ends in one of three states: flagged, passed (with the clause that meets it) or not found. A missing clause becomes a flag.
 2. **Quotes are checked word for word in code** before they're shown. Every flag puts the exact words, and the number, in front of her.
-3. **Every result has a basis**, including what was missing, such as an exhibit that wasn't uploaded. The pipeline keeps it; the screen shows the parts the reader needs (see Confidence).
+3. **Every result has a basis**, including what was missing, such as an exhibit the contract names but the set doesn't include. The pipeline keeps it; the screen shows the parts the reader needs (see Confidence).
 4. **Dana's decisions are the output:** a handoff to counsel built from her choices, not a transcript.
 
 ## What the AI decides vs. what the person decides
@@ -56,7 +56,7 @@ Explain isn't a decision; it's always available.
 By how much judgment the fix takes, not by the rule's Required/Preferred tag, and only on structured facts the pipeline reports. The confidence percentage never decides the route. Suggest **counsel** when the flag is:
 
 - not found
-- dependent on a document that wasn't uploaded. Each rule carries subjects (Term and renewal, Fees, Customer Data…). Subjects are playbook data, set once alongside the standard fixes. The model names, once per missing document, which subjects the contract says it covers, quoting the clause that says so; code matches subjects to rules, so rules that share a subject can't split within a run
+- dependent on a document the contract names but the set doesn't include. Each rule carries subjects (Term and renewal, Fees, Customer Data…). Subjects are playbook data, set once alongside the standard fixes. The model names, once per missing document, which subjects the contract says it covers, quoting the clause that says so; code matches subjects to rules, so rules that share a subject can't split within a run
 - a broken rule with no standard fix
 - a quote that failed the check (it becomes "Needs your judgment")
 - a conflict between two documents (shown as both quotes plus the order-of-precedence clause; the model never decides which document wins)
@@ -71,18 +71,18 @@ It replaces the body of the email Dana sends today with the PDFs attached. The r
 
 - **Items, in contract order:** every rule sent to counsel. Each item has the same fields, in this order, and nothing in the model's own words:
   1. The rule as counsel wrote it, Required or Preferred.
-  2. Who sent it and why: **"Sent by routing"** with its reason (Not found, Depends on a document not uploaded, No standard fix, Quote not verified, Two documents conflict), or **"Sent by Dana"**.
+  2. Who sent it and why: **"Sent by routing"** with its reason (Not found, Depends on a document not in the set, No standard fix, Quote not verified, Two documents conflict), or **"Sent by Dana"**.
   3. The § number and only the cited words.
   4. Every document it depends on.
   5. Counsel's standard fix, labelled as theirs.
-- **The hard cases:** Not found says "No clause in the N uploaded documents covers it". A failed quote shows the § number only, marked "Quote not verified". A conflict shows both quotes and the order-of-precedence clause. Two missing documents are both named.
+- **The hard cases:** Not found says "No clause in the contract's N documents covers it". A failed quote shows the § number only, marked "Quote not verified". A conflict shows both quotes and the order-of-precedence clause. Two missing documents are both named.
 - **One line each:** Required rules Dana handles herself, with the standard fix applied; Required rules she dismissed, with the reason; Partially Passed rules, naming the document to request.
 - **Counts only:** passed rules, and Preferred rules she dismissed or handled.
 - **Missing documents** appear only on the items and lines that depend on them, never as a list of their own.
 - **"Left as suggested"** marks every item and line Dana didn't decide herself, and the header counts them ("3 confirmed by Dana, 1 left as suggested"). A half-made dismissal counts as untouched.
 - **Sending:** Dana can send at any time; nothing is required first and there's no "confirm all". The send step shows the count before she copies.
 - **What Send makes:** a preview of exactly what counsel gets, a subject line ("Contract review: Northwind Cloud MSA, 4 items for you") and a plain-text body. Copy takes both. Dana attaches the PDFs herself, and the preview says so. ClauseCheck never sends mail and needs no counsel address.
-- **The last line**, for counsel, not for ClauseCheck: "Checked with ClauseCheck on <date> against your playbook (10 rules, approved Dec 6). Every quote was matched word for word against the uploaded documents. Any document the contract relies on that isn't attached was not checked." No link, no logo.
+- **The last line**, for counsel, not for ClauseCheck: "Checked with ClauseCheck on <date> against your playbook (10 rules, approved Dec 6). Every quote was matched word for word against the contract. Any document the contract relies on that isn't in the set was not checked." No link, no logo.
 - **Same run, same decisions, same handoff:** it's built only from structured fields.
 - **Known limit:** the handoff says when it was made. ClauseCheck doesn't track a decision Dana changes after copying, so "records who decided what" holds up to the copy.
 
@@ -90,25 +90,26 @@ It replaces the body of the email Dana sends today with the PDFs attached. The r
 
 Bands: High 85+, Medium 65–84, Low under 65. The pipeline gives every rule a band and its basis; they don't decide the route. Since Dec 8 the screen doesn't show them (`docs/decisions/2026-12-08-confidence-row.md`): what the reader needs from a basis shows in other rows (missing documents in Depends on, a failed quote in the Contract row and the label). What only the basis says is lost from the screen and from the handoff; the known cases are judgment calls (Polytomic r6, 1Password r2). The basis is what carries the value: it says what the confidence rests on and what was missing. Routing moved off the percentage because it's the model's estimate of itself, not a measurement: on Northwind, the first run and the answer key landed on opposite sides of the 85 line on four rules (r3, r4, r5, r7), with the same states. **Open:** whether the percentage earns its place next to the band and the basis.
 
-## Uploads
+## The contracts
 
-- The contract set: MSA, Order Form and exhibits together. Up to 5 PDFs and 60 pages, with a text layer.
-- Before the analysis runs: the documents the contract mentions that weren't uploaded are found. They feed the confidence basis and the route, but the page never lists them: a missing document shows only where a rule depends on it, in that rule's Depends on row ("Exhibit B").
-- No text layer: refused with a clear message, no silent OCR.
-- Quote check: page headers and footers are stripped (logged). Matching ignores only whitespace, line breaks, hyphenation at line ends, and straight versus curly quotes. The original text is always the one shown.
-- **The sample:** "Try the Northwind sample" on the upload screen opens a saved result from a real run of the pipeline, labelled with its date. It's never `northwind-expected.json`, which is the answer key.
+- The contracts are the ones ClauseCheck ships with: the Northwind sample and three published agreements, each a set of documents checked by the pipeline. There's no upload; a check can be run again from the app (an unlisted page, within the limits below).
+- Before the analysis runs: the documents the contract mentions that aren't in the set are found. They feed the confidence basis and the route, but the page never lists them: a missing document shows only where a rule depends on it, in that rule's Depends on row ("Exhibit B").
+- Quote check: matching ignores only whitespace, line breaks, hyphenation at line ends, and straight versus curly quotes. The original text is always the one shown.
+- **The samples:** the landing page shows the four saved runs (Northwind and the three public agreements) as cards, each labelled with its run's date. They open saved results from real runs of the pipeline, never the answer keys.
+- **The playbook** is shown read-only on the landing page: the date it was approved and, for each rule, its title, tag, wording, subjects and counsel's standard fix. It can't be edited in the app.
+- **Limits:** 3 checks per visitor a day and $25 of API spend a month. Past either, the samples still work.
 
 ## Out of scope
 
-Editing the contract, comparing contracts, chat, dashboards, legal advice, DOCX (v1), OCR.
+Editing the contract, comparing contracts, chat, dashboards, legal advice, uploading contracts (reading PDFs, splitting clauses, fetching a link), editing the playbook in the app, storing contracts or results on the server (a check is kept only in the visitor's browser).
 
 ## Build: what's 100% and what's not
 
-**100%, in this order:** the pipeline (extraction, quote check, three states, confidence basis, routing), then the review screen (flag list, cited clause highlighted in the contract, the three decisions with visible suggestions, Explain) and the handoff. No polish on the screen until the pipeline passes on the three public agreements.
+**100%, in this order:** the pipeline (quote check, three states, confidence basis, routing), then the review screen (flag list, cited clause highlighted in the contract, the three decisions with visible suggestions, Explain) and the handoff. No polish on the screen until the pipeline passes on the three public agreements.
 
 **The handoff at 100%:** the count on the send step; items and lines that match Dana's decisions exactly, with "left as suggested" on each untouched one; the fixed fields and their hard cases; Copy; the last line; the lead number (see Measuring it).
 
-**Half-built on purpose:** document conflicts (two quotes plus a counsel flag, no polish; covered by a test fixture, since no saved run has one); upload errors (bare messages); Open in email (fills the subject, copies the body, no logic for fitting a long body); the subject line's wording; any formatting beyond legible plain text; the playbook's version, which has no field and stays a date. Extraction, normalization and prompting stay plain, behind one interface (contract set and playbook in, one result per rule out), so the model or provider can be swapped.
+**Half-built on purpose:** document conflicts (two quotes plus a counsel flag, no polish; covered by a test fixture, since no saved run has one); Open in email (fills the subject, copies the body, no logic for fitting a long body); the subject line's wording; any formatting beyond legible plain text; the playbook's version, which has no field and stays a date. Normalization and prompting stay plain, behind one interface (contract set and playbook in, one result per rule out), so the model or provider can be swapped.
 
 ## The chain of must-be-trues
 
@@ -132,7 +133,7 @@ The hiring manager's path is checked separately: from landing to a Not found fla
 
 ## Measuring it
 
-**The lead number:** how much of the contract counsel is asked to read, as rules sent out of 10 and the words cited in the handoff's items out of the words in the uploaded set ("Northwind: 4 of 10 rules, 380 of 6,200 words"; illustrative). It's computed in code from the fields the handoff is built from, for the four saved runs with the routing key's decisions, never estimated. It's words to read, not hours billed; hours stay link 4. It improves whenever the handoff hides more, so it's never shown alone: until link 3 runs, it says "not yet checked by a lawyer for anything left out", and after, it carries link 3's result. In link 3, the only other number logged is how long the lawyer takes to reply.
+**The lead number:** how much of the contract counsel is asked to read, as rules sent out of 10 and the words cited in the handoff's items out of the words in the contract set ("Northwind: 4 of 10 rules, 380 of 6,200 words"; illustrative). It's computed in code from the fields the handoff is built from, for the four saved runs with the routing key's decisions, never estimated. It's words to read, not hours billed; hours stay link 4. It improves whenever the handoff hides more, so it's never shown alone: until link 3 runs, it says "not yet checked by a lawyer for anything left out", and after, it carries link 3's result. In link 3, the only other number logged is how long the lawyer takes to reply.
 
 **The cheapest test of the biggest risk** (counsel rereads the whole set anyway, because they're liable for what they don't read): before Dec 29, Adi writes one handoff by hand from the routing key for a public agreement and sends it with the PDFs to one practising lawyer, asking "What would you do next, and what's missing?" Log how long the reply takes and whether they read beyond the cited sections. Nothing needs building.
 
@@ -150,7 +151,6 @@ The hiring manager's path is checked separately: from landing to a Not found fla
 
 - Quotes fail the check: show fewer quotes rather than loosen the matching.
 - A rule ends without a state: blocker. The only reason to move the date.
-- Extraction breaks: narrow the supported PDFs.
 
 **This week:** book the three testers; rewrite the ten standard fixes as clauses that work in any contract; spend an hour checking procurement platforms and AI contract review tools.
 

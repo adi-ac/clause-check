@@ -48,8 +48,11 @@ function go(id: string) {
 export function ContractPicker({ sample, samples, className = "", place = "header", preview = false }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar"; preview?: boolean }) {
   const bar = place === "bar";
   const [open, setOpen] = useState(preview);
-  const chosen = Math.max(0, samples.findIndex((s) => s.id === sample.id));
-  const [active, setActive] = useState(chosen);
+  // A check run from the app (/run) isn't in the list (Dec 18): no row is chosen, and the pill names the check itself.
+  const chosen = samples.findIndex((s) => s.id === sample.id);
+  const [active, setActive] = useState(Math.max(0, chosen));
+  const named = chosen >= 0 ? samples : [...samples, sample];
+  const shownAt = chosen >= 0 ? chosen : named.length - 1;
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   // The menu's frame (the overline and the list), which moves.
@@ -92,7 +95,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   // Open: the chosen contract is active and the list takes focus; a pointer press outside closes it.
   useEffect(() => {
     if (!open || preview) return;
-    setActive(chosen);
+    setActive(Math.max(0, chosen));
     list.current?.focus();
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) close(false);
@@ -187,8 +190,8 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
         {/* As wide as the longest company: every name in one grid cell, all but the chosen one invisible. */}
         {/* On a narrow phone (under about 382 wide) the name gives way, with an ellipsis, before the header overflows. */}
         <span className="grid min-w-0 font-medium text-ink">
-          {samples.map((s, i) => (
-            <span key={s.id} aria-hidden={i !== chosen || undefined} className={`col-start-1 row-start-1 truncate ${i === chosen ? "" : "invisible"}`}>
+          {named.map((s, i) => (
+            <span key={s.id} aria-hidden={i !== shownAt || undefined} className={`col-start-1 row-start-1 truncate ${i === shownAt ? "" : "invisible"}`}>
               {name(s)}
             </span>
           ))}

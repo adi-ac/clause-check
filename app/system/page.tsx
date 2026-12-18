@@ -17,6 +17,7 @@ import {
 } from "./live.tsx";
 import { Lockup } from "../review/shared.tsx";
 import { ThemeSwitch } from "../review/theme-switch.tsx";
+import { PlaybookRule, SampleCard } from "../landing/landing.tsx";
 
 export const metadata = {
   title: "Design System · ClauseCheck",
@@ -398,7 +399,7 @@ export default function SystemPage() {
               <Both>{<ThemeSwitch />}</Both>
             </Component>
 
-            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), menu-company and menu-company-other (the companies), picker-icon, rounded-note (tablet menu) / rounded-t-menu-bar-top and rounded-b-card (phone menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
+            <Component name="Contract picker and its menus" use="Changes contracts where there's no sidebar: in the header from 768 to 1279, in the phone's bottom bar under 768. From 1280 the sidebar lists the contracts instead. Both list the four samples only: a check run from /run is never listed; on its own page no row is chosen and the pill names the check. Variants: header (a note's pill with the blue description icon and a chevron) and bar (44px, no leading icon, unfold_more/unfold_less, the menu opening upward as wide as the note)." roles="surface, card-edge, shadow-card (menu), menu-active-tab (highlighted row), menu-company and menu-company-other (the companies), picker-icon, rounded-note (tablet menu) / rounded-t-menu-bar-top and rounded-b-card (phone menu)" cls={classAfter("app/review/contract-picker.tsx", "aria-controls")} file="app/review/contract-picker.tsx">
               <Both>{<PickerDemo data={data} />}</Both>
               <div className="grid items-start gap-6 md:grid-cols-3">
                 <Frame w={900} h={420} theme="light" scale={0.46} action="menu" label="Tablet, open" />
@@ -474,6 +475,30 @@ export default function SystemPage() {
               roles="decided-bg and decided-fg (Copied), tip-error-bg and tip-error-fg (Couldn’t copy: the Not found label's red with white in light, 5.49:1; 0.74 0.12 32 with black in dark, 8.69:1, Lc 56.7, Adi's choice), --tip-h 28, --tip-gap 8, --tip-pad-x 10, --tip-size 12.5 at 500, --radius-tip 8, --tip-hold 1.2s, --motion-tip-in 150, --motion-tip-out 100"
             >
               <Both>{<CopyTipDemo />}</Both>
+            </Component>
+
+            <Component
+              id="landing"
+              name="Landing page: sample card and playbook rule"
+              use="The landing page (/, Dec 18): Adi's illustration (still), the heading and the line under it, the four saved runs as sample cards (4 in a row from 1280; from 768 to 1279 six in 3 columns, two of them placeholders; one column of four on phones), then the playbook under the title Contract Rules (SectionTitle: Drummond 500 at 24px, centred over the two columns, a 1px line in note-divider on each side from the rules' edge to 16px from the title; 84px below the cards and 60px above the rules, the cards 56px below the line; no overline over the cards, no line under the title), read-only, two columns of five from 768 reading down each, every rule as tall as the tallest. A sample card is 3:4: the preview box holds the contract's first page drawn by ContractDocument at 0.3× with CSS zoom (real text, cut at the box's bottom, Soft's shadow as drop-shadows so it follows the cut corner), its top-right corner curled: the page cut along a diagonal fold 27px from the corner and the flap folded flat over it, white in light and a dim gray in dark, with a faint shadow and no shading. Then the company and the contract's title, 16px on every side, so the text box is the same height at every width and the preview takes the rest. Its link is the company and the title, stretched over the card, so the preview's own links (an address in the contract) never sit inside it; the preview is inert and hidden from screen readers. A placeholder is the same card with a blank page and no link. A playbook rule is an open note's look with nothing to press: the title and Required or Preferred, then Rule, Clause (its subject) and Counter (the standard fix) in the box's rows, no value in quotation marks. Words: LANDING_WORDS."
+              roles="type-landing-heading (Drummond), type-landing-lede (Acumin), type-landing-section (Drummond, Contract Rules), doc-ink, muted; font-sample-company (550, the card's company); surface, card-edge, line-2 (hover), focus (the ring), sample-ground (the preview box: 0.99 in light, excerpt's value; inset's 0.183 in dark), doc-bg and --drop-sample-page (the page; off in dark), sample-flap and sample-curl-shadow (the curl; --sample-curl-cut 26.88, --sample-curl-flap, --sample-curl-shadow-x -1.2, -y 1.8, -blur 2.4), note-divider; type-box-title, type-eyebrow; --landing-illus-w 320, --landing-top 40, --landing-illus-gap 24, --landing-lede-gap 16, --landing-samples-gap 56 (to the cards), --landing-title-gap 84 (from them to Contract Rules), --landing-rules-gap 60 (from it to the rules), --landing-section-rule-gap 16 (each line to the title), --sample-ratio 3/4, --sample-gap 24, --sample-text-pad 16, --sample-zoom 0.3, --sample-inset 16, --playbook-gap 24"
+              file="app/landing/landing.tsx"
+            >
+              <Both>
+                {
+                  <div className="flex flex-wrap items-start gap-4">
+                    <div className="w-[240px] shrink-0">
+                      <SampleCard s={data.sample} />
+                    </div>
+                    <div className="w-[240px] shrink-0">
+                      <SampleCard placeholder={{ name: "Placeholder company 5", title: "Placeholder agreement" }} />
+                    </div>
+                    <div className="min-w-0 flex-1 basis-[280px]">
+                      <PlaybookRule r={playbook.rules[0]} />
+                    </div>
+                  </div>
+                }
+              </Both>
             </Component>
           </Section>
 
@@ -678,6 +703,7 @@ const SPECIMEN: Record<string, string> = {
   "type-ref": "§3.2",
   "type-ref-cited": "§3.2",
   "type-title": "Master Subscription Agreement",
+  "type-landing-section": "Contract Rules",
   "type-heading-lg": "Auto-renewal term ≤ 12 months",
   "type-heading": "Auto-renewal term ≤ 12 months",
   "type-wordmark": "ClauseCheck",

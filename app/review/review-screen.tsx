@@ -8,6 +8,7 @@
 // review (Dec 16), the review inert behind it; under 768 Queue shows it as a sheet.
 
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { decisionsKey } from "../../lib/checks.ts";
 import { buildHandoff } from "../../lib/handoff.ts";
 import { HandoffContext, HandoffDialog, type HandoffState } from "./handoff.tsx";
 import { Margin } from "./margin.tsx";
@@ -23,7 +24,9 @@ function subscribe(onChange: () => void) {
 }
 
 export default function ReviewScreen(props: Props) {
-  const review = useReview(props.sample);
+  // A check run from the app (/run, Dec 18) keeps its decisions in this browser. It isn't listed with the contracts
+  // (Dec 18, Adi: "Your checks" is gone from the sidebar and the picker); it opens only at its own /review?run=u-….
+  const review = useReview(props.sample, props.sample.kind === "check" ? decisionsKey(props.sample.id) : undefined);
   // The server can't know the width, so it renders neither view: no Margin flashing on a phone first.
   const size = useSyncExternalStore(
     subscribe,

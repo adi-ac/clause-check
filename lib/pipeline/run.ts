@@ -23,6 +23,8 @@ export interface RunOptions {
   playbookName?: string;
   /** Extra model calls for answers that came back missing or invalid. */
   retries?: number;
+  /** No retry starts after this time (epoch ms), so a call inside a time-limited function can't run past it (/run). */
+  retryUntil?: number;
   log?: (line: string) => void;
 }
 
@@ -36,6 +38,22 @@ export async function runPipeline(
   analyzer: Analyzer,
   options: RunOptions = {},
 ): Promise<PipelineOutput> {
+  const scope = await runScope(contractSet, playbook, analyzer, options);
+  return runFindings(contractSet, playbook, analyzer, scope, options);
+}
+
+/** Step 1's result: the documents the set names but doesn't hold, their checked scopes, and who answered. */
+export interface ScopeStep {
+  missingDocuments: MissingDocument[];
+  documentScopes: CheckedDocumentScope[];
+  servedBy: string[];
+}
+
+/**
+ * Step 1 on its own (Dec 18, for the app's short calls, /run): the missing documents (code) and, if there are any,
+ * one scope each (one model call). runPipeline is this and then runFindings.
+ */
+export async function runScope(contractSet: ContractSet, playbook: Playbook, analyzer: Analyzer, options: RunOptions = {}): Promise<ScopeStep> {
   const log = options.log ?? (() => {});
   const retries = options.retries ?? 1;
   const missingDocuments = findMissingDocuments(contractSet);
@@ -45,6 +63,7 @@ export async function runPipeline(
   let documentScopes: CheckedDocumentScope[] = [];
   if (missingDocuments.length > 0) {
     for (let attempt = 0; attempt <= retries; attempt++) {
+      if (attempt > 0 && options.retryUntil && Date.now() > options.retryUntil) break;
       if (attempt > 0) log("Asking for the document scopes again.");
       const out = await analyzer.scopeMissingDocuments({ contractSet, rules: playbook.rules, missingDocuments });
       servedBy.add(out.servedBy);
@@ -61,10 +80,28 @@ export async function runPipeline(
     }
   }
 
+  return { missingDocuments, documentScopes, servedBy: [...servedBy] };
+}
+
+/** Step 2 on its own: one finding per rule with step 1's scopes as settled, then the quote check, confidence and
+ *  routing in code. */
+export async function runFindings(
+  contractSet: ContractSet,
+  playbook: Playbook,
+  analyzer: Analyzer,
+  scope: ScopeStep,
+  options: RunOptions = {},
+): Promise<PipelineOutput> {
+  const log = options.log ?? (() => {});
+  const retries = options.retries ?? 1;
+  const { missingDocuments, documentScopes } = scope;
+  const servedBy = new Set<string>(scope.servedBy);
+
   // Step 2: one finding per rule, with the scopes as settled facts.
   const accepted = new Map<string, ModelFinding>();
   let pending: PlaybookRule[] = playbook.rules;
   for (let attempt = 0; attempt <= retries && pending.length > 0; attempt++) {
+    if (attempt > 0 && options.retryUntil && Date.now() > options.retryUntil) break;
     if (attempt > 0) log(`Retrying ${pending.length} rule(s): ${pending.map((r) => r.id).join(", ")}`);
     const out = await analyzer.analyze({ contractSet, rules: pending, missingDocuments, documentScopes });
     servedBy.add(out.servedBy);

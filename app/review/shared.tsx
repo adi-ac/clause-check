@@ -13,7 +13,7 @@ export interface SampleProps {
   id: string;
   label: string;
   vendor: string;
-  kind: "sample" | "public";
+  kind: "sample" | "public" | "check";
   run: PipelineOutput;
   documents: ContractDocument[];
   ranLabel: string;
@@ -85,11 +85,23 @@ export function orderResults(results: RuleResult[]) {
  *  every one to go on Dec 8): Tab and Enter or Space reach every control. Since Dec 10 no rule is open at first
  *  (index -1): the page loads at the top with every note collapsed and nothing underlined, and `close()` collapses
  *  the open note again. */
-export function useReview(sample: SampleProps) {
+export function useReview(sample: SampleProps, persistKey?: string) {
   const items = useMemo(() => orderResults(sample.run.results), [sample]);
   const flags = items.filter(isFlag);
   const [index, setIndex] = useState(-1);
-  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  // A check run from the app keeps its decisions in this browser (Dec 18, lib/checks.ts): read once here (a check is
+  // rendered only in the browser, so there's no server render to match), written on every change below.
+  const [decisions, setDecisions] = useState<Record<string, Decision>>(() => {
+    if (!persistKey || typeof localStorage === "undefined") return {};
+    try {
+      return JSON.parse(localStorage.getItem(persistKey) ?? "{}") as Record<string, Decision>;
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    if (persistKey) localStorage.setItem(persistKey, JSON.stringify(decisions));
+  }, [persistKey, decisions]);
   const [dismissing, setDismissing] = useState(false);
 
   const current: RuleResult | undefined = index >= 0 ? items[index] : undefined;
@@ -378,7 +390,7 @@ export function ruleOf(playbook: Playbook, id: string) {
   return playbook.rules.find((r) => r.id === id)!;
 }
 
-export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "1Password" };
+export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "Trelica" };
 
 /** The contracts' heading: the sidebar's, and the phone's contract menu's overline. */
 export const CONTRACTS_HEADING = "Contracts";
