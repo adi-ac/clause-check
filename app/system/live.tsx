@@ -151,8 +151,11 @@ export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook">
         <HandoffPill />
         {/* The dialog's card in place (from 768), its email scrolling under the glass header. */}
         <HandoffDialogCard h={h} onClose={() => {}} className="h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
-        {/* The inside of the phone's sheet (under 768), on the sheet's ground (excerpt), as production draws it. */}
-        <div className="flex h-[480px] max-w-[390px] flex-col overflow-hidden rounded-t-card bg-excerpt shadow-card">
+        {/* The inside of the phone's sheet (under 768), on the sheet's ground (excerpt), as production draws it. Positioned
+            (relative), as the real sheet is (fixed): its glass header is absolute at its top, and without a positioned box
+            here it escaped the overflow and drew at the top of /system, a dark band with the copy and Close circles beside
+            the theme switch (Dec 18). */}
+        <div className="relative flex h-[480px] max-w-[390px] flex-col overflow-hidden rounded-t-card bg-excerpt shadow-card">
           <HandoffSheetInside h={h} close={() => {}} closeRef={sheetClose} bodyRef={sheetBody} />
         </div>
       </div>
