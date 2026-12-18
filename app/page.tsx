@@ -4,7 +4,7 @@
 // column of 4 on phones), each page's corner curled (/proto/curl, deleted, code in 5d0d5d8), then the playbook as
 // "Contract Rules", read-only, one card per rule, two columns of five from 768. Every size and gap is a role (--landing-*, --sample-*).
 import { playbook, runDate, samples } from "../lib/samples.ts";
-import { Illustration, LANDING_MAX, LANDING_WORDS, LandingHeader, PlaybookRule, SampleCard } from "./landing/landing.tsx";
+import { Illustration, LANDING_MAX, LANDING_WORDS, LandingHeader, PlaybookRule, SampleCard, SectionTitle } from "./landing/landing.tsx";
 
 export default function Home() {
   return (
@@ -36,11 +36,11 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="playbook" className="mt-(--landing-section-gap)">
-          <h2 id="playbook" className="text-center type-landing-section text-doc-ink">{LANDING_WORDS.playbook}</h2>
+          <SectionTitle id="playbook">{LANDING_WORDS.playbook}</SectionTitle>
           {/* One grid, so every rule is as tall as the tallest (rows of 1fr in a grid of no set height). From 768 two
               columns of five, reading down each (r1–r5, r6–r10), as wide as the samples; on phones one column in the same
               order. --playbook-gap across and down. */}
-          <ul className="mt-(--landing-rules-gap) grid auto-rows-fr gap-(--playbook-gap) md:grid-flow-col md:grid-cols-2 md:[grid-template-rows:repeat(5,1fr)]">
+          <ul className="mt-(--landing-section-gap) grid auto-rows-fr gap-(--playbook-gap) md:grid-flow-col md:grid-cols-2 md:[grid-template-rows:repeat(5,1fr)]">
             {playbook.rules.map((r) => (
               <li key={r.id}>
                 <PlaybookRule r={r} />

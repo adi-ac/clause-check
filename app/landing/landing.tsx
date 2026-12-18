@@ -5,6 +5,7 @@
 //   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale, its top-right
 //     corner curled (Adi's pick from /proto/curl, deleted; code in 5d0d5d8); or a placeholder.
 //   - PlaybookRule: one playbook rule, read-only, in the open note box's label-and-value rows.
+import type { ReactNode } from "react";
 import type { PlaybookRule as Rule } from "../../lib/pipeline/types.ts";
 import { ContractDocument } from "../review/contract-document.tsx";
 import { Lockup, type SampleProps } from "../review/shared.tsx";
@@ -100,6 +101,20 @@ function PageCurl() {
         <div className="absolute inset-0 bg-sample-curl-shadow [clip-path:var(--sample-curl-flap)]" />
       </div>
       <div className="absolute inset-0 bg-sample-flap [clip-path:var(--sample-curl-flap)]" />
+    </div>
+  );
+}
+
+/** A section's title on the landing page ("Contract Rules"): type-landing-section in doc-ink, centred, with a 1px line
+ *  in note-divider on each side from the section's edge to --landing-section-rule-gap from the title (Adi's pick, Dec 18,
+ *  /proto/landing6). The lines are decorative. */
+export function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+  const line = <span aria-hidden className="h-px min-w-0 flex-1 bg-note-divider" />;
+  return (
+    <div className="flex items-center gap-(--landing-section-rule-gap)">
+      {line}
+      <h2 id={id} className="shrink-0 text-center type-landing-section text-doc-ink">{children}</h2>
+      {line}
     </div>
   );
 }
