@@ -567,6 +567,10 @@ body {
   /* And the parties line itself: 15px at 1.9, 28.5px (Adi's pick, Dec 13, /proto/phone12). The sheet sets
      --parties-size and --parties-leading to them; Margin's stay 14px at 1.75 (24.5px). */
   --sheet-parties-size: 15px; --sheet-parties-leading: 1.9;
+  /* The landing page's heading and the line under it (Dec 18, /proto/landing): the heading in Drummond, as the contract's
+     title; the line in Acumin, as everything the tool says. */
+  --landing-heading-size: 40px; --landing-heading-leading: 1.12; --landing-heading-weight: 400; --landing-heading-tracking: -0.015em;
+  --landing-lede-size: 16px; --landing-lede-leading: 1.7; --landing-lede-weight: 400;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
@@ -829,6 +833,21 @@ body {
   line-height: var(--title-leading);
   font-weight: var(--title-weight);
   letter-spacing: var(--title-tracking);
+}
+/* The landing page's heading (Dec 18): Drummond, at the landing's own size. */
+@utility type-landing-heading {
+  font-family: var(--font-doc-head);
+  font-size: var(--landing-heading-size);
+  line-height: var(--landing-heading-leading);
+  font-weight: var(--landing-heading-weight);
+  letter-spacing: var(--landing-heading-tracking);
+}
+/* The line under it (Dec 18): Acumin, the tool's voice. */
+@utility type-landing-lede {
+  font-family: var(--font-ui);
+  font-size: var(--landing-lede-size);
+  line-height: var(--landing-lede-leading);
+  font-weight: var(--landing-lede-weight);
 }
 /* A rule's title where it fills the screen (Queue). */
 @utility type-heading-lg {
