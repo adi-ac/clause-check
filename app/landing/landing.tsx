@@ -30,8 +30,10 @@ export const LANDING_WORDS = {
   rows: { rule: "Rule", subjects: "Clause", fix: "Counter" },
 };
 
-/** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. */
-export const LANDING_MAX = "mx-auto max-w-[1168px] px-6";
+/** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. Its sides are 24px from
+ *  768 up; on a phone they're Queue's page padding (queue.tsx's main and its header: 12px, or the safe area where it's
+ *  wider; Adi, Dec 18), so the landing page and the review line up. */
+export const LANDING_MAX = "mx-auto max-w-[1168px] md:px-6 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))]";
 
 export function LandingHeader() {
   return (
@@ -123,8 +125,8 @@ export function SectionTitle({ id, children }: { id: string; children: ReactNode
 
 /** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Clause
  *  (its subject) and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
- *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so in the landing page's grid every rule
- *  is as tall as the tallest. */
+ *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so from 768 up, where the landing page's
+ *  grid has rows of 1fr, every rule is as tall as the tallest; on a phone each hugs its content (Adi, Dec 18). */
 export function PlaybookRule({ r }: { r: Rule }) {
   const rows: [string, string][] = [
     [LANDING_WORDS.rows.rule, r.text],

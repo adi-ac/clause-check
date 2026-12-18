@@ -12,7 +12,8 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 6. **Space before containers.** Separate with the spacing roles first. Add an edge (`card-edge`) only to something that is a card, and a shadow only to something raised (an open note, a menu, the sheet). Never a box around a section of the contract.
 7. **Three widths.** Under 768 is Queue (`queue.tsx`), 768 to 1279 Margin without the sidebar, 1280 and up Margin with it. A change at one width must leave the other two pixel-identical unless the brief says otherwise. Check with a pixel compare.
 8. **Words are fixed.** Decisions, dismissal reasons, row labels and states come from their constants (`DECISION_LABEL`, `DISMISS_REASONS`, `ROW_LABELS`, `BOX_WORDS`, the pipeline's labels). Never retype them.
-9. **The model never writes legal wording.** Suggested wording is the playbook's `standardFix`; Impact cites only the contract or the playbook.
+9. **The top edge is the page's ground.** Safari 26 tints the status bar from what touches the top of the screen and ignores `theme-color`. `EdgeTint` (`app/edge-tint.tsx`, in the root layout) is the one element there: a strip in `bg-page`, above everything, mounted afresh on every theme change. Never add another fixed element with a ground at the top or bottom edge; dim with a shadow from inside a sheet, as the contract sheet does. The `theme-color` metas are written by the head script in `app/layout.tsx`, never by Next's `viewport`.
+10. **The model never writes legal wording.** Suggested wording is the playbook's `standardFix`; Impact cites only the contract or the playbook.
 
 ## Where things are
 

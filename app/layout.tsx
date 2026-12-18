@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { EdgeTint } from "./edge-tint.tsx";
 
 // Drummond Variable (the contract) and Acumin Variable (everything ClauseCheck says), from Adi's Adobe Fonts
 // kit key4hws, picked Dec 8 (docs/decisions/2026-12-08-type-drummond-acumin.md). The kit serves only the
@@ -24,18 +25,18 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  // The header's background, --color-page, in each theme: white and, dark, black (oklch(0 0 0)). The
-  // theme switch (app/review/theme-switch.tsx) repoints both when the reader overrides the system.
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  // No themeColor here: the theme script below writes the theme-color metas itself, so a kept Light or Dark choice is
+  // in them before first paint (Next's pair followed the phone's own setting until the switch hydrated).
 };
 
 // Before first paint: a kept Light or Dark choice goes on <html> as data-theme, so the page never flashes the
-// other theme. System needs nothing: the CSS follows prefers-color-scheme itself. The key is THEME_KEY in
-// app/review/theme-switch.tsx.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("clausecheck-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// other theme. Then the script writes the two theme-color metas (the page's ground, --color-page: white, black in dark,
+// keyed to the system's scheme for System), each set to the kept theme's ground when there is one, so the browser's
+// chrome follows ClauseCheck's choice rather than the phone's (Safari before 26, Chrome on Android; Safari 26 ignores
+// theme-color and samples the page: app/edge-tint.tsx). The script writes them, not JSX, so React never re-adds the one
+// it would see as changed. The key is THEME_KEY in app/review/theme-switch.tsx; the colors are its CHROME, which the
+// switch writes into these metas on every change.
+const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem("clausecheck-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=null;if(t)document.documentElement.dataset.theme=t;[["light","#ffffff"],["dark","#000000"]].forEach(function(s){var m=document.createElement("meta");m.name="theme-color";m.media="(prefers-color-scheme: "+s[0]+")";m.content=t?(t==="dark"?"#000000":"#ffffff"):s[1];document.head.appendChild(m)})})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -46,7 +47,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href={KIT} />
       </head>
-      <body>{children}</body>
+      <body>
+        <EdgeTint />
+        {children}
+      </body>
     </html>
   );
 }

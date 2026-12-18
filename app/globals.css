@@ -456,6 +456,12 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* Which theme the header's switch shows as chosen (0 System, 1 Light, 2 Dark), from data-theme, so the switch is right
+   from the first paint, before React knows the kept choice (theme-switch.tsx). Not a color: outside the theme blocks. */
+:root { --theme-at: 0; }
+:root[data-theme="light"] { --theme-at: 1; }
+:root[data-theme="dark"] { --theme-at: 2; }
+
 body {
   background: var(--color-page);
   color: var(--color-ink);
