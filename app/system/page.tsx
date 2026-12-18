@@ -17,6 +17,7 @@ import {
 } from "./live.tsx";
 import { Lockup } from "../review/shared.tsx";
 import { ThemeSwitch } from "../review/theme-switch.tsx";
+import { PlaybookRule, SampleCard } from "../landing/landing.tsx";
 
 export const metadata = {
   title: "Design System · ClauseCheck",
@@ -474,6 +475,27 @@ export default function SystemPage() {
               roles="decided-bg and decided-fg (Copied), tip-error-bg and tip-error-fg (Couldn’t copy: the Not found label's red with white in light, 5.49:1; 0.74 0.12 32 with black in dark, 8.69:1, Lc 56.7, Adi's choice), --tip-h 28, --tip-gap 8, --tip-pad-x 10, --tip-size 12.5 at 500, --radius-tip 8, --tip-hold 1.2s, --motion-tip-in 150, --motion-tip-out 100"
             >
               <Both>{<CopyTipDemo />}</Both>
+            </Component>
+
+            <Component
+              id="landing"
+              name="Landing page: sample card and playbook rule"
+              use="The landing page (/, Dec 18): Adi's illustration (still), the heading and the line under it, the four saved runs as sample cards (4 in a row from 1280, 2×2 from 768, one column on phones), then the playbook, read-only, one card per rule. A sample card is 3:4: the preview box the top 75%, holding the contract's first page drawn by ContractDocument at 0.3× with CSS zoom (real text, cut at the box's bottom), then the company and the run's date. Its link is the company and the date, stretched over the card, so the preview's own links (an address in the contract) never sit inside it; the preview is inert and hidden from screen readers. A playbook rule is an open note's look with nothing to press: the title and Required or Preferred, then Rule, Subjects and Standard fix in the box's rows. Words: LANDING_WORDS."
+              roles="type-landing-heading (Drummond), type-landing-lede (Acumin), doc-ink, muted; surface, card-edge, line-2 (hover), focus (the ring), inset (the preview box), doc-bg and shadow-card (the page), note-divider; type-box-title, type-eyebrow; --landing-illus-w 320, --landing-top 40, --landing-illus-gap 24, --landing-lede-gap 16, --landing-samples-gap 56, --landing-playbook-gap 96, --sample-ratio 3/4, --sample-gap 24, --sample-preview 75%, --sample-zoom 0.3, --sample-inset 16"
+              file="app/landing/landing.tsx"
+            >
+              <Both>
+                {
+                  <div className="flex flex-wrap items-start gap-4">
+                    <div className="w-[240px] shrink-0">
+                      <SampleCard s={data.sample} />
+                    </div>
+                    <div className="min-w-0 flex-1 basis-[280px]">
+                      <PlaybookRule r={playbook.rules[0]} />
+                    </div>
+                  </div>
+                }
+              </Both>
             </Component>
           </Section>
 

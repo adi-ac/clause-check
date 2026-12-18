@@ -17,6 +17,7 @@ export interface Check {
   id: string;
   /** The sample whose saved contract it ran on. */
   sampleId: string;
+  /** The sample's company as the samples show it ("1Password SaaS Manager"), for the header and the brief. */
   vendor: string;
   run: PipelineOutput;
   documents: ContractDocument[];
@@ -70,5 +71,16 @@ export function checkedLabel(savedAt: string) {
   return `Checked ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 }
 
-/** A check as the review's list of contracts holds it (the sidebar and the picker). */
-export const checkListItem = (c: Check) => ({ id: c.id, label: c.vendor, kind: "check", ranLabel: checkedLabel(c.savedAt), title: checkedLabel(c.savedAt) });
+/** A check as the review's list of contracts holds it (the sidebar and the picker), named as its sample is named there
+ *  (`name`, the sample's short name: "1Password", Dec 18; it was the parties line's, "Trelica"). */
+export const checkListItem = (c: Check, name: string) => ({ id: c.id, label: name, kind: "check", ranLabel: checkedLabel(c.savedAt), title: checkedLabel(c.savedAt) });
+
+/** When a slot frees, with its day (Dec 18): "today at 3:41 PM", "tomorrow at 11:03 AM". The limit is a rolling 24 hours, so
+ *  it's never later than tomorrow. */
+export function frees(at: number, now = Date.now()) {
+  const time = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const day = (t: number) => new Date(t).toDateString();
+  if (day(at) === day(now)) return `today at ${time}`;
+  if (day(at) === day(now + 24 * 60 * 60 * 1000)) return `tomorrow at ${time}`;
+  return `on ${new Date(at).toLocaleDateString("en-US", { weekday: "long" })} at ${time}`;
+}

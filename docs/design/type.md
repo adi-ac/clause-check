@@ -7,6 +7,9 @@ Every text takes one `type-*` utility. Its values live in the `:root` variables 
 ## Which role
 
 ```
+Is it the landing page's heading or the line under it?
+ ├── The heading ("Your playbook, clause by clause.") → type-landing-heading (Drummond 400, 40px, 1.12), in doc-ink
+ └── The line under it → type-landing-lede (Acumin 400, 16px, 1.7), in muted
 Is it the contract's words?
  ├── Yes
  │    ├── The contract's title → type-title (34px; 30px in the phone's sheet through --sheet-title-size)

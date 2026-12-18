@@ -13,7 +13,7 @@ import { buildHandoff } from "../../lib/handoff.ts";
 import { HandoffContext, HandoffDialog, type HandoffState } from "./handoff.tsx";
 import { Margin } from "./margin.tsx";
 import { Queue } from "./queue.tsx";
-import { useReview, type Props } from "./shared.tsx";
+import { SHORT, useReview, type Props } from "./shared.tsx";
 
 const WIDE = "(min-width: 768px)";
 
@@ -28,7 +28,7 @@ export default function ReviewScreen(base: Props) {
   // browser once it has rendered; a check's decisions are kept in this browser too.
   const [checks, setChecks] = useState<Props["samples"]>([]);
   useEffect(() => {
-    listChecks().then((all) => setChecks(all.map(checkListItem)), () => setChecks([]));
+    listChecks().then((all) => setChecks(all.map((c) => checkListItem(c, SHORT[c.sampleId] ?? c.vendor))), () => setChecks([]));
   }, []);
   const props = useMemo<Props>(() => ({ ...base, samples: [...base.samples, ...checks.filter((c) => !base.samples.some((s) => s.id === c.id))] }), [base, checks]);
   const review = useReview(props.sample, props.sample.kind === "check" ? decisionsKey(props.sample.id) : undefined);

@@ -9,7 +9,7 @@ import type { Props } from "./shared.tsx";
 
 export const CHECK_WORDS = { missing: "This check isn’t in this browser. Checks run from the app are kept only in the browser that ran them.", home: "Back to ClauseCheck" };
 
-export function CheckReview({ id, samples, playbook }: { id: string; samples: Props["samples"]; playbook: Playbook }) {
+export function CheckReview({ id, samples, vendors, playbook }: { id: string; samples: Props["samples"]; vendors: Record<string, string>; playbook: Playbook }) {
   const [check, setCheck] = useState<Check | null | undefined>(undefined);
   useEffect(() => {
     getCheck(id).then((c) => setCheck(c ?? null), () => setCheck(null));
@@ -25,7 +25,8 @@ export function CheckReview({ id, samples, playbook }: { id: string; samples: Pr
   return (
     <ReviewScreen
       key={check.id}
-      sample={{ id: check.id, label: check.vendor, vendor: check.vendor, kind: "check", run: check.run, documents: check.documents, ranLabel: checkedLabel(check.savedAt) }}
+      // Named as its sample is (Dec 18): a check saved before then has the parties line's name ("Trelica").
+      sample={{ id: check.id, label: vendors[check.sampleId] ?? check.vendor, vendor: vendors[check.sampleId] ?? check.vendor, kind: "check", run: check.run, documents: check.documents, ranLabel: checkedLabel(check.savedAt) }}
       samples={samples}
       playbook={playbook}
     />

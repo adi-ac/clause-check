@@ -1,3 +1,4 @@
+"use client";
 // The contract as a document: its title, the parties line, then every clause with its § number and heading, a run's
 // section heading once above it, its paragraphs, the hairlines between clauses and the spacing roles. Margin's page
 // (from 768 wide) and the phone's contract sheet both draw it with this one component (Dec 11), so they can't drift.

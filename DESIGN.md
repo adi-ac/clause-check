@@ -22,6 +22,8 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 | Pairs and their targets | `lib/color/roles.ts` (`npm run color-report`) |
 | Review screen components | `app/review/` (`shared.tsx`, `flag-box.tsx`, `margin.tsx`, `queue.tsx`, `contract-picker.tsx`, `theme-switch.tsx`, `contract-document.tsx`, `handoff.tsx`) |
 | The handoff's text (the brief counsel gets, a memo: header block, numbered issues, no letter voice, no person's name) | `lib/handoff.ts` (`buildHandoff`; `test/handoff.test.ts`) |
+| The landing page (`/`: the illustration, the heading, the sample cards, the read-only playbook) | `app/page.tsx`, `app/landing/` (`landing.tsx`, `illustration.ts`) |
+| A check run from the app (`/run`, unlisted), kept in the browser | `app/run/`, `app/api/run/`, `lib/run/`, `lib/checks.ts` |
 | Icons (path data, no font) | `app/review/icons.ts` |
 | The system, rendered from the code | `/system` (`app/system/`, `lib/system/source.ts`) |
 | Why each value is what it is | `docs/decisions/` |
@@ -36,4 +38,4 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 
 ## Known exceptions (don't copy)
 
-These predate the rules and are listed so they aren't taken as patterns: `text-[14px]` on the parties line (`contract-document.tsx`) and the phone's decision buttons (`flag-box.tsx`); `rounded-[10px]` on the tablet menu's rows (`contract-picker.tsx`); `rounded-md` on the decided line (`flag-box.tsx`); the home page's literal sizes and radii (`app/page.tsx`). The roles `--color-doc-bg`, `type-heading`, `type-heading-lg`, `type-lede` and `type-tag` are defined but set by no component today.
+These predate the rules and are listed so they aren't taken as patterns: `text-[14px]` on the parties line (`contract-document.tsx`) and the phone's decision buttons (`flag-box.tsx`); `rounded-[10px]` on the tablet menu's rows (`contract-picker.tsx`); `rounded-md` on the decided line (`flag-box.tsx`). The roles `type-lede` and `type-tag` are defined but set by no component today. The `/run` page (unlisted, a tool for Adi) uses a plain table and a native radio list rather than a component.

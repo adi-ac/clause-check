@@ -1,34 +1,45 @@
-import Link from "next/link";
-import { runDate, samples } from "../lib/samples.ts";
+// The landing page (Dec 18; Adi's picks from /proto/landing, deleted, code in 52067ba;
+// docs/decisions/2026-12-18-landing.md): the header, Adi's illustration, the heading and the line under it, the four
+// saved runs as sample cards (4 in a row from 1280, 2×2 from 768, one column on phones), then the playbook, read-only, one
+// card per rule. Every size and gap is a role (--landing-*, --sample-*).
+import { PLAYBOOK_APPROVED } from "../lib/handoff.ts";
+import { playbook, runDate, samples } from "../lib/samples.ts";
+import { Illustration, LANDING_MAX, LANDING_WORDS, LandingHeader, PlaybookRule, SampleCard } from "./landing/landing.tsx";
 
 export default function Home() {
-  const [sample, ...publicRuns] = samples;
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-2xl font-[650] tracking-[-0.015em]">ClauseCheck</h1>
-      <p className="mt-2 max-w-prose text-[15px] text-muted">
-        The first pass before counsel. Every playbook rule ends flagged, passed or not found, with the contract’s exact words.
-      </p>
+    <div className="min-h-dvh bg-page type-ui text-ink">
+      <LandingHeader />
+      <main className={`${LANDING_MAX} pb-32`}>
+        <div className="flex flex-col items-center pt-(--landing-top) text-center">
+          <Illustration />
+          <h1 className="mt-(--landing-illus-gap) max-w-[18ch] text-balance type-landing-heading text-doc-ink">{LANDING_WORDS.heading}</h1>
+          <p className="mt-(--landing-lede-gap) max-w-[34rem] text-pretty type-landing-lede text-muted">{LANDING_WORDS.lede}</p>
+        </div>
 
-      <Link
-        href={`/review?run=${sample.id}`}
-        className="mt-8 flex items-baseline justify-between rounded-lg border border-line bg-surface px-4 py-3 hover:border-line-2"
-      >
-        <span className="font-semibold">{sample.label}</span>
-        <span className="text-sm text-muted tabular-nums">Saved run · {runDate(sample.run.ranAt)}</span>
-      </Link>
+        <section aria-labelledby="samples" className="mt-(--landing-samples-gap)">
+          <h2 id="samples" className="type-eyebrow text-faint">{LANDING_WORDS.samples}</h2>
+          <ul className="mt-3 grid grid-cols-1 gap-(--sample-gap) md:grid-cols-2 xl:grid-cols-4">
+            {samples.map((s) => (
+              <li key={s.id}>
+                <SampleCard s={{ ...s, ranLabel: runDate(s.run.ranAt) }} />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <h2 className="mt-10 text-xs font-semibold uppercase tracking-wider text-faint">Public agreements</h2>
-      <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface">
-        {publicRuns.map((s) => (
-          <li key={s.id}>
-            <Link href={`/review?run=${s.id}`} className="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-sunken">
-              <span>{s.label}</span>
-              <span className="shrink-0 text-sm text-muted tabular-nums">Run 1 · {runDate(s.run.ranAt)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+        <section aria-labelledby="playbook" className="mx-auto mt-(--landing-playbook-gap) max-w-[720px]">
+          <h2 id="playbook" className="type-heading-lg text-ink">{LANDING_WORDS.playbook}</h2>
+          <p className="mt-1 text-muted">{LANDING_WORDS.playbookLine(playbook.rules.length, PLAYBOOK_APPROVED)}</p>
+          <ul className="mt-6 space-y-3">
+            {playbook.rules.map((r) => (
+              <li key={r.id}>
+                <PlaybookRule r={r} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
   );
 }

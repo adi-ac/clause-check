@@ -4,13 +4,12 @@
 // browser (lib/checks.ts), where /review?run=u-… opens it under "Your checks". The page asks the server first whether
 // checks are on, and names what's missing when they aren't (variable names only).
 import { useEffect, useRef, useState } from "react";
-import { checkedLabel, deleteCheck, listChecks, saveCheck, type Check, type StepTiming } from "../../lib/checks.ts";
+import { checkedLabel, deleteCheck, frees, listChecks, saveCheck, type Check, type StepTiming } from "../../lib/checks.ts";
 import type { PipelineOutput } from "../../lib/pipeline/types.ts";
-import { vendorFromParties } from "../../lib/run/vendor.ts";
 import { Lockup } from "../review/shared.tsx";
 import { ThemeSwitch } from "../review/theme-switch.tsx";
 
-type SampleItem = { id: string; vendor: string; title: string; parties: string; clauses: number };
+type SampleItem = { id: string; vendor: string; title: string; clauses: number };
 type Status = { on: true; dailyChecks: number; monthlyCapUsd: number; replay?: boolean } | { on: false; missing: string[] } | null;
 type StepState = { state: "waiting" } | { state: "running"; startedAt: number } | { state: "done"; t: StepTiming } | { state: "failed"; t?: StepTiming };
 type Usage = StepTiming["usage"];
@@ -73,7 +72,7 @@ export function RunCheck({ samples }: { samples: SampleItem[] }) {
   }
 
   function why(b: Record<string, unknown>) {
-    if (b.code === "daily") return `You’ve used today’s ${b.dailyChecks} checks. The next one frees at ${new Date(Number(b.retryAt)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`;
+    if (b.code === "daily") return `You’ve used today’s ${b.dailyChecks} checks. The next one frees ${frees(Number(b.retryAt))}.`;
     if (b.code === "monthly") return `Checks are paused for this month: the $${b.monthlyCapUsd} cap is reached. The samples still work.`;
     if (b.code === "off") return `${WORDS.off} a key or a store.`;
     if (b.code === "used") return "That check’s second step already ran or expired. Run it again.";
@@ -114,7 +113,7 @@ export function RunCheck({ samples }: { samples: SampleItem[] }) {
     const check: Check = {
       id: `u-${crypto.randomUUID()}`,
       sampleId: pick,
-      vendor: vendorFromParties(sample.parties) ?? sample.vendor,
+      vendor: sample.vendor,
       run: b.output as PipelineOutput,
       documents: b.documents as Check["documents"],
       savedAt: new Date().toISOString(),
@@ -238,7 +237,7 @@ export function RunCheck({ samples }: { samples: SampleItem[] }) {
               {mine.map((c) => (
                 <li key={c.id} className="flex items-baseline justify-between gap-4 py-3">
                   <a href={`/review?run=${c.id}`} className="min-w-0">
-                    <span className="block font-medium text-ink underline-offset-4 hover:underline">{c.vendor}</span>
+                    <span className="block font-medium text-ink underline-offset-4 hover:underline">{samples.find((x) => x.id === c.sampleId)?.vendor ?? c.vendor}</span>
                     <span className="block text-muted tabular-nums">{checkedLabel(c.savedAt)} · {secs(c.totalMs)} · {usd(c.usd)}</span>
                   </a>
                   <button
