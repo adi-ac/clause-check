@@ -57,8 +57,9 @@ export const samples: Sample[] = [
   },
   {
     id: "1password",
-    label: "1Password SaaS Manager Master Subscription Agreement",
-    vendor: "1Password SaaS Manager",
+    label: "Trelica Master Subscription Agreement",
+    // 1Password SaaS Manager's agreement, named Trelica on every screen (Adi, Dec 18); the contract's text and title are its own.
+    vendor: "Trelica",
     kind: "public",
     run: asRun(onePasswordRun),
     documents: [asDoc(onePasswordContract)],

@@ -2,7 +2,8 @@
 // docs/decisions/2026-12-18-landing.md). Server components: nothing here needs the browser but the theme switch.
 //   - LandingHeader: the review's lockup and theme switch.
 //   - Illustration: Adi's drawing, inline, still.
-//   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale; or a placeholder.
+//   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale, its top-right
+//     corner curled (Adi's pick from /proto/curl, deleted; code in 5d0d5d8); or a placeholder.
 //   - PlaybookRule: one playbook rule, read-only, in the open note box's label-and-value rows.
 import type { PlaybookRule as Rule } from "../../lib/pipeline/types.ts";
 import { ContractDocument } from "../review/contract-document.tsx";
@@ -13,9 +14,11 @@ import { ILLUSTRATION_SVG } from "./illustration.ts";
 export const LANDING_WORDS = {
   heading: "Your playbook, clause by clause.",
   lede: "Open one of the contracts below. Each playbook rule has a verdict, the contract’s exact words, and a suggested decision you can change.",
+  /** The samples' section name, for screen readers only (the overline above the cards is gone, Dec 18). */
   samples: "Sample contracts",
-  playbook: "The playbook",
-  playbookLine: (n: number, approved: string) => `${n} rules, approved ${approved}. Read-only.`,
+  playbook: "Contract Rules",
+  /** A card's second line where it isn't the contract's own title (Dec 18): Trelica's drops "(version 2.0.0)". */
+  cardTitles: { "1password": "Master Subscription Agreement" } as Record<string, string>,
   /** The two cards that fill the third column's second row from 768 to 1279 (6 in 3 × 2). Not links. */
   placeholders: [
     { name: "Placeholder company 5", title: "Placeholder agreement" },
@@ -45,8 +48,8 @@ export function Illustration() {
 }
 
 /** A sample as a portrait card (3:4): the preview box (the inset ground) holding the contract's first page as a page
- *  with Soft's shadow (shadow-sample-page), drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text,
- *  cut off at the box's bottom; then the company and the contract's title, one line each (a longer title ends in an
+ *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text, cut off at the box's
+ *  bottom, its top-right corner curled (PageCurl); then the company and the contract's title, one line each (a longer title ends in an
  *  ellipsis; the link's name keeps it whole), --sample-text-pad (16px) on every side, so the text box is the same height
  *  at every width and the preview takes the rest of the card. The page is as wide as the box less its inset: its width
  *  is the box's (a container) divided by the zoom, which zoom multiplies back.
@@ -56,7 +59,7 @@ export function Illustration() {
  *  with a blank page, a placeholder company and title, and no link. */
 export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: { name: string; title: string } }) {
   const name = s ? s.vendor : placeholder!.name;
-  const title = s ? s.documents[0].title : placeholder!.title;
+  const title = s ? (LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title) : placeholder!.title;
   const text = (
     <>
       <span className="truncate font-semibold text-ink">{name}</span>
@@ -67,10 +70,14 @@ export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: 
     <div
       className={`relative flex aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
     >
-      <div aria-hidden inert className="@container min-h-0 flex-1 overflow-hidden bg-inset pt-(--sample-inset)">
-        <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 shadow-sample-page [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
-          {s && <ContractDocument sample={s} />}
+      <div aria-hidden inert className="@container relative min-h-0 flex-1 overflow-hidden bg-inset pt-(--sample-inset)">
+        {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
+        <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
+          <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
+            {s && <ContractDocument sample={s} />}
+          </div>
         </div>
+        <PageCurl />
       </div>
       {s ? (
         <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
@@ -79,6 +86,20 @@ export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: 
       ) : (
         <div className="flex flex-col border-t border-card-edge p-(--sample-text-pad)">{text}</div>
       )}
+    </div>
+  );
+}
+
+/** The curled corner over the page's top-right corner (the page is cut along the fold above): the flap, the corner
+ *  folded flat over the page, back up, in --color-sample-flap, over its shadow. Its box is --sample-curl-cut square, its
+ *  top-right corner on the page's. Decorative, in the preview, which is hidden from screen readers. */
+function PageCurl() {
+  return (
+    <div className="pointer-events-none absolute top-(--sample-inset) right-(--sample-inset) size-(--sample-curl-cut)">
+      <div className="absolute inset-0 translate-x-(--sample-curl-shadow-x) translate-y-(--sample-curl-shadow-y) blur-(--sample-curl-shadow-blur)">
+        <div className="absolute inset-0 bg-sample-curl-shadow [clip-path:var(--sample-curl-flap)]" />
+      </div>
+      <div className="absolute inset-0 bg-sample-flap [clip-path:var(--sample-curl-flap)]" />
     </div>
   );
 }

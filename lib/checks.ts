@@ -18,7 +18,7 @@ export interface Check {
   id: string;
   /** The sample whose saved contract it ran on. */
   sampleId: string;
-  /** The sample's company as the samples show it ("1Password SaaS Manager"), for the header and the brief. */
+  /** The sample's company as the samples show it ("Trelica"), for the header and the brief. */
   vendor: string;
   run: PipelineOutput;
   documents: ContractDocument[];

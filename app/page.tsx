@@ -1,8 +1,8 @@
 // The landing page (Dec 18; Adi's picks from /proto/landing, deleted, code in 52067ba, and /proto/landing3, deleted, code in 9ad2910;
 // docs/decisions/2026-12-18-landing.md): the header, Adi's illustration, the heading and the line under it, the four
 // saved runs as sample cards (4 in a row from 1280; from 768 to 1279 six in 3 columns, two of them placeholders; one
-// column of 4 on phones), then the playbook, read-only, one card per rule, two columns of five from 768. Every size and gap is a role (--landing-*, --sample-*).
-import { PLAYBOOK_APPROVED } from "../lib/handoff.ts";
+// column of 4 on phones), each page's corner curled (/proto/curl, deleted, code in 5d0d5d8), then the playbook as
+// "Contract Rules", read-only, one card per rule, two columns of five from 768. Every size and gap is a role (--landing-*, --sample-*).
 import { playbook, runDate, samples } from "../lib/samples.ts";
 import { Illustration, LANDING_MAX, LANDING_WORDS, LandingHeader, PlaybookRule, SampleCard } from "./landing/landing.tsx";
 
@@ -18,10 +18,10 @@ export default function Home() {
         </div>
 
         <section aria-labelledby="samples" className="mt-(--landing-samples-gap)">
-          <h2 id="samples" className="type-eyebrow text-faint">{LANDING_WORDS.samples}</h2>
+          <h2 id="samples" className="sr-only">{LANDING_WORDS.samples}</h2>
           {/* One column of four on phones, 3 columns from 768 (the four and two placeholders, 3 × 2), the four in a row
               from 1280. */}
-          <ul className="mt-3 grid grid-cols-1 gap-(--sample-gap) md:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-(--sample-gap) md:grid-cols-3 xl:grid-cols-4">
             {samples.map((s) => (
               <li key={s.id}>
                 <SampleCard s={{ ...s, ranLabel: runDate(s.run.ranAt) }} />
@@ -37,7 +37,6 @@ export default function Home() {
 
         <section aria-labelledby="playbook" className="mt-(--landing-playbook-gap)">
           <h2 id="playbook" className="type-heading-lg text-ink">{LANDING_WORDS.playbook}</h2>
-          <p className="mt-1 text-muted">{LANDING_WORDS.playbookLine(playbook.rules.length, PLAYBOOK_APPROVED)}</p>
           {/* One grid, so every rule is as tall as the tallest (rows of 1fr in a grid of no set height). From 768 two
               columns of five, reading down each (r1–r5, r6–r10), as wide as the samples; on phones one column in the same
               order. --playbook-gap across and down. */}

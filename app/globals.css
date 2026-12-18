@@ -160,6 +160,12 @@
      /proto/landing3, step 2 of 4). Off in dark, as every shadow (it did nothing there: black on the near-black ground). */
   --color-page-shadow: oklch(0 0 0 / 0.08);
   --color-page-shadow-near: oklch(0 0 0 / 0.06);
+  /* The page curl on the sample cards' page (Adi's pick, Dec 18, /proto/curl): the flap, the page's back, white as the
+     page in light and a dim gray in dark (0.16 of the way from the black page to the ink, #262626, so it reads as the
+     page's back without glaring); and the shadow it casts, black at 7.5% in both themes (in dark it shows only over the
+     inset ground). Decorative. */
+  --color-sample-flap: oklch(1 0 0);
+  --color-sample-curl-shadow: oklch(0 0 0 / 0.075);
   /* The phone note's own shadow, 60% of the card's (Adi's pick, Dec 11, /proto/phone5); the picker's menu keeps
      shadow-card. */
   --color-note-shadow: oklch(0 0 0 / 0.03);
@@ -197,7 +203,9 @@
   /* Card elevation and corners. shadow-card, rounded-note (the tablet picker's menu; Margin's open note has its own top and bottom corners since Dec 13; the phone note has its own shadow-note since Dec 11; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
-  --shadow-sample-page: 0 1px 2px var(--color-page-shadow-near), 0 4px 14px var(--color-page-shadow);
+  /* The sample cards' page: Soft as drop-shadows (a filter on a wrapper), so it follows the curl's cut corner; a
+     box-shadow would be clipped away with the corner. */
+  --drop-sample-page: drop-shadow(0 1px 2px var(--color-page-shadow-near)) drop-shadow(0 4px 14px var(--color-page-shadow));
   --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
@@ -320,6 +328,8 @@
   --color-card-shadow-near: oklch(0 0 0 / 0);
   --color-page-shadow: oklch(0 0 0 / 0);
   --color-page-shadow-near: oklch(0 0 0 / 0);
+  --color-sample-flap: oklch(0.269 0 0);
+  --color-sample-curl-shadow: oklch(0 0 0 / 0.075);
   --color-note-shadow: oklch(0 0 0 / 0);
   --color-note-shadow-near: oklch(0 0 0 / 0);
   --color-sheet-shadow: oklch(0 0 0 / 0);
@@ -413,6 +423,8 @@
     --color-card-shadow-near: oklch(0 0 0 / 0);
     --color-page-shadow: oklch(0 0 0 / 0);
     --color-page-shadow-near: oklch(0 0 0 / 0);
+    --color-sample-flap: oklch(0.269 0 0);
+    --color-sample-curl-shadow: oklch(0 0 0 / 0.075);
     --color-note-shadow: oklch(0 0 0 / 0);
     --color-note-shadow-near: oklch(0 0 0 / 0);
     --color-sheet-shadow: oklch(0 0 0 / 0);
@@ -590,6 +602,15 @@ body {
   /* The card's text: 16px on every side, so it's the same height at every width; the preview is the rest of the card
      (Adi's pick, Dec 18, /proto/landing3; was the top 75%). */
   --sample-text-pad: 16px;
+  /* The page curl (Adi's pick, Dec 18, /proto/curl, the CSS one): the page's top-right corner folded flat over it along a
+     diagonal fold, a 48px corner lifted 0.56, so the fold is 26.88px from the corner on each edge (--sample-curl-cut);
+     the page is cut along the fold, so the preview's ground shows where the corner left. The flap is the corner reflected
+     over the fold, a right triangle with its tip rounded by the bend's 4px radius (from 5.6px along each edge, a
+     quadratic through the tip: --sample-curl-flap, in the flap's own box, --sample-curl-cut square). Its shadow is the
+     flap's shape 1.2px left and 1.8px down, blurred 2.4px (--sample-curl-shadow-*). No shading and no highlight. */
+  --sample-curl-cut: 26.88px;
+  --sample-curl-flap: path("M 0 0 L 26.88 26.88 L 5.6 26.88 Q 0 26.88 0 21.28 Z");
+  --sample-curl-shadow-x: -1.2px; --sample-curl-shadow-y: 1.8px; --sample-curl-shadow-blur: 2.4px;
   /* The playbook: two columns of five, 24px apart across and down, one role for both (Adi's pick, Dec 18). */
   --playbook-gap: 24px;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;

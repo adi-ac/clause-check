@@ -390,7 +390,7 @@ export function ruleOf(playbook: Playbook, id: string) {
   return playbook.rules.find((r) => r.id === id)!;
 }
 
-export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "1Password" };
+export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic: "Polytomic", schematic: "Schematic", "1password": "Trelica" };
 
 /** The contracts' heading: the sidebar's, and the phone's contract menu's overline. */
 export const CONTRACTS_HEADING = "Contracts";
