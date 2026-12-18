@@ -15,8 +15,9 @@
 // `preview` (prototypes only; production never passes it): the menu is open from the first render and stays open, takes
 // no focus, closes on nothing, and its rows don't load a contract, so a /proto page can show the real menu as a preview.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CONTRACTS_HEADING, Chevron, SHORT, type Props } from "./shared.tsx";
+import { CHECKS_HEADING } from "../../lib/checks.ts";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 import { motionRoles, reducedMotion } from "./motion.ts";
 
@@ -134,8 +135,14 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       className={`mt-2 outline-none ${bar ? "focus-visible:outline-none!" : ""}`}
     >
       {samples.map((s, i) => (
+        <Fragment key={s.id}>
+        {/* Checks run from the app (Dec 18) follow the samples under their own heading, styled as the overline. */}
+        {s.kind === "check" && samples[i - 1]?.kind !== "check" && (
+          <li role="presentation" className={`mt-2 pt-2 pb-1 type-eyebrow text-faint ${bar ? "px-(--menu-bar-row-x)" : "px-2.5"}`}>
+            {CHECKS_HEADING}
+          </li>
+        )}
         <li
-          key={s.id}
           id={`${id}-${i}`}
           role="option"
           aria-selected={i === chosen}
@@ -149,6 +156,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           <span className={`block ${i === chosen ? "font-menu-chosen text-menu-company" : "font-medium text-menu-company-other"}`}>{name(s)}</span>
           <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
         </li>
+        </Fragment>
       ))}
     </ul>
   );

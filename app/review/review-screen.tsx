@@ -7,7 +7,8 @@
 // The handoff to counsel (handoff.tsx) is held here too, built from the review's decisions: from 768 a dialog over the
 // review (Dec 16), the review inert behind it; under 768 Queue shows it as a sheet.
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { checkListItem, decisionsKey, listChecks } from "../../lib/checks.ts";
 import { buildHandoff } from "../../lib/handoff.ts";
 import { HandoffContext, HandoffDialog, type HandoffState } from "./handoff.tsx";
 import { Margin } from "./margin.tsx";
@@ -22,8 +23,15 @@ function subscribe(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
-export default function ReviewScreen(props: Props) {
-  const review = useReview(props.sample);
+export default function ReviewScreen(base: Props) {
+  // Checks run from the app (Dec 18, lib/checks.ts) are listed after the samples, as "Your checks", read from this
+  // browser once it has rendered; a check's decisions are kept in this browser too.
+  const [checks, setChecks] = useState<Props["samples"]>([]);
+  useEffect(() => {
+    listChecks().then((all) => setChecks(all.map(checkListItem)), () => setChecks([]));
+  }, []);
+  const props = useMemo<Props>(() => ({ ...base, samples: [...base.samples, ...checks.filter((c) => !base.samples.some((s) => s.id === c.id))] }), [base, checks]);
+  const review = useReview(props.sample, props.sample.kind === "check" ? decisionsKey(props.sample.id) : undefined);
   // The server can't know the width, so it renders neither view: no Margin flashing on a phone first.
   const size = useSyncExternalStore(
     subscribe,

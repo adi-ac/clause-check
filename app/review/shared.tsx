@@ -3,6 +3,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
+import { CHECKS_HEADING } from "../../lib/checks.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { HandoffPill } from "./handoff.tsx";
@@ -13,7 +14,7 @@ export interface SampleProps {
   id: string;
   label: string;
   vendor: string;
-  kind: "sample" | "public";
+  kind: "sample" | "public" | "check";
   run: PipelineOutput;
   documents: ContractDocument[];
   ranLabel: string;
@@ -85,11 +86,23 @@ export function orderResults(results: RuleResult[]) {
  *  every one to go on Dec 8): Tab and Enter or Space reach every control. Since Dec 10 no rule is open at first
  *  (index -1): the page loads at the top with every note collapsed and nothing underlined, and `close()` collapses
  *  the open note again. */
-export function useReview(sample: SampleProps) {
+export function useReview(sample: SampleProps, persistKey?: string) {
   const items = useMemo(() => orderResults(sample.run.results), [sample]);
   const flags = items.filter(isFlag);
   const [index, setIndex] = useState(-1);
-  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  // A check run from the app keeps its decisions in this browser (Dec 18, lib/checks.ts): read once here (a check is
+  // rendered only in the browser, so there's no server render to match), written on every change below.
+  const [decisions, setDecisions] = useState<Record<string, Decision>>(() => {
+    if (!persistKey || typeof localStorage === "undefined") return {};
+    try {
+      return JSON.parse(localStorage.getItem(persistKey) ?? "{}") as Record<string, Decision>;
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    if (persistKey) localStorage.setItem(persistKey, JSON.stringify(decisions));
+  }, [persistKey, decisions]);
   const [dismissing, setDismissing] = useState(false);
 
   const current: RuleResult | undefined = index >= 0 ? items[index] : undefined;
@@ -389,10 +402,13 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
     <nav aria-label={CONTRACTS_HEADING} className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">{CONTRACTS_HEADING}</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
-        {samples.map((x) => {
+        {samples.map((x, i) => {
           const here = x.id === sample.id;
+          // Checks run from the app (Dec 18) follow the samples under their own heading, as "Contracts" is set.
+          const firstCheck = x.kind === "check" && samples[i - 1]?.kind !== "check";
           return (
-            <li key={x.id}>
+            <li key={x.id} className={firstCheck ? "mt-6" : undefined}>
+              {firstCheck && <div className="mb-2 type-eyebrow text-faint">{CHECKS_HEADING}</div>}
               <a
                 href={`?run=${x.id}`}
                 aria-current={here ? "page" : undefined}

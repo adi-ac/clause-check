@@ -14,6 +14,21 @@ type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export interface ClaudeAnalyzerOptions {
   model?: string;
   effort?: Effort;
+  /** Called after every model call with its tokens (the app's /run shows them and prices them). */
+  onUsage?: (u: CallUsage) => void;
+  /** Per-request timeout and SDK retries (defaults: the SDK's). /run sets both so a call fits Vercel's 300 s. */
+  timeoutMs?: number;
+  maxRetries?: number;
+}
+
+/** One model call's tokens, as the API reported them. */
+export interface CallUsage {
+  step: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  cacheWriteTokens: number;
+  cacheReadTokens: number;
 }
 
 const nonEmpty = <T extends string>(values: T[]) => values as [T, ...T[]];
@@ -65,7 +80,12 @@ export function createClaudeAnalyzer(options: ClaudeAnalyzerOptions = {}): Analy
   if (!apiKey) {
     throw new Error(`${KEY_VARIABLE} is not set. In cloud sessions it comes from the ClauseCheck environment.`);
   }
-  const client = new Anthropic({ apiKey, baseURL: BASE_URL });
+  const client = new Anthropic({
+    apiKey,
+    baseURL: BASE_URL,
+    ...(options.timeoutMs !== undefined && { timeout: options.timeoutMs }),
+    ...(options.maxRetries !== undefined && { maxRetries: options.maxRetries }),
+  });
 
   /** One structured-output call; returns the parsed object and the model that answered. */
   async function call<S extends z.ZodType>(step: string, schema: S, system: string, user: string) {
@@ -80,6 +100,17 @@ export function createClaudeAnalyzer(options: ClaudeAnalyzerOptions = {}): Analy
       messages: [{ role: "user", content: user }],
     });
     const message = await stream.finalMessage();
+    // Counted before any check, so a refused, cut-off or invalid answer still shows what it cost.
+    const u = message.usage;
+    console.error(`[claude] ${step}, ${message.model}: ${u.input_tokens} input tokens, ${u.output_tokens} output tokens`);
+    options.onUsage?.({
+      step,
+      model: message.model,
+      inputTokens: u.input_tokens,
+      outputTokens: u.output_tokens,
+      cacheWriteTokens: u.cache_creation_input_tokens ?? 0,
+      cacheReadTokens: u.cache_read_input_tokens ?? 0,
+    });
 
     if (message.stop_reason === "refusal") {
       throw new Error(`The model declined the ${step} request (category: ${message.stop_details?.category ?? "unspecified"}).`);
@@ -91,8 +122,6 @@ export function createClaudeAnalyzer(options: ClaudeAnalyzerOptions = {}): Analy
     const parsed = schema.safeParse(JSON.parse(text));
     if (!parsed.success) throw new Error(`The ${step} answer didn't match the schema: ${parsed.error.message}`);
 
-    const u = message.usage;
-    console.error(`[claude] ${step}, ${message.model}: ${u.input_tokens} input tokens, ${u.output_tokens} output tokens`);
     return { data: parsed.data as z.infer<S>, servedBy: message.model };
   }
 
