@@ -96,11 +96,13 @@ Bands: High 85+, Medium 65–84, Low under 65. The pipeline gives every rule a b
 - Before the analysis runs: the documents the contract mentions that weren't uploaded are found. They feed the confidence basis and the route, but the page never lists them: a missing document shows only where a rule depends on it, in that rule's Depends on row ("Exhibit B").
 - No text layer: refused with a clear message, no silent OCR.
 - Quote check: page headers and footers are stripped (logged). Matching ignores only whitespace, line breaks, hyphenation at line ends, and straight versus curly quotes. The original text is always the one shown.
-- **The sample:** "Try the Northwind sample" on the upload screen opens a saved result from a real run of the pipeline, labelled with its date. It's never `northwind-expected.json`, which is the answer key.
+- **The samples:** the landing page shows the four saved runs (Northwind and the three public agreements) as cards, each labelled with its run's date. They open saved results from real runs of the pipeline, never the answer keys.
+- **The playbook** is shown read-only on the landing page: the date it was approved and, for each rule, its title, tag, wording, subjects and counsel's standard fix. It can't be edited in the app.
+- **Limits:** 3 checks per visitor a day and $25 of API spend a month. Past either, the samples still work.
 
 ## Out of scope
 
-Editing the contract, comparing contracts, chat, dashboards, legal advice, DOCX (v1), OCR.
+Editing the contract, comparing contracts, chat, dashboards, legal advice, DOCX (v1), OCR, editing the playbook in the app, storing contracts or results on the server (a check is kept only in the visitor's browser).
 
 ## Build: what's 100% and what's not
 
