@@ -25,8 +25,9 @@ export const LANDING_WORDS = {
     { name: "Placeholder company 5", title: "Placeholder agreement" },
     { name: "Placeholder company 6", title: "Placeholder agreement" },
   ],
-  /** The rule card's labels. The standard fix is "Counter", the review box's word for it (Adi, Dec 18). */
-  rows: { rule: "Rule", subjects: "Subjects", fix: "Counter" },
+  /** The rule card's labels. The subject is "Clause" (Adi's pick, Dec 18, /proto/landing9; was "Subjects"; each rule has
+   *  one), and the standard fix is "Counter", the review box's word for it (Adi, Dec 18). */
+  rows: { rule: "Rule", subjects: "Clause", fix: "Counter" },
 };
 
 /** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. */
@@ -49,7 +50,7 @@ export function Illustration() {
   return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
 }
 
-/** A sample as a portrait card (3:4): the preview box (the inset ground) holding the contract's first page as a page
+/** A sample as a portrait card (3:4): the preview box (sample-ground) holding the contract's first page as a page
  *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text, cut off at the box's
  *  bottom, its top-right corner curled (PageCurl); then the company and the contract's title, one line each (a longer title ends in an
  *  ellipsis; the link's name keeps it whole), --sample-text-pad (16px) on every side, so the text box is the same height
@@ -72,7 +73,7 @@ export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: 
     <div
       className={`relative flex aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
     >
-      <div aria-hidden inert className="@container relative min-h-0 flex-1 overflow-hidden bg-inset pt-(--sample-inset)">
+      <div aria-hidden inert className="@container relative min-h-0 flex-1 overflow-hidden bg-sample-ground pt-(--sample-inset)">
         {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
         <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
           <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
@@ -120,14 +121,14 @@ export function SectionTitle({ id, children }: { id: string; children: ReactNode
   );
 }
 
-/** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Subjects
- *  and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
+/** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Clause
+ *  (its subject) and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
  *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so in the landing page's grid every rule
- *  is as tall as the tallest. `subjectsLabel` is for /proto pages only. */
-export function PlaybookRule({ r, subjectsLabel }: { r: Rule; subjectsLabel?: string }) {
+ *  is as tall as the tallest. */
+export function PlaybookRule({ r }: { r: Rule }) {
   const rows: [string, string][] = [
     [LANDING_WORDS.rows.rule, r.text],
-    [subjectsLabel ?? LANDING_WORDS.rows.subjects, r.subjects.join(", ")],
+    [LANDING_WORDS.rows.subjects, r.subjects.join(", ")],
     [LANDING_WORDS.rows.fix, r.standardFix || "None"],
   ];
   return (

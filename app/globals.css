@@ -36,6 +36,10 @@
   /* The phone note's contract box (Adi's pick, Dec 11, /proto/phone): its own ground, lighter than inset in light
      and lighter than the card in dark. */
   --color-excerpt: oklch(0.99 0 0);
+  /* The landing page's sample cards' preview box, the ground behind the page (Adi's pick, Dec 18, /proto/landing9):
+     in light excerpt's value, 0.99 (was inset, 0.985); in dark inset's 0.183, unchanged. Its own role because excerpt's
+     dark value is 0.245. Decorative. */
+  --color-sample-ground: oklch(0.99 0 0);
   /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2; in light
      the note's dividers' value since /proto/phone5); in dark 0.3, lighter than line's 0.269. */
   --color-excerpt-rule: oklch(0.935 0.001 80);
@@ -257,6 +261,7 @@
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
   --color-excerpt: oklch(0.245 0 0);
+  --color-sample-ground: oklch(0.183 0 0);
   --color-excerpt-rule: oklch(0.3 0 0);
   --color-note-rule: oklch(0.32 0 0);
   --color-note-divider: oklch(0.269 0 0);
@@ -352,6 +357,7 @@
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
     --color-excerpt: oklch(0.245 0 0);
+    --color-sample-ground: oklch(0.183 0 0);
     --color-excerpt-rule: oklch(0.3 0 0);
     --color-note-rule: oklch(0.32 0 0);
     --color-note-divider: oklch(0.269 0 0);

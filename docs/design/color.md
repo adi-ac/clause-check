@@ -12,6 +12,7 @@ Is it the contract's own page?
       ├── Something that sits on the page (a note, a menu, a card, a pill, a button) → bg-surface
       ├── Pressed, or the decided line → bg-sunken
       ├── The theme switch's track → bg-inset
+      ├── The landing page's sample cards' preview box, behind the page → bg-sample-ground
       └── The phone sheet's close button → bg-sheet-close
 ```
 
