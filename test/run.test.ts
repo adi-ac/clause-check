@@ -8,7 +8,7 @@ import { DAILY_CHECKS, RESERVE_USD, monthSpend, reserveSpend, takeSlot } from ".
 import { callCost } from "../lib/run/price.ts";
 import { replayAnalyzer } from "../lib/run/replay.ts";
 import { memoryStore } from "../lib/run/store.ts";
-import { checkListItem, frees, type Check } from "../lib/checks.ts";
+import { frees } from "../lib/checks.ts";
 import { signRun, verifyRun } from "../lib/run/token.ts";
 
 const now = Date.UTC(2026, 11, 18, 12);
@@ -83,9 +83,4 @@ test("the next check frees today or tomorrow, said with its day", () => {
   const base = new Date(2026, 11, 18, 15, 41).getTime();
   assert.match(frees(new Date(2026, 11, 18, 22, 5).getTime(), base), /^today at 10:05\sPM$/);
   assert.match(frees(new Date(2026, 11, 19, 11, 3).getTime(), base), /^tomorrow at 11:03\sAM$/);
-});
-
-test("a check is listed under its sample's name, not the parties line's", () => {
-  const c = { id: "u-1", sampleId: "1password", vendor: "Trelica", savedAt: "2026-12-18T15:41:00Z" } as Check;
-  assert.equal(checkListItem(c, "1Password").label, "1Password");
 });

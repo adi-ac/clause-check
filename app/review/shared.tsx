@@ -3,7 +3,6 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { normalize } from "../../lib/pipeline/quote-check.ts";
-import { CHECKS_HEADING } from "../../lib/checks.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { HandoffPill } from "./handoff.tsx";
@@ -402,13 +401,10 @@ export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "sample
     <nav aria-label={CONTRACTS_HEADING} className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">{CONTRACTS_HEADING}</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
-        {samples.map((x, i) => {
+        {samples.map((x) => {
           const here = x.id === sample.id;
-          // Checks run from the app (Dec 18) follow the samples under their own heading, as "Contracts" is set.
-          const firstCheck = x.kind === "check" && samples[i - 1]?.kind !== "check";
           return (
-            <li key={x.id} className={firstCheck ? "mt-6" : undefined}>
-              {firstCheck && <div className="mb-2 type-eyebrow text-faint">{CHECKS_HEADING}</div>}
+            <li key={x.id}>
               <a
                 href={`?run=${x.id}`}
                 aria-current={here ? "page" : undefined}

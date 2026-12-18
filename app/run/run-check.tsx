@@ -1,7 +1,7 @@
 "use client";
 // /run: pick a sample, run its saved contract through the real pipeline on the server as two short calls (scope, then
 // findings; lib/run/handler.ts), show each step's time, tokens and cost and the total, and save the result in this
-// browser (lib/checks.ts), where /review?run=u-… opens it under "Your checks". The page asks the server first whether
+// browser (lib/checks.ts), where /review?run=u-… opens it (from this page's list; the review doesn't list checks). The page asks the server first whether
 // checks are on, and names what's missing when they aren't (variable names only).
 import { useEffect, useRef, useState } from "react";
 import { checkedLabel, deleteCheck, frees, listChecks, saveCheck, type Check, type StepTiming } from "../../lib/checks.ts";
@@ -16,7 +16,7 @@ type Usage = StepTiming["usage"];
 
 const WORDS = {
   title: "Run a check",
-  lede: "Runs one sample’s saved contract through the real pipeline on the server, as two calls that each fit in 300 seconds, and saves the result in this browser, where it opens in the review under “Your checks”.",
+  lede: "Runs one sample’s saved contract through the real pipeline on the server, as two calls that each fit in 300 seconds, and saves the result in this browser, where it opens in the review from the list below.",
   off: "Checks are off: this deployment doesn’t have",
   replay: "Replay: each step answers with the saved run, without the API (local only).",
   pick: "Contract",

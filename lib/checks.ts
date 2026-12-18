@@ -1,6 +1,7 @@
 // Checks run from the app, kept in this browser only (Dec 18; BRIEF.md: a check is kept only in the visitor's browser).
 // A check (the run, the documents it ran on, the vendor's name, its timings and cost) is a record in IndexedDB, under an
-// id like "u-3f2a…", so /review?run=u-… opens it beside the saved samples, listed as "Your checks". Its decisions are in
+// id like "u-3f2a…", so /review?run=u-… opens it (it isn't listed in the review's sidebar or picker: "Your checks" went on
+// Dec 18; /run lists this browser's checks). Its decisions are in
 // localStorage under clausecheck-decisions:<id>, read once when the review opens and written on every change.
 import type { ContractDocument, PipelineOutput } from "./pipeline/types.ts";
 
@@ -27,7 +28,6 @@ export interface Check {
   usd: number;
 }
 
-export const CHECKS_HEADING = "Your checks";
 export const isCheckId = (id: string | undefined) => !!id && /^u-[\w-]+$/.test(id);
 
 const DB = "clausecheck";
@@ -71,9 +71,6 @@ export function checkedLabel(savedAt: string) {
   return `Checked ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 }
 
-/** A check as the review's list of contracts holds it (the sidebar and the picker), named as its sample is named there
- *  (`name`, the sample's short name: "1Password", Dec 18; it was the parties line's, "Trelica"). */
-export const checkListItem = (c: Check, name: string) => ({ id: c.id, label: name, kind: "check", ranLabel: checkedLabel(c.savedAt), title: checkedLabel(c.savedAt) });
 
 /** When a slot frees, with its day (Dec 18): "today at 3:41 PM", "tomorrow at 11:03 AM". The limit is a rolling 24 hours, so
  *  it's never later than tomorrow. */

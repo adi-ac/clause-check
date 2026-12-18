@@ -15,9 +15,8 @@
 // `preview` (prototypes only; production never passes it): the menu is open from the first render and stays open, takes
 // no focus, closes on nothing, and its rows don't load a contract, so a /proto page can show the real menu as a preview.
 
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CONTRACTS_HEADING, Chevron, SHORT, type Props } from "./shared.tsx";
-import { CHECKS_HEADING } from "../../lib/checks.ts";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 import { motionRoles, reducedMotion } from "./motion.ts";
 
@@ -49,8 +48,11 @@ function go(id: string) {
 export function ContractPicker({ sample, samples, className = "", place = "header", preview = false }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar"; preview?: boolean }) {
   const bar = place === "bar";
   const [open, setOpen] = useState(preview);
-  const chosen = Math.max(0, samples.findIndex((s) => s.id === sample.id));
-  const [active, setActive] = useState(chosen);
+  // A check run from the app (/run) isn't in the list (Dec 18): no row is chosen, and the pill names the check itself.
+  const chosen = samples.findIndex((s) => s.id === sample.id);
+  const [active, setActive] = useState(Math.max(0, chosen));
+  const named = chosen >= 0 ? samples : [...samples, sample];
+  const shownAt = chosen >= 0 ? chosen : named.length - 1;
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   // The menu's frame (the overline and the list), which moves.
@@ -93,7 +95,7 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
   // Open: the chosen contract is active and the list takes focus; a pointer press outside closes it.
   useEffect(() => {
     if (!open || preview) return;
-    setActive(chosen);
+    setActive(Math.max(0, chosen));
     list.current?.focus();
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) close(false);
@@ -135,14 +137,8 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
       className={`mt-2 outline-none ${bar ? "focus-visible:outline-none!" : ""}`}
     >
       {samples.map((s, i) => (
-        <Fragment key={s.id}>
-        {/* Checks run from the app (Dec 18) follow the samples under their own heading, styled as the overline. */}
-        {s.kind === "check" && samples[i - 1]?.kind !== "check" && (
-          <li role="presentation" className={`mt-2 pt-2 pb-1 type-eyebrow text-faint ${bar ? "px-(--menu-bar-row-x)" : "px-2.5"}`}>
-            {CHECKS_HEADING}
-          </li>
-        )}
         <li
+          key={s.id}
           id={`${id}-${i}`}
           role="option"
           aria-selected={i === chosen}
@@ -156,7 +152,6 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
           <span className={`block ${i === chosen ? "font-menu-chosen text-menu-company" : "font-medium text-menu-company-other"}`}>{name(s)}</span>
           <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) text-muted">{s.title}</span>
         </li>
-        </Fragment>
       ))}
     </ul>
   );
@@ -195,8 +190,8 @@ export function ContractPicker({ sample, samples, className = "", place = "heade
         {/* As wide as the longest company: every name in one grid cell, all but the chosen one invisible. */}
         {/* On a narrow phone (under about 382 wide) the name gives way, with an ellipsis, before the header overflows. */}
         <span className="grid min-w-0 font-medium text-ink">
-          {samples.map((s, i) => (
-            <span key={s.id} aria-hidden={i !== chosen || undefined} className={`col-start-1 row-start-1 truncate ${i === chosen ? "" : "invisible"}`}>
+          {named.map((s, i) => (
+            <span key={s.id} aria-hidden={i !== shownAt || undefined} className={`col-start-1 row-start-1 truncate ${i === shownAt ? "" : "invisible"}`}>
               {name(s)}
             </span>
           ))}
