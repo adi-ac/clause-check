@@ -79,7 +79,7 @@
       "rule": "r7",
       "status": "flag",
       "clause": "8.4",
-      "quote": "A current list of Subprocessors is available at northwind.example/subprocessors",
+      "quote": "A current list of Subprocessors is available from Provider on request",
       "confidence": 54,
       "basis": "The clause gives a list but doesn’t say whether you’re told when it changes. Exhibit C may cover this, and it wasn’t uploaded.",
       "reason": "You can see the current subprocessors, but nothing says you’ll be told before new ones are added.",

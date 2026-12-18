@@ -186,3 +186,16 @@ test("the brief names no one and speaks to no one, whatever the decisions", () =
     }
   }
 });
+
+// Nothing link-shaped (Dec 18): a mail app links a URL, a domain or an email when the copied brief is pasted, and the
+// sample's placeholder address went nowhere. Every flag sent to counsel, so every quote is in the brief.
+for (const s of samples) {
+  test(`${s.id}: the brief has no URL, domain or email`, () => {
+    const decisions: Record<string, HandoffDecision> = {};
+    for (const r of s.run.results) if (r.state !== "passed") decisions[r.ruleId] = { kind: "counsel" };
+    for (const h of [build(s.id), build(s.id, decisions)]) {
+      const text = `${h.subject}\n${handoffText(h)}`;
+      assert.deepEqual(text.match(/https?:\/\/|www\.|[^\s@]+@[^\s@]+|\b[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g), null);
+    }
+  });
+}
