@@ -2,7 +2,7 @@
 // docs/decisions/2026-12-18-landing.md). Server components: nothing here needs the browser but the theme switch.
 //   - LandingHeader: the review's lockup and theme switch.
 //   - Illustration: Adi's drawing, inline, still.
-//   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale.
+//   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale; or a placeholder.
 //   - PlaybookRule: one playbook rule, read-only, in the open note box's label-and-value rows.
 import type { PlaybookRule as Rule } from "../../lib/pipeline/types.ts";
 import { ContractDocument } from "../review/contract-document.tsx";
@@ -16,6 +16,11 @@ export const LANDING_WORDS = {
   samples: "Sample contracts",
   playbook: "The playbook",
   playbookLine: (n: number, approved: string) => `${n} rules, approved ${approved}. Read-only.`,
+  /** The two cards that fill the third column's second row from 768 to 1279 (6 in 3 × 2). Not links. */
+  placeholders: [
+    { name: "Placeholder company 5", title: "Placeholder agreement" },
+    { name: "Placeholder company 6", title: "Placeholder agreement" },
+  ],
   rows: { rule: "Rule", subjects: "Subjects", fix: "Standard fix" },
 };
 
@@ -39,31 +44,48 @@ export function Illustration() {
   return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
 }
 
-/** A sample as a portrait card (3:4): the preview box (the inset ground, the top --sample-preview) holding the contract's
- *  first page as a page with a soft shadow, drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text,
- *  cut off at the box's bottom; then the company and the run's date. The page is as wide as the box less its inset:
- *  its width is the box's (a container) divided by the zoom, which zoom multiplies back.
- *  The link is the company and the date, stretched over the whole card (its ::after), not wrapped round it: the preview
- *  can hold links of its own (an address in the contract), and a link can't sit inside another. The preview is hidden
- *  from screen readers and inert, so its links take no focus or clicks. */
-export function SampleCard({ s }: { s: SampleProps }) {
+/** A sample as a portrait card (3:4): the preview box (the inset ground) holding the contract's first page as a page
+ *  with Soft's shadow (shadow-sample-page), drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text,
+ *  cut off at the box's bottom; then the company and the contract's title, one line each (a longer title ends in an
+ *  ellipsis; the link's name keeps it whole), --sample-text-pad (16px) on every side, so the text box is the same height
+ *  at every width and the preview takes the rest of the card. The page is as wide as the box less its inset: its width
+ *  is the box's (a container) divided by the zoom, which zoom multiplies back.
+ *  The link is the company and the title, stretched over the whole card (its ::after), not wrapped round it: the
+ *  preview can hold links of its own (an address in the contract), and a link can't sit inside another. The preview is
+ *  hidden from screen readers and inert, so its links take no focus or clicks. A placeholder (no `s`) is the same card
+ *  with a blank page, a placeholder company and title, and no link. */
+export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: { name: string; title: string } }) {
+  const name = s ? s.vendor : placeholder!.name;
+  const title = s ? s.documents[0].title : placeholder!.title;
+  const text = (
+    <>
+      <span className="truncate font-semibold text-ink">{name}</span>
+      <span className="mt-0.5 truncate text-muted">{title}</span>
+    </>
+  );
   return (
-    <div className="relative flex aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
-      <div aria-hidden inert className="@container h-(--sample-preview) shrink-0 overflow-hidden bg-inset pt-(--sample-inset)">
-        <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 shadow-card [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
-          <ContractDocument sample={s} />
+    <div
+      className={`relative flex aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
+    >
+      <div aria-hidden inert className="@container min-h-0 flex-1 overflow-hidden bg-inset pt-(--sample-inset)">
+        <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 shadow-sample-page [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
+          {s && <ContractDocument sample={s} />}
         </div>
       </div>
-      <a href={`/review?run=${s.id}`} className="flex flex-1 flex-col justify-center border-t border-card-edge px-4 py-3 outline-none after:absolute after:inset-0">
-        <span className="font-semibold text-ink">{s.vendor}</span>
-        <span className="mt-0.5 text-muted tabular-nums">{s.ranLabel}</span>
-      </a>
+      {s ? (
+        <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
+          {text}
+        </a>
+      ) : (
+        <div className="flex flex-col border-t border-card-edge p-(--sample-text-pad)">{text}</div>
+      )}
     </div>
   );
 }
 
 /** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Subjects
- *  and Standard fix in the box's label-and-value rows. Nothing on it can be pressed. */
+ *  and Standard fix in the box's label-and-value rows. Nothing on it can be pressed. It fills its grid cell (h-full), so
+ *  in the landing page's grid every rule is as tall as the tallest. */
 export function PlaybookRule({ r }: { r: Rule }) {
   const rows: [string, string][] = [
     [LANDING_WORDS.rows.rule, r.text],
@@ -71,7 +93,7 @@ export function PlaybookRule({ r }: { r: Rule }) {
     [LANDING_WORDS.rows.fix, r.standardFix ? `“${r.standardFix}”` : "None"],
   ];
   return (
-    <article className="rounded-note border border-card-edge bg-surface p-3.5 pb-(--note-pad-end) [--color-line:var(--color-note-divider)]">
+    <article className="h-full rounded-note border border-card-edge bg-surface p-3.5 pb-(--note-pad-end) [--color-line:var(--color-note-divider)]">
       <header className="flex items-baseline justify-between gap-3">
         <h3 className="type-box-title text-ink">{r.title}</h3>
         <span className="shrink-0 type-eyebrow text-faint">{r.tag}</span>

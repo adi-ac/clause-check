@@ -480,8 +480,8 @@ export default function SystemPage() {
             <Component
               id="landing"
               name="Landing page: sample card and playbook rule"
-              use="The landing page (/, Dec 18): Adi's illustration (still), the heading and the line under it, the four saved runs as sample cards (4 in a row from 1280, 2×2 from 768, one column on phones), then the playbook, read-only, one card per rule. A sample card is 3:4: the preview box the top 75%, holding the contract's first page drawn by ContractDocument at 0.3× with CSS zoom (real text, cut at the box's bottom), then the company and the run's date. Its link is the company and the date, stretched over the card, so the preview's own links (an address in the contract) never sit inside it; the preview is inert and hidden from screen readers. A playbook rule is an open note's look with nothing to press: the title and Required or Preferred, then Rule, Subjects and Standard fix in the box's rows. Words: LANDING_WORDS."
-              roles="type-landing-heading (Drummond), type-landing-lede (Acumin), doc-ink, muted; surface, card-edge, line-2 (hover), focus (the ring), inset (the preview box), doc-bg and shadow-card (the page), note-divider; type-box-title, type-eyebrow; --landing-illus-w 320, --landing-top 40, --landing-illus-gap 24, --landing-lede-gap 16, --landing-samples-gap 56, --landing-playbook-gap 96, --sample-ratio 3/4, --sample-gap 24, --sample-preview 75%, --sample-zoom 0.3, --sample-inset 16"
+              use="The landing page (/, Dec 18): Adi's illustration (still), the heading and the line under it, the four saved runs as sample cards (4 in a row from 1280; from 768 to 1279 six in 3 columns, two of them placeholders; one column of four on phones), then the playbook, read-only, two columns of five from 768 reading down each, every rule as tall as the tallest. A sample card is 3:4: the preview box holds the contract's first page drawn by ContractDocument at 0.3× with CSS zoom (real text, cut at the box's bottom, Soft's shadow), then the company and the contract's title, 16px on every side, so the text box is the same height at every width and the preview takes the rest. Its link is the company and the title, stretched over the card, so the preview's own links (an address in the contract) never sit inside it; the preview is inert and hidden from screen readers. A placeholder is the same card with a blank page and no link. A playbook rule is an open note's look with nothing to press: the title and Required or Preferred, then Rule, Subjects and Standard fix in the box's rows. Words: LANDING_WORDS."
+              roles="type-landing-heading (Drummond), type-landing-lede (Acumin), doc-ink, muted; surface, card-edge, line-2 (hover), focus (the ring), inset (the preview box), doc-bg and shadow-sample-page (the page; off in dark), note-divider; type-box-title, type-eyebrow; --landing-illus-w 320, --landing-top 40, --landing-illus-gap 24, --landing-lede-gap 16, --landing-samples-gap 56, --landing-playbook-gap 96, --sample-ratio 3/4, --sample-gap 24, --sample-text-pad 16, --sample-zoom 0.3, --sample-inset 16, --playbook-gap 24"
               file="app/landing/landing.tsx"
             >
               <Both>
@@ -489,6 +489,9 @@ export default function SystemPage() {
                   <div className="flex flex-wrap items-start gap-4">
                     <div className="w-[240px] shrink-0">
                       <SampleCard s={data.sample} />
+                    </div>
+                    <div className="w-[240px] shrink-0">
+                      <SampleCard placeholder={{ name: "Placeholder company 5", title: "Placeholder agreement" }} />
                     </div>
                     <div className="min-w-0 flex-1 basis-[280px]">
                       <PlaybookRule r={playbook.rules[0]} />

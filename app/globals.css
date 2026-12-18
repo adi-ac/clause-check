@@ -156,6 +156,10 @@
   --color-card-edge: oklch(0 0 0 / 0.08);
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
+  /* The landing page's sample cards: the contract's first page in the preview box, Soft (Adi's pick, Dec 18,
+     /proto/landing3, step 2 of 4). Off in dark, as every shadow (it did nothing there: black on the near-black ground). */
+  --color-page-shadow: oklch(0 0 0 / 0.08);
+  --color-page-shadow-near: oklch(0 0 0 / 0.06);
   /* The phone note's own shadow, 60% of the card's (Adi's pick, Dec 11, /proto/phone5); the picker's menu keeps
      shadow-card. */
   --color-note-shadow: oklch(0 0 0 / 0.03);
@@ -193,6 +197,7 @@
   /* Card elevation and corners. shadow-card, rounded-note (the tablet picker's menu; Margin's open note has its own top and bottom corners since Dec 13; the phone note has its own shadow-note since Dec 11; the collapsed notes and the picker are pills, rounded-full, since Dec 11), rounded-card
      (Queue's card); decision buttons are pills (rounded-full). */
   --shadow-card: 0 8px 32px var(--color-card-shadow), 0 1px 2px var(--color-card-shadow-near);
+  --shadow-sample-page: 0 1px 2px var(--color-page-shadow-near), 0 4px 14px var(--color-page-shadow);
   --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
@@ -313,6 +318,8 @@
   /* Shadows off. */
   --color-card-shadow: oklch(0 0 0 / 0);
   --color-card-shadow-near: oklch(0 0 0 / 0);
+  --color-page-shadow: oklch(0 0 0 / 0);
+  --color-page-shadow-near: oklch(0 0 0 / 0);
   --color-note-shadow: oklch(0 0 0 / 0);
   --color-note-shadow-near: oklch(0 0 0 / 0);
   --color-sheet-shadow: oklch(0 0 0 / 0);
@@ -404,6 +411,8 @@
     /* Shadows off. */
     --color-card-shadow: oklch(0 0 0 / 0);
     --color-card-shadow-near: oklch(0 0 0 / 0);
+    --color-page-shadow: oklch(0 0 0 / 0);
+    --color-page-shadow-near: oklch(0 0 0 / 0);
     --color-note-shadow: oklch(0 0 0 / 0);
     --color-note-shadow-near: oklch(0 0 0 / 0);
     --color-sheet-shadow: oklch(0 0 0 / 0);
@@ -575,9 +584,14 @@ body {
      24 to the heading, 16 to the line, 56 to the samples, 96 to the playbook. */
   --landing-illus-w: 320px; --landing-top: 40px; --landing-illus-gap: 24px; --landing-lede-gap: 16px;
   --landing-samples-gap: 56px; --landing-playbook-gap: 96px;
-  /* The sample cards: 3:4, 24px apart, the preview box the top 75%, the contract's first page in it at 0.3× (CSS zoom),
-     16px inside its top and sides. */
-  --sample-ratio: 3 / 4; --sample-gap: 24px; --sample-preview: 75%; --sample-zoom: 0.3; --sample-inset: 16px;
+  /* The sample cards: 3:4, 24px apart, the contract's first page in the preview box at 0.3× (CSS zoom), 16px inside
+     its top and sides. */
+  --sample-ratio: 3 / 4; --sample-gap: 24px; --sample-zoom: 0.3; --sample-inset: 16px;
+  /* The card's text: 16px on every side, so it's the same height at every width; the preview is the rest of the card
+     (Adi's pick, Dec 18, /proto/landing3; was the top 75%). */
+  --sample-text-pad: 16px;
+  /* The playbook: two columns of five, 24px apart across and down, one role for both (Adi's pick, Dec 18). */
+  --playbook-gap: 24px;
   --heading-lg-size: 22px; --heading-lg-leading: 1.2; --heading-lg-weight: 600; --heading-lg-tracking: -0.015em;
   /* The header's logo lockup (Adi's pick, Dec 9, scaled 1.15 on Dec 10): the mark (Crossed) 19.55px tall, the drawing's height, 6.9px to the wordmark, "ClauseCheck" in
      Drummond Semibold at 16.5px, on phones too. */
