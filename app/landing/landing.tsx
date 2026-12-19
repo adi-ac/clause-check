@@ -52,7 +52,8 @@ export function Illustration() {
   return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
 }
 
-/** A sample as a portrait card (3:4 from 768; on a phone the preview is --sample-preview-phone, 200px, tall and the card
+/** A sample as a portrait card (3:4 from 768 to 1279; from 1280 the preview --sample-preview-xl, 264px, tall and the card
+ *  the preview and the text box, Dec 19; on a phone the preview is --sample-preview-phone, 200px, tall and the card
  *  the preview and the text box): the preview box (sample-ground) holding the contract's first page as a page
  *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom (0.3; on a phone --sample-zoom-phone,
  *  0.4, and the page's title --sample-title-phone on screen, 9.8px, set on its own; its headings
@@ -76,9 +77,9 @@ export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: 
   );
   return (
     <div
-      className={`relative flex md:aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
+      className={`relative flex md:aspect-(--sample-ratio) xl:aspect-auto flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
     >
-      <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) max-md:h-(--sample-preview-phone) max-md:flex-none max-md:[--sample-zoom:var(--sample-zoom-phone)] md:flex-1">
+      <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) max-md:h-(--sample-preview-phone) max-md:flex-none max-md:[--sample-zoom:var(--sample-zoom-phone)] md:flex-1 xl:h-(--sample-preview-xl) xl:flex-none">
         {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
         <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
           <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)] max-md:[--title-size:calc(var(--sample-title-phone)/var(--sample-zoom))] max-md:[--clause-head-weight:var(--sample-head-weight-phone)] max-md:[--ref-weight:var(--sample-ref-weight-phone)]">

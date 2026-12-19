@@ -12,7 +12,7 @@ Is it the contract's own page?
       ├── Something that sits on the page (a note, a menu, a card, a pill, a button) → bg-surface
       ├── Pressed, or the decided line → bg-sunken
       ├── The theme switch's track → bg-inset
-      ├── The landing page's sample cards' preview box, behind the page → bg-sample-ground (on a phone the samples' section sets it to sample-ground-phone, and the page's doc-bg and note-divider to sample-page-phone and sample-divider-phone: in dark 0.075, 0.22 and 0.3; in light the same as the roles they stand in for)
+      ├── The landing page's sample cards' preview box, behind the page → bg-sample-ground (0.18 in dark since Dec 19; on a phone the samples' section sets it to sample-ground-phone, and sample-flap to sample-flap-phone (0.269 in dark; sample-flap is 0.22 from 768), and --drop-sample-page to --drop-sample-page-phone (6% and 8%; from 768 3.6% and 4.8%), and the page's doc-bg and note-divider to sample-page-phone and sample-divider-phone: in dark 0.075, 0.22 and 0.3; in light the same as the roles they stand in for)
       └── The phone sheet's close button → bg-sheet-close
 ```
 
