@@ -37,8 +37,8 @@
      and lighter than the card in dark. */
   --color-excerpt: oklch(0.99 0 0);
   /* The landing page's sample cards' preview box, the ground behind the page (Adi's pick, Dec 18, /proto/landing9):
-     in light excerpt's value, 0.99 (was inset, 0.985); in dark inset's 0.183, unchanged. Its own role because excerpt's
-     dark value is 0.245. Decorative. */
+     in light excerpt's value, 0.99 (was inset, 0.985); in dark 0.18 (Adi's pick, Dec 19, /proto/landing20; was inset's
+     0.183; on a phone sample-ground-phone, below). Its own role because excerpt's dark value is 0.245. Decorative. */
   --color-sample-ground: oklch(0.99 0 0);
   /* On a phone in dark the sample cards' preview is lighter (Adi's picks, Dec 19, /proto/landing13): the page
      oklch(0.22 0 0) (was doc-bg's black), the box behind it 0.075 (was sample-ground's 0.183), the hairlines between
@@ -48,6 +48,12 @@
   --color-sample-page-phone: oklch(1 0 0);
   --color-sample-ground-phone: oklch(0.99 0 0);
   --color-sample-divider-phone: oklch(0.935 0.001 80);
+  /* On a phone the preview page's shadow and the curl's flap keep their values from before Dec 19 (/proto/landing20
+     changed them from 768 up): the samples' section sets --drop-sample-page to --drop-sample-page-phone (Soft at 6% and
+     8%, off in dark) and sample-flap to sample-flap-phone (white in light, 0.269 in dark) below 768. */
+  --color-page-shadow-phone: oklch(0 0 0 / 0.08);
+  --color-page-shadow-near-phone: oklch(0 0 0 / 0.06);
+  --color-sample-flap-phone: oklch(1 0 0);
   /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2; in light
      the note's dividers' value since /proto/phone5); in dark 0.3, lighter than line's 0.269. */
   --color-excerpt-rule: oklch(0.935 0.001 80);
@@ -169,12 +175,15 @@
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
   /* The landing page's sample cards: the contract's first page in the preview box, Soft (Adi's pick, Dec 18,
-     /proto/landing3, step 2 of 4). Off in dark, as every shadow (it did nothing there: black on the near-black ground). */
-  --color-page-shadow: oklch(0 0 0 / 0.08);
-  --color-page-shadow-near: oklch(0 0 0 / 0.06);
+     /proto/landing3, step 2 of 4), at 0.6 of its opacities from 768 (Adi's pick, Dec 19, /proto/landing20: 4.8% and
+     3.6%; was 8% and 6%, which phones keep, page-shadow-phone). Off in dark, as every shadow (it did nothing there:
+     black on the near-black ground). */
+  --color-page-shadow: oklch(0 0 0 / 0.048);
+  --color-page-shadow-near: oklch(0 0 0 / 0.036);
   /* The page curl on the sample cards' page (Adi's pick, Dec 18, /proto/curl): the flap, the page's back, white as the
-     page in light and a dim gray in dark (0.16 of the way from the black page to the ink, #262626, so it reads as the
-     page's back without glaring); and the shadow it casts, black at 7.5% in both themes (in dark it shows only over the
+     page in light and a dim gray in dark (oklch 0.22 from 768, Adi's pick, Dec 19, /proto/landing20; was 0.269,
+     #262626, 0.16 of the way from the black page to the ink, which phones keep, sample-flap-phone), so it reads as the
+     page's back without glaring; and the shadow it casts, black at 7.5% in both themes (in dark it shows only over the
      inset ground). Decorative. */
   --color-sample-flap: oklch(1 0 0);
   --color-sample-curl-shadow: oklch(0 0 0 / 0.075);
@@ -218,6 +227,8 @@
   /* The sample cards' page: Soft as drop-shadows (a filter on a wrapper), so it follows the curl's cut corner; a
      box-shadow would be clipped away with the corner. */
   --drop-sample-page: drop-shadow(0 1px 2px var(--color-page-shadow-near)) drop-shadow(0 4px 14px var(--color-page-shadow));
+  /* On a phone, as before Dec 19 (the samples' section sets --drop-sample-page to it below 768). */
+  --drop-sample-page-phone: drop-shadow(0 1px 2px var(--color-page-shadow-near-phone)) drop-shadow(0 4px 14px var(--color-page-shadow-phone));
   --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
   --shadow-seg: inset 0 0 0 1px var(--color-seg-stroke), 0 0 0 1px var(--color-seg-edge), 0 1px 2px var(--color-seg-shadow), 0 2px 8px var(--color-seg-shadow);
@@ -269,7 +280,7 @@
   --color-btn-bg: oklch(0.219 0 0);
   --color-inset: oklch(0.183 0 0);
   --color-excerpt: oklch(0.245 0 0);
-  --color-sample-ground: oklch(0.183 0 0);
+  --color-sample-ground: oklch(0.18 0 0);
   --color-sample-page-phone: oklch(0.22 0 0);
   --color-sample-ground-phone: oklch(0.075 0 0);
   --color-sample-divider-phone: oklch(0.3 0 0);
@@ -347,7 +358,10 @@
   --color-card-shadow-near: oklch(0 0 0 / 0);
   --color-page-shadow: oklch(0 0 0 / 0);
   --color-page-shadow-near: oklch(0 0 0 / 0);
-  --color-sample-flap: oklch(0.269 0 0);
+  --color-page-shadow-phone: oklch(0 0 0 / 0);
+  --color-page-shadow-near-phone: oklch(0 0 0 / 0);
+  --color-sample-flap: oklch(0.22 0 0);
+  --color-sample-flap-phone: oklch(0.269 0 0);
   --color-sample-curl-shadow: oklch(0 0 0 / 0.075);
   --color-note-shadow: oklch(0 0 0 / 0);
   --color-note-shadow-near: oklch(0 0 0 / 0);
@@ -368,7 +382,7 @@
     --color-btn-bg: oklch(0.219 0 0);
     --color-inset: oklch(0.183 0 0);
     --color-excerpt: oklch(0.245 0 0);
-    --color-sample-ground: oklch(0.183 0 0);
+    --color-sample-ground: oklch(0.18 0 0);
     --color-sample-page-phone: oklch(0.22 0 0);
     --color-sample-ground-phone: oklch(0.075 0 0);
     --color-sample-divider-phone: oklch(0.3 0 0);
@@ -446,7 +460,10 @@
     --color-card-shadow-near: oklch(0 0 0 / 0);
     --color-page-shadow: oklch(0 0 0 / 0);
     --color-page-shadow-near: oklch(0 0 0 / 0);
-    --color-sample-flap: oklch(0.269 0 0);
+    --color-page-shadow-phone: oklch(0 0 0 / 0);
+    --color-page-shadow-near-phone: oklch(0 0 0 / 0);
+    --color-sample-flap: oklch(0.22 0 0);
+    --color-sample-flap-phone: oklch(0.269 0 0);
     --color-sample-curl-shadow: oklch(0 0 0 / 0.075);
     --color-note-shadow: oklch(0 0 0 / 0);
     --color-note-shadow-near: oklch(0 0 0 / 0);
@@ -646,6 +663,10 @@ body {
   /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
      (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
   --sample-preview-phone: 200px;
+  /* From 1280 the preview is 264px tall (Adi's pick, Dec 19, /proto/landing20; was the 3:4 card less the text box,
+     271.73px in the fallback fonts at 1280 and 1440): the text box under it unchanged, the card no longer 3:4. Tablet
+     keeps 3:4. */
+  --sample-preview-xl: 264px;
   /* On a phone the page in the preview is drawn at 0.4× (--sample-zoom-phone; 0.3× from 768): its body text 7px and its
      parties line 5.6px on screen. Its title is 9.8px on screen on its own (--sample-title-phone; the page sets
      --title-size to it divided by the scale, 24.5px at 0.4×, where the scale alone would make it 13.6px), at today's

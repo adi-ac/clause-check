@@ -20,8 +20,10 @@ export default function Home() {
         </div>
 
         {/* On a phone the preview's page, the box behind it and the hairlines between clauses take their phone roles,
-            lighter in dark (Adi's picks, Dec 19, /proto/landing13; light the same as the roles they stand in for). */}
-        <section aria-labelledby="samples" className="mt-(--landing-samples-gap) max-md:mt-(--landing-samples-gap-phone) max-md:[--color-doc-bg:var(--color-sample-page-phone)] max-md:[--color-sample-ground:var(--color-sample-ground-phone)] max-md:[--color-note-divider:var(--color-sample-divider-phone)]">
+            lighter in dark (Adi's picks, Dec 19, /proto/landing13; light the same as the roles they stand in for), and the
+            page's shadow and the curl's flap keep their values from before /proto/landing20 (Dec 19), which changed them
+            from 768 up. */}
+        <section aria-labelledby="samples" className="mt-(--landing-samples-gap) max-md:mt-(--landing-samples-gap-phone) max-md:[--color-doc-bg:var(--color-sample-page-phone)] max-md:[--color-sample-ground:var(--color-sample-ground-phone)] max-md:[--color-note-divider:var(--color-sample-divider-phone)] max-md:[--drop-sample-page:var(--drop-sample-page-phone)] max-md:[--color-sample-flap:var(--color-sample-flap-phone)]">
           <h2 id="samples" className="sr-only">{LANDING_WORDS.samples}</h2>
           {/* One column of four on phones, 3 columns from 768 (the four and two placeholders, 3 × 2), the four in a row
               from 1280. */}
