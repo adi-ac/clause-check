@@ -84,3 +84,37 @@ test("the next check frees today or tomorrow, said with its day", () => {
   assert.match(frees(new Date(2026, 11, 18, 22, 5).getTime(), base), /^today at 10:05\sPM$/);
   assert.match(frees(new Date(2026, 11, 19, 11, 3).getTime(), base), /^tomorrow at 11:03\sAM$/);
 });
+
+// Dec 19: published agreements with no saved run (Greenhouse, Traceable) can be checked from /run.
+import { checkable } from "../lib/samples.ts";
+import { findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
+import type { Analyzer } from "../lib/analyzers/analyzer.ts";
+
+for (const id of ["greenhouse", "traceable"]) {
+  test(`${id}: /run can check it though no saved run exists`, async () => {
+    const c = checkable.find((x) => x.id === id)!;
+    assert.ok(c && !samples.some((s) => s.id === id));
+    const missing = findMissingDocuments({ documents: c.documents });
+    // A stub model: each missing document covers nothing, every rule not found.
+    const stub = (onUsage: (u: Parameters<Parameters<Live["analyzer"]>[1]>[0]) => void): Analyzer => ({
+      id: "stub",
+      async scopeMissingDocuments() {
+        onUsage({ step: "document scopes", model: "stub", inputTokens: 0, outputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0 });
+        return { servedBy: "stub", scopes: missing.map((m) => ({ document: m.name, covers: "Nothing the playbook asks about.", subjects: [] })) };
+      },
+      async analyze(req) {
+        onUsage({ step: "findings", model: "stub", inputTokens: 0, outputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0 });
+        return {
+          servedBy: "stub",
+          findings: req.rules.map((r) => ({ ruleId: r.id, state: "not_found" as const, quotes: [], confidence: 50, basis: "Stub.", reason: "Stub.", explain: "Stub.", conflict: false })),
+        };
+      },
+    });
+    const l: Live = { store: memoryStore(), secret: "test", analyzer: (_id, onUsage) => stub(onUsage) };
+    const a = await startCheck({ sampleId: id, headers, live: l, now });
+    assert.equal(a.status, 200, JSON.stringify(a.body));
+    const b = await finishCheck({ token: (a.body as { token: string }).token, live: l, now: now + 1000 });
+    assert.equal(b.status, 200, JSON.stringify(b.body));
+    assert.equal((b.body as { documents: unknown[] }).documents.length, 1);
+  });
+}

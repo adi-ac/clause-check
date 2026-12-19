@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { loadPlaybook } from "../lib/pipeline/load.ts";
 import { SCOPE_SYSTEM_PROMPT, SYSTEM_PROMPT } from "../lib/analyzers/prompt.ts";
 import { test } from "node:test";
-import { findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
+import { documentKind, findMissingDocuments } from "../lib/pipeline/missing-documents.ts";
 import { findQuote } from "../lib/pipeline/quote-check.ts";
 import { confidenceBand, suggestRoute } from "../lib/pipeline/routing.ts";
 import type { Analyzer } from "../lib/analyzers/analyzer.ts";
@@ -349,14 +349,15 @@ test("prompts: the scope and hand-over rules are there, and no prompt names a co
   assert.match(SYSTEM_PROMPT, /meets the rule in its own words only when it states what the rule requires/);
   assert.match(SYSTEM_PROMPT, /stays passed when it leaves only other details/);
   assert.match(SYSTEM_PROMPT, /When the clause leaves what the rule requires to that document, the rule is flagged, naming the document, not passed\./);
-  const contracts = [northwind, ...["polytomic-msa", "schematic-csa", "1password-saas-manager-msa"].map(publicContract)];
+  const contracts = [northwind, ...["polytomic-msa", "schematic-csa", "1password-saas-manager-msa", "greenhouse-msa", "traceable-msa"].map(publicContract)];
   const names = new Set<string>();
   for (const c of contracts) {
     for (const m of findMissingDocuments({ documents: [c] })) names.add(m.name);
     // "Trelica Limited, a 1Password company (“Trelica”), and …" -> Trelica, 1Password
     for (const party of (c.parties ?? "").split(/\band\b/)) {
       const first = party.trim().split(/[\s,]/)[0];
-      if (first && first !== "the") names.add(first);
+      // A name is capitalised ("Harness"); "the entity …" and "its subsidiaries" name no one.
+      if (first && /^[A-Z0-9]/.test(first)) names.add(first);
     }
     names.add(c.file.split("_")[0]);
   }
@@ -407,4 +408,50 @@ test("quotes: a quote cited to a sub-paragraph is checked word for word in its p
   const elsewhere = result(await runPipeline({ documents: [onePassword] }, playbook, stub("Trelica may modify the MSA from time to time", "12.3.3")), "r3");
   assert.equal(elsewhere.quotes[0].check, "unverified");
   assert.match(elsewhere.quotes[0].failure ?? "", /§12\.3\.3 isn't in/);
+});
+
+// ---- Dec 19: Greenhouse and Traceable ----
+
+test("missing documents: an ordering document called an Order is the Order Form entry, named as the contract writes it", () => {
+  const msa = one("MSA.pdf", [
+    ["1", "Fees", "Customer will pay the fees in each Order. Purchase Order numbers are for reference only."],
+    ["2", "Term", "Any applicable Orders renew as stated in the Order, in order to keep the Order of precedence."],
+  ]);
+  const missing = findMissingDocuments({ documents: [msa] });
+  assert.deepEqual(missing.map((m) => m.name), ["Order"]);
+  assert.deepEqual(missing[0].mentionedIn.map((x) => x.clauseId), ["1", "2"]);
+
+  // A contract that also writes "Order Form" keeps that name, however often it says "Order".
+  const both = one("MSA.pdf", [
+    ["1", "Fees", "Fees are in each Order. Each Order and the Order lists them."],
+    ["2", "Term", "The Order Form sets the term."],
+  ]);
+  assert.deepEqual(findMissingDocuments({ documents: [both] }).map((m) => m.name), ["Order Form"]);
+
+  const traceable = findMissingDocuments({ documents: [publicContract("traceable-msa")] }).map((m) => m.name);
+  assert.ok(traceable.includes("Order"), traceable.join(", "));
+});
+
+test("missing documents: terms the contract points at by address count, and so does their capitalised name", () => {
+  const msa = one("MSA.pdf", [
+    ["1", "Support", "Vendor will provide support pursuant to its support terms available at https://example.com/support."],
+    ["2", "Changes", "Vendor may modify the Support Terms with notice. These terms available at www.example.com apply."],
+    ["3", "General", "The terms and conditions of this Agreement govern."],
+  ]);
+  const missing = findMissingDocuments({ documents: [msa] });
+  assert.deepEqual(missing.map((m) => m.name), ["Support Terms"]);
+  assert.deepEqual(missing[0].mentionedIn.map((x) => x.clauseId), ["1", "2"]);
+
+  const traceable = findMissingDocuments({ documents: [publicContract("traceable-msa")] }).map((m) => m.name);
+  assert.deepEqual(traceable, ["DPA", "Order", "Support Terms"]);
+  const greenhouse = findMissingDocuments({ documents: [publicContract("greenhouse-msa")] }).map((m) => m.name);
+  for (const name of ["Data Processing Addendum", "Order Form", "SLA"]) assert.ok(greenhouse.includes(name), greenhouse.join(", "));
+});
+
+test("document kinds: two spellings of one document are one kind", () => {
+  assert.equal(documentKind("DPA"), documentKind("Data Processing Addendum"));
+  assert.equal(documentKind("Data Processing Agreement"), "Data Processing Agreement");
+  assert.equal(documentKind("Order"), "Order Form");
+  assert.equal(documentKind("SLA"), "Service Level Agreement");
+  assert.equal(documentKind("Support Terms"), "Support Terms");
 });

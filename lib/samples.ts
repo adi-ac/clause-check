@@ -12,6 +12,8 @@ import schematicContract from "../data/public/schematic-csa.json" with { type: "
 import schematicRun from "../runs/public/schematic-csa.run1.results.json" with { type: "json" };
 import onePasswordContract from "../data/public/1password-saas-manager-msa.json" with { type: "json" };
 import onePasswordRun from "../runs/public/1password-saas-manager-msa.run1.results.json" with { type: "json" };
+import greenhouseContract from "../data/public/greenhouse-msa.json" with { type: "json" };
+import traceableContract from "../data/public/traceable-msa.json" with { type: "json" };
 
 export interface Sample {
   id: string;
@@ -64,6 +66,22 @@ export const samples: Sample[] = [
     run: asRun(onePasswordRun),
     documents: [asDoc(onePasswordContract)],
   },
+];
+
+/** A contract /run can check: its id, its company and its documents. */
+export interface Checkable {
+  id: string;
+  vendor: string;
+  documents: ContractDocument[];
+}
+
+/** What /run can check (Dec 19): every sample's contract, then published agreements with no saved run yet
+ *  (data/public/README.md). Greenhouse and Traceable are here until a real run of each is saved: the pipeline couldn't
+ *  reach the API from the session that added them, so they're run from /run on Vercel and the run downloaded. */
+export const checkable: Checkable[] = [
+  ...samples.map(({ id, vendor, documents }) => ({ id, vendor, documents })),
+  { id: "greenhouse", vendor: "Greenhouse", documents: [asDoc(greenhouseContract)] },
+  { id: "traceable", vendor: "Traceable", documents: [asDoc(traceableContract)] },
 ];
 
 export function getSample(id: string | undefined): Sample {

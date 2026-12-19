@@ -7,6 +7,7 @@
 
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import { documentKind } from "../lib/pipeline/missing-documents.ts";
 import { findQuote, normalize } from "../lib/pipeline/quote-check.ts";
 import { confidenceBand, suggestRoute } from "../lib/pipeline/routing.ts";
 import type { ContractDocument, PipelineOutput, Route, RuleResult, RuleState } from "../lib/pipeline/types.ts";
@@ -108,7 +109,8 @@ function diffRule(k: KeyView | undefined, a: RuleResult | undefined): Diff[] {
   if (a.quotes.length > 1) diffs.push({ field: "quotes", detail: `run gives ${a.quotes.length} quotes; key gives 1`, minor: true });
 
   const aDeps = [...a.dependsOnMissing].sort();
-  if (k.dependsOn.join() !== aDeps.join()) {
+  // Two spellings of one document are the same dependency ("DPA" in the key, "Data Processing Addendum" in the run).
+  if (kinds(k.dependsOn) !== kinds(aDeps)) {
     // On a passed rule this changes the label the reviewer sees ("Passed, depends on …"), so it counts.
     diffs.push({
       field: "depends on missing documents",
@@ -170,7 +172,7 @@ if (runs.length > 1) {
   out.push("");
   out.push(`=== State and route across ${runs.length} runs`);
   const fmt = (state?: string, route?: string | null, deps: string[] = []) =>
-    `${state ?? "—"}${route ? ` → ${route}` : ""}${state === "passed" && deps.length ? ` (depends on ${deps.join(", ")})` : ""}`;
+    `${state ?? "—"}${route ? ` → ${route}` : ""}${state === "passed" && deps.length ? ` (depends on ${kinds(deps)})` : ""}`;
   out.push(["rule", "key", ...runs.map((_, i) => `run ${i + 1}`), "stable", "matches key"].join(" | "));
   let stableAll = true, matchAll = true;
   for (const id of ruleIds) {
@@ -192,3 +194,8 @@ if (runs.length > 1) {
 out.push("");
 out.push("Not compared: wording of reason, explain and basis (--prose shows them side by side).");
 console.log(out.join("\n"));
+
+/** Dependencies as their documents' kinds, sorted and joined, so spellings of one document compare equal. */
+function kinds(names: string[]): string {
+  return [...new Set(names.map(documentKind))].sort().join(", ");
+}

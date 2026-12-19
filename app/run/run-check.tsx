@@ -1,5 +1,5 @@
 "use client";
-// /run: pick a sample, run its saved contract through the real pipeline on the server as two short calls (scope, then
+// /run: pick a contract (a sample's, or a published agreement with no saved run yet), run it through the real pipeline on the server as two short calls (scope, then
 // findings; lib/run/handler.ts), show each step's time, tokens and cost and the total, and save the result in this
 // browser (lib/checks.ts), where /review?run=u-… opens it (from this page's list; the review doesn't list checks). The page asks the server first whether
 // checks are on, and names what's missing when they aren't (variable names only).
@@ -16,7 +16,7 @@ type Usage = StepTiming["usage"];
 
 const WORDS = {
   title: "Run a check",
-  lede: "Runs one sample’s saved contract through the real pipeline on the server, as two calls that each fit in 300 seconds, and saves the result in this browser, where it opens in the review from the list below.",
+  lede: "Runs one contract through the real pipeline on the server, as two calls that each fit in 300 seconds, and saves the result in this browser, where it opens in the review from the list below. Download a run to keep it as a file.",
   off: "Checks are off: this deployment doesn’t have",
   replay: "Replay: each step answers with the saved run, without the API (local only).",
   pick: "Contract",
@@ -30,7 +30,20 @@ const WORDS = {
   mine: "Your checks",
   none: "No checks in this browser yet.",
   remove: "Remove",
+  download: "Download run",
 };
+
+/** The check's run as a file, the pipeline's output as `npm run analyze` writes it (runs/…results.json), so a run made
+ *  here can be saved in the repo and compared with a key. */
+function downloadRun(c: Check) {
+  const stamp = c.savedAt.slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const url = URL.createObjectURL(new Blob([JSON.stringify(c.run, null, 2) + "\n"], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${c.sampleId}-${stamp}.results.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
@@ -225,6 +238,8 @@ export function RunCheck({ samples }: { samples: SampleItem[] }) {
           <p className="mt-4">
             {WORDS.saved}{" "}
             <a href={`/review?run=${done.id}`} className="font-medium underline underline-offset-4">{WORDS.open}</a>
+            {" · "}
+            <button type="button" onClick={() => downloadRun(done)} className="cursor-pointer font-medium underline underline-offset-4">{WORDS.download}</button>
           </p>
         )}
 
@@ -240,6 +255,9 @@ export function RunCheck({ samples }: { samples: SampleItem[] }) {
                     <span className="block font-medium text-ink underline-offset-4 hover:underline">{samples.find((x) => x.id === c.sampleId)?.vendor ?? c.vendor}</span>
                     <span className="block text-muted tabular-nums">{checkedLabel(c.savedAt)} · {secs(c.totalMs)} · {usd(c.usd)}</span>
                   </a>
+                  <button type="button" className="ml-auto shrink-0 cursor-pointer text-muted hover:text-ink" onClick={() => downloadRun(c)}>
+                    {WORDS.download}
+                  </button>
                   <button
                     type="button"
                     className="shrink-0 cursor-pointer text-muted hover:text-ink"

@@ -14,7 +14,7 @@ Five published SaaS agreements, used to test the pipeline on contracts it wasn't
 | Greenhouse Master Subscription Agreement | [greenhouse.com/master-subscription-agreement](https://www.greenhouse.com/master-subscription-agreement) | Feb 1, 2026 | 50 |
 | Traceable (Harness) Master Subscription Agreement | [traceable.ai/legal/master-subscription-agreement](https://www.traceable.ai/legal/master-subscription-agreement) | Dec 1, 2024 | 56 |
 
-Greenhouse and Traceable were added on December 19, 2026, captured that day, for the landing page's two placeholder cards on tablet. Their keys are drafts for Adi to approve. Greenhouse's lettered subsections with their own titles are clauses (3(a) and so on); its sections 2, 10 and 11, whose parts have no titles, are one clause each. Traceable's page numbers two sections 17.3; the second is "17.3 (2nd)". Traceable calls its ordering document an "Order", so its key's "Order Form" means that Order.
+Greenhouse and Traceable were added on December 19, 2026, captured that day, for the landing page's two placeholder cards on tablet. Their keys are drafts for Adi to approve. They aren't run yet (see the end of this file). Greenhouse's lettered subsections with their own titles are clauses (3(a) and so on); its sections 2, 10 and 11, whose parts have no titles, are one clause each. Traceable's page numbers two sections 17.3; the second is "17.3 (2nd)". Traceable calls its ordering document an "Order", so its key's "Order Form" means that Order.
 
 Only the agreement itself was captured. Every document it references (Order Forms, DPAs, SLAs, policies) counts as not uploaded, which is the point: these test how the pipeline handles missing documents.
 
@@ -49,3 +49,13 @@ Fixed on December 6, with a test for each:
 - The scope step tied a missing Cover Page or Order Form to subjects the agreement settles in its own clauses: the Schematic Cover Page to Liability, Amendments and Governing law through §14.17 ("not defined in the Standard Terms"), and the 1Password Order Form to Amendments through the version note. The scope prompt now says that a document the contract limits to what it doesn't settle itself, or names only to rank above or vary it, doesn't cover a subject a clause in the upload already settles. A test checks that the rule is there and that no prompt names a document or party from these contracts.
 
 Still open after three runs on the revised keys: 1Password r1 and r8. The model says not found; the key flags the clause that leaves the matter to the Order Form (S1-1.1, §8.1). Both go to counsel either way.
+
+Fixed on December 19, for Greenhouse and Traceable, with a test for each:
+
+- Traceable calls its ordering document an "Order" ("each Order", "the Order"), never an "Order Form", so nothing found it. A capitalised "Order" after a determiner ("an", "the", "any", "each", "applicable" and so on) now counts as the Order Form entry, listed as "Order" in a contract that never writes "Order Form" and as "Order Form" in one that does. "Purchase Order", "the Order of precedence" and "in order to" don't count.
+- Traceable's support terms are named only by address ("pursuant to its support terms available at https://…") and later as "the Support Terms". A "… terms" document the contract points at by address is now listed under its capitalised name ("Support Terms"), and every capitalised use of that name counts as a mention.
+- `compare` reads two spellings of one document as the same dependency: Greenhouse's key says "DPA" for what the contract mostly calls the "Data Processing Addendum", and Traceable's key says "Order Form" for its "Order". It compares their kinds (`documentKind` in `lib/pipeline/missing-documents.ts`). Its output for Polytomic, Schematic and 1Password is unchanged.
+
+Missing-document detection now finds what both keys name: Greenhouse's Order Form, Data Processing Addendum (the key's "DPA") and SLA, plus its SOW; Traceable's Order, DPA and Support Terms. The other four contracts' lists are unchanged.
+
+Not run yet: the pipeline couldn't reach the API from the session that added these (every request answered 403, "Access restricted by network policy"), so there are no runs of Greenhouse or Traceable and no comparison with their keys. `/run` lists both, and a finished check has "Download run", which saves its run in the shape of `runs/…results.json`. Each run made there and saved as `runs/public/<name>.run{1,2,3}.results.json` can be compared with `npm run compare`.
