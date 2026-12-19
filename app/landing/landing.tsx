@@ -30,8 +30,10 @@ export const LANDING_WORDS = {
   rows: { rule: "Rule", subjects: "Clause", fix: "Counter" },
 };
 
-/** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. */
-export const LANDING_MAX = "mx-auto max-w-[1168px] px-6";
+/** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. Its sides are 24px from
+ *  768 up; on a phone they're Queue's page padding (queue.tsx's main and its header: 12px, or the safe area where it's
+ *  wider; Adi, Dec 18), so the landing page and the review line up. */
+export const LANDING_MAX = "mx-auto max-w-[1168px] md:px-6 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))]";
 
 export function LandingHeader() {
   return (
@@ -50,8 +52,11 @@ export function Illustration() {
   return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
 }
 
-/** A sample as a portrait card (3:4): the preview box (sample-ground) holding the contract's first page as a page
- *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom, so it's real text, cut off at the box's
+/** A sample as a portrait card (3:4 from 768; on a phone the preview is --sample-preview-phone, 200px, tall and the card
+ *  the preview and the text box): the preview box (sample-ground) holding the contract's first page as a page
+ *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom (0.3; on a phone --sample-zoom-phone,
+ *  0.4, and the page's title --sample-title-phone on screen, 9.8px, set on its own; its headings
+ *  --sample-head-weight-phone, 510, and § numbers --sample-ref-weight-phone, 460), so it's real text, cut off at the box's
  *  bottom, its top-right corner curled (PageCurl); then the company and the contract's title, one line each (a longer title ends in an
  *  ellipsis; the link's name keeps it whole), --sample-text-pad (16px) on every side, so the text box is the same height
  *  at every width and the preview takes the rest of the card. The page is as wide as the box less its inset: its width
@@ -71,12 +76,12 @@ export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: 
   );
   return (
     <div
-      className={`relative flex aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
+      className={`relative flex md:aspect-(--sample-ratio) flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
     >
-      <div aria-hidden inert className="@container relative min-h-0 flex-1 overflow-hidden bg-sample-ground pt-(--sample-inset)">
+      <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) max-md:h-(--sample-preview-phone) max-md:flex-none max-md:[--sample-zoom:var(--sample-zoom-phone)] md:flex-1">
         {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
         <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
-          <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)]">
+          <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)] max-md:[--title-size:calc(var(--sample-title-phone)/var(--sample-zoom))] max-md:[--clause-head-weight:var(--sample-head-weight-phone)] max-md:[--ref-weight:var(--sample-ref-weight-phone)]">
             {s && <ContractDocument sample={s} />}
           </div>
         </div>
@@ -123,8 +128,8 @@ export function SectionTitle({ id, children }: { id: string; children: ReactNode
 
 /** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Clause
  *  (its subject) and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
- *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so in the landing page's grid every rule
- *  is as tall as the tallest. */
+ *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so from 768 up, where the landing page's
+ *  grid has rows of 1fr, every rule is as tall as the tallest; on a phone each hugs its content (Adi, Dec 18). */
 export function PlaybookRule({ r }: { r: Rule }) {
   const rows: [string, string][] = [
     [LANDING_WORDS.rows.rule, r.text],

@@ -12,7 +12,8 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 6. **Space before containers.** Separate with the spacing roles first. Add an edge (`card-edge`) only to something that is a card, and a shadow only to something raised (an open note, a menu, the sheet). Never a box around a section of the contract.
 7. **Three widths.** Under 768 is Queue (`queue.tsx`), 768 to 1279 Margin without the sidebar, 1280 and up Margin with it. A change at one width must leave the other two pixel-identical unless the brief says otherwise. Check with a pixel compare.
 8. **Words are fixed.** Decisions, dismissal reasons, row labels and states come from their constants (`DECISION_LABEL`, `DISMISS_REASONS`, `ROW_LABELS`, `BOX_WORDS`, the pipeline's labels). Never retype them.
-9. **The model never writes legal wording.** Suggested wording is the playbook's `standardFix`; Impact cites only the contract or the playbook.
+9. **The top edge.** Safari 26 tints the status bar from the element at the top of the screen and ignores `theme-color`. Never add a fixed element with a ground at the top or bottom edge without checking Safari's tint on an iPhone; dim with a shadow from inside a sheet, as the contract sheet does. A sticky glass bar (`.app-bar`) at the top edge is a known limit (Dec 19, in the dark-theme record): there Safari's status bar follows the phone's own appearance, so with ClauseCheck's theme forced against it (phone dark, ClauseCheck Light) it's black over a white page; on System it matches. Keep the glass header; don't add layers in the safe area to fix it (it reads 0px, so they do nothing). The `theme-color` metas are written by the head script in `app/layout.tsx`, never by Next's `viewport`.
+10. **The model never writes legal wording.** Suggested wording is the playbook's `standardFix`; Impact cites only the contract or the playbook.
 
 ## Where things are
 
@@ -22,7 +23,7 @@ ClauseCheck is a quiet reading tool: the contract is the page, set in Drummond, 
 | Pairs and their targets | `lib/color/roles.ts` (`npm run color-report`) |
 | Review screen components | `app/review/` (`shared.tsx`, `flag-box.tsx`, `margin.tsx`, `queue.tsx`, `contract-picker.tsx`, `theme-switch.tsx`, `contract-document.tsx`, `handoff.tsx`) |
 | The handoff's text (the brief counsel gets, a memo: header block, numbered issues, no letter voice, no person's name) | `lib/handoff.ts` (`buildHandoff`; `test/handoff.test.ts`) |
-| The landing page (`/`: the illustration, the heading, the sample cards with their page curl, the read-only playbook under its title Contract Rules, `SectionTitle`) | `app/page.tsx`, `app/landing/` (`landing.tsx`, `illustration.ts`) |
+| The landing page (`/`: the illustration, the heading, the sample cards with their page curl (3:4 from 768; on a phone a 200px preview, the page at 0.4×, its title 9.8px on screen, its headings 510 and § numbers 460), the read-only playbook under its title Contract Rules, `SectionTitle`) | `app/page.tsx`, `app/landing/` (`landing.tsx`, `illustration.ts`) |
 | A check run from the app (`/run`, unlisted), kept in the browser; listed only on `/run`, never in the review's sidebar or picker | `app/run/`, `app/api/run/`, `lib/run/`, `lib/checks.ts` |
 | Icons (path data, no font) | `app/review/icons.ts` |
 | The system, rendered from the code | `/system` (`app/system/`, `lib/system/source.ts`) |

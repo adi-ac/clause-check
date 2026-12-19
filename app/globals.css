@@ -456,6 +456,12 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* Which theme the header's switch shows as chosen (0 System, 1 Light, 2 Dark), from data-theme, so the switch is right
+   from the first paint, before React knows the kept choice (theme-switch.tsx). Not a color: outside the theme blocks. */
+:root { --theme-at: 0; }
+:root[data-theme="light"] { --theme-at: 1; }
+:root[data-theme="dark"] { --theme-at: 2; }
+
 body {
   background: var(--color-page);
   color: var(--color-ink);
@@ -615,6 +621,21 @@ body {
   /* The sample cards: 3:4, 24px apart, the contract's first page in the preview box at 0.3× (CSS zoom), 16px inside
      its top and sides. */
   --sample-ratio: 3 / 4; --sample-gap: 24px; --sample-zoom: 0.3; --sample-inset: 16px;
+  /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
+     (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
+  --sample-preview-phone: 200px;
+  /* On a phone the page in the preview is drawn at 0.4× (--sample-zoom-phone; 0.3× from 768): its body text 7px and its
+     parties line 5.6px on screen. Its title is 9.8px on screen on its own (--sample-title-phone; the page sets
+     --title-size to it divided by the scale, 24.5px at 0.4×, where the scale alone would make it 13.6px), at today's
+     400. The inset, the anchor, the curl and the page's shadow are unchanged, in px (Adi's picks, Dec 19,
+     /proto/landing11). */
+  --sample-zoom-phone: 0.4; --sample-title-phone: 9.8px;
+  /* On a phone the page's subtitles in the preview are lighter: its headings (clause headings, italic, section headings,
+     upright, a Preamble's heading too) 510 (--sample-head-weight-phone; the page sets --clause-head-weight to it; 600
+     elsewhere) and its § numbers 460 (--sample-ref-weight-phone, set as --ref-weight; 500 elsewhere); a cited § number
+     keeps --ref-cited-weight. The review's contract, tablet and desktop are unchanged (Adi's picks, Dec 19,
+     /proto/landing12). */
+  --sample-head-weight-phone: 510; --sample-ref-weight-phone: 460;
   /* The card's text: 16px on every side, so it's the same height at every width; the preview is the rest of the card
      (Adi's pick, Dec 18, /proto/landing3; was the top 75%). */
   --sample-text-pad: 16px;

@@ -28,11 +28,14 @@ const OPTIONS: { id: Theme; label: string }[] = [
 ];
 
 // Each segment's box, from the switch's own roles (the same sums the flex row lays out), so the pill and the clip are
-// right from the server's first paint and at every width without measuring.
+// right at every width without measuring. Which segment is chosen comes from <html> itself (--theme-at in globals.css:
+// 0 System, 1 Light, 2 Dark, set by data-theme), not from React's state, so the pill is on the kept choice from the
+// first paint, before the page hydrates (Dec 18: it showed System until then, the chosen icon looking dimmed).
 const SEG_W = "(var(--switch-seg) + var(--switch-widen))";
-const segLeft = (i: number) => `calc(var(--switch-track) + ${i} * (${SEG_W} + var(--switch-gap)))`;
+const segLeft = (i: number | string) => `calc(var(--switch-track) + ${i} * (${SEG_W} + var(--switch-gap)))`;
+const AT = "var(--theme-at, 0)";
 const SEG_TOP = "calc(50% - var(--switch-seg) / 2)";
-const clipTo = (i: number) => `inset(${SEG_TOP} calc(100% - ${segLeft(i)} - ${SEG_W}) ${SEG_TOP} ${segLeft(i)} round calc(var(--switch-seg) / 2))`;
+const clipTo = (i: number | string) => `inset(${SEG_TOP} calc(100% - ${segLeft(i)} - ${SEG_W}) ${SEG_TOP} ${segLeft(i)} round calc(var(--switch-seg) / 2))`;
 // Each segment's classes: the copy's spans lay out as the real buttons do (whose classes are written out, for /system).
 const SEG = "grid h-(--switch-seg) w-[calc(var(--switch-seg)+var(--switch-widen))] place-items-center rounded-full";
 
@@ -135,7 +138,6 @@ export function ThemeSwitch() {
   // (--pill-h, the picker's and the notes'; 34.3px with a mouse, 44 on touch) and each segment is that less the track
   // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way, mouse or touch;
   // from 1280 on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
-  const at = Math.max(0, OPTIONS.findIndex((o) => o.id === theme));
   return (
     <div ref={group} role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="relative isolate flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--switch-h-phone)">
       {/* The chosen pill: raised like the open note (seg-on, the card's faint edge, a soft shadow; on tablet its own ring,
@@ -144,7 +146,7 @@ export function ThemeSwitch() {
         ref={pill}
         aria-hidden
         className="pointer-events-none absolute z-1 h-(--switch-seg) w-[calc(var(--switch-seg)+var(--switch-widen))] rounded-full bg-seg-on shadow-seg md:max-xl:shadow-seg-tab"
-        style={{ left: segLeft(at), top: SEG_TOP }}
+        style={{ left: segLeft(AT), top: SEG_TOP }}
       />
       {OPTIONS.map((o, i) => {
         const on = o.id === theme;
@@ -176,7 +178,7 @@ export function ThemeSwitch() {
         ref={copy}
         aria-hidden
         className="pointer-events-none absolute inset-0 z-2 flex items-center gap-(--switch-gap) p-(--switch-track)"
-        style={{ clipPath: clipTo(at) }}
+        style={{ clipPath: clipTo(AT) }}
       >
         {OPTIONS.map((o) => (
           <span key={o.id} className={`${SEG} text-ink`}>

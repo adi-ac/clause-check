@@ -216,3 +216,91 @@ A warm dark theme: a dark warm ground oklch(0.2 0.008 55) for the page and the c
 - **Picked (Adi, from `/proto/seg`; the prototype is in commit 820de8f, now deleted):** in dark the chosen segment takes the collapsed notes' and the contract picker's fill, `seg-on` oklch(0.219 0 0), the same value as `surface` (was 0.285, a lighter gray), and a 1px stroke of white at 0.1, the card edge's, drawn inward (`seg-stroke` in an inset shadow in `--shadow-seg`; transparent in light), so the circle keeps its size (25.72px, 29.09 from 768 to 1279). Light unchanged. The slider's other strengths (0 to 0.5) were set aside.
 - **Contrast** (the color report): the chosen icon on the new fill 14.69:1, Lc 94 (held to 3:1 as a graphic; was 12.15:1 on 0.285). The fill against the track (inset, 0.183) is 1.08:1 (was 1.30:1); the stroke against the track 1.44:1. So in dark the chosen segment reads by its stroke and its brighter icon (the others are `muted`), not by its fill; the fill only matches the pills'.
 - **Then its own gray (Adi, from `/proto/seg2`; the prototype is in commit 072f327, now deleted):** the chosen segment's fill in dark is oklch(0.245 0 0), #202020, a value of its own, no longer the pills' 0.219. The track stays 0.183 and the stroke white at 0.1. The chosen icon on it is 13.73:1; the segment against the track 1.15:1 (was 1.08); the stroke against the track 1.56:1 (was 1.44).
+
+## The status bar follows ClauseCheck's theme (Dec 18)
+
+Adi's iPhone (Safari, ClauseCheck on Light, the phone possibly in dark mode): the landing page's status bar was black; after opening a contract, the review's was a light gray; back on the landing page it stayed gray, and the header's switch looked dimmed for a moment.
+
+**What the code did:**
+
+- **`theme-color` followed the phone, not ClauseCheck.** Next's `viewport.themeColor` sent two metas keyed to `prefers-color-scheme` (white, black). The head script set `data-theme` but left them alone, so with Light kept and the phone dark, the dark meta (black) held until the switch hydrated and repointed them. In WebKit with JS blocked: `#ffffff` and `#000000`, the dark one active.
+- **Safari 26 ignores `theme-color` anyway.** It tints the status bar from what touches the top edge: a fixed or sticky element there, else the page's own ground, and re-samples only when that element changes (developer reports and WebKit bugs; no Apple documentation). On the landing page the element at the edge is the sticky glass header (`.app-bar`), whose own background is transparent (the glass is a layer behind it): nothing solid to sample. On the review on a phone nothing fixed or sticky touches the top, and `html` and `body` are the page's white, so the gray there isn't explained by anything WebKit exposes; WebKit bug reports describe Safari 26.2 replacing the status bar with a shadow based on the page's color after a navigation, and not re-tinting when the page comes back.
+- **The switch rendered System as chosen until it hydrated.** Its state starts at System on the server and reads the kept choice after mount, so for a moment the pill sat on System and the chosen icon looked dimmed.
+- **Not the cause:** the view transition (only on a theme switch, not on navigation); the contract and brief sheets (hidden while closed, their tops 70px below the edge, their dimming a shadow from inside the sheet); `html` and `body` (both `--color-page`, which follows `data-theme`). Links between `/` and `/review` are plain `<a>`, full page loads.
+
+**The fix:**
+
+- **`EdgeTint`** (`app/edge-tint.tsx`, in the root layout, on every page): a strip fixed at the top edge, full width, `bg-page`, as tall as the safe area above the page (at least 1px), above everything (z 100), taking no taps. It's the page's own color where the page already is (the glass header's top is the page at 100%; Queue's header pads by the safe area on the page's ground), so nothing changes on screen: tablet and desktop are pixel-identical but for the top row in Chromium light, which the blur had darkened by one level of 255. It's mounted afresh, a new element, whenever the theme changes (the switch fires `clausecheck-theme`; on System, the phone's own change) and when a page comes back from the back-forward cache, so Safari samples it again.
+- **`theme-color` follows `data-theme`:** `viewport.themeColor` is gone; the head script in `app/layout.tsx` writes the two metas itself, before first paint, each set to the kept theme's ground when there is one (System keeps them keyed to the phone's scheme). React never sees them, so it doesn't re-add one it would think changed (it did, a third meta, when they were JSX). The switch still rewrites them on every change.
+- **The switch shows the kept choice from the first paint:** the pill's place and the ink icons' clip come from `--theme-at` on `<html>` (0 System, 1 Light, 2 Dark, from `data-theme`, in `globals.css` outside the theme blocks), not from React's state. With JS blocked in WebKit, Light kept: the pill on Light, the metas white, the strip white.
+
+**Checked in WebKit (Playwright), at 390:** with the phone dark and Light kept, the phone light and Dark kept, and System, on `/`, then `/review`, then back: the metas and the strip are the kept theme's ground throughout, a switch mounts a new strip in the new theme's ground, and the pill sits on the kept choice before and after hydration. **Not reproducible here:** Safari's status bar itself (Playwright's WebKit has no browser chrome), so whether Safari 26 now tints from the strip needs Adi's iPhone, on `/`, `/review` and back, in Light, Dark and System, with the phone in either mode.
+
+## The landing header is solid on a phone; EdgeTint is gone (Dec 19)
+
+Adi's recording on his iPhone (Safari 26, the phone in dark mode, ClauseCheck on Light, the `refine` preview at 65c2604), measured pixel by pixel: on the landing page the status bar was pure black (0, 0, 0) on first load and again after coming back from a contract; on the review it was white (254, 254, 254) throughout. So `EdgeTint`, the 1px strip at the top edge, fixed nothing: it was on both pages, and the landing page stayed black. It's removed (`app/edge-tint.tsx`, its place in the root layout and the switch's event).
+
+**The cause:** the one difference at the top edge between the two pages on a phone. The review's header (Queue's) is solid on the page's ground; the landing page's was the sticky glass bar (`.app-bar`), whose own background is transparent (its glass is a layer behind it), so Safari had no ground to take and fell back to black. `color-scheme` wasn't it: on `<html>` it already follows the chosen theme from the first paint (in WebKit with JS blocked: `light` with Light kept on a dark phone, `dark` with Dark kept on a light one, and the phone's own with System), as do `html`'s and `body`'s grounds.
+
+**The fix:** below 768 the landing page's header is solid on the page's ground, as Queue's is: `.app-bar-solid-phone` in `globals.css` (the page's color, no glass layer, no hairline, also under Reduce transparency), still sticky, its top padding taking the safe area as Queue's does. From 768 it's the glass bar as before. Kept from Dec 18: the head script writes the `theme-color` metas (for browsers that still read them), and the switch shows the kept choice from the first paint.
+
+**Checked:** tablet and desktop pixel-identical (Chromium and WebKit at 1440, 1024 and 768, both themes; `/` and `/review`); on a phone the landing header's computed ground is the page's in both themes. Safari's status bar itself needs Adi's iPhone again: `/`, a contract and back, in Light, Dark and System, the phone in either mode.
+
+## Reverted: the glass header stays on phones; /proto/statusbar (Dec 19)
+
+Adi wants the see-through glass header on the landing page on phones too, so the solid phone header above (86da063) is reverted; `EdgeTint` stays gone. The goal is unchanged: the status bar white in Light and black in Dark (ClauseCheck's theme, whatever the phone's), on the landing page and the review, on first load, after a theme switch and after going back.
+
+Since Safari's tint can't be reproduced off a real iPhone, `/proto/statusbar` (unlisted, noindex) is the real landing page with the glass header and one fix at a time, chosen by `?v=` from a row of links under the header (plain links, a fresh load each):
+
+- **control:** today's page, no fix.
+- **a:** a fixed layer exactly the safe area's height (`env(safe-area-inset-top)`) at the top edge, a plain `bg-page` background-color, under the glass bar's content.
+- **b:** the glass bar's own top: a `::after` of plain `bg-page` over the safe area, the glass layer starting below it.
+- **c:** `html` and `body` a plain `background-color` of `bg-page`, `color-scheme` matching `data-theme`, and nothing fixed or sticky at the top (the header scrolls away), to see what Safari falls back to.
+- **d:** a fixed layer the safe area's height plus 1px, plain `bg-page`, above everything, the bar's blur below it.
+
+The row also shows what the page measures: the safe area's top, the theme, `color-scheme` and the page's ground. In WebKit off an iPhone the safe area's top is 0px; if Safari on the iPhone reports 0 too, **a** is 0px tall, **b** is the control, and **d** is the 1px strip that didn't work as `EdgeTint`, which itself says what Safari needs.
+
+## /proto/statusbar, round 2 (Dec 19): a probe and isolating variants
+
+Adi's result from round 1 (Safari 26, the phone dark, ClauseCheck Light): **a** and **d** showed the status bar white for about 0.25–0.5s after each page load, then black for good, again after each navigation. So the first paint was right and something a moment later changed what Safari samples.
+
+**The probe** (`app/proto/statusbar/probe.ts`, an inline script first in the body, so it runs before React; shown by `log.tsx`) logs, in ms since navigation start: every change to `<html>`'s attributes; `<head>`'s `theme-color` metas added, removed or rewritten; elements added to `<body>`; DOMContentLoaded, load, fonts, the first scrolls, pageshow; and at 0, 100, 250, 500, 1000 and 2000ms (again after a back-forward restore) the computed grounds of `html` and `body`, scrollY, and `elementsFromPoint` at the top edge (left, centre, right) and 1px under the safe area.
+
+**What it shows in WebKit off an iPhone** (390, the phone dark, Light kept), at hydration (about 0.65–0.85s there; sooner on an iPhone is likely): ThemeSwitch's first effect (`applyTheme`) rewrites `data-theme` (light → light) and both `theme-color` metas (same values), and Next adds its route announcer and a `div` to `<body>`. Nothing else changes: the grounds stay the page's, nothing mounts at the top edge, the font kit (a stylesheet, not the script embed) adds no classes. And `elementsFromPoint` never finds d's layer, because it has `pointer-events: none` (so did `EdgeTint`, and so did a's layer): hit-testing skips such elements, and Safari's edge sampling may too.
+
+**Isolating variants**, each d plus one thing taken away or changed:
+
+- **e:** no Adobe Fonts kit (the probe disables its stylesheet before first paint; removing its `<link>` from `<head>` instead broke React's hydration of the document, which re-rendered `<html>` without `data-theme` and dropped the metas, so it doesn't).
+- **f:** no theme switch rendered (no `applyTheme` at hydration).
+- **g:** the header not sticky.
+- **h:** no glass on the header (no blur layer; transparent).
+- **i:** the `theme-color` metas never touched after the head script (the probe freezes their content; the two writes at hydration are blocked and logged).
+- **j:** d's layer hit-testable (no `pointer-events: none`), 1px tall.
+
+## /proto/statusbar, round 3 (Dec 19): the backdrop filter off the top edge
+
+Adi's result from round 2 (his recording, frame by frame; the phone dark, ClauseCheck Light): the status bar was white only in **g** (header not sticky), **h** (no glass layer) and **c** (nothing sticky at the top); black in control, a, b, d, e, i and j; f was inconclusive (no switch, so the page went dark). The readout showed the safe area's top at 0px (the page has no `viewport-fit=cover`), so a and d's layers were 0px and 1px tall and never really there. So Safari 26 turns the status bar black when a sticky element at the top edge carries the glass layer (`.app-bar::before`, a backdrop blur under a mask); fonts, the `theme-color` metas and hit-testing don't matter.
+
+Adi keeps the glass header. Round 3 keeps it sticky and glass and keeps the backdrop filter off the top edge, each variant alone on today's page, with N (`?n=` 1, 4 or 12, `--header-pad-top`) px at the top in the page's plain color. The bar's top is already the page's color at 100% (`--nav-top`), so the look shouldn't change; in WebKit and Chromium at 390 and 1280, both themes, scrolled so the samples pass under the glass, k, l and m differ from today's by at most 2 levels of 255 in Chromium (the blur near the layer's top edge samples a little differently), N 1, 4 and 12 alike, and in WebKit (which in Playwright draws no backdrop blur) only in the top N px, now fully solid where today's gradient is 89–100% there; n (no blur) differs by up to 108, as expected.
+
+- **k:** the glass layer starts N px down (its gradient drawn as tall as today's and shifted up N px, so the slope is unchanged; the mask's fade is its last 48px either way); above it a `::after` strip of plain `background-color`, no filter, no mask.
+- **l:** the strip is the header's own box: a `border-top` of N px in the page's color, its top padding N px less so nothing moves; the glass layer starts at the padding box, N px down. (A `background-color` can't be limited to the top N px without a gradient image, so the border stands in for it.)
+- **m:** the whole glass layer (gradient, blur and mask) on a fixed layer (`.sb-blur`, z 29, under the header) from N px down to where today's ends; the sticky header has no glass layer and no filter, only the N px strip as in k. (A blur alone on the fixed layer under the header's own masked gradient blends differently in the fade, so both moved.)
+- **n** (a diagnostic): today's header with no backdrop filter at all, the gradient and mask kept; whether the filter alone turns the status bar black (h took the whole layer away).
+
+## The landing page's status bar: a known limit (Dec 19)
+
+Adi conceded after round 3. The glass header stays as it is at every width (`LandingHeader`, `.app-bar`, sticky at the top). On Safari 26 the status bar over it follows the phone's own appearance when ClauseCheck's theme is forced against it: with the phone dark and ClauseCheck on Light it's black over the white page (and, by the same rule, white over the black page the other way round). On System, which most visitors keep, the theme is the phone's and the status bar matches.
+
+What the three rounds on Adi's iPhone showed:
+
+- The status bar was white only with no glass layer (h), a header that isn't sticky (g), or nothing sticky at the top (c). Everything else stayed black: today's page, solid layers at the edge (a, b, d, j), no font kit (e), the `theme-color` metas never rewritten (i).
+- n (no backdrop filter, the gradient and its mask kept) was still black, so the glass bar's fade layer itself (`.app-bar::before` on a sticky element at the top edge) triggers it, not the blur.
+- The safe area reads 0px (the page has no `viewport-fit=cover`), so layers placed in it are 0px tall and do nothing; that's why a and d, and `EdgeTint` before them, never helped.
+- Fonts, the `theme-color` metas and hit-testing (`pointer-events: none`) don't matter.
+
+The fixes that work (a solid header on a phone, 86da063, reverted; no glass; a header that scrolls away) all give up the glass header, which Adi keeps.
+
+The review on a phone is right and unchanged: Queue's header is solid on the page's ground, and Adi's recording measures its status bar at 254/255 in Light, the page's white.
+
+`/proto/statusbar` is deleted; its code is set aside in afbf962 (round 1), 360c8ee (round 2: the probe and log, e–j) and 7dc0475 (round 3: k–n). Nothing it added is left in the app. The head script's `theme-color` metas (written by `app/layout.tsx`, following `data-theme`) and `--theme-at` stay as they are.

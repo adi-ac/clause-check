@@ -37,10 +37,10 @@ export default function Home() {
 
         <section aria-labelledby="playbook" className="mt-(--landing-title-gap)">
           <SectionTitle id="playbook">{LANDING_WORDS.playbook}</SectionTitle>
-          {/* One grid, so every rule is as tall as the tallest (rows of 1fr in a grid of no set height). From 768 two
-              columns of five, reading down each (r1–r5, r6–r10), as wide as the samples; on phones one column in the same
-              order. --playbook-gap across and down. */}
-          <ul className="mt-(--landing-rules-gap) grid auto-rows-fr gap-(--playbook-gap) md:grid-flow-col md:grid-cols-2 md:[grid-template-rows:repeat(5,1fr)]">
+          {/* One grid. From 768 two columns of five, reading down each (r1–r5, r6–r10), as wide as the samples, every rule
+              as tall as the tallest (rows of 1fr in a grid of no set height); on phones one column in the same order, each
+              rule as tall as its content (Adi, Dec 18). --playbook-gap across and down. */}
+          <ul className="mt-(--landing-rules-gap) grid gap-(--playbook-gap) md:auto-rows-fr md:grid-flow-col md:grid-cols-2 md:[grid-template-rows:repeat(5,1fr)]">
             {playbook.rules.map((r) => (
               <li key={r.id}>
                 <PlaybookRule r={r} />
