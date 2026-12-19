@@ -27,7 +27,12 @@ export function liveFrom(env: NodeJS.ProcessEnv): Live | null {
     return {
       store: replayStore,
       secret: "replay",
-      analyzer: (id, onUsage) => replayAnalyzer(samples.find((s) => s.id === id)!.run, onUsage),
+      analyzer: (id, onUsage) => {
+        // Replay answers with a saved run; a contract without one can't be replayed.
+        const run = samples.find((s) => s.id === id)?.run;
+        if (!run) throw new Error("No saved run to replay for this contract; run it on Vercel instead.");
+        return replayAnalyzer(run, onUsage);
+      },
     };
   }
   const store = storeConfig(env);

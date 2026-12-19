@@ -84,3 +84,4 @@ test("the next check frees today or tomorrow, said with its day", () => {
   assert.match(frees(new Date(2026, 11, 18, 22, 5).getTime(), base), /^today at 10:05\sPM$/);
   assert.match(frees(new Date(2026, 11, 19, 11, 3).getTime(), base), /^tomorrow at 11:03\sAM$/);
 });
+

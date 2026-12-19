@@ -1,0 +1,146 @@
+{
+ "contract": "Greenhouse_MSA_2026-02-01.html",
+ "status": "approved",
+ "note": "Answer key written by hand from the published text on December 19, 2026; Adi approved its calls on December 20, 2026. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty.",
+ "flags": [
+  {
+   "id": "f1",
+   "rule": "r4",
+   "status": "flag",
+   "clause": "5(a)",
+   "quote": "Greenhouse reserves the right to increase Fees upon renewal.",
+   "confidence": 82,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "The clause lets the vendor raise fees at renewal with no limit. The Order Form could set renewal pricing, and it wasn't uploaded.",
+   "reason": "Fees can go up by any amount at each renewal. Your playbook caps increases at 7%.",
+   "explain": "5(a) gives no cap and no notice period for the increase, and subscriptions renew automatically under 7(b).",
+   "redline": null
+  },
+  {
+   "id": "f2",
+   "rule": "r5",
+   "status": "flag",
+   "clause": "7(e)",
+   "quote": "All Customer Data will be queued for deletion ninety (90) days following expiration or termination of this Agreement for any reason.",
+   "confidence": 86,
+   "dependsOn": [
+    "DPA"
+   ],
+   "basis": "The deletion timing is stated directly. The DPA, which governs Personal Data under 12(k), wasn't uploaded and could set its own deletion terms.",
+   "reason": "Your data is only queued for deletion 90 days after the contract ends. Your playbook requires deletion within 30 days.",
+   "explain": "Queued for deletion isn't the same as deleted, and the clause gives no date for when deletion finishes.",
+   "redline": null
+  },
+  {
+   "id": "f3",
+   "rule": "r7",
+   "status": "flag",
+   "clause": "12(h)",
+   "quote": "This does not limit any additional terms for sub-processors under a data processing addendum.",
+   "confidence": 72,
+   "dependsOn": [
+    "DPA"
+   ],
+   "basis": "The agreement leaves sub-processor terms to the DPA incorporated by 12(k), which wasn't uploaded.",
+   "reason": "Any promise to tell you about new sub-processors would be in the DPA, which isn't here.",
+   "explain": "12(h) lets the vendor use subcontractors and points to the DPA for sub-processor terms.",
+   "redline": null
+  },
+  {
+   "id": "f4",
+   "rule": "r10",
+   "status": "flag",
+   "clause": "4(a)",
+   "quote": "Greenhouse will make the SaaS Services available as set forth in the SLA",
+   "confidence": 74,
+   "dependsOn": [
+    "SLA"
+   ],
+   "basis": "Availability is promised only as the SLA sets it out. The SLA, which would state the uptime level and credits, wasn't uploaded.",
+   "reason": "The uptime level and any service credits are in the SLA, which isn't here.",
+   "explain": "4(a) incorporates the SLA in its entirety, and 7(d) refers to termination under the SLA, so remedies exist but can't be checked.",
+   "redline": null
+  }
+ ],
+ "passed": [
+  {
+   "id": "p1",
+   "rule": "r1",
+   "status": "pass",
+   "clause": "7(b)",
+   "quote": "subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period",
+   "confidence": 88,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "Each renewal is one year, stated directly, unless an Order Form says otherwise. The Order Form wasn't uploaded.",
+   "reason": "Subscriptions renew one year at a time, which meets the rule."
+  },
+  {
+   "id": "p2",
+   "rule": "r2",
+   "status": "pass",
+   "clause": "7(b)",
+   "quote": "unless either Party provides written notice of cancellation at least thirty (30) days prior to commencement of the next renewal term",
+   "confidence": 90,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "The 30-day cancellation notice is stated directly, unless an Order Form says otherwise. The Order Form wasn't uploaded.",
+   "reason": "You can cancel with 30 days' notice before renewal, which meets the rule."
+  },
+  {
+   "id": "p3",
+   "rule": "r3",
+   "status": "pass",
+   "clause": "10",
+   "quote": "IN NO EVENT WILL EITHER PARTY’S LIABILITY ARISING OUT OF OR RELATED TO THE AGREEMENT EXCEED THE FEES RECEIVED FROM OR PAYABLE BY CUSTOMER TO GREENHOUSE PURSUANT TO THE ORDER FORM TO WHICH THE APPLICABLE CLAIM RELATES IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO LIABILITY",
+   "confidence": 86,
+   "dependsOn": [],
+   "basis": "The cap applies to either party and is 12 months of fees, stated directly. Its exceptions fall mostly on the customer's side.",
+   "reason": "Both parties' liability is capped at 12 months of fees."
+  },
+  {
+   "id": "p4",
+   "rule": "r6",
+   "status": "pass",
+   "clause": "12(g)",
+   "quote": "No waiver or modification of the Agreement will be valid unless made in writing and signed by both Parties.",
+   "confidence": 76,
+   "dependsOn": [],
+   "basis": "Changes need a writing signed by both parties, stated directly, and 12(r) repeats it. 4(g) lets the vendor change the services, not the terms.",
+   "reason": "Changes to the terms need both parties' signatures."
+  },
+  {
+   "id": "p5",
+   "rule": "r8",
+   "status": "pass",
+   "clause": "5(a)",
+   "quote": "within thirty (30) days of Customer’s receipt of an invoice",
+   "confidence": 86,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "Payment is due 30 days after you receive the invoice, unless an Order Form says otherwise. The Order Form wasn't uploaded.",
+   "reason": "Invoices are due 30 days after you receive them, which meets the rule."
+  },
+  {
+   "id": "p6",
+   "rule": "r9",
+   "status": "pass",
+   "clause": "12(q)",
+   "quote": "The Agreement is governed by and construed under the laws of the State of New York",
+   "confidence": 98,
+   "dependsOn": [],
+   "basis": "Governing law is stated directly.",
+   "reason": "New York law governs, which meets the rule."
+  }
+ ],
+ "dismissReasons": [
+  "Acceptable for this vendor",
+  "AI misread the clause",
+  "Covered elsewhere in the contract"
+ ]
+}

@@ -1,0 +1,811 @@
+{
+  "ranAt": "2026-12-19T22:49:03.217Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "SaaS vendor playbook",
+  "documents": [
+    "Greenhouse_MSA_2026-02-01.html"
+  ],
+  "missingDocuments": [
+    {
+      "name": "Data Processing Addendum",
+      "mentionedIn": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(k)"
+        }
+      ]
+    },
+    {
+      "name": "Order Form",
+      "mentionedIn": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "1"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "2"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "4(d)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "4(f)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "5(a)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "7(a)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "7(b)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "8"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(p)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(r)"
+        }
+      ]
+    },
+    {
+      "name": "SLA",
+      "mentionedIn": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "1"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "2"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "4(a)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "5(a)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "7(d)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(p)"
+        }
+      ]
+    },
+    {
+      "name": "SOW",
+      "mentionedIn": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "1"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "2"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "5(a)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(p)"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(r)"
+        }
+      ]
+    }
+  ],
+  "documentScopes": [
+    {
+      "document": "Data Processing Addendum",
+      "covers": "Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors.",
+      "subjects": [
+        {
+          "subject": "Customer Data",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "12(k)",
+            "role": "primary",
+            "check": "verified",
+            "text": "shall apply to the processing of Personal Data in connection with the Greenhouse Services"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r5",
+          "reason": "Data Processing Addendum could cover Customer Data: §12(k) “shall apply to the processing of Personal Data in connection with the Greenhouse Services”."
+        },
+        {
+          "ruleId": "r7",
+          "reason": "Data Processing Addendum could cover Customer Data: §12(k) “shall apply to the processing of Personal Data in connection with the Greenhouse Services”."
+        }
+      ]
+    },
+    {
+      "document": "Order Form",
+      "covers": "A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms.",
+      "subjects": [
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "5(a)",
+            "role": "primary",
+            "check": "verified",
+            "text": "all fees set forth on any applicable Order Form, SOW or addendum"
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "5(a)",
+            "role": "primary",
+            "check": "verified",
+            "text": "unless otherwise set forth in such Order Form, SOW or addendum"
+          }
+        },
+        {
+          "subject": "Renewal term",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "7(b)",
+            "role": "primary",
+            "check": "verified",
+            "text": "Except as otherwise described in an Order Form, subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period"
+          }
+        },
+        {
+          "subject": "Non-renewal notice",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "7(b)",
+            "role": "primary",
+            "check": "verified",
+            "text": "Except as otherwise described in an Order Form, subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period (each, a “Renewal Term”) unless either Party provides written notice of cancellation at least thirty (30) days prior to commencement of the next renewal term."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r1",
+          "reason": "Order Form could cover Renewal term: §7(b) “Except as otherwise described in an Order Form, subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period”."
+        },
+        {
+          "ruleId": "r2",
+          "reason": "Order Form could cover Non-renewal notice: §7(b) “Except as otherwise described in an Order Form, subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period (each, a “Renewal Term”) unless either Party provides written notice of cancellation at least thirty (30) days prior to commencement of the next renewal term.”."
+        },
+        {
+          "ruleId": "r4",
+          "reason": "Order Form could cover Fees: §5(a) “all fees set forth on any applicable Order Form, SOW or addendum”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "Order Form could cover Payment terms: §5(a) “unless otherwise set forth in such Order Form, SOW or addendum”."
+        }
+      ]
+    },
+    {
+      "document": "SLA",
+      "covers": "Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available.",
+      "subjects": [
+        {
+          "subject": "Service levels",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "4(a)",
+            "role": "primary",
+            "check": "verified",
+            "text": "Greenhouse will make the SaaS Services available as set forth in the SLA"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r10",
+          "reason": "SLA could cover Service levels: §4(a) “Greenhouse will make the SaaS Services available as set forth in the SLA”."
+        }
+      ]
+    },
+    {
+      "document": "SOW",
+      "covers": "A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer.",
+      "subjects": [
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "5(a)",
+            "role": "primary",
+            "check": "verified",
+            "text": "all fees set forth on any applicable Order Form, SOW or addendum"
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Greenhouse_MSA_2026-02-01.html",
+            "clauseId": "5(a)",
+            "role": "primary",
+            "check": "verified",
+            "text": "unless otherwise set forth in such Order Form, SOW or addendum"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r4",
+          "reason": "SOW could cover Fees: §5(a) “all fees set forth on any applicable Order Form, SOW or addendum”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "SOW could cover Payment terms: §5(a) “unless otherwise set forth in such Order Form, SOW or addendum”."
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed, depends on Order Form (not uploaded)",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "7(b)",
+          "role": "primary",
+          "check": "verified",
+          "text": "automatically renew for an additional one (1) year period"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "The MSA states the one-year renewal term directly. The Order Form was not uploaded and could override it under §7(b) and the §12(p) precedence order."
+      },
+      "reason": "Subscriptions auto-renew for one-year periods, which is within your playbook's 12-month limit.",
+      "explain": "§7(b) sets each Renewal Term at one year, so you are never locked into a renewal longer than 12 months under the MSA. The same sentence starts with \"Except as otherwise described in an Order Form\", so an Order Form could set a different renewal length.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Renewal term: §7(b) “Except as otherwise described in an Order Form, subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period”."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed, depends on Order Form (not uploaded)",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "7(b)",
+          "role": "primary",
+          "check": "verified",
+          "text": "written notice of cancellation at least thirty (30) days prior to commencement of the next renewal term"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "The MSA states the 30-day notice period directly. The Order Form was not uploaded and could set a different period under §7(b)."
+      },
+      "reason": "You can stop a renewal by giving written notice at least 30 days before the next term starts. Your playbook allows up to 60 days, so this meets it.",
+      "explain": "A 30-day notice window gives you more time to decide than your playbook requires. §7(b) also has Greenhouse remind you at least 60 days before an auto-renewal of a term of one year or longer. An Order Form could change these terms.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Non-renewal notice: §7(b) “Except as otherwise described in an Order Form, subscriptions for each Greenhouse Service will automatically renew for an additional one (1) year period (each, a “Renewal Term”) unless either Party provides written notice of cancellation at least thirty (30) days prior to commencement of the next renewal term.”."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "10",
+          "role": "primary",
+          "check": "verified",
+          "text": "EITHER PARTY’S LIABILITY ARISING OUT OF OR RELATED TO THE AGREEMENT EXCEED THE FEES RECEIVED FROM OR PAYABLE BY CUSTOMER"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "10",
+          "role": "primary",
+          "check": "verified",
+          "text": "IN THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO LIABILITY"
+        }
+      ],
+      "confidence": {
+        "score": 75,
+        "band": "Medium",
+        "basis": "The cap wording in §10(a) is clear and mutual. Confidence is somewhat lower because of the per-Order-Form measure and the separate Beta Program cap in §4(e)."
+      },
+      "reason": "Both parties' liability is capped at the fees paid or payable in the 12 months before the claim. That matches your playbook's mutual 12-month minimum.",
+      "explain": "The cap in §10(a) applies to either party. It is measured only against fees under the Order Form the claim relates to. Some items are left outside the cap, including gross negligence, willful misconduct, infringement claims and your indemnities. Separately, §4(e) limits Greenhouse's liability for Beta Programs to USD $1,000.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "5(a)",
+          "role": "primary",
+          "check": "verified",
+          "text": "Greenhouse reserves the right to increase Fees upon renewal."
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "§5(a) allows renewal increases with no cap. The Order Form and SOW were not uploaded and could set a cap."
+      },
+      "reason": "Greenhouse may raise fees at renewal, and the MSA puts no limit on how much. Your playbook caps renewal increases at 7%.",
+      "explain": "Without a cap in §5(a), the renewal price is not limited by the MSA. Because renewals happen automatically under §7(b) unless you cancel 30 days ahead, an uncapped increase could take effect if you miss that window.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Fees: §5(a) “all fees set forth on any applicable Order Form, SOW or addendum”."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": true,
+          "reason": "SOW could cover Fees: §5(a) “all fees set forth on any applicable Order Form, SOW or addendum”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form",
+        "SOW"
+      ],
+      "conflict": false,
+      "standardFix": "Fees for any renewal term will not exceed the fees for the preceding term by more than seven percent (7%).",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order Form and SOW could change this answer and weren't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "7(e)",
+          "role": "primary",
+          "check": "verified",
+          "text": "queued for deletion ninety (90) days following expiration or termination"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "The 90-day wording in §7(e) is explicit. The Data Processing Addendum was not uploaded and could contain different deletion terms for Personal Data."
+      },
+      "reason": "Your data is only queued for deletion 90 days after the contract ends. Your playbook requires deletion within 30 days.",
+      "explain": "§7(e) sets a 90-day point and says the data is \"queued\" for deletion then. It does not say when deletion is actually finished. That leaves your candidate and employee data with Greenhouse well beyond your playbook's 30-day limit.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": true,
+          "reason": "Data Processing Addendum could cover Customer Data: §12(k) “shall apply to the processing of Personal Data in connection with the Greenhouse Services”."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [
+        "Data Processing Addendum"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Data Processing Addendum could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(g)",
+          "role": "primary",
+          "check": "verified",
+          "text": "No waiver or modification of the Agreement will be valid unless made in writing and signed by both Parties."
+        }
+      ],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "The MSA amendment wording is clear. Confidence is reduced slightly because several incorporated documents are hosted at web links and were not uploaded."
+      },
+      "reason": "Changes to the Agreement require a writing signed by both parties, which meets your playbook.",
+      "explain": "§12(g) and §12(r) both require signed written agreement to amend. Separately, §4(g) lets Greenhouse change service features, as long as overall functionality is not materially reduced. Several incorporated documents, such as the SLA, Product Terms and AI Terms, are hosted online.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(h)",
+          "role": "primary",
+          "check": "verified",
+          "text": "Greenhouse may use Affiliates and subcontractors"
+        },
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(h)",
+          "role": "primary",
+          "check": "verified",
+          "text": "This does not limit any additional terms for sub-processors under a data processing addendum."
+        }
+      ],
+      "confidence": {
+        "score": 75,
+        "band": "Medium",
+        "basis": "No notice obligation appears in the MSA. Sub-processor terms are deferred to the Data Processing Addendum, which was not uploaded."
+      },
+      "reason": "The MSA lets Greenhouse use subcontractors without telling you first. It leaves sub-processor terms to the Data Processing Addendum, which wasn't uploaded. The uploaded documents don't show the advance notice your playbook asks for.",
+      "explain": "Under §12(h), Greenhouse stays responsible for its subcontractors but gives no notice before adding one. Any notice right would have to come from the Data Processing Addendum incorporated by §12(k), which can't be checked here.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": true,
+          "reason": "Data Processing Addendum could cover Customer Data: §12(k) “shall apply to the processing of Personal Data in connection with the Greenhouse Services”."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [
+        "Data Processing Addendum"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Data Processing Addendum could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed, depends on Order Form and SOW (not uploaded)",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "5(a)",
+          "role": "primary",
+          "check": "verified",
+          "text": "within thirty (30) days of Customer’s receipt of an invoice"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "The MSA states Net 30 directly. The Order Form and SOW were not uploaded and could set shorter terms."
+      },
+      "reason": "Invoices are due 30 days after you receive them, which meets your playbook's Net 30 minimum.",
+      "explain": "The 30 days run from receipt rather than issue, which gives you at least as long as your playbook requires. §5(a) also says an Order Form, SOW or addendum can set different payment timing. §5(d) allows interest on amounts not received within 15 days after the due date.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": true,
+          "reason": "Order Form could cover Payment terms: §5(a) “unless otherwise set forth in such Order Form, SOW or addendum”."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": true,
+          "reason": "SOW could cover Payment terms: §5(a) “unless otherwise set forth in such Order Form, SOW or addendum”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order Form",
+        "SOW"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "12(q)",
+          "role": "primary",
+          "check": "verified",
+          "text": "governed by and construed under the laws of the State of New York"
+        }
+      ],
+      "confidence": {
+        "score": 95,
+        "band": "High",
+        "basis": "The governing law clause is explicit, and no missing document is listed as able to change it."
+      },
+      "reason": "The Agreement is governed by New York law, which your playbook allows.",
+      "explain": "§12(q) also gives the courts in New York, New York exclusive jurisdiction over disputes. That fits the New York governing law choice.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms."
+        },
+        {
+          "document": "SLA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Service Level Agreement, which sets out how Greenhouse will make the SaaS Services available."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Greenhouse_MSA_2026-02-01.html",
+          "clauseId": "4(a)",
+          "role": "primary",
+          "check": "verified",
+          "text": "Greenhouse will make the SaaS Services available as set forth in the SLA"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "The uptime level is deferred entirely to the SLA, which was not uploaded."
+      },
+      "reason": "The MSA leaves the uptime commitment to the SLA, which wasn't uploaded. You can't confirm an uptime level or service credits from these documents.",
+      "explain": "§4(a) incorporates the SLA, but the MSA itself states no uptime percentage or credit. §12(p) also places the SLA last in the order of precedence, so any other document that conflicts with it would control.",
+      "missingDocumentChecks": [
+        {
+          "document": "Data Processing Addendum",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Greenhouse's Data Processing Addendum, incorporated by reference, which applies to the processing of Personal Data in connection with the Greenhouse Services, including additional terms for sub-processors."
+        },
+        {
+          "document": "Order Form",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written ordering document executed by both Parties that describes the Greenhouse Services and any Resold Third Party Services purchased, and sets forth the term, fees, and billing terms."
+        },
+        {
+          "document": "SLA",
+          "couldChange": true,
+          "reason": "SLA could cover Service levels: §4(a) “Greenhouse will make the SaaS Services available as set forth in the SLA”."
+        },
+        {
+          "document": "SOW",
+          "couldChange": false,
+          "reason": "Outside what it could cover: A written order executed by the Parties or attached to an Order Form that describes the Professional Services to be provided to Customer."
+        }
+      ],
+      "dependsOnMissing": [
+        "SLA"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will keep the service available at least 99.9% of each calendar month, and for any month it misses that level, Customer will receive a credit of ten percent (10%) of that month’s fees.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "SLA could change this answer and wasn't uploaded."
+      ]
+    }
+  ]
+}

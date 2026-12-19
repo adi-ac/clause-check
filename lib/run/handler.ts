@@ -13,7 +13,7 @@ import type { Analyzer } from "../analyzers/analyzer.ts";
 import type { CallUsage } from "../analyzers/claude.ts";
 import { runFindings, runScope, type ScopeStep } from "../pipeline/run.ts";
 import type { PipelineOutput } from "../pipeline/types.ts";
-import { playbook, samples } from "../samples.ts";
+import { checkable, playbook } from "../samples.ts";
 import { DAILY_CHECKS, MONTHLY_CAP_USD, reserveSpend, returnSlot, settleSpend, takeSlot } from "./limits.ts";
 import { callCost } from "./price.ts";
 import type { Store } from "./store.ts";
@@ -49,7 +49,7 @@ function visitorOf(headers: Headers, secret: string) {
 }
 
 export async function startCheck({ sampleId, headers, live, now }: { sampleId: unknown; headers: Headers; live: Live; now: number }): Promise<Answer> {
-  const sample = samples.find((s) => s.id === sampleId);
+  const sample = checkable.find((s) => s.id === sampleId);
   if (!sample) return { status: 400, body: { ok: false, code: "sample" } };
   const visitor = visitorOf(headers, live.secret);
   const slot = await takeSlot(live.store, visitor, now);
@@ -90,7 +90,7 @@ export async function finishCheck({ token, live, now }: { token: unknown; live: 
   if (!claim) return { status: 401, body: { ok: false, code: "token" } };
   const [raw] = await live.store.exec([["GETDEL", runKey(claim.run)]]);
   if (typeof raw !== "string") return { status: 409, body: { ok: false, code: "used" } };
-  const sample = samples.find((s) => s.id === claim.sample);
+  const sample = checkable.find((s) => s.id === claim.sample);
   if (!sample) return { status: 400, body: { ok: false, code: "sample" } };
   const scope = JSON.parse(raw) as ScopeStep;
   const reservation = { month: claim.month, reserved: claim.reserved };

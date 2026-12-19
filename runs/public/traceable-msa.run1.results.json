@@ -1,0 +1,718 @@
+{
+  "ranAt": "2026-12-19T22:50:44.458Z",
+  "analyzer": "anthropic:claude-opus-5-5",
+  "servedBy": [
+    "claude-opus-5-5"
+  ],
+  "playbook": "SaaS vendor playbook",
+  "documents": [
+    "Traceable_MSA_2024-12-01.html"
+  ],
+  "missingDocuments": [
+    {
+      "name": "DPA",
+      "mentionedIn": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "3.3"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.3"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.5"
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "mentionedIn": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "1"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "2.1"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "2.2"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "2.3"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "5"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "8.1"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "8.2"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "8.4"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "8.5"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.1"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "15"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "16"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.1"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.3"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.3 (2nd)"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "18"
+        }
+      ]
+    },
+    {
+      "name": "Support Terms",
+      "mentionedIn": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "2.3"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.3 (2nd)"
+        }
+      ]
+    }
+  ],
+  "documentScopes": [
+    {
+      "document": "DPA",
+      "covers": "The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors.",
+      "subjects": [
+        {
+          "subject": "Customer Data",
+          "quote": {
+            "file": "Traceable_MSA_2024-12-01.html",
+            "clauseId": "17.5",
+            "role": "primary",
+            "check": "verified",
+            "text": "This does not limit any additional terms for subprocessors under the DPA."
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r5",
+          "reason": "DPA could cover Customer Data: §17.5 “This does not limit any additional terms for subprocessors under the DPA.”."
+        },
+        {
+          "ruleId": "r7",
+          "reason": "DPA could cover Customer Data: §17.5 “This does not limit any additional terms for subprocessors under the DPA.”."
+        }
+      ]
+    },
+    {
+      "document": "Order",
+      "covers": "An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms.",
+      "subjects": [
+        {
+          "subject": "Fees",
+          "quote": {
+            "file": "Traceable_MSA_2024-12-01.html",
+            "clauseId": "8.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Customer will pay the fees described in the Order."
+          }
+        },
+        {
+          "subject": "Payment terms",
+          "quote": {
+            "file": "Traceable_MSA_2024-12-01.html",
+            "clauseId": "8.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "Unless the Order states otherwise, all amounts are due within 30 days after the invoice date"
+          }
+        },
+        {
+          "subject": "Renewal term",
+          "quote": {
+            "file": "Traceable_MSA_2024-12-01.html",
+            "clauseId": "10.1",
+            "role": "primary",
+            "check": "verified",
+            "text": "(with the same length, usage limits and fees) unless (a) the parties agree on a different renewal Order"
+          }
+        },
+        {
+          "subject": "Governing law",
+          "quote": {
+            "file": "Traceable_MSA_2024-12-01.html",
+            "clauseId": "17.3",
+            "role": "primary",
+            "check": "verified",
+            "text": "Unless otherwise agreed in an Order, this Agreement is governed by the laws of the State of California"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r1",
+          "reason": "Order could cover Renewal term: §10.1 “(with the same length, usage limits and fees) unless (a) the parties agree on a different renewal Order”."
+        },
+        {
+          "ruleId": "r4",
+          "reason": "Order could cover Fees: §8.1 “Customer will pay the fees described in the Order.”."
+        },
+        {
+          "ruleId": "r8",
+          "reason": "Order could cover Payment terms: §8.1 “Unless the Order states otherwise, all amounts are due within 30 days after the invoice date”."
+        },
+        {
+          "ruleId": "r9",
+          "reason": "Order could cover Governing law: §17.3 “Unless otherwise agreed in an Order, this Agreement is governed by the laws of the State of California”."
+        }
+      ]
+    },
+    {
+      "document": "Support Terms",
+      "covers": "Company's support terms and SLA under which technical support for the Products is provided.",
+      "subjects": [
+        {
+          "subject": "Service levels",
+          "quote": {
+            "file": "Traceable_MSA_2024-12-01.html",
+            "clauseId": "2.3",
+            "role": "primary",
+            "check": "verified",
+            "text": "pursuant to its support terms available at https://www.traceable.ai/legal/support-terms-sla"
+          }
+        }
+      ],
+      "affects": [
+        {
+          "ruleId": "r10",
+          "reason": "Support Terms could cover Service levels: §2.3 “pursuant to its support terms available at https://www.traceable.ai/legal/support-terms-sla”."
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ruleId": "r1",
+      "ruleTitle": "Auto-renewal term ≤ 12 months",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Each Subscription Term will last for an initial period set forth in the Order."
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Each Subscription Term will renew for successive periods (with the same length, usage limits and fees)"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "The MSA ties renewal length to the initial period in the Order, which was not uploaded; the Order could set a term longer or shorter than 12 months."
+      },
+      "reason": "Your contract auto-renews each Subscription Term for a period of the same length as the initial term, and that initial length is set in the Order. Because the Order wasn't uploaded, you can't confirm renewals stay within the 12 months your playbook requires.",
+      "explain": "Under §10.1 the renewal length simply copies the initial term, so a multi-year initial term in the Order would renew for the same multi-year period. Nothing in the MSA itself caps the renewal length.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": true,
+          "reason": "Order could cover Renewal term: §10.1 “(with the same length, usage limits and fees) unless (a) the parties agree on a different renewal Order”."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order"
+      ],
+      "conflict": false,
+      "standardFix": "Each renewal term will not exceed twelve (12) months.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r2",
+      "ruleTitle": "Non-renewal notice ≤ 60 days",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "either party notifies the other of non-renewal at least 45 days prior to the end of the current Subscription Term"
+        }
+      ],
+      "confidence": {
+        "score": 90,
+        "band": "High",
+        "basis": "The 45-day notice period is stated directly in §10.1 of the uploaded MSA."
+      },
+      "reason": "Your contract lets either party stop a renewal by giving notice at least 45 days before the term ends. That is within the 60 days or less your playbook prefers.",
+      "explain": "Under §10.1 a 45-day notice is enough to prevent automatic renewal, so you need to act at least 45 days before each term ends. Missing that window would trigger a renewal of the same length under the same clause.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": false,
+          "reason": "Outside what it could cover: An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r3",
+      "ruleTitle": "Mutual liability cap",
+      "tag": "Required",
+      "state": "passed",
+      "label": "Passed",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "12.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Each party’s entire liability arising out of or related to this Agreement will not exceed the amounts paid, or payable by Customer, to Company under this Agreement in the 12 months immediately preceding the first incident giving rise to liability"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "The mutual 12-month fee cap is stated directly in §12.1 of the uploaded MSA."
+      },
+      "reason": "Your contract caps each party's liability at the fees paid or payable in the 12 months before the incident. That matches your playbook's mutual cap of at least 12 months of fees.",
+      "explain": "The §12.1 cap applies equally to both sides, and §12.2 lifts the cap entirely for indemnity, IP infringement, undisputed payments and liabilities that can't be limited. Separately, §16 limits Company's liability for free or trial Evaluations to US$100.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": false,
+          "reason": "Outside what it could cover: An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r4",
+      "ruleTitle": "Renewal price increase ≤ 7%",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed, depends on Order (not uploaded)",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "Each Subscription Term will renew for successive periods (with the same length, usage limits and fees)"
+        }
+      ],
+      "confidence": {
+        "score": 70,
+        "band": "Medium",
+        "basis": "Based on the same-fees renewal wording in §10.1; the Order was not uploaded and could set different renewal pricing that would control over the MSA."
+      },
+      "reason": "Your contract says renewals carry the same fees as the current term, so there is no price increase at automatic renewal. That falls within the 7% cap your playbook prefers.",
+      "explain": "Under §10.1 fees only change at renewal if both parties agree a different renewal Order. Separately, §8.5 lets Company bill extra capacity at then-current list prices for the rest of the term and any renewal if you exceed your usage limits, and §17.3 (2nd) says an Order controls over the MSA.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": true,
+          "reason": "Order could cover Fees: §8.1 “Customer will pay the fees described in the Order.”."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r5",
+      "ruleTitle": "Data deleted within 30 days",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "10.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "within 30 days of request, Company will delete Customer Data"
+        }
+      ],
+      "confidence": {
+        "score": 80,
+        "band": "Medium",
+        "basis": "The request-triggered deadline is stated in §10.3; the DPA was not uploaded and could set different retention or deletion terms."
+      },
+      "reason": "Your contract requires deletion within 30 days only after you ask for it, not automatically within 30 days of termination. That falls short of your playbook, which requires deletion within 30 days of termination.",
+      "explain": "Under §10.3 the 30-day clock starts on your request, so if no request is made the MSA sets no deletion deadline. The same clause also allows retention as required by law, subject to the DPA, which governs retention of Customer Data.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": true,
+          "reason": "DPA could cover Customer Data: §17.5 “This does not limit any additional terms for subprocessors under the DPA.”."
+        },
+        {
+          "document": "Order",
+          "couldChange": false,
+          "reason": "Outside what it could cover: An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [
+        "DPA"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will delete all of Customer’s data within thirty (30) days after this agreement ends and will certify the deletion in writing at Customer’s request.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "DPA could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r6",
+      "ruleTitle": "No one-sided amendments",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.3 (2nd)",
+          "role": "primary",
+          "check": "verified",
+          "text": "The Support Terms are not subject to the foregoing limitation."
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.3 (2nd)",
+          "role": "primary",
+          "check": "verified",
+          "text": "With notice to Customer, Company may modify the Support Terms"
+        }
+      ],
+      "confidence": {
+        "score": 85,
+        "band": "High",
+        "basis": "Both the mutual-amendment rule and the Support Terms carve-out are stated directly in §17.3 (2nd) of the uploaded MSA."
+      },
+      "reason": "Your contract requires signed written amendments from both parties for the MSA, but lets Company change the Support Terms on its own with just notice to you. Your playbook requires written agreement from both parties for changes to the terms.",
+      "explain": "§17.3 (2nd) limits these one-sided changes so they can't be retroactive or materially reduce Company's overall obligations during a term. The Support Terms govern support under §2.3, so that part of the deal can still shift without your signature.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": false,
+          "reason": "Outside what it could cover: An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [],
+      "conflict": false,
+      "standardFix": "No change to this agreement is effective unless it is made in a written document signed by both parties.",
+      "suggestedRoute": "handle",
+      "routeReasons": [
+        "Verified quote, no missing document that could change it, and a standard fix the reviewer can send."
+      ]
+    },
+    {
+      "ruleId": "r7",
+      "ruleTitle": "Notice of new subprocessors",
+      "tag": "Preferred",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.5",
+          "role": "primary",
+          "check": "verified",
+          "text": "Company may use subcontractors and permit them to exercise its rights and fulfill its obligations"
+        },
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.5",
+          "role": "primary",
+          "check": "verified",
+          "text": "This does not limit any additional terms for subprocessors under the DPA."
+        }
+      ],
+      "confidence": {
+        "score": 75,
+        "band": "Medium",
+        "basis": "The MSA hands subprocessor terms to the DPA, which was not uploaded; the DPA could contain a notice requirement."
+      },
+      "reason": "Your contract lets Company use subcontractors with no notice requirement in the MSA and leaves any further subprocessor terms to the DPA. Since the DPA wasn't uploaded, you can't confirm you'll be told before a new subprocessor is added, as your playbook prefers.",
+      "explain": "§17.5 keeps Company responsible for its subcontractors but says nothing about advance notice. Any notice right would have to come from the DPA, which §3.3 says the parties will adhere to.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": true,
+          "reason": "DPA could cover Customer Data: §17.5 “This does not limit any additional terms for subprocessors under the DPA.”."
+        },
+        {
+          "document": "Order",
+          "couldChange": false,
+          "reason": "Outside what it could cover: An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [
+        "DPA"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will notify Customer in writing at least thirty (30) days before any new subprocessor begins processing Customer’s data.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "DPA could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r8",
+      "ruleTitle": "Payment terms Net 30 or longer",
+      "tag": "Preferred",
+      "state": "passed",
+      "label": "Passed, depends on Order (not uploaded)",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "8.1",
+          "role": "primary",
+          "check": "verified",
+          "text": "all amounts are due within 30 days after the invoice date"
+        }
+      ],
+      "confidence": {
+        "score": 78,
+        "band": "Medium",
+        "basis": "The 30-day default is stated in §8.1; the Order was not uploaded and could set a shorter payment period."
+      },
+      "reason": "Your contract makes invoices due within 30 days after the invoice date. That meets your playbook's Net 30 or longer standard.",
+      "explain": "§8.1 applies this period unless the Order states otherwise, and late payments carry a 1.5% monthly charge. §9 lets Company suspend access if your account is 30 or more days overdue after the §8.3 dispute process.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": true,
+          "reason": "Order could cover Payment terms: §8.1 “Unless the Order states otherwise, all amounts are due within 30 days after the invoice date”."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order"
+      ],
+      "conflict": false,
+      "standardFix": null,
+      "suggestedRoute": null,
+      "routeReasons": []
+    },
+    {
+      "ruleId": "r9",
+      "ruleTitle": "Governing law: NY or DE",
+      "tag": "Required",
+      "state": "flagged",
+      "label": "Flagged",
+      "quotes": [
+        {
+          "file": "Traceable_MSA_2024-12-01.html",
+          "clauseId": "17.3",
+          "role": "primary",
+          "check": "verified",
+          "text": "Unless otherwise agreed in an Order, this Agreement is governed by the laws of the State of California"
+        }
+      ],
+      "confidence": {
+        "score": 88,
+        "band": "High",
+        "basis": "California law is stated directly in §17.3; the Order was not uploaded and could choose a different governing law."
+      },
+      "reason": "Your contract is governed by California law, with courts in San Francisco. Your playbook requires New York or Delaware law.",
+      "explain": "§17.3 also sends disputes with non-US customers to JAMS arbitration in San Francisco. The governing law can only change if an Order says otherwise.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": true,
+          "reason": "Order could cover Governing law: §17.3 “Unless otherwise agreed in an Order, this Agreement is governed by the laws of the State of California”."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": false,
+          "reason": "Outside what it could cover: Company's support terms and SLA under which technical support for the Products is provided."
+        }
+      ],
+      "dependsOnMissing": [
+        "Order"
+      ],
+      "conflict": false,
+      "standardFix": "This agreement and any dispute arising from it are governed by the laws of the State of New York, excluding its choice-of-law principles.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "Order could change this answer and wasn't uploaded."
+      ]
+    },
+    {
+      "ruleId": "r10",
+      "ruleTitle": "Uptime SLA with service credits",
+      "tag": "Preferred",
+      "state": "not_found",
+      "label": "Not found",
+      "quotes": [],
+      "confidence": {
+        "score": 65,
+        "band": "Medium",
+        "basis": "No uptime or service-credit wording appears in the MSA; the Support Terms were not uploaded and could contain an SLA."
+      },
+      "reason": "No clause in the uploaded MSA commits Company to an uptime level or to service credits. Your playbook prefers an uptime commitment backed by credits.",
+      "explain": "§2.3 only refers to technical support under Company's separate support terms. §17.3 (2nd) lets Company change those Support Terms with notice to you.",
+      "missingDocumentChecks": [
+        {
+          "document": "DPA",
+          "couldChange": false,
+          "reason": "Outside what it could cover: The Data Protection Addendum the parties will adhere to, which governs retention of Customer Data and contains additional terms for subprocessors."
+        },
+        {
+          "document": "Order",
+          "couldChange": false,
+          "reason": "Outside what it could cover: An order executed by the parties, or with a Reseller, for the Product, Support, Technical Services, or related services, setting fees, License Units, the Subscription Term and other deal-specific terms."
+        },
+        {
+          "document": "Support Terms",
+          "couldChange": true,
+          "reason": "Support Terms could cover Service levels: §2.3 “pursuant to its support terms available at https://www.traceable.ai/legal/support-terms-sla”."
+        }
+      ],
+      "dependsOnMissing": [
+        "Support Terms"
+      ],
+      "conflict": false,
+      "standardFix": "Vendor will keep the service available at least 99.9% of each calendar month, and for any month it misses that level, Customer will receive a credit of ten percent (10%) of that month’s fees.",
+      "suggestedRoute": "counsel",
+      "routeReasons": [
+        "No clause covers this rule.",
+        "Support Terms could change this answer and wasn't uploaded."
+      ]
+    }
+  ]
+}

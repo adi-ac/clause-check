@@ -3,7 +3,7 @@
 //   - LandingHeader: the review's lockup and theme switch.
 //   - Illustration: Adi's drawing, inline, still.
 //   - SampleCard: a sample as a portrait card, its first page drawn by ContractDocument at a small scale, its top-right
-//     corner curled (Adi's pick from /proto/curl, deleted; code in 5d0d5d8); or a placeholder.
+//     corner curled (Adi's pick from /proto/curl, deleted; code in 5d0d5d8).
 //   - PlaybookRule: one playbook rule, read-only, in the open note box's label-and-value rows.
 import type { ReactNode } from "react";
 import type { PlaybookRule as Rule } from "../../lib/pipeline/types.ts";
@@ -20,11 +20,6 @@ export const LANDING_WORDS = {
   playbook: "Contract Rules",
   /** A card's second line where it isn't the contract's own title (Dec 18): Trelica's drops "(version 2.0.0)". */
   cardTitles: { "1password": "Master Subscription Agreement" } as Record<string, string>,
-  /** The two cards that fill the third column's second row from 768 to 1279 (6 in 3 × 2). Not links. */
-  placeholders: [
-    { name: "Placeholder company 5", title: "Placeholder agreement" },
-    { name: "Placeholder company 6", title: "Placeholder agreement" },
-  ],
   /** The rule card's labels. The subject is "Clause" (Adi's pick, Dec 18, /proto/landing9; was "Subjects"; each rule has
    *  one), and the standard fix is "Counter", the review box's word for it (Adi, Dec 18). */
   rows: { rule: "Rule", subjects: "Clause", fix: "Counter" },
@@ -64,37 +59,25 @@ export function Illustration() {
  *  is the box's (a container) divided by the zoom, which zoom multiplies back.
  *  The link is the company and the title, stretched over the whole card (its ::after), not wrapped round it: the
  *  preview can hold links of its own (an address in the contract), and a link can't sit inside another. The preview is
- *  hidden from screen readers and inert, so its links take no focus or clicks. A placeholder (no `s`) is the same card
- *  with a blank page, a placeholder company and title, and no link. */
-export function SampleCard({ s, placeholder }: { s?: SampleProps; placeholder?: { name: string; title: string } }) {
-  const name = s ? s.vendor : placeholder!.name;
-  const title = s ? (LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title) : placeholder!.title;
-  const text = (
-    <>
-      <span className="truncate font-sample-company text-ink">{name}</span>
-      <span className="mt-0.5 truncate text-muted">{title}</span>
-    </>
-  );
+ *  hidden from screen readers and inert, so its links take no focus or clicks. (The two placeholder cards that filled
+ *  the tablet's 3 × 2 are gone since Dec 20: Greenhouse and Traceable took their places.) */
+export function SampleCard({ s }: { s: SampleProps }) {
+  const title = LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title;
   return (
-    <div
-      className={`relative flex md:aspect-(--sample-ratio) xl:aspect-auto flex-col overflow-hidden rounded-note border border-card-edge bg-surface ${s ? "transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus" : ""}`}
-    >
+    <div className="relative flex md:aspect-(--sample-ratio) xl:aspect-auto flex-col overflow-hidden rounded-note border border-card-edge bg-surface transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
       <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) max-md:h-(--sample-preview-phone) max-md:flex-none max-md:[--sample-zoom:var(--sample-zoom-phone)] md:flex-1 xl:h-(--sample-preview-xl) xl:flex-none">
         {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
         <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
           <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)] max-md:[--title-size:calc(var(--sample-title-phone)/var(--sample-zoom))] max-md:[--clause-head-weight:var(--sample-head-weight-phone)] max-md:[--ref-weight:var(--sample-ref-weight-phone)]">
-            {s && <ContractDocument sample={s} />}
+            <ContractDocument sample={s} />
           </div>
         </div>
         <PageCurl />
       </div>
-      {s ? (
-        <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
-          {text}
-        </a>
-      ) : (
-        <div className="flex flex-col border-t border-card-edge p-(--sample-text-pad)">{text}</div>
-      )}
+      <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
+        <span className="truncate font-sample-company text-ink">{s.vendor}</span>
+        <span className="mt-0.5 truncate text-muted">{title}</span>
+      </a>
     </div>
   );
 }

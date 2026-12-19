@@ -1,7 +1,7 @@
 // The landing page (Dec 18; Adi's picks from /proto/landing, deleted, code in 52067ba, and /proto/landing3, deleted, code in 9ad2910;
 // docs/decisions/2026-12-18-landing.md): the header, Adi's illustration, the heading and the line under it, the four
-// saved runs as sample cards (4 in a row from 1280; from 768 to 1279 six in 3 columns, two of them placeholders; one
-// column of 4 on phones), each page's corner curled (/proto/curl, deleted, code in 5d0d5d8), then the playbook as
+// saved runs as sample cards (4 in a row from 1280; from 768 to 1279 six in 3 columns, Greenhouse and Traceable the
+// last two since Dec 20; one column of 4 on phones), each page's corner curled (/proto/curl, deleted, code in 5d0d5d8), then the playbook as
 // "Contract Rules", read-only, one card per rule, two columns of five from 768. Every size and gap is a role (--landing-*, --sample-*).
 import { playbook, runDate, samples } from "../lib/samples.ts";
 import { Illustration, LANDING_MAX, LANDING_WORDS, LandingHeader, PlaybookRule, SampleCard, SectionTitle } from "./landing/landing.tsx";
@@ -25,17 +25,12 @@ export default function Home() {
             from 768 up. */}
         <section aria-labelledby="samples" className="mt-(--landing-samples-gap) max-md:mt-(--landing-samples-gap-phone) max-md:[--color-doc-bg:var(--color-sample-page-phone)] max-md:[--color-sample-ground:var(--color-sample-ground-phone)] max-md:[--color-note-divider:var(--color-sample-divider-phone)] max-md:[--drop-sample-page:var(--drop-sample-page-phone)] max-md:[--color-sample-flap:var(--color-sample-flap-phone)]">
           <h2 id="samples" className="sr-only">{LANDING_WORDS.samples}</h2>
-          {/* One column of four on phones, 3 columns from 768 (the four and two placeholders, 3 × 2), the four in a row
-              from 1280. */}
+          {/* One column of four on phones, 3 columns from 768 to 1279 (all six, 3 × 2: the samples marked tabletOnly,
+              Greenhouse and Traceable, fill the second row), the four in a row from 1280. */}
           <ul className="grid grid-cols-1 gap-(--sample-gap) md:grid-cols-3 xl:grid-cols-4">
             {samples.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} className={s.tabletOnly ? "hidden md:block xl:hidden" : undefined}>
                 <SampleCard s={{ ...s, ranLabel: runDate(s.run.ranAt) }} />
-              </li>
-            ))}
-            {LANDING_WORDS.placeholders.map((p) => (
-              <li key={p.name} className="hidden md:block xl:hidden">
-                <SampleCard placeholder={p} />
               </li>
             ))}
           </ul>
