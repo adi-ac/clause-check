@@ -1,0 +1,148 @@
+{
+ "contract": "Traceable_MSA_2024-12-01.html",
+ "status": "draft",
+ "note": "Draft answer key written by hand from the published text on December 19, 2026, for Adi to approve. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty.",
+ "flags": [
+  {
+   "id": "f1",
+   "rule": "r1",
+   "status": "flag",
+   "clause": "10.1",
+   "quote": "Each Subscription Term will renew for successive periods (with the same length, usage limits and fees)",
+   "confidence": 80,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "Renewal is automatic and each renewal is as long as the first term, which the Order sets. The Order wasn't uploaded.",
+   "reason": "Each renewal runs as long as the first term. If the Order sets a first term over 12 months, renewals break your playbook.",
+   "explain": "10.1 ties every renewal to the length of the initial period in the Order.",
+   "redline": null
+  },
+  {
+   "id": "f2",
+   "rule": "r5",
+   "status": "flag",
+   "clause": "10.3",
+   "quote": "After termination or expiration of this Agreement, within 30 days of request, Company will delete Customer Data",
+   "confidence": 80,
+   "dependsOn": [
+    "DPA"
+   ],
+   "basis": "Deletion is stated directly but only on request. The DPA in 3.3, which wasn't uploaded, could set its own deletion terms.",
+   "reason": "Your data is deleted only if you ask for it. Your playbook requires deletion within 30 days of termination.",
+   "explain": "The 30 days run from your request, not from the end of the contract, and 10.3 lets the vendor keep data the law requires it to keep.",
+   "redline": null
+  },
+  {
+   "id": "f3",
+   "rule": "r6",
+   "status": "flag",
+   "clause": "17.3 (2nd)",
+   "quote": "With notice to Customer, Company may modify the Support Terms to reflect new features or changing practices",
+   "confidence": 80,
+   "dependsOn": [],
+   "basis": "Amendments need both parties' signatures, except that the vendor may change the Support Terms alone, with notice. The exception is stated directly.",
+   "reason": "The vendor can change the Support Terms on its own, with notice.",
+   "explain": "The clause says such changes can't be retroactive or materially reduce the vendor's overall obligations during a Subscription Term.",
+   "redline": null
+  },
+  {
+   "id": "f4",
+   "rule": "r7",
+   "status": "flag",
+   "clause": "17.5",
+   "quote": "This does not limit any additional terms for subprocessors under the DPA.",
+   "confidence": 72,
+   "dependsOn": [
+    "DPA"
+   ],
+   "basis": "The agreement leaves subprocessor terms to the DPA in 3.3, which wasn't uploaded.",
+   "reason": "Any promise to tell you about new subprocessors would be in the DPA, which isn't here.",
+   "explain": "17.5 lets the vendor use subcontractors and points to the DPA for subprocessor terms.",
+   "redline": null
+  },
+  {
+   "id": "f5",
+   "rule": "r9",
+   "status": "flag",
+   "clause": "17.3",
+   "quote": "this Agreement is governed by the laws of the State of California",
+   "confidence": 96,
+   "dependsOn": [],
+   "basis": "Governing law is stated directly.",
+   "reason": "California law governs. Your playbook requires New York or Delaware.",
+   "explain": "17.3 also sends disputes with customers outside the United States to arbitration in San Francisco.",
+   "redline": null
+  },
+  {
+   "id": "f6",
+   "rule": "r10",
+   "status": "flag",
+   "clause": "2.3",
+   "quote": "pursuant to its support terms available at https://www.traceable.ai/legal/support-terms-sla",
+   "confidence": 70,
+   "dependsOn": [
+    "Support Terms"
+   ],
+   "basis": "The agreement makes no uptime commitment of its own. Any service level would be in the Support Terms, which weren't uploaded.",
+   "reason": "Any uptime level and service credits are in the Support Terms, which aren't here.",
+   "explain": "2.3 promises only reasonable efforts at support, as set out in an Order and the Support Terms.",
+   "redline": null
+  }
+ ],
+ "passed": [
+  {
+   "id": "p1",
+   "rule": "r2",
+   "status": "pass",
+   "clause": "10.1",
+   "quote": "either party notifies the other of non-renewal at least 45 days prior to the end of the current Subscription Term",
+   "confidence": 92,
+   "dependsOn": [],
+   "basis": "The 45-day notice is stated directly.",
+   "reason": "You can stop renewal with 45 days' notice, which meets the rule."
+  },
+  {
+   "id": "p2",
+   "rule": "r3",
+   "status": "pass",
+   "clause": "12.1",
+   "quote": "Each party’s entire liability arising out of or related to this Agreement will not exceed the amounts paid, or payable by Customer, to Company under this Agreement in the 12 months immediately preceding the first incident giving rise to liability.",
+   "confidence": 92,
+   "dependsOn": [],
+   "basis": "The cap is stated directly and applies to each party.",
+   "reason": "Both parties' liability is capped at 12 months of fees."
+  },
+  {
+   "id": "p3",
+   "rule": "r4",
+   "status": "pass",
+   "clause": "10.1",
+   "quote": "(with the same length, usage limits and fees)",
+   "confidence": 80,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "Renewals keep the same fees unless the parties agree a different renewal Order, so an increase needs your agreement.",
+   "reason": "Renewals keep the same fees unless you agree otherwise, which meets the rule."
+  },
+  {
+   "id": "p4",
+   "rule": "r8",
+   "status": "pass",
+   "clause": "8.1",
+   "quote": "Unless the Order states otherwise, all amounts are due within 30 days after the invoice date",
+   "confidence": 86,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "Payment is due 30 days after the invoice date unless the Order says otherwise. The Order wasn't uploaded.",
+   "reason": "Invoices are due 30 days after issue, which meets the rule."
+  }
+ ],
+ "dismissReasons": [
+  "Acceptable for this vendor",
+  "AI misread the clause",
+  "Covered elsewhere in the contract"
+ ]
+}
