@@ -40,6 +40,14 @@
      in light excerpt's value, 0.99 (was inset, 0.985); in dark inset's 0.183, unchanged. Its own role because excerpt's
      dark value is 0.245. Decorative. */
   --color-sample-ground: oklch(0.99 0 0);
+  /* On a phone in dark the sample cards' preview is lighter (Adi's picks, Dec 19, /proto/landing13): the page
+     oklch(0.22 0 0) (was doc-bg's black), the box behind it 0.075 (was sample-ground's 0.183), the hairlines between
+     clauses 0.3 (was note-divider's 0.269; 1.27:1 on the page, decorative); the curl's flap unchanged. The samples'
+     section sets doc-bg, sample-ground and note-divider to these below 768. In light each is the role it stands in
+     for (doc-bg, sample-ground, note-divider), so light is unchanged. */
+  --color-sample-page-phone: oklch(1 0 0);
+  --color-sample-ground-phone: oklch(0.99 0 0);
+  --color-sample-divider-phone: oklch(0.935 0.001 80);
   /* The lines above and below it, the note's heading's and the box's own (Adi's pick, Dec 11, /proto/phone2; in light
      the note's dividers' value since /proto/phone5); in dark 0.3, lighter than line's 0.269. */
   --color-excerpt-rule: oklch(0.935 0.001 80);
@@ -262,6 +270,9 @@
   --color-inset: oklch(0.183 0 0);
   --color-excerpt: oklch(0.245 0 0);
   --color-sample-ground: oklch(0.183 0 0);
+  --color-sample-page-phone: oklch(0.22 0 0);
+  --color-sample-ground-phone: oklch(0.075 0 0);
+  --color-sample-divider-phone: oklch(0.3 0 0);
   --color-excerpt-rule: oklch(0.3 0 0);
   --color-note-rule: oklch(0.32 0 0);
   --color-note-divider: oklch(0.269 0 0);
@@ -358,6 +369,9 @@
     --color-inset: oklch(0.183 0 0);
     --color-excerpt: oklch(0.245 0 0);
     --color-sample-ground: oklch(0.183 0 0);
+    --color-sample-page-phone: oklch(0.22 0 0);
+    --color-sample-ground-phone: oklch(0.075 0 0);
+    --color-sample-divider-phone: oklch(0.3 0 0);
     --color-excerpt-rule: oklch(0.3 0 0);
     --color-note-rule: oklch(0.32 0 0);
     --color-note-divider: oklch(0.269 0 0);
