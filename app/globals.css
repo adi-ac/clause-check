@@ -618,8 +618,9 @@ body {
      --parties-size and --parties-leading to them; Margin's stay 14px at 1.75 (24.5px). */
   --sheet-parties-size: 15px; --sheet-parties-leading: 1.9;
   /* The landing page's heading and the line under it (Dec 18, /proto/landing): the heading in Drummond, as the contract's
-     title; the line in Acumin, as everything the tool says. */
-  --landing-heading-size: 40px; --landing-heading-leading: 1.12; --landing-heading-weight: 400; --landing-heading-tracking: -0.015em;
+     title, 34px at every width (Adi's pick, Dec 19, /proto/landing14; was 40), upright; the line in Acumin, as
+     everything the tool says. */
+  --landing-heading-size: 34px; --landing-heading-leading: 1.12; --landing-heading-weight: 400; --landing-heading-tracking: -0.015em;
   --landing-lede-size: 16px; --landing-lede-leading: 1.7; --landing-lede-weight: 400;
   /* The landing page (Adi's picks, Dec 18, /proto/landing): the illustration 320px wide; 40px from the header to it,
      24 to the heading, 16 to the line. Then 56 to the samples (--landing-samples-gap), 84 from the samples to the

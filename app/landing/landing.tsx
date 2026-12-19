@@ -14,7 +14,7 @@ import { ILLUSTRATION_SVG } from "./illustration.ts";
 
 export const LANDING_WORDS = {
   heading: "Contract reviews without the legalese",
-  lede: "ClauseCheck checks a contract against ten common rules. Select one of the sample contracts below to see what it found and decide what happens next.",
+  lede: "ClauseCheck reads a SaaS vendor contract against ten common rules, flags where it falls short, and turns your decisions into a short brief for counsel. Select one of the sample contracts below to see how it measures up and decide what happens next.",
   /** The samples' section name, for screen readers only (the overline above the cards is gone, Dec 18). */
   samples: "Sample contracts",
   playbook: "Contract Rules",
