@@ -13,7 +13,7 @@ Is it the landing page's heading, the line under it, or a section's title?
  └── A section's title ("Contract Rules", centred over the rules) → type-landing-section (Drummond 500, 24px, 1.15, -0.01em), in doc-ink
 Is it the contract's words?
  ├── Yes
- │    ├── The contract's title → type-title (34px; 30px in the phone's sheet through --sheet-title-size)
+ │    ├── The contract's title → type-title (34px; 30px in the phone's sheet through --sheet-title-size; in a landing sample card's preview on a phone 9.8px on screen through --sample-title-phone, the page at 0.4×)
  │    ├── Body → type-clause (17.5px / 1.72)
  │    ├── A clause's own heading → type-clause-head (17.5px, 600 italic)
  │    ├── A run's section heading ("§14 Definitions") → type-section-head (17.5px, 600 upright)

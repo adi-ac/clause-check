@@ -624,6 +624,12 @@ body {
   /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
      (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
   --sample-preview-phone: 200px;
+  /* On a phone the page in the preview is drawn at 0.4× (--sample-zoom-phone; 0.3× from 768): its body text 7px and its
+     parties line 5.6px on screen. Its title is 9.8px on screen on its own (--sample-title-phone; the page sets
+     --title-size to it divided by the scale, 24.5px at 0.4×, where the scale alone would make it 13.6px), at today's
+     400. The inset, the anchor, the curl and the page's shadow are unchanged, in px (Adi's picks, Dec 19,
+     /proto/landing11). */
+  --sample-zoom-phone: 0.4; --sample-title-phone: 9.8px;
   /* The card's text: 16px on every side, so it's the same height at every width; the preview is the rest of the card
      (Adi's pick, Dec 18, /proto/landing3; was the top 75%). */
   --sample-text-pad: 16px;
