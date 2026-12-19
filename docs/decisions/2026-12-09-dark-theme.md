@@ -287,3 +287,20 @@ Adi keeps the glass header. Round 3 keeps it sticky and glass and keeps the back
 - **l:** the strip is the header's own box: a `border-top` of N px in the page's color, its top padding N px less so nothing moves; the glass layer starts at the padding box, N px down. (A `background-color` can't be limited to the top N px without a gradient image, so the border stands in for it.)
 - **m:** the whole glass layer (gradient, blur and mask) on a fixed layer (`.sb-blur`, z 29, under the header) from N px down to where today's ends; the sticky header has no glass layer and no filter, only the N px strip as in k. (A blur alone on the fixed layer under the header's own masked gradient blends differently in the fade, so both moved.)
 - **n** (a diagnostic): today's header with no backdrop filter at all, the gradient and mask kept; whether the filter alone turns the status bar black (h took the whole layer away).
+
+## The landing page's status bar: a known limit (Dec 19)
+
+Adi conceded after round 3. The glass header stays as it is at every width (`LandingHeader`, `.app-bar`, sticky at the top). On Safari 26 the status bar over it follows the phone's own appearance when ClauseCheck's theme is forced against it: with the phone dark and ClauseCheck on Light it's black over the white page (and, by the same rule, white over the black page the other way round). On System, which most visitors keep, the theme is the phone's and the status bar matches.
+
+What the three rounds on Adi's iPhone showed:
+
+- The status bar was white only with no glass layer (h), a header that isn't sticky (g), or nothing sticky at the top (c). Everything else stayed black: today's page, solid layers at the edge (a, b, d, j), no font kit (e), the `theme-color` metas never rewritten (i).
+- n (no backdrop filter, the gradient and its mask kept) was still black, so the glass bar's fade layer itself (`.app-bar::before` on a sticky element at the top edge) triggers it, not the blur.
+- The safe area reads 0px (the page has no `viewport-fit=cover`), so layers placed in it are 0px tall and do nothing; that's why a and d, and `EdgeTint` before them, never helped.
+- Fonts, the `theme-color` metas and hit-testing (`pointer-events: none`) don't matter.
+
+The fixes that work (a solid header on a phone, 86da063, reverted; no glass; a header that scrolls away) all give up the glass header, which Adi keeps.
+
+The review on a phone is right and unchanged: Queue's header is solid on the page's ground, and Adi's recording measures its status bar at 254/255 in Light, the page's white.
+
+`/proto/statusbar` is deleted; its code is set aside in afbf962 (round 1), 360c8ee (round 2: the probe and log, e–j) and 7dc0475 (round 3: k–n). Nothing it added is left in the app. The head script's `theme-color` metas (written by `app/layout.tsx`, following `data-theme`) and `--theme-at` stay as they are.
