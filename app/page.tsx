@@ -13,7 +13,7 @@ export default function Home() {
       <main className={`${LANDING_MAX} pb-32`}>
         <div className="flex flex-col items-center pt-(--landing-top) text-center">
           <Illustration />
-          <h1 className="mt-(--landing-illus-gap) max-w-[18ch] text-balance type-landing-heading text-doc-ink">{LANDING_WORDS.heading}</h1>
+          <h1 className="mt-(--landing-illus-gap) text-balance type-landing-heading text-doc-ink">{LANDING_WORDS.heading}</h1>
           <p className="mt-(--landing-lede-gap) max-w-[34rem] text-pretty type-landing-lede text-muted">{LANDING_WORDS.lede}</p>
         </div>
 
