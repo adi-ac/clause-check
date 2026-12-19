@@ -621,6 +621,9 @@ body {
   /* The sample cards: 3:4, 24px apart, the contract's first page in the preview box at 0.3× (CSS zoom), 16px inside
      its top and sides. */
   --sample-ratio: 3 / 4; --sample-gap: 24px; --sample-zoom: 0.3; --sample-inset: 16px;
+  /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
+     (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
+  --sample-preview-phone: 200px;
   /* The card's text: 16px on every side, so it's the same height at every width; the preview is the rest of the card
      (Adi's pick, Dec 18, /proto/landing3; was the top 75%). */
   --sample-text-pad: 16px;
