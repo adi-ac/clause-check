@@ -32,7 +32,7 @@ export function ContractDocument({ sample, current: r }: { sample: Props["sample
               className={`scroll-mt-4 pb-(--clause-above) ${top === "rule" ? "border-t border-hairline pt-(--clause-below)" : ""} ${top === "space" ? "mt-[calc(var(--run-gap)-var(--clause-above))]" : ""}`}
             >
               {run.inRun && run.first && (
-                // The run's heading, once, above it: "§14 Definitions", upright.
+                // The run's heading, once, above it: "§14 Definitions", italic like a clause's own heading (since Dec 19).
                 <div className="mb-(--run-gap) flex items-baseline gap-2">
                   {run.section && <span className="shrink-0 type-ref text-doc-faint">{ref(run.section)}</span>}
                   <span className="type-section-head text-doc-ink">{c.heading}</span>
