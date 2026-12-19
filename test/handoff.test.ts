@@ -41,7 +41,7 @@ for (const s of samples) {
     assert.ok(!/named above/.test(h.body));
     assert.ok(!/^Hi,|Thanks,|\nDana$/.test(h.body));
     assert.ok(!/\b(I|I’ll|I’ve|I’m|you|your)\b/.test(h.body), "no letter voice");
-    assert.ok(!/\b[A-Z]{2,}\b/.test(h.body.replace(/“[^”]*”/g, "").replace(/\b(MSA|CSA|SLA|DPA|NY|DE)\b/g, "")), "nothing in all caps");
+    assert.ok(!/\b[A-Z]{2,}\b/.test(h.body.replace(/“[^”]*”/g, "").replace(/\b(MSA|CSA|SLA|DPA|SOW|NY|DE)\b/g, "")), "nothing in all caps");
     assert.ok(!/Prepared |WILL HANDLE|DISMISSED\n|Sent by routing|Left as suggested|uploaded document/.test(h.body));
     assert.ok(!h.body.includes(`${s.vendor}, `));
     assert.ok(!/^ +\S/m.test(h.body));

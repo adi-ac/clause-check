@@ -13,7 +13,9 @@ import schematicRun from "../runs/public/schematic-csa.run1.results.json" with {
 import onePasswordContract from "../data/public/1password-saas-manager-msa.json" with { type: "json" };
 import onePasswordRun from "../runs/public/1password-saas-manager-msa.run1.results.json" with { type: "json" };
 import greenhouseContract from "../data/public/greenhouse-msa.json" with { type: "json" };
+import greenhouseRun from "../runs/public/greenhouse-msa.run1.results.json" with { type: "json" };
 import traceableContract from "../data/public/traceable-msa.json" with { type: "json" };
+import traceableRun from "../runs/public/traceable-msa.run1.results.json" with { type: "json" };
 
 export interface Sample {
   id: string;
@@ -25,6 +27,9 @@ export interface Sample {
   run: PipelineOutput;
   /** The uploaded documents, in the order the run lists them. */
   documents: ContractDocument[];
+  /** On the landing page, a card only from 768 to 1279, where the cards are 3 × 2 (Dec 20): desktop's row and the
+   *  phone's column keep the first four. The review lists every sample at every width. */
+  tabletOnly?: boolean;
 }
 
 export const playbook = playbookJson as unknown as Playbook;
@@ -66,6 +71,26 @@ export const samples: Sample[] = [
     run: asRun(onePasswordRun),
     documents: [asDoc(onePasswordContract)],
   },
+  // Run 1 of each, from /run on the refine preview on Dec 19 (the session that added them couldn't reach the API);
+  // keys approved Dec 20 (data/public/README.md). They took the tablet's two placeholder cards.
+  {
+    id: "greenhouse",
+    label: "Greenhouse Master Subscription Agreement",
+    vendor: "Greenhouse",
+    kind: "public",
+    run: asRun(greenhouseRun),
+    documents: [asDoc(greenhouseContract)],
+    tabletOnly: true,
+  },
+  {
+    id: "traceable",
+    label: "Traceable Master Subscription Agreement",
+    vendor: "Traceable",
+    kind: "public",
+    run: asRun(traceableRun),
+    documents: [asDoc(traceableContract)],
+    tabletOnly: true,
+  },
 ];
 
 /** A contract /run can check: its id, its company and its documents. */
@@ -75,14 +100,9 @@ export interface Checkable {
   documents: ContractDocument[];
 }
 
-/** What /run can check (Dec 19): every sample's contract, then published agreements with no saved run yet
- *  (data/public/README.md). Greenhouse and Traceable are here until a real run of each is saved: the pipeline couldn't
- *  reach the API from the session that added them, so they're run from /run on Vercel and the run downloaded. */
-export const checkable: Checkable[] = [
-  ...samples.map(({ id, vendor, documents }) => ({ id, vendor, documents })),
-  { id: "greenhouse", vendor: "Greenhouse", documents: [asDoc(greenhouseContract)] },
-  { id: "traceable", vendor: "Traceable", documents: [asDoc(traceableContract)] },
-];
+/** What /run can check (Dec 19): every sample's contract. A published agreement with no saved run yet goes after
+ *  them until run 1 of it is saved and it becomes a sample (as Greenhouse and Traceable did on Dec 20). */
+export const checkable: Checkable[] = samples.map(({ id, vendor, documents }) => ({ id, vendor, documents }));
 
 export function getSample(id: string | undefined): Sample {
   return samples.find((s) => s.id === id) ?? samples[0];

@@ -4,7 +4,7 @@ Five published SaaS agreements, used to test the pipeline on contracts it wasn't
 
 - `source/<name>.txt`: the agreement as published, captured on December 5, 2026. The SHA-256 in the contract file was checked against the live page.
 - `<name>.json`: the same text split into clauses, in the shape of `data/northwind-msa.json`. Every paragraph is verbatim from the source file.
-- `<name>-expected.json`: the answer key, in the shape of `data/northwind-expected.json`. Adi approved the calls on December 6, 2026.
+- `<name>-expected.json`: the answer key, in the shape of `data/northwind-expected.json`. Adi approved the calls on December 6, 2026 (Greenhouse's and Traceable's on December 20, below).
 
 | Agreement | Source | Last updated | Clauses |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Five published SaaS agreements, used to test the pipeline on contracts it wasn't
 | Greenhouse Master Subscription Agreement | [greenhouse.com/master-subscription-agreement](https://www.greenhouse.com/master-subscription-agreement) | Feb 1, 2026 | 50 |
 | Traceable (Harness) Master Subscription Agreement | [traceable.ai/legal/master-subscription-agreement](https://www.traceable.ai/legal/master-subscription-agreement) | Dec 1, 2024 | 56 |
 
-Greenhouse and Traceable were added on December 19, 2026, captured that day, for the landing page's two placeholder cards on tablet. Their keys are drafts for Adi to approve. They aren't run yet (see the end of this file). Greenhouse's lettered subsections with their own titles are clauses (3(a) and so on); its sections 2, 10 and 11, whose parts have no titles, are one clause each. Traceable's page numbers two sections 17.3; the second is "17.3 (2nd)". Traceable calls its ordering document an "Order", so its key's "Order Form" means that Order.
+Greenhouse and Traceable were added on December 19, 2026, captured that day, for the landing page's two placeholder cards on tablet. Their keys were approved on December 20, 2026: Adi left the two open calls to Claude (Traceable r9 and r10, below). Each has one run (see the end of this file). Greenhouse's lettered subsections with their own titles are clauses (3(a) and so on); its sections 2, 10 and 11, whose parts have no titles, are one clause each. Traceable's page numbers two sections 17.3; the second is "17.3 (2nd)". Traceable calls its ordering document an "Order", so its key's "Order Form" means that Order.
 
 Only the agreement itself was captured. Every document it references (Order Forms, DPAs, SLAs, policies) counts as not uploaded, which is the point: these test how the pipeline handles missing documents.
 
@@ -24,7 +24,7 @@ Each key entry lists `dependsOn`: the referenced documents that weren't uploaded
 
 `node scripts/check-key.ts --key <expected.json> --contract <contract.json>` checks a key: one entry per rule, every clause exists, every quote is in its clause word for word. It prints the route each entry implies.
 
-| Rule | Polytomic | Schematic | 1Password SaaS Manager | Greenhouse (draft) | Traceable (draft) |
+| Rule | Polytomic | Schematic | 1Password SaaS Manager | Greenhouse | Traceable |
 |---|---|---|---|---|---|
 | r1 Renewal ≤ 12 months | Flagged, Order Form → counsel | Flagged, Order Form → counsel | Flagged, Order Form → counsel | Passed (1 year), depends on Order Form | Flagged, Order → counsel |
 | r2 Notice ≤ 60 days | Passed (30 days) | Flagged, Order Form → counsel | Flagged, Order Form → counsel | Passed (30 days), depends on Order Form | Passed (45 days) |
@@ -34,7 +34,7 @@ Each key entry lists `dependsOn`: the referenced documents that weren't uploaded
 | r6 No one-sided changes | Flagged (fee changes by notice) → handle | Flagged (SLA, Security Policy) → handle | Flagged (vendor may modify) → handle | Passed | Flagged (Support Terms) → handle |
 | r7 Subprocessor notice | Not found → counsel | Not found, DPA → counsel | Not found, DPA → counsel | Flagged (left to the DPA), DPA → counsel | Flagged (left to the DPA), DPA → counsel |
 | r8 Net 30 | Passed, depends on Order Form | Flagged, Order Form → counsel | Flagged, Order Form → counsel | Passed, depends on Order Form | Passed, depends on Order |
-| r9 NY or DE law | Flagged (California) → handle | Passed | Flagged (England and Wales) → handle | Passed (New York) | Flagged (California) → handle |
+| r9 NY or DE law | Flagged (California) → handle | Passed | Flagged (England and Wales) → handle | Passed (New York) | Flagged (California unless an Order says otherwise), Order Form → counsel |
 | r10 Uptime SLA | Flagged (no SLA) → handle | Flagged, SLA → counsel | Flagged, SLA → counsel | Flagged, SLA → counsel | Flagged, Support Terms → counsel |
 
 ## Pipeline gaps these showed
@@ -58,4 +58,11 @@ Fixed on December 19, for Greenhouse and Traceable, with a test for each:
 
 Missing-document detection now finds what both keys name: Greenhouse's Order Form, Data Processing Addendum (the key's "DPA") and SLA, plus its SOW; Traceable's Order, DPA and Support Terms. The other four contracts' lists are unchanged.
 
-Not run yet: the pipeline couldn't reach the API from the session that added these (every request answered 403, "Access restricted by network policy"), so there are no runs of Greenhouse or Traceable and no comparison with their keys. `/run` lists both, and a finished check has "Download run", which saves its run in the shape of `runs/…results.json`. Each run made there and saved as `runs/public/<name>.run{1,2,3}.results.json` can be compared with `npm run compare`.
+Run on December 19, 2026: the pipeline couldn't reach the API from the session that added these (every request answered 403, "Access restricted by network policy"), so Adi ran each from `/run` on the refine preview and saved it with "Download run" as `runs/public/<name>.run1.results.json`. One run of each, not three: `/run` allows 3 checks a visitor a day, so stability across runs isn't checked for these two.
+
+Keys approved on December 20, 2026, with Adi's two calls left to Claude:
+
+- **Traceable r9** now depends on the Order Form and goes to counsel, as run 1 says: §17.3 sets California law "unless otherwise agreed in an Order", so the Order could change the answer (was flagged, handle).
+- **Traceable r10** stays flagged on §2.3, the clause that hands support and service levels to the Support Terms, where run 1 says not found. The route agrees (counsel), as with 1Password r1 and r8.
+
+`npm run compare -- runs/public/<name>.run1.results.json --key data/public/<name>-expected.json --contract data/public/<name>.json`: Greenhouse has no decisive difference, and Traceable has one, r10 (state, clause and quote: key flagged on §2.3, run not found). Both are samples on the review screen and the landing page's tablet cards since December 20.
