@@ -47,10 +47,10 @@ export function Illustration() {
   return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
 }
 
-/** A sample as a portrait card (3:4 from 768 to 1279; from 1280 the preview --sample-preview-xl, 264px, tall and the card
- *  the preview and the text box, Dec 19; on a phone the preview is --sample-preview-phone, 200px, tall and the card
- *  the preview and the text box): the preview box (sample-ground) holding the contract's first page as a page
- *  with Soft's shadow, drawn by ContractDocument at --sample-zoom with CSS zoom (0.3; on a phone --sample-zoom-phone,
+/** A sample as a card: the preview, its own height at every width (on a phone --sample-preview-phone, 200px; from 768
+ *  to 1279 --sample-preview-md, 222px, Dec 20; from 1280 --sample-preview-xl, 264px, Dec 19), over the text box. The
+ *  preview box (sample-ground) holds the contract's first page as a page with Soft's shadow, drawn by ContractDocument
+ *  at --sample-zoom (0.3 from 1280; from 768 to 1279 --sample-zoom-md, 0.32; on a phone --sample-zoom-phone,
  *  0.4, and the page's title --sample-title-phone on screen, 9.8px, set on its own; its headings
  *  --sample-head-weight-phone, 510, and § numbers --sample-ref-weight-phone, 460), so it's real text, cut off at the box's
  *  bottom, its top-right corner curled (PageCurl); then the company and the contract's title, one line each (a longer title ends in an
@@ -64,11 +64,15 @@ export function Illustration() {
 export function SampleCard({ s }: { s: SampleProps }) {
   const title = LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title;
   return (
-    <div className="relative flex md:aspect-(--sample-ratio) xl:aspect-auto flex-col overflow-hidden rounded-note border border-card-edge bg-surface transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
-      <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) max-md:h-(--sample-preview-phone) max-md:flex-none max-md:[--sample-zoom:var(--sample-zoom-phone)] md:flex-1 xl:h-(--sample-preview-xl) xl:flex-none">
-        {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. */}
+    <div className="relative flex flex-col overflow-hidden rounded-note border border-card-edge bg-surface transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
+      <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) flex-none max-md:h-(--sample-preview-phone) max-md:[--sample-zoom:var(--sample-zoom-phone)] md:max-xl:h-(--sample-preview-md) md:max-xl:[--sample-zoom:var(--sample-zoom-md)] xl:h-(--sample-preview-xl)">
+        {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. The page is drawn at
+            --sample-zoom with CSS zoom; on a touch screen from 768 up (an iPad, at every width) it's drawn at full
+            size and scaled with a transform from its top left instead (Dec 20): iPad Safari drew the zoomed page at
+            full size, its text unscaled, which Playwright's WebKit doesn't reproduce. The page's width and cut corner
+            are the same either way; desktop (a fine pointer) and phones keep zoom. */}
         <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
-          <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] [--color-hairline:var(--color-note-divider)] max-md:[--title-size:calc(var(--sample-title-phone)/var(--sample-zoom))] max-md:[--clause-head-weight:var(--sample-head-weight-phone)] max-md:[--ref-weight:var(--sample-ref-weight-phone)]">
+          <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] md:pointer-coarse:[zoom:1] md:pointer-coarse:origin-top-left md:pointer-coarse:[transform:scale(var(--sample-zoom))] [--color-hairline:var(--color-note-divider)] max-md:[--title-size:calc(var(--sample-title-phone)/var(--sample-zoom))] max-md:[--clause-head-weight:var(--sample-head-weight-phone)] max-md:[--ref-weight:var(--sample-ref-weight-phone)]">
             <ContractDocument sample={s} />
           </div>
         </div>

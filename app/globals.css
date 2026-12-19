@@ -657,16 +657,21 @@ body {
   /* The "Contract Rules" title (Adi's pick, Dec 18, /proto/landing5): Drummond, as the heading, at 500 and 24px, centred
      over the rules' two columns (type-landing-section). */
   --landing-section-size: 24px; --landing-section-leading: 1.15; --landing-section-weight: 500; --landing-section-tracking: -0.01em;
-  /* The sample cards: 3:4, 24px apart, the contract's first page in the preview box at 0.3× (CSS zoom), 16px inside
-     its top and sides. */
-  --sample-ratio: 3 / 4; --sample-gap: 24px; --sample-zoom: 0.3; --sample-inset: 16px;
+  /* The sample cards: 24px apart, the contract's first page in the preview box at 0.3× (from 1280; CSS zoom, or a
+     transform on a touch screen), 16px inside its top and sides. No card is 3:4 since Dec 20: at every width the
+     preview has its own height and the text box under it is as it is (--sample-ratio is gone). */
+  --sample-gap: 24px; --sample-zoom: 0.3; --sample-inset: 16px;
   /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
      (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
   --sample-preview-phone: 200px;
   /* From 1280 the preview is 264px tall (Adi's pick, Dec 19, /proto/landing20; was the 3:4 card less the text box,
-     271.73px in the fallback fonts at 1280 and 1440): the text box under it unchanged, the card no longer 3:4. Tablet
-     keeps 3:4. */
+     271.73px in the fallback fonts at 1280 and 1440): the text box under it unchanged, the card no longer 3:4. */
   --sample-preview-xl: 264px;
+  /* From 768 to 1279 the preview is 222px tall and the page in it is drawn at 0.32× (Adi's picks, Dec 20,
+     /proto/samples; were the 3:4 card less the text box, 394.41px at 1158 and 221.1 at 768, and 0.3×): its body text
+     5.6px and its title 10.88px on screen. The preview sets --sample-zoom to --sample-zoom-md there, as a phone's sets
+     it to --sample-zoom-phone; the inset, the curl and the page's shadow are unchanged, in px. */
+  --sample-preview-md: 222px; --sample-zoom-md: 0.32;
   /* On a phone the page in the preview is drawn at 0.4× (--sample-zoom-phone; 0.3× from 768): its body text 7px and its
      parties line 5.6px on screen. Its title is 9.8px on screen on its own (--sample-title-phone; the page sets
      --title-size to it divided by the scale, 24.5px at 0.4×, where the scale alone would make it 13.6px), at today's
