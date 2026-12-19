@@ -1029,6 +1029,19 @@ body {
     mask-image: none;
   }
 }
+/* The landing page's header on a phone (below 768; Dec 19): solid on the page's ground, as Queue's header is, no glass
+   and no hairline. Safari 26 tints the status bar from the element at the top edge, and the glass bar has no ground of
+   its own (its glass is a layer behind it), so on Adi's iPhone (dark mode, ClauseCheck on Light) the landing page's
+   status bar was black while the review's, under Queue's solid header, was white. Tablet and desktop keep the glass. */
+@media (max-width: 767.98px) {
+  .app-bar-solid-phone {
+    background: var(--color-page);
+    box-shadow: none;
+  }
+  .app-bar-solid-phone::before {
+    display: none;
+  }
+}
 
 /* The wordmark in the header, beside the mark. */
 @utility type-wordmark {

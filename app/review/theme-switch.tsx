@@ -14,7 +14,6 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { MS_VIEWBOX, SWITCH_PATHS } from "./icons.ts";
 import { motionRoles, reducedMotion } from "./motion.ts";
-import { THEME_EVENT } from "../edge-tint.tsx";
 
 export type Theme = "system" | "light" | "dark";
 export const THEME_KEY = "clausecheck-theme";
@@ -64,8 +63,6 @@ function applyTheme(t: Theme) {
     const dark = t === "dark" || (t === "system" && (m.media || "").includes("dark"));
     m.content = dark ? CHROME.dark : CHROME.light;
   }
-  // Safari 26 samples the top edge instead of theme-color: the edge strip (app/edge-tint.tsx) mounts afresh.
-  window.dispatchEvent(new Event(THEME_EVENT));
 }
 
 export function ThemeSwitch() {
