@@ -625,13 +625,13 @@ body {
   /* The landing page (Adi's picks, Dec 18, /proto/landing): the illustration 320px wide; 32px from the header to it
      and 24 to the heading at every width (Adi's picks, Dec 19, /proto/landing15 and /proto/landing16; were 40, then 24,
      then 20), 16 to the line. Then 80 to the samples (--landing-samples-gap; Adi's pick, Dec 19, /proto/landing16; was
-     56), 84 from the samples to the
-     "Contract Rules" title (--landing-title-gap) and 60 from the title to the rules (--landing-rules-gap): three roles
+     56), 100 from the samples to the "Contract Rules" title (--landing-title-gap; Adi's pick, Dec 19,
+     /proto/landing17; was 84) and 60 from the title to the rules (--landing-rules-gap): three roles
      (Adi's picks, Dec 18, /proto/landing8; they were one, --landing-section-gap, 56). The title has a line on each side
      (Adi's pick, Dec 18, /proto/landing6): 1px in note-divider, from the rules' edge to 16px from the title
      (--landing-section-rule-gap). */
   --landing-illus-w: 320px; --landing-top: 32px; --landing-illus-gap: 24px; --landing-lede-gap: 16px;
-  --landing-samples-gap: 80px; --landing-title-gap: 84px; --landing-rules-gap: 60px; --landing-section-rule-gap: 16px;
+  --landing-samples-gap: 80px; --landing-title-gap: 100px; --landing-rules-gap: 60px; --landing-section-rule-gap: 16px;
   /* The "Contract Rules" title (Adi's pick, Dec 18, /proto/landing5): Drummond, as the heading, at 500 and 24px, centred
      over the rules' two columns (type-landing-section). */
   --landing-section-size: 24px; --landing-section-leading: 1.15; --landing-section-weight: 500; --landing-section-tracking: -0.01em;
