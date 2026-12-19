@@ -17,7 +17,9 @@ export default function Home() {
           <p className="mt-(--landing-lede-gap) max-w-[34rem] text-pretty type-landing-lede text-muted">{LANDING_WORDS.lede}</p>
         </div>
 
-        <section aria-labelledby="samples" className="mt-(--landing-samples-gap)">
+        {/* On a phone the preview's page, the box behind it and the hairlines between clauses take their phone roles,
+            lighter in dark (Adi's picks, Dec 19, /proto/landing13; light the same as the roles they stand in for). */}
+        <section aria-labelledby="samples" className="mt-(--landing-samples-gap) max-md:[--color-doc-bg:var(--color-sample-page-phone)] max-md:[--color-sample-ground:var(--color-sample-ground-phone)] max-md:[--color-note-divider:var(--color-sample-divider-phone)]">
           <h2 id="samples" className="sr-only">{LANDING_WORDS.samples}</h2>
           {/* One column of four on phones, 3 columns from 768 (the four and two placeholders, 3 × 2), the four in a row
               from 1280. */}
