@@ -887,12 +887,13 @@ body {
   font-style: var(--clause-head-style);
 }
 /* A section heading above a run of clauses that repeat one heading ("§14 Definitions"; Adi's pick, Dec 10):
-   Drummond Semibold at the clause heading's size, upright. */
+   Drummond Semibold at the clause heading's size, italic like every clause heading since Dec 19 (Adi's change; it was
+   upright). */
 @utility type-section-head {
   font-family: var(--clause-head-font);
   font-size: var(--clause-head-size);
   font-weight: var(--clause-head-weight);
-  font-style: normal;
+  font-style: var(--clause-head-style);
 }
 /* Clause numbers (§3.2, S1-1.1). Add type-ref-cited on the clause the open rule cites. */
 @utility type-ref {

@@ -16,7 +16,7 @@ Is it the contract's words?
  │    ├── The contract's title → type-title (34px; 30px in the phone's sheet through --sheet-title-size; in a landing sample card's preview on a phone 9.8px on screen through --sample-title-phone, the page at 0.4×; there the headings are 510, --sample-head-weight-phone, and the § numbers 460, --sample-ref-weight-phone)
  │    ├── Body → type-clause (17.5px / 1.72)
  │    ├── A clause's own heading → type-clause-head (17.5px, 600 italic)
- │    ├── A run's section heading ("§14 Definitions") → type-section-head (17.5px, 600 upright)
+ │    ├── A run's section heading ("§14 Definitions") → type-section-head (17.5px, 600 italic, as a clause heading, since Dec 19; the § number beside it upright)
  │    └── A § number → type-ref (add type-ref-cited on the open rule's clause)
  └── No
       ├── A rule's title in Margin's open note → type-box-title (Drummond 600, 17.5px)
