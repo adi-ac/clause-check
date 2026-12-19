@@ -13,8 +13,8 @@ import { ThemeSwitch } from "../review/theme-switch.tsx";
 import { ILLUSTRATION_SVG } from "./illustration.ts";
 
 export const LANDING_WORDS = {
-  heading: "Your playbook, clause by clause.",
-  lede: "Open one of the contracts below. Each playbook rule has a verdict, the contract’s exact words, and a suggested decision you can change.",
+  heading: "The first pass on a contract’s fine print",
+  lede: "ClauseCheck checks a contract against ten common rules. Select one of the sample contracts below to see what it found and decide what happens next.",
   /** The samples' section name, for screen readers only (the overline above the cards is gone, Dec 18). */
   samples: "Sample contracts",
   playbook: "Contract Rules",
