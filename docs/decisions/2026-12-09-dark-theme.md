@@ -259,3 +259,20 @@ Since Safari's tint can't be reproduced off a real iPhone, `/proto/statusbar` (u
 - **d:** a fixed layer the safe area's height plus 1px, plain `bg-page`, above everything, the bar's blur below it.
 
 The row also shows what the page measures: the safe area's top, the theme, `color-scheme` and the page's ground. In WebKit off an iPhone the safe area's top is 0px; if Safari on the iPhone reports 0 too, **a** is 0px tall, **b** is the control, and **d** is the 1px strip that didn't work as `EdgeTint`, which itself says what Safari needs.
+
+## /proto/statusbar, round 2 (Dec 19): a probe and isolating variants
+
+Adi's result from round 1 (Safari 26, the phone dark, ClauseCheck Light): **a** and **d** showed the status bar white for about 0.25–0.5s after each page load, then black for good, again after each navigation. So the first paint was right and something a moment later changed what Safari samples.
+
+**The probe** (`app/proto/statusbar/probe.ts`, an inline script first in the body, so it runs before React; shown by `log.tsx`) logs, in ms since navigation start: every change to `<html>`'s attributes; `<head>`'s `theme-color` metas added, removed or rewritten; elements added to `<body>`; DOMContentLoaded, load, fonts, the first scrolls, pageshow; and at 0, 100, 250, 500, 1000 and 2000ms (again after a back-forward restore) the computed grounds of `html` and `body`, scrollY, and `elementsFromPoint` at the top edge (left, centre, right) and 1px under the safe area.
+
+**What it shows in WebKit off an iPhone** (390, the phone dark, Light kept), at hydration (about 0.65–0.85s there; sooner on an iPhone is likely): ThemeSwitch's first effect (`applyTheme`) rewrites `data-theme` (light → light) and both `theme-color` metas (same values), and Next adds its route announcer and a `div` to `<body>`. Nothing else changes: the grounds stay the page's, nothing mounts at the top edge, the font kit (a stylesheet, not the script embed) adds no classes. And `elementsFromPoint` never finds d's layer, because it has `pointer-events: none` (so did `EdgeTint`, and so did a's layer): hit-testing skips such elements, and Safari's edge sampling may too.
+
+**Isolating variants**, each d plus one thing taken away or changed:
+
+- **e:** no Adobe Fonts kit (the probe disables its stylesheet before first paint; removing its `<link>` from `<head>` instead broke React's hydration of the document, which re-rendered `<html>` without `data-theme` and dropped the metas, so it doesn't).
+- **f:** no theme switch rendered (no `applyTheme` at hydration).
+- **g:** the header not sticky.
+- **h:** no glass on the header (no blur layer; transparent).
+- **i:** the `theme-color` metas never touched after the head script (the probe freezes their content; the two writes at hydration are blocked and logged).
+- **j:** d's layer hit-testable (no `pointer-events: none`), 1px tall.
