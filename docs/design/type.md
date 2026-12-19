@@ -8,7 +8,7 @@ Every text takes one `type-*` utility. Its values live in the `:root` variables 
 
 ```
 Is it the landing page's heading, the line under it, or a section's title?
- ├── The heading ("Your playbook, clause by clause.") → type-landing-heading (Drummond 400, 40px, 1.12), in doc-ink
+ ├── The heading ("Contract reviews without the legalese") → type-landing-heading (Drummond 400, 34px since Dec 19, 1.12, upright), in doc-ink
  ├── The line under it → type-landing-lede (Acumin 400, 16px, 1.7), in muted
  └── A section's title ("Contract Rules", centred over the rules) → type-landing-section (Drummond 500, 24px, 1.15, -0.01em), in doc-ink
 Is it the contract's words?

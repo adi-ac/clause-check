@@ -618,17 +618,25 @@ body {
      --parties-size and --parties-leading to them; Margin's stay 14px at 1.75 (24.5px). */
   --sheet-parties-size: 15px; --sheet-parties-leading: 1.9;
   /* The landing page's heading and the line under it (Dec 18, /proto/landing): the heading in Drummond, as the contract's
-     title; the line in Acumin, as everything the tool says. */
-  --landing-heading-size: 40px; --landing-heading-leading: 1.12; --landing-heading-weight: 400; --landing-heading-tracking: -0.015em;
+     title, 34px at every width (Adi's pick, Dec 19, /proto/landing14; was 40), upright; the line in Acumin, as
+     everything the tool says. */
+  --landing-heading-size: 34px; --landing-heading-leading: 1.12; --landing-heading-weight: 400; --landing-heading-tracking: -0.015em;
   --landing-lede-size: 16px; --landing-lede-leading: 1.7; --landing-lede-weight: 400;
-  /* The landing page (Adi's picks, Dec 18, /proto/landing): the illustration 320px wide; 40px from the header to it,
-     24 to the heading, 16 to the line. Then 56 to the samples (--landing-samples-gap), 84 from the samples to the
-     "Contract Rules" title (--landing-title-gap) and 60 from the title to the rules (--landing-rules-gap): three roles
+  /* The landing page (Adi's picks, Dec 18, /proto/landing): the illustration 320px wide; 32px from the header to it
+     and 24 to the heading at every width (Adi's picks, Dec 19, /proto/landing15 and /proto/landing16; were 40, then 24,
+     then 20), 16 to the line. Then 80 to the samples (--landing-samples-gap; Adi's pick, Dec 19, /proto/landing16; was
+     56), 100 from the samples to the "Contract Rules" title (--landing-title-gap; Adi's pick, Dec 19,
+     /proto/landing17; was 84) and 60 from the title to the rules (--landing-rules-gap): three roles
      (Adi's picks, Dec 18, /proto/landing8; they were one, --landing-section-gap, 56). The title has a line on each side
      (Adi's pick, Dec 18, /proto/landing6): 1px in note-divider, from the rules' edge to 16px from the title
      (--landing-section-rule-gap). */
-  --landing-illus-w: 320px; --landing-top: 40px; --landing-illus-gap: 24px; --landing-lede-gap: 16px;
-  --landing-samples-gap: 56px; --landing-title-gap: 84px; --landing-rules-gap: 60px; --landing-section-rule-gap: 16px;
+  --landing-illus-w: 320px; --landing-top: 32px; --landing-illus-gap: 24px; --landing-lede-gap: 16px;
+  --landing-samples-gap: 80px; --landing-title-gap: 100px; --landing-rules-gap: 60px; --landing-section-rule-gap: 16px;
+  /* On a phone (below 768) the same gaps have roles of their own (Adi's picks, Dec 19, /proto/landing18; they were the
+     values above): 16 from the header to the illustration, 10 to the heading, 24 to the line, 60 to the samples and 60
+     from the samples to the "Contract Rules" title. app/page.tsx sets them with max-md:; from 768 the roles above. */
+  --landing-top-phone: 16px; --landing-illus-gap-phone: 10px; --landing-lede-gap-phone: 24px;
+  --landing-samples-gap-phone: 60px; --landing-title-gap-phone: 60px;
   /* The "Contract Rules" title (Adi's pick, Dec 18, /proto/landing5): Drummond, as the heading, at 500 and 24px, centred
      over the rules' two columns (type-landing-section). */
   --landing-section-size: 24px; --landing-section-leading: 1.15; --landing-section-weight: 500; --landing-section-tracking: -0.01em;

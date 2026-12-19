@@ -11,15 +11,17 @@ export default function Home() {
     <div className="min-h-dvh bg-page type-ui text-ink">
       <LandingHeader />
       <main className={`${LANDING_MAX} pb-32`}>
-        <div className="flex flex-col items-center pt-(--landing-top) text-center">
+        {/* The gaps down to "Contract Rules" are --landing-* from 768 and their --landing-*-phone roles below it (Adi's
+            picks, Dec 19, /proto/landing18). */}
+        <div className="flex flex-col items-center pt-(--landing-top) text-center max-md:pt-(--landing-top-phone)">
           <Illustration />
-          <h1 className="mt-(--landing-illus-gap) max-w-[18ch] text-balance type-landing-heading text-doc-ink">{LANDING_WORDS.heading}</h1>
-          <p className="mt-(--landing-lede-gap) max-w-[34rem] text-pretty type-landing-lede text-muted">{LANDING_WORDS.lede}</p>
+          <h1 className="mt-(--landing-illus-gap) text-balance max-md:mt-(--landing-illus-gap-phone) type-landing-heading text-doc-ink">{LANDING_WORDS.heading}</h1>
+          <p className="mt-(--landing-lede-gap) max-w-[34rem] max-md:mt-(--landing-lede-gap-phone) text-pretty type-landing-lede text-muted">{LANDING_WORDS.lede}</p>
         </div>
 
         {/* On a phone the preview's page, the box behind it and the hairlines between clauses take their phone roles,
             lighter in dark (Adi's picks, Dec 19, /proto/landing13; light the same as the roles they stand in for). */}
-        <section aria-labelledby="samples" className="mt-(--landing-samples-gap) max-md:[--color-doc-bg:var(--color-sample-page-phone)] max-md:[--color-sample-ground:var(--color-sample-ground-phone)] max-md:[--color-note-divider:var(--color-sample-divider-phone)]">
+        <section aria-labelledby="samples" className="mt-(--landing-samples-gap) max-md:mt-(--landing-samples-gap-phone) max-md:[--color-doc-bg:var(--color-sample-page-phone)] max-md:[--color-sample-ground:var(--color-sample-ground-phone)] max-md:[--color-note-divider:var(--color-sample-divider-phone)]">
           <h2 id="samples" className="sr-only">{LANDING_WORDS.samples}</h2>
           {/* One column of four on phones, 3 columns from 768 (the four and two placeholders, 3 × 2), the four in a row
               from 1280. */}
@@ -37,7 +39,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section aria-labelledby="playbook" className="mt-(--landing-title-gap)">
+        <section aria-labelledby="playbook" className="mt-(--landing-title-gap) max-md:mt-(--landing-title-gap-phone)">
           <SectionTitle id="playbook">{LANDING_WORDS.playbook}</SectionTitle>
           {/* One grid. From 768 two columns of five, reading down each (r1–r5, r6–r10), as wide as the samples, every rule
               as tall as the tallest (rows of 1fr in a grid of no set height); on phones one column in the same order, each
