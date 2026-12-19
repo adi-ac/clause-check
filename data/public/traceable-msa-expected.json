@@ -1,7 +1,7 @@
 {
  "contract": "Traceable_MSA_2024-12-01.html",
- "status": "draft",
- "note": "Draft answer key written by hand from the published text on December 19, 2026, for Adi to approve. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty.",
+ "status": "approved",
+ "note": "Answer key written by hand from the published text on December 19, 2026; Adi approved its calls on December 20, 2026. Use it to check the real analysis, never as the app's output. dependsOn lists the referenced documents that weren't uploaded and could change the answer. Suggested wording comes from each rule's standardFix in the playbook, so redline is left empty. Revised December 20 after run 1: r9 depends on the Order Form (17.3 lets an Order set another law), so it goes to counsel; r10 stays flagged on 2.3, where the run says not found (the route agrees).",
  "flags": [
   {
    "id": "f1",
@@ -66,11 +66,13 @@
    "rule": "r9",
    "status": "flag",
    "clause": "17.3",
-   "quote": "this Agreement is governed by the laws of the State of California",
-   "confidence": 96,
-   "dependsOn": [],
-   "basis": "Governing law is stated directly.",
-   "reason": "California law governs. Your playbook requires New York or Delaware.",
+   "quote": "Unless otherwise agreed in an Order, this Agreement is governed by the laws of the State of California",
+   "confidence": 88,
+   "dependsOn": [
+    "Order Form"
+   ],
+   "basis": "Governing law is stated directly, but an Order can set another. The Order wasn't uploaded.",
+   "reason": "California law governs unless the Order says otherwise. Your playbook requires New York or Delaware.",
    "explain": "17.3 also sends disputes with customers outside the United States to arbitration in San Francisco.",
    "redline": null
   },
