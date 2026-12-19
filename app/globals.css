@@ -632,6 +632,11 @@ body {
      (--landing-section-rule-gap). */
   --landing-illus-w: 320px; --landing-top: 32px; --landing-illus-gap: 24px; --landing-lede-gap: 16px;
   --landing-samples-gap: 80px; --landing-title-gap: 100px; --landing-rules-gap: 60px; --landing-section-rule-gap: 16px;
+  /* On a phone (below 768) the same gaps have roles of their own (Adi's picks, Dec 19, /proto/landing18; they were the
+     values above): 16 from the header to the illustration, 10 to the heading, 24 to the line, 60 to the samples and 60
+     from the samples to the "Contract Rules" title. app/page.tsx sets them with max-md:; from 768 the roles above. */
+  --landing-top-phone: 16px; --landing-illus-gap-phone: 10px; --landing-lede-gap-phone: 24px;
+  --landing-samples-gap-phone: 60px; --landing-title-gap-phone: 60px;
   /* The "Contract Rules" title (Adi's pick, Dec 18, /proto/landing5): Drummond, as the heading, at 500 and 24px, centred
      over the rules' two columns (type-landing-section). */
   --landing-section-size: 24px; --landing-section-leading: 1.15; --landing-section-weight: 500; --landing-section-tracking: -0.01em;
