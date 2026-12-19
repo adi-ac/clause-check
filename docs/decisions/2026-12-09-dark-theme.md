@@ -245,3 +245,17 @@ Adi's recording on his iPhone (Safari 26, the phone in dark mode, ClauseCheck on
 **The fix:** below 768 the landing page's header is solid on the page's ground, as Queue's is: `.app-bar-solid-phone` in `globals.css` (the page's color, no glass layer, no hairline, also under Reduce transparency), still sticky, its top padding taking the safe area as Queue's does. From 768 it's the glass bar as before. Kept from Dec 18: the head script writes the `theme-color` metas (for browsers that still read them), and the switch shows the kept choice from the first paint.
 
 **Checked:** tablet and desktop pixel-identical (Chromium and WebKit at 1440, 1024 and 768, both themes; `/` and `/review`); on a phone the landing header's computed ground is the page's in both themes. Safari's status bar itself needs Adi's iPhone again: `/`, a contract and back, in Light, Dark and System, the phone in either mode.
+
+## Reverted: the glass header stays on phones; /proto/statusbar (Dec 19)
+
+Adi wants the see-through glass header on the landing page on phones too, so the solid phone header above (86da063) is reverted; `EdgeTint` stays gone. The goal is unchanged: the status bar white in Light and black in Dark (ClauseCheck's theme, whatever the phone's), on the landing page and the review, on first load, after a theme switch and after going back.
+
+Since Safari's tint can't be reproduced off a real iPhone, `/proto/statusbar` (unlisted, noindex) is the real landing page with the glass header and one fix at a time, chosen by `?v=` from a row of links under the header (plain links, a fresh load each):
+
+- **control:** today's page, no fix.
+- **a:** a fixed layer exactly the safe area's height (`env(safe-area-inset-top)`) at the top edge, a plain `bg-page` background-color, under the glass bar's content.
+- **b:** the glass bar's own top: a `::after` of plain `bg-page` over the safe area, the glass layer starting below it.
+- **c:** `html` and `body` a plain `background-color` of `bg-page`, `color-scheme` matching `data-theme`, and nothing fixed or sticky at the top (the header scrolls away), to see what Safari falls back to.
+- **d:** a fixed layer the safe area's height plus 1px, plain `bg-page`, above everything, the bar's blur below it.
+
+The row also shows what the page measures: the safe area's top, the theme, `color-scheme` and the page's ground. In WebKit off an iPhone the safe area's top is 0px; if Safari on the iPhone reports 0 too, **a** is 0px tall, **b** is the control, and **d** is the 1px strip that didn't work as `EdgeTint`, which itself says what Safari needs.

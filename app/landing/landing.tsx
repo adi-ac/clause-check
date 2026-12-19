@@ -37,9 +37,7 @@ export const LANDING_MAX = "mx-auto max-w-[1168px] md:px-6 max-md:pl-[max(0.75re
 
 export function LandingHeader() {
   return (
-    // The glass bar from 768; on a phone solid on the page's ground (.app-bar-solid-phone, as Queue's header), its top
-    // padding taking the safe area as Queue's does, so Safari 26 tints the status bar the page's color.
-    <header className="app-bar app-bar-solid-phone sticky top-0 z-30 pt-(--header-pad-top) max-md:pt-[calc(env(safe-area-inset-top,0px)+var(--header-pad-top))]">
+    <header className="app-bar sticky top-0 z-30 pt-(--header-pad-top)">
       <div className={`${LANDING_MAX} flex h-(--header-h) items-center justify-between`}>
         <Lockup />
         <ThemeSwitch />
