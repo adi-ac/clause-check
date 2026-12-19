@@ -630,6 +630,12 @@ body {
      400. The inset, the anchor, the curl and the page's shadow are unchanged, in px (Adi's picks, Dec 19,
      /proto/landing11). */
   --sample-zoom-phone: 0.4; --sample-title-phone: 9.8px;
+  /* On a phone the page's subtitles in the preview are lighter: its headings (clause headings, italic, section headings,
+     upright, a Preamble's heading too) 510 (--sample-head-weight-phone; the page sets --clause-head-weight to it; 600
+     elsewhere) and its § numbers 460 (--sample-ref-weight-phone, set as --ref-weight; 500 elsewhere); a cited § number
+     keeps --ref-cited-weight. The review's contract, tablet and desktop are unchanged (Adi's picks, Dec 19,
+     /proto/landing12). */
+  --sample-head-weight-phone: 510; --sample-ref-weight-phone: 460;
   /* The card's text: 16px on every side, so it's the same height at every width; the preview is the rest of the card
      (Adi's pick, Dec 18, /proto/landing3; was the top 75%). */
   --sample-text-pad: 16px;
