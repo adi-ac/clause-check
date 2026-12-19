@@ -13,7 +13,7 @@ import { ThemeSwitch } from "../review/theme-switch.tsx";
 import { ILLUSTRATION_SVG } from "./illustration.ts";
 
 export const LANDING_WORDS = {
-  heading: "The first pass on a contract’s fine print",
+  heading: "Contract reviews without the legalese",
   lede: "ClauseCheck checks a contract against ten common rules. Select one of the sample contracts below to see what it found and decide what happens next.",
   /** The samples' section name, for screen readers only (the overline above the cards is gone, Dec 18). */
   samples: "Sample contracts",
