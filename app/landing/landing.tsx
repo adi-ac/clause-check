@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import type { PlaybookRule as Rule } from "../../lib/pipeline/types.ts";
 import { ContractDocument } from "../review/contract-document.tsx";
 import { Lockup, type SampleProps } from "../review/shared.tsx";
+import { listTitle } from "../../lib/samples.ts";
 import { ThemeSwitch } from "../review/theme-switch.tsx";
 import { ILLUSTRATION_SVG } from "./illustration.ts";
 
@@ -18,8 +19,6 @@ export const LANDING_WORDS = {
   /** The samples' section name, for screen readers only (the overline above the cards is gone, Dec 18). */
   samples: "Sample contracts",
   playbook: "Contract Rules",
-  /** A card's second line where it isn't the contract's own title (Dec 18): Trelica's drops "(version 2.0.0)". */
-  cardTitles: { "1password": "Master Subscription Agreement" } as Record<string, string>,
   /** A card's company where it isn't the sample's vendor (Dec 20): Northwind's reads "Northwind", not "Northwind Cloud".
    *  The landing page only; the review, the brief and /run keep the vendor. */
   cardNames: { northwind: "Northwind" } as Record<string, string>,
@@ -65,7 +64,7 @@ export function Illustration() {
  *  hidden from screen readers and inert, so its links take no focus or clicks. (The two placeholder cards that filled
  *  the tablet's 3 × 2 are gone since Dec 20: Greenhouse and Traceable took their places.) */
 export function SampleCard({ s }: { s: SampleProps }) {
-  const title = LANDING_WORDS.cardTitles[s.id] ?? s.documents[0].title;
+  const title = listTitle(s); // Trelica's drops "(version 2.0.0)" (Dec 18), as in the contract lists
   return (
     <div className="relative flex flex-col overflow-hidden rounded-note border border-card-edge bg-surface transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
       <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) flex-none max-md:h-(--sample-preview-phone) max-md:[--sample-zoom:var(--sample-zoom-phone)] md:max-xl:h-(--sample-preview-md) md:max-xl:[--sample-zoom:var(--sample-zoom-md)] xl:h-(--sample-preview-xl)">

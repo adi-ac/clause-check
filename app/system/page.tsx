@@ -4,7 +4,7 @@
 // every component is the real one (live.tsx), so the page can't drift from the app. DESIGN.md at the repo root is the
 // same system for an agent. Not indexed, and linked from nowhere yet (Adi decides).
 
-import { playbook, runDate, samples } from "../../lib/samples.ts";
+import { listTitle, playbook, runDate, samples } from "../../lib/samples.ts";
 import {
   ariaLabels, classAfter, classConst, colorSystem, iconDocs, motionSystem, overrides, pipelineLabels, statesOf,
   surfaceSystem, typeSystem, utilityUses, COLOR_JOBS, type PairRow,
@@ -130,7 +130,7 @@ export default function SystemPage() {
   const s = samples[0];
   const data = {
     sample: { ...s, ranLabel: runDate(s.run.ranAt) },
-    samples: samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title, tabletOnly: x.tabletOnly })),
+    samples: samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: listTitle(x), tabletOnly: x.tabletOnly })),
     playbook,
   };
   const vars = classifyVars(type.vars);
