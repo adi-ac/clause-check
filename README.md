@@ -8,7 +8,7 @@ A portfolio project about designing AI work that a non-lawyer can check and hand
 
 ![The ClauseCheck review on desktop: the Contracts sidebar with Northwind selected, the Northwind Master Subscription Agreement with the cited words in §3.2 Renewal underlined in orange, and beside it the open note for Auto-renewal term ≤ 12 months, Flagged, with its Finding, Rule and Impact.](docs/images/clausecheck-review.jpg)
 
-## What you get from it
+## The essentials
 
 - **Every rule accounted for.** Each of the ten rules ends in one of three states: Flagged, Passed or Not found. A rule no clause addresses is a flag of its own, not a silent gap.
 - **The contract's exact words.** Each finding quotes the clause it rests on, underlined in the contract itself. Quotes are checked against the contract in code before they're shown, and one that doesn't match is marked, never passed off as a quote.
@@ -49,7 +49,7 @@ A portfolio project about designing AI work that a non-lawyer can check and hand
 - **Appears once you send something to counsel.** On a desktop or tablet it opens as a dialog over the review; on a phone, as a sheet.
 - **One click copies it,** ready to paste into an email. Until every flag is decided, a note at the top says how many are left.
 
-### Throughout
+### Across the app
 
 - Light, dark or system theme.
 - Built for phones, tablets and desktops.
