@@ -126,6 +126,7 @@ export const PAIRS: { fg: Paint; bg: Paint; what: string; kind: Kind; choice?: "
   { fg: "ink", bg: "btn-bg", what: "Other decision buttons", kind: "ui" },
   { fg: "chevron", bg: "surface", what: "Chevron on a note (icon, 3:1)", kind: "nontext" },
   { fg: "brand", bg: "surface", what: "Logo mark in the brand orange (graphic, 3:1)", kind: "nontext" },
+  { fg: "brand", bg: "page", what: "Loading screen: Dot Grid Ripple's dots in the brand orange (graphic, 3:1)", kind: "nontext" },
   { fg: "muted", bg: "inset", what: "Theme switch icons, on the track", kind: "nontext" },
   { fg: "ink", bg: "seg-on", what: "Theme switch, the chosen icon", kind: "nontext" },
   { fg: "flag-ink", bg: "surface", what: "Flagged label (the open box)", kind: "ui", choice: "dark" },

@@ -18,6 +18,7 @@ import {
 import { Lockup } from "../review/shared.tsx";
 import { ThemeSwitch } from "../review/theme-switch.tsx";
 import { PlaybookRule, SampleCard } from "../landing/landing.tsx";
+import { LoadingScreen } from "../transition/loading-screen.tsx";
 
 export const metadata = {
   title: "Design System · ClauseCheck",
@@ -365,7 +366,7 @@ export default function SystemPage() {
               <Frame w={1440} h={860} theme="light" scale={0.58} label="Desktop, 1440 wide: Margin with the contracts sidebar, the contract centred" action="open-note" />
             </Sub>
 
-            <Sub id="motion" title="Motion" note={<><p>Adi&apos;s picks (Dec 13 and Dec 14, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). On a phone the contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss; the notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce). On phones and tablet the contract menu grows from its trigger and leaves faster, inside its frame. At every width a click on the theme switch cross-fades the page while the chosen pill, with the icons turning ink under it, glides to the new option. From 768 a note unfolds: the card grows out of the pill to the box, the pill&apos;s label and the box&apos;s title cross-fading on one line, the notes below moving on the same curve; when the cited line is out of view the contract scrolls to it on the same clock and curve, so each click is one movement, and the page never clamps at the bottom while it runs.</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides or grows: each motion has its fade.</p></>}>
+            <Sub id="motion" title="Motion" note={<><p>Adi&apos;s picks (Dec 13 and Dec 14, from the motion rounds; the record is docs/decisions/2026-12-12-motion.md). On a phone the contract sheet comes up on a spring and goes down on a slower one, the scrim following it, and drags down to dismiss; the notes are full-width cards on one track: the finger moves them 1:1, and a swipe, a chevron or a decision moving on snaps on one spring (a swipe&apos;s with a little bounce). On phones and tablet the contract menu grows from its trigger and leaves faster, inside its frame. At every width a click on the theme switch cross-fades the page while the chosen pill, with the icons turning ink under it, glides to the new option. From 768 a note unfolds: the card grows out of the pill to the box, the pill&apos;s label and the box&apos;s title cross-fading on one line, the notes below moving on the same curve; when the cited line is out of view the contract scrolls to it on the same clock and curve, so each click is one movement, and the page never clamps at the bottom while it runs. A landing card opens the review through the loading screen (Dec 20, ChartReader&apos;s handoff): the page fades out, the screen fades in, shows for whole cycles of its loader, fades out, and the review fades in, the page&apos;s ground between each; the review&apos;s lockup and the browser&apos;s back fade back to the landing page with the card where it was.</p><p>Springs are critically damped unless a bounce is given, with SwiftUI&apos;s response (the spring&apos;s period), sampled once a frame into keyframes so the compositor runs them; the code reads these roles through motionRoles() (app/review/motion.ts). A touch&apos;s direction is decided once, after 8px: sideways is the carousel&apos;s, up or down the note&apos;s scroll. Under Reduce motion nothing slides or grows: each motion has its fade.</p></>}>
               <VarTable title="Motion roles" rows={vars.motion} />
               <div className="space-y-2">
                 <Eyebrow>Every timing in the code ({motion.length})</Eyebrow>
@@ -475,6 +476,24 @@ export default function SystemPage() {
               roles="decided-bg and decided-fg (Copied), tip-error-bg and tip-error-fg (Couldn’t copy: the Not found label's red with white in light, 5.49:1; 0.74 0.12 32 with black in dark, 8.69:1, Lc 56.7, Adi's choice), --tip-h 28, --tip-gap 8, --tip-pad-x 10, --tip-size 12.5 at 500, --radius-tip 8, --tip-hold 1.2s, --motion-tip-in 150, --motion-tip-out 100"
             >
               <Both>{<CopyTipDemo />}</Both>
+            </Component>
+
+            <Component
+              id="loading"
+              name="Loading screen"
+              use="Between a landing card's click and the review (app/transition/page-transition.tsx; Adi's picks, Dec 20, /proto/loading): the page's ground, full page, no header. Dot Grid Ripple in the brand orange, centred, and the line under it in three steps (LOADING_WORDS), each a third of the time shown, the old words fading out as the new fade in, in one place. It shows for 4000ms rounded up to a whole number of the loader's 1.8s cycles (5400ms), so it leaves as the loader is back on its first frame, and never before the review is there. role=status, labelled with the contract it opens; the leaving words aria-hidden; it holds focus while it shows, with no ring. Only a landing card opens it: a direct link, a reload, the review's contract lists and /run open the review without it. Held here on its first step, in a frame."
+              roles="page (the ground), brand (the dots, 3.34:1 in light as a graphic), muted with type-loading-line (Drummond italic 450, 18.5px at 1.45: --loading-line-*); --loader-size 48, --loading-gap 24; below 768 --loader-size-phone 50 and --loading-line-size-phone 20 (leading 29); --motion-page-out 210, --motion-page-in 300, --ease-fade, --motion-page-fade 150, --motion-loading-hold 4000, --motion-loading-cycle 1800, --motion-status-* (the words' swap)"
+              file="LoadingScreen, app/transition/loading-screen.tsx"
+            >
+              <Both>{<LoadingScreen company="Northwind" held={0} className="min-h-72 rounded-note" />}</Both>
+              {/* At a phone width: a 390 frame taking the phone roles (which the screen sets itself below 768), held on the
+                  longest step. */}
+              <Both>
+                <div className="type-small text-muted">390 wide (below 768): the loader 50px, the line 20px, on the longest step</div>
+                <div className="mt-2 w-[390px] max-w-full [--loader-size:var(--loader-size-phone)] [--loading-line-size:var(--loading-line-size-phone)]">
+                  <LoadingScreen company="Northwind" held={1} className="min-h-96 rounded-note" />
+                </div>
+              </Both>
             </Component>
 
             <Component

@@ -80,7 +80,7 @@ export function SampleCard({ s }: { s: SampleProps }) {
         </div>
         <PageCurl />
       </div>
-      <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
+      <a href={`/review?run=${s.id}`} data-opens-review="" data-company={LANDING_WORDS.cardNames[s.id] ?? s.vendor} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
         <span className="truncate font-sample-company text-ink">{LANDING_WORDS.cardNames[s.id] ?? s.vendor}</span>
         <span className="mt-0.5 truncate text-muted">{title}</span>
       </a>

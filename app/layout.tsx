@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { PageTransition } from "./transition/page-transition.tsx";
 
 // Drummond Variable (the contract) and Acumin Variable (everything ClauseCheck says), from Adi's Adobe Fonts
 // kit key4hws, picked Dec 8 (docs/decisions/2026-12-08-type-drummond-acumin.md). The kit serves only the
@@ -46,7 +47,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
         <link rel="stylesheet" href={KIT} />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* The page, in a box the page transition can fade (app/transition/page-transition.tsx), beside it. */}
+        <div data-page-root="">{children}</div>
+        <PageTransition />
+      </body>
     </html>
   );
 }
