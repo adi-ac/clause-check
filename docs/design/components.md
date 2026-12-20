@@ -44,6 +44,8 @@ Has the reader decided this flag?
  └── No → the pipeline's suggestedRoute is BTN_SUGGESTED (outlined on a tint); the others BTN_OTHER
 ```
 
+A decision (not a clear) moves on to the next note that needs one (`decideAndAdvance`, along `ALONG[mode]`, Dec 20): in Margin (`mode="note"`) the next below in the notes column's order (`noteOrder` in `note-order.ts`, the order Margin stacks and draws its notes), else the first from the top; on a phone (`mode="card"`) the next in rule order, as the carousel and chevrons. Never a passed note or a decided one; with none left the note stays open. Never write another order: `noteOrder` and `nextUndecided` are the only ones.
+
 Every look (suggested, chosen, other) is built on `BTN`, which carries the hand cursor (`cursor-pointer`) on hover. Exactly one suggested button, ever. Never style a button by hand: there is no "primary" outside the suggestion. Dismiss opens the three `DISMISS_REASONS` and Cancel; a dismissal without a reason doesn't exist. The reasons (`DismissReasons`) sit `--dismiss-question-gap` (14.5px) under the question `--dismiss-gap` (10px) apart, with Cancel `--dismiss-cancel-gap` (7px) under the last; each is a pill stroked in `btn-border-note` (`btn-border-hover` on hover, `sunken` pressed) with its label centred, at the decision buttons' height; Cancel is muted text centred across the box, never a pill.
 
 ## State icon (`StateIcon`)

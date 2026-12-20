@@ -2,7 +2,7 @@
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { normalize } from "../../lib/pipeline/quote-check.ts";
+import { isFlag, locate, nextUndecided, noteOrder, orderResults } from "./note-order.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { HandoffPill } from "./handoff.tsx";
@@ -42,9 +42,8 @@ export const DECISION_LABEL: Record<DecisionKind, string> = {
   dismiss: "Dismiss",
 };
 
-export function isFlag(r: RuleResult) {
-  return r.state !== "passed";
-}
+// A rule that needs a decision, and where a quote sits in a clause: in note-order.ts with the notes' order (Dec 20).
+export { isFlag, locate, orderResults } from "./note-order.ts";
 
 /** A rule's state as a color role: flagged, not found, passed, or passed but depending on a missing document. */
 export type StateKind = "flag" | "notfound" | "pass" | "depends";
@@ -76,11 +75,6 @@ export function useStateLabel() {
   return (r: RuleResult) => (r.state === "passed" && r.dependsOnMissing.length ? depends : r.label);
 }
 
-/** Flags first (rule order), then passed rules. */
-export function orderResults(results: RuleResult[]) {
-  const byNum = (a: RuleResult, b: RuleResult) => Number(a.ruleId.slice(1)) - Number(b.ruleId.slice(1));
-  return [...results.filter(isFlag).sort(byNum), ...results.filter((r) => !isFlag(r)).sort(byNum)];
-}
 
 /** The review: the open rule, the decisions and a half-made dismissal. No keyboard shortcuts (Adi asked for
  *  every one to go on Dec 8): Tab and Enter or Space reach every control. Since Dec 10 no rule is open at first
@@ -88,6 +82,8 @@ export function orderResults(results: RuleResult[]) {
  *  the open note again. */
 export function useReview(sample: SampleProps, persistKey?: string) {
   const items = useMemo(() => orderResults(sample.run.results), [sample]);
+  /** The notes in the order Margin stacks them (note-order.ts, Dec 20), what a decision in Margin moves on along. */
+  const pageOrder = useMemo(() => noteOrder(sample.documents, items), [sample, items]);
   const flags = items.filter(isFlag);
   const [index, setIndex] = useState(-1);
   // A check run from the app keeps its decisions in this browser (Dec 18, lib/checks.ts): read once here (a check is
@@ -133,29 +129,22 @@ export function useReview(sample: SampleProps, persistKey?: string) {
     setDismissing(false);
   }, []);
 
-  /** After a decision, move to the next flag with no decision, if any. */
-  const advance = useCallback(
-    (fromRule: string, after: Record<string, Decision>) => {
-      const start = items.findIndex((r) => r.ruleId === fromRule);
-      for (let k = 1; k <= items.length; k++) {
-        const j = (start + k) % items.length;
-        if (isFlag(items[j]) && !after[items[j].ruleId]) return select(j);
-      }
-    },
-    [items, select],
-  );
-
+  /** After a decision, move to the next note that needs one and has none: along the page in Margin (`along: "page"`,
+   *  Dec 20: the next below in the notes column, else the first from the top), along `items` in Queue (rule order, as
+   *  its carousel and chevrons). With none left, the decided note stays open, as before. */
   const decideAndAdvance = useCallback(
-    (ruleId: string, d: Decision) => {
+    (ruleId: string, d: Decision, along: "page" | "items" = "items") => {
       const after = { ...decisions, [ruleId]: d };
       decide(ruleId, d);
-      advance(ruleId, after);
+      const next = nextUndecided(along === "page" ? pageOrder : items, ruleId, after);
+      if (next) select(items.indexOf(next));
     },
-    [decisions, decide, advance],
+    [decisions, decide, items, pageOrder, select],
   );
 
   return {
     items,
+    pageOrder,
     flags,
     passed: items.filter((r) => !isFlag(r)),
     index,
@@ -177,17 +166,6 @@ export type Review = ReturnType<typeof useReview>;
 
 export function ref(clauseId: string) {
   return /^\d/.test(clauseId) ? `§${clauseId}` : clauseId;
-}
-
-/** Where `quote` sits in `text`, in original characters, ignoring what the quote check ignores. */
-export function locate(text: string, quote: string): [number, number] | null {
-  const direct = text.indexOf(quote);
-  if (direct >= 0) return [direct, direct + quote.length];
-  const s = normalize(text);
-  const q = normalize(quote).text;
-  const at = s.text.indexOf(q);
-  if (at < 0 || !q) return null;
-  return [s.map[at], s.map[at + q.length - 1] + 1];
 }
 
 export interface Segment {

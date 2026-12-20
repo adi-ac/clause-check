@@ -76,6 +76,9 @@ export const BTN_CHOSEN = `${BTN} border-decided-bg bg-decided-bg text-decided-f
 /** The others: stroked in btn-border-note, lighter than btn-border in light (Adi's picks, Dec 13: Margin's open note,
  *  then the phone's note); btn-border-hover on hover. */
 export const BTN_OTHER = `${BTN} border-btn-border-note bg-btn-bg text-ink hover:border-btn-border-hover`;
+/** What a decision moves on along (Dec 20): Margin's note the page's order (the notes column's, note-order.ts), Queue's
+ *  card the rules' order, as its carousel and chevrons. */
+const ALONG: Record<Mode, "page" | "items"> = { note: "page", card: "items" };
 const H: Record<Mode, string> = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3 text-[14px]" };
 
 /** One decision button, in the review's three looks: suggested (outlined on a tint), chosen (filled), other. */
@@ -89,7 +92,7 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
       aria-pressed={chosen}
       // The chosen button, clicked again, clears the decision (Dec 17): with the decided line gone, it's how Dana undoes
       // one, at every width; aria-pressed says which is chosen.
-      onClick={() => (chosen ? review.decide(r.ruleId, null) : k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }))}
+      onClick={() => (chosen ? review.decide(r.ruleId, null) : k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }, ALONG[size]))}
       className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : BTN_OTHER} ${H[size]} flex-auto !px-2`}
     >
       {DECISION_LABEL[k]}
@@ -110,7 +113,7 @@ function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; si
         <button
           key={reason}
           type="button"
-          onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason })}
+          onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason }, ALONG[size])}
           className={`flex w-full items-center justify-center gap-2 rounded-full border border-btn-border-note bg-btn-bg px-3 text-center hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 pointer-coarse:h-11"}`}
         >
           {reason}

@@ -13,11 +13,6 @@ import { ContractDocument } from "./contract-document.tsx";
 import { FlagBox } from "./flag-box.tsx";
 import { installNoteMotion } from "./note-motion.ts";
 
-function anchorOf(r: RuleResult) {
-  const q = r.quotes.find((x) => x.role === "primary") ?? r.quotes[0];
-  return q ? `${q.file}#${q.clauseId}` : null;
-}
-
 /** The vertical center of the first line of text in `el` from offset `at` on (skipping white space), in viewport
  *  pixels: a one-character range's box, whose middle is the line's middle, since the leading is split evenly. */
 function lineCenter(el: HTMLElement, at: number) {
@@ -128,9 +123,6 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const notFound = items.filter((x) => !anchorOf(x));
-  const anchored = items.filter((x) => anchorOf(x));
-
   // Place each note beside the line it belongs to, Docs-style, in contract order, pushed down past the one above
   // (Adi, Dec 10): the first line of its title, collapsed or open, centered on the first line of its cited quote
   // (where the underline starts), or on the clause's heading line if the quote can't be found in the text; a rule no
@@ -173,7 +165,8 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
     const col = notesCol.current;
     const pane = page.current;
     if (!col || !pane) return;
-    return installNoteMotion(col, () => placeNotes.current(), pane, scrollTarget);
+    return installNoteMotion(col, () => placeNotes.current(), pane, scrollTarget, () =>
+      content.current && rule.current ? targetLine(content.current, rule.current) : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -195,7 +188,8 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
             </div>
 
             <div ref={notesCol} className={`relative ${NOTES_CELL}`}>
-              {[...notFound, ...anchored].map((x) => (
+              {/* Drawn in the page's order (note-order.ts), so notes on one line stack as it lists them. */}
+              {review.pageOrder.map((x) => (
                 <div key={x.ruleId} data-note={x.ruleId} className="absolute inset-x-0 top-0 pt-3">
                   <Note r={x} review={review} playbook={playbook} sample={sample} />
                 </div>

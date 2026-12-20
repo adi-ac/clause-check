@@ -664,7 +664,7 @@ const PRINCIPLES = [
 
 const PATTERNS = [
   { name: "Reviewing a rule", steps: ["Open its note (Margin) or reach it with the chevrons or a swipe (phone).", "Read the Finding beside the underlined quote.", "Read the Rule, Impact and Counter rows, then the Suggestion."], note: "Margin opens nothing at first; the phone opens the first note." },
-  { name: "Deciding", steps: ["Choose one of the three buttons; the suggested one is outlined on a tint.", "The chosen button fills; no line records the decision above the buttons. Clicking it again clears the decision.", "The review moves to the next flag with no decision."] },
+  { name: "Deciding", steps: ["Choose one of the three buttons; the suggested one is outlined on a tint.", "The chosen button fills; no line records the decision above the buttons. Clicking it again clears the decision.", "The review moves to the next note that needs a decision: in Margin the next below in the notes column, else the first from the top; on a phone the next in rule order. With none left, the note stays open."] },
   { name: "Dismissing with a reason", steps: ["Choose Dismiss.", "Pick one of the three reasons: no free text.", "Cancel goes back to the three buttons."], note: "A dismissal without a reason doesn't exist." },
   { name: "Explain (the Impact row)", steps: ["Impact explains what the clause means for the reader, always shown, no toggle.", "It cites only the contract or the playbook."], note: "BRIEF.md calls it Explain; the box has shown it as the Impact row since Dec 8." },
   { name: "Not found", steps: ["The note sits beside the parties line (no clause to sit by).", "The Contract row says what was searched: \"Searched all N clauses. None addresses this rule.\"", "It's suggested for counsel."] },

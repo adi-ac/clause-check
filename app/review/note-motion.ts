@@ -50,8 +50,9 @@ type Timeline = {
 };
 
 /** `pane` scrolls (Margin's main); `target()` is where it scrolls to show the open rule (clauseScrollTarget in
- *  shared.tsx), or null. */
-export function installNoteMotion(column: HTMLElement, place: () => void, pane: HTMLElement, target: () => number | null) {
+ *  shared.tsx), or null; `line()` is the middle of the line the open rule's note rests on, in viewport pixels (its
+ *  cited words' first line, the clause's heading, or the parties line: Margin's targetLine), or null. */
+export function installNoteMotion(column: HTMLElement, place: () => void, pane: HTMLElement, target: () => number | null, line: () => number | null = () => null) {
   let timeline: Timeline | null = null;
   // Margin's grid, whose min-height Margin grows as notes need it; the space after it in the pane.
   const grid = column.parentElement as HTMLElement;
@@ -87,16 +88,20 @@ export function installNoteMotion(column: HTMLElement, place: () => void, pane: 
     if (e.type !== "keydown" || ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes((e as KeyboardEvent).key)) stopScroll();
   };
   for (const type of ["wheel", "touchstart", "keydown"]) pane.addEventListener(type, userScroll, { passive: true });
-  /** Where the opened box's title (on its cited line) is in the pane, and whether that counts as in view: below the
-   *  glass header's fade and at least --unfold-room above the bottom. */
+  /** Whether the line the opened note rests on counts as in view: below the glass header's fade and at least
+   *  --unfold-room above the bottom, the box's title (one line, centred on it) measured there. Read from the line, not
+   *  from where the box is when it mounts (Dec 20): a pill an open box above had pushed down sits in view while its
+   *  line, where the box comes to rest, can be far above it (a decision on Northwind's r5 opening r7, 372px above the
+   *  view, with no scroll). With no line it falls back to the box's title as it mounts. */
   const inView = (box: HTMLElement) => {
     const m = motionRoles();
-    const line = (box.querySelector("[data-note-line]") ?? box).getBoundingClientRect();
+    const title = (box.querySelector("[data-note-line]") ?? box).getBoundingClientRect();
+    const mid = line() ?? title.top + title.height / 2;
     const pr = pane.getBoundingClientRect();
     const bar = pane.querySelector<HTMLElement>(".app-bar")?.getBoundingClientRect();
     const top = (bar ? bar.bottom - pr.top : 0) + m.navFade;
-    const y = line.top - pr.top;
-    return y >= top && line.bottom - pr.top <= pane.clientHeight - m.unfoldRoom;
+    const y = mid - title.height / 2 - pr.top;
+    return y >= top && y + title.height <= pane.clientHeight - m.unfoldRoom;
   };
   const scrollFor = (tl: Timeline | null, box: HTMLElement) => {
     stopScroll();
