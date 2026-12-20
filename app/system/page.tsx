@@ -482,14 +482,14 @@ export default function SystemPage() {
               id="loading"
               name="Loading screen"
               use="Between a landing card's click and the review (app/transition/page-transition.tsx; Adi's picks, Dec 20, /proto/loading): the page's ground, full page, no header. Dot Grid Ripple in the brand orange, centred, and the line under it in three steps (LOADING_WORDS), each a third of the time shown, the old words fading out as the new fade in, in one place. It shows for 4000ms rounded up to a whole number of the loader's 1.8s cycles (5400ms), so it leaves as the loader is back on its first frame, and never before the review is there. role=status, labelled with the contract it opens; the leaving words aria-hidden; it holds focus while it shows, with no ring. Only a landing card opens it: a direct link, a reload, the review's contract lists and /run open the review without it. Held here on its first step, in a frame."
-              roles="page (the ground), brand (the dots, 3.34:1 in light as a graphic), muted with type-loading-line (Drummond italic 450, 18.5px at 1.45: --loading-line-*); --loader-size 48, --loading-gap 24; below 768 --loader-size-phone 50 and --loading-line-size-phone 20 (leading 29); --motion-page-out 210, --motion-page-in 300, --ease-fade, --motion-page-fade 150, --motion-loading-hold 4000, --motion-loading-cycle 1800, --motion-status-* (the words' swap)"
+              roles="page (the ground), brand (the dots, 3.34:1 in light as a graphic), muted with type-loading-line (Drummond italic 450, 18.5px at 1.45: --loading-line-*); --loader-size 48, --loading-gap 24; below 768 --loader-size-phone 49 and --loading-line-size-phone 20 (leading 29); --motion-page-out 210, --motion-page-in 300, --ease-fade, --motion-page-fade 150, --motion-loading-hold 4000, --motion-loading-cycle 1800, --motion-status-* (the words' swap)"
               file="LoadingScreen, app/transition/loading-screen.tsx"
             >
               <Both>{<LoadingScreen company="Northwind" held={0} className="min-h-72 rounded-note" />}</Both>
               {/* At a phone width: a 390 frame taking the phone roles (which the screen sets itself below 768), held on the
                   longest step. */}
               <Both>
-                <div className="type-small text-muted">390 wide (below 768): the loader 50px, the line 20px, on the longest step</div>
+                <div className="type-small text-muted">390 wide (below 768): the loader 49px, the line 20px, on the longest step</div>
                 <div className="mt-2 w-[390px] max-w-full [--loader-size:var(--loader-size-phone)] [--loading-line-size:var(--loading-line-size-phone)]">
                   <LoadingScreen company="Northwind" held={1} className="min-h-96 rounded-note" />
                 </div>
