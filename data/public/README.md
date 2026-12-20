@@ -1,6 +1,6 @@
 # Public agreements
 
-Five published SaaS agreements, used to test the pipeline on contracts it wasn't built around. Each one has three files:
+Five published SaaS agreements, used to test the pipeline on contracts it wasn't built around. They belong to their vendors (Polytomic, Schematic, 1Password, Greenhouse Software and Harness) and are included as published, with each source link and capture date below, as samples for testing the review. ClauseCheck isn't affiliated with any of them. Each one has three files:
 
 - `source/<name>.txt`: the agreement as published, captured on December 5, 2026. The SHA-256 in the contract file was checked against the live page.
 - `<name>.json`: the same text split into clauses, in the shape of `data/northwind-msa.json`. Every paragraph is verbatim from the source file.
