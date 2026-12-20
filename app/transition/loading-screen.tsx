@@ -2,7 +2,8 @@
 // The loading screen between a landing card and the review (Adi's picks, Dec 20, from /proto/loading, deleted;
 // docs/decisions/2026-12-20-loading.md). page-transition.tsx shows it; /system holds it on one step.
 // - The page's ground, full page, no header, in both themes. Dot Grid Ripple (dot-grid-ripple.css) centred, at
-//   --loader-size, in the brand orange (`brand`), aria-hidden.
+//   --loader-size, in the brand orange (`brand`), aria-hidden. Below 768 the loader and the line take their phone roles
+//   (--loader-size-phone 50px, --loading-line-size-phone 20px; Adi's picks, Dec 20, /proto/loading-phone).
 // - The line --loading-gap under it, in type-loading-line (Drummond italic 450, 18.5px at 1.45) in muted: three steps
 //   (LOADING_WORDS), each a third of the time shown, from one to the next as ChartReader's StatusSwap does (the
 //   status-* rules in globals.css): the old words fade out over --motion-status-out, the new in over --motion-status-in
@@ -79,7 +80,7 @@ export function LoadingScreen({ company, start = null, shown = 0, held = 0, clas
   const stepping = useStep(shown, start);
   const k = start === null ? held : stepping;
   return (
-    <div ref={ref} role="status" aria-label={LOADING_WORDS.label(company)} tabIndex={-1} data-focus-quiet="" className={`flex flex-col items-center justify-center bg-page px-6 text-center ${className}`}>
+    <div ref={ref} role="status" aria-label={LOADING_WORDS.label(company)} tabIndex={-1} data-focus-quiet="" className={`flex flex-col items-center justify-center bg-page px-6 text-center max-md:[--loader-size:var(--loader-size-phone)] max-md:[--loading-line-size:var(--loading-line-size-phone)] ${className}`}>
       <DotGridRipple />
       <div className="mt-(--loading-gap)">
         <StatusSwap words={LOADING_WORDS.steps[k]} />

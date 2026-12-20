@@ -867,6 +867,9 @@ body {
      --loading-gap under it, in type-loading-line: the contract's family (--font-read), italic, 450, 18.5px at 1.45
      (26.83px), muted. The kit serves Drummond upright and italic at 300–700 (read in Adi's browser). */
   --loader-size: 48px; --loading-gap: 24px;
+  /* Below 768 (Adi's picks, Dec 20, /proto/loading-phone, deleted; code in 963477c): the loader 50px and the line 20px
+     (its leading following, 29px); the loading screen sets them as --loader-size and --loading-line-size with max-md:. */
+  --loader-size-phone: 50px; --loading-line-size-phone: 20px;
   --loading-line-font: var(--font-read); --loading-line-style: italic; --loading-line-weight: 450;
   --loading-line-size: 18.5px; --loading-line-leading: 1.45;
   --box-title-font: "drummond-variable", Georgia, "Times New Roman", serif; --box-title-weight: 600;
