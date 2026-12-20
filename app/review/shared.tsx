@@ -21,7 +21,7 @@ export interface SampleProps {
 
 export interface Props {
   sample: SampleProps;
-  samples: { id: string; label: string; ranLabel: string; kind: string; title: string }[];
+  samples: { id: string; label: string; ranLabel: string; kind: string; title: string; tabletOnly?: boolean }[];
   playbook: Playbook;
 }
 
@@ -396,7 +396,16 @@ export const SHORT: Record<string, string> = { northwind: "Northwind", polytomic
 export const CONTRACTS_HEADING = "Contracts";
 
 /** The left sidebar from 1280 wide: the four contracts, replacing the playbook rules. */
-export function ContractsNav({ sample, samples }: Pick<Props, "sample" | "samples">) {
+/** The contracts a list shows where the tablet-only samples (Greenhouse and Traceable, `tabletOnly`) don't belong: the
+ *  sidebar from 1280 and a phone's bar menu (Dec 20). The others, and the open contract if it's tablet-only (a direct
+ *  link, or a window widened from tablet), in its own place, so the reader sees where they are and the order holds;
+ *  it goes once they pick another. The tablet's header picker lists every sample. */
+export function listedBeyondTablet<T extends { id: string; tabletOnly?: boolean }>(samples: T[], openId: string): T[] {
+  return samples.filter((s) => !s.tabletOnly || s.id === openId);
+}
+
+export function ContractsNav({ sample, samples: all }: Pick<Props, "sample" | "samples">) {
+  const samples = listedBeyondTablet(all, sample.id);
   return (
     <nav aria-label={CONTRACTS_HEADING} className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">{CONTRACTS_HEADING}</div>
