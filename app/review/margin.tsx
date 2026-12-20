@@ -139,13 +139,18 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
         const line = targetLine(box, byRule.get(n.dataset.note!));
         return line === null ? 0 : line - n.parentElement!.getBoundingClientRect().top - offset;
       });
-      const order = notes.map((_, i) => i).sort((a, b) => wanted[a] - wanted[b]);
+      // Stacked in the order they're drawn, the page's (noteOrder, note-order.ts), not by where each wants its top (Dec
+      // 20): an open box's title sits deeper in it than a pill's label, so it wanted a few pixels higher than a pill on
+      // the same line and took the line's top place, pushing the notes before it below it (Polytomic's two not-found
+      // notes). Now the notes before the open one stay above it as pills and the ones after go below; the first on a
+      // line keeps its title on the line's middle, and a later one sits under the notes above it, as close to its line
+      // as the stack allows. Across lines the page's order is the lines' order, so nothing else moves.
       let floor = 0;
-      for (const i of order) {
+      notes.forEach((n, i) => {
         const top = Math.max(wanted[i], floor);
-        notes[i].style.transform = `translateY(${top}px)`;
-        floor = top + notes[i].offsetHeight + 6;
-      }
+        n.style.transform = `translateY(${top}px)`;
+        floor = top + n.offsetHeight + 6;
+      });
       // Grow, never shrink, while the page is open: a collapsed note shortening the column would make the browser
       // clamp the scroll, and nothing should move on its own (Dec 10).
       box.style.minHeight = `${Math.max(floor + 200, parseFloat(box.style.minHeight) || 0)}px`;
