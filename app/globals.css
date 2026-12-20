@@ -128,8 +128,10 @@
   --color-btn-border-note: oklch(0.88 0.001 80);
   --color-btn-border-hover: oklch(0.35 0.035 55);
 
-  /* Focus (Queue's strip's selected ring, `selected`, went with the strip on Dec 11). */
-  --color-focus: oklch(0.3 0.035 55);
+  /* Focus: every ring in the brand orange, the brand's values as plain oklch (Adi's pick, Dec 21, /proto/focus;
+     docs/decisions/2026-12-21-focus.md; was the ink, oklch(0.3 0.035 55)); 3.34:1 on white. Links in the contract keep
+     their own blue ring (doc-link, --color-link). Queue's strip's selected ring, `selected`, went with the strip on Dec 11. */
+  --color-focus: oklch(0.66 0.185 45);
 
   /* Suggested vs decided: the suggested decision's button, and the decision once made (the chosen button, Queue's
      strip). The chips and the Required tag went with the chevrons on Dec 8. In light (Adi's picks, Dec 13, /proto/suggest):
@@ -329,8 +331,8 @@
   --color-btn-border-hover: oklch(0.65 0 0);
   --color-card-edge: oklch(1 0 0 / 0.1);
   --color-sheet-edge: oklch(1 0 0 / 0.08);
-  /* Selection and focus in the primary ink. */
-  --color-focus: oklch(0.943 0 0);
+  /* Focus in the brand orange's dark value (Dec 21; was the primary ink, 0.943). */
+  --color-focus: oklch(0.74 0.12 45);
   /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
   --color-suggest-bg: oklch(0.285 0 0);
   --color-suggest-fg: oklch(0.943 0 0);
@@ -431,8 +433,8 @@
     --color-btn-border-hover: oklch(0.65 0 0);
     --color-card-edge: oklch(1 0 0 / 0.1);
     --color-sheet-edge: oklch(1 0 0 / 0.08);
-    /* Selection and focus in the primary ink. */
-    --color-focus: oklch(0.943 0 0);
+    /* Focus in the brand orange's dark value (Dec 21; was the primary ink, 0.943). */
+    --color-focus: oklch(0.74 0.12 45);
     /* The suggestion outlined on a gray (0.285, the chosen segment's until Dec 10), a decision filled in the primary ink. */
     --color-suggest-bg: oklch(0.285 0 0);
     --color-suggest-fg: oklch(0.943 0 0);
@@ -661,6 +663,9 @@ body {
      transform on a touch screen), 16px inside its top and sides. No card is 3:4 since Dec 20: at every width the
      preview has its own height and the text box under it is as it is (--sample-ratio is gone). */
   --sample-gap: 24px; --sample-zoom: 0.3; --sample-inset: 16px;
+  /* On hover the preview's page and its curl rise this far inside the box (Adi's pick, Dec 21, /proto/hover, Page
+     rises; over --motion-sample-rise on --ease-menu-in). The card's edge doesn't change on hover. */
+  --sample-rise: 6px;
   /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
      (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
   --sample-preview-phone: 200px;
@@ -838,6 +843,10 @@ body {
      --motion-status-in (440ms); both on --ease-status, ease-in-out (sine); opacity only, 600ms in all. Reduce motion: a
      plain --motion-status-fade (150ms) crossfade. */
   --motion-status-out: 320ms; --motion-status-in: 440ms; --motion-status-lag: 160ms; --ease-status: cubic-bezier(0.45, 0, 0.55, 1); --motion-status-fade: 150ms;
+  /* A landing card's page rising on hover (Adi's pick, Dec 21, /proto/hover, Page rises): the page and its curl slide
+     up --sample-rise over --motion-sample-rise (250ms) on --ease-menu-in (the curve, cubic-bezier(0.23, 1, 0.32, 1)),
+     and back on the same; hover only, nothing moves under Reduce motion. CSS only. */
+  --motion-sample-rise: 250ms;
   --motion-unfold: 260ms; --motion-fold: 208ms; --ease-unfold: cubic-bezier(0.25, 1, 0.5, 1);
   --unfold-label-out: 0.3; --unfold-title-from: 0.1; --unfold-title-to: 0.4;
   --fold-title-from: 0.45; --fold-title-to: 0.85; --fold-card-from: 0.6;

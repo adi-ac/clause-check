@@ -61,19 +61,25 @@ export function Illustration() {
  *  is the box's (a container) divided by the zoom, which zoom multiplies back.
  *  The link is the company and the title, stretched over the whole card (its ::after), not wrapped round it: the
  *  preview can hold links of its own (an address in the contract), and a link can't sit inside another. The preview is
- *  hidden from screen readers and inert, so its links take no focus or clicks. (The two placeholder cards that filled
+ *  hidden from screen readers and inert, so its links take no focus or clicks. On hover the page and its curl rise 6px
+ *  inside the preview (Dec 21); the card's edge and the line above the text stay card-edge. (The two placeholder cards that filled
  *  the tablet's 3 × 2 are gone since Dec 20: Greenhouse and Traceable took their places.) */
 export function SampleCard({ s }: { s: SampleProps }) {
   const title = listTitle(s); // Trelica's drops "(version 2.0.0)" (Dec 18), as in the contract lists
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-note border border-card-edge bg-surface transition-[border-color] duration-150 ease-out hover:border-line-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
+    <div className="group relative flex flex-col overflow-hidden rounded-note border border-card-edge bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
       <div aria-hidden inert className="@container relative min-h-0 overflow-hidden bg-sample-ground pt-(--sample-inset) flex-none max-md:h-(--sample-preview-phone) max-md:[--sample-zoom:var(--sample-zoom-phone)] md:max-xl:h-(--sample-preview-md) md:max-xl:[--sample-zoom:var(--sample-zoom-md)] xl:h-(--sample-preview-xl)">
+        {/* On hover the page rises: this wrapper (its drop shadow and the page) and the curl slide up --sample-rise (6px)
+            over --motion-sample-rise (250ms) on --ease-menu-in, and back on the same, inside the box's overflow-hidden;
+            hover only (group-hover sits under @media (hover: hover)), nothing moves under Reduce motion. The wrapper
+            moves, not the page, so the touch path's transform: scale on the page is untouched (Adi's pick, Dec 21,
+            /proto/hover, Page rises; the card's edge no longer changes on hover). */}
         {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. The page is drawn at
             --sample-zoom with CSS zoom; on a touch screen from 768 up (an iPad, at every width) it's drawn at full
             size and scaled with a transform from its top left instead (Dec 20): iPad Safari drew the zoomed page at
             full size, its text unscaled, which Playwright's WebKit doesn't reproduce. The page's width and cut corner
             are the same either way; desktop (a fine pointer) and phones keep zoom. */}
-        <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)]">
+        <div className="mx-auto h-full w-[calc(100cqw_-_2*var(--sample-inset))] [filter:var(--drop-sample-page)] transition-transform duration-(--motion-sample-rise) ease-(--ease-menu-in) motion-safe:group-hover:-translate-y-(--sample-rise)">
           <div className="mx-auto min-h-[300%] w-[calc((100cqw_-_2*var(--sample-inset))/var(--sample-zoom))] bg-doc-bg px-12 [clip-path:polygon(0_0,calc(100%_-_var(--sample-curl-cut)/var(--sample-zoom))_0,100%_calc(var(--sample-curl-cut)/var(--sample-zoom)),100%_100%,0_100%)] [zoom:var(--sample-zoom)] md:pointer-coarse:[zoom:1] md:pointer-coarse:origin-top-left md:pointer-coarse:[transform:scale(var(--sample-zoom))] [--color-hairline:var(--color-note-divider)] max-md:[--title-size:calc(var(--sample-title-phone)/var(--sample-zoom))] max-md:[--clause-head-weight:var(--sample-head-weight-phone)] max-md:[--ref-weight:var(--sample-ref-weight-phone)]">
             <ContractDocument sample={s} />
           </div>
@@ -93,7 +99,7 @@ export function SampleCard({ s }: { s: SampleProps }) {
  *  top-right corner on the page's. Decorative, in the preview, which is hidden from screen readers. */
 function PageCurl() {
   return (
-    <div className="pointer-events-none absolute top-(--sample-inset) right-(--sample-inset) size-(--sample-curl-cut)">
+    <div className="pointer-events-none absolute top-(--sample-inset) right-(--sample-inset) size-(--sample-curl-cut) transition-transform duration-(--motion-sample-rise) ease-(--ease-menu-in) motion-safe:group-hover:-translate-y-(--sample-rise)">
       <div className="absolute inset-0 translate-x-(--sample-curl-shadow-x) translate-y-(--sample-curl-shadow-y) blur-(--sample-curl-shadow-blur)">
         <div className="absolute inset-0 bg-sample-curl-shadow [clip-path:var(--sample-curl-flap)]" />
       </div>
