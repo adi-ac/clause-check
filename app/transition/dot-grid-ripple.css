@@ -1,9 +1,9 @@
-/* Dot Grid Ripple, from AI CSS Animations (aicssanimations.com, Directories › Loaders & Spinners; Adi's subscription;
-   references/loaders/dot-grid-ripple.css, copied Dec 20). Adi's pick for the loading screen (Dec 20, /proto/loading;
+/* Dot Grid Ripple, from AI CSS Animations (https://www.aicssanimations.com, Directories › Loaders & Spinners;
+   used under Adi's subscription, copied Dec 20). Adi's pick for the loading screen (Dec 20, /proto/loading;
    docs/decisions/2026-12-20-loading.md). The site's CSS as it is, but for two values: its blue is the brand orange,
    through the `brand` role, and its size is the --loader-size role (48px). Its cycle, 1.8s (the dots' pulse; their
    negative delays start them mid-cycle), is --motion-loading-cycle. Its own reduced-motion rule is kept as the site
-   wrote it. Before launch, check the site's license for shipping its code in a public repo (references/loaders/README.md). */
+   wrote it. */
 .ldr-dot-grid-ripple {
   --s: var(--ldr-size, var(--loader-size));
   --c: var(--ldr-color, var(--color-brand));
