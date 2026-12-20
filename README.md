@@ -1,10 +1,10 @@
 # ClauseCheck
 
-AI contract review against a playbook: every rule ends flagged, passed or not found, with the contract's exact words, and your decisions become a brief for counsel.
+AI contract review that checks a SaaS agreement against ten common rules, quotes the exact clause behind every verdict, and turns each decision into a brief for counsel.
 
 **Live demo:** [adi-clausecheck.vercel.app](https://adi-clausecheck.vercel.app)
 
-A portfolio project about designing AI work that a non-lawyer can check and hand off. ClauseCheck reads a SaaS vendor contract against ten common rules, the kind a company's outside counsel writes into a playbook. It doesn't summarize the contract or chat about it. Every rule gets a verdict, every verdict quotes the contract word for word, and every flag comes with a suggested next step that you accept or override. What you decide turns into a short brief, so counsel only reads what needs a lawyer.
+A portfolio project about designing AI work that a non-lawyer can check and hand off. ClauseCheck reads a SaaS vendor contract against ten common rules, the kind a company's outside counsel sets for vendor contracts. It doesn't summarize the contract or chat about it. Every rule gets a verdict, every verdict quotes the contract word for word, and every flag comes with a suggested next step that you accept or override. What you decide turns into a short brief, so counsel only reads what needs a lawyer.
 
 ![The ClauseCheck review on desktop: the Contracts sidebar with Northwind selected, the Northwind Master Subscription Agreement with the cited words in §3.2 Renewal underlined in orange, and beside it the open note for Auto-renewal term ≤ 12 months, Flagged, with its Finding, Rule and Impact.](docs/images/clausecheck-review.jpg)
 
@@ -15,14 +15,14 @@ A portfolio project about designing AI work that a non-lawyer can check and hand
 - **What the answer depends on.** Contracts lean on documents that aren't in front of you: an Order Form, a Data Processing Agreement, an SLA. When a rule's answer could change with one of them, the note says which document and why, and a rule that passes on the contract alone but depends on a missing document is "Partially Passed".
 - **A suggested next step, not a verdict.** Each flag suggests Send to counsel, I'll handle it, or Dismiss, chosen from structured facts (the state, missing documents, the standard fix), never from the AI's confidence. You can pick any of the three, and change your mind.
 - **A brief counsel can act on.** The flags you send to counsel become a memo: each issue with the contract's words, why it needs a lawyer, the rule and the standard fix, followed by what you're handling, what to request from the vendor, and what was left out and why.
-- **No legal wording from the AI.** The suggested fix for each rule is the playbook's own standard text. Explanations cite only the contract and the playbook.
+- **No legal wording from the AI.** The suggested fix for each rule is a standard counter written in advance. Explanations cite only the contract and the rules.
 
 ## The interface
 
 ### The landing page
 
 - **Sample contracts.** Four on desktop and phones, six on tablets: a fictional Northwind Cloud agreement written for the project, and published agreements from Polytomic, Schematic, Trelica (1Password SaaS Manager), Greenhouse and Traceable. Each card shows the contract's first page.
-- **Contract Rules.** The ten rules, read-only, each with its clause, the rule and the counter the playbook gives for it: auto-renewal terms of 12 months or less, 60 days' notice or less, a mutual liability cap, renewal increases of 7% or less, data deleted within 30 days, no one-sided amendments, notice of new subprocessors, Net 30 or longer, New York or Delaware law, and an uptime SLA with service credits.
+- **Contract Rules.** The ten rules, read-only, each with its clause, the rule and its standard counter: auto-renewal terms of 12 months or less, 60 days' notice or less, a mutual liability cap, renewal increases of 7% or less, data deleted within 30 days, no one-sided amendments, notice of new subprocessors, Net 30 or longer, New York or Delaware law, and an uptime SLA with service credits.
 - **Opening a contract** goes through a short loading screen that names each step ("Finding the clauses", "Matching them to the rules", "Lining up the notes"), then fades into the review. Back returns you to the card you opened.
 
 ### Reviewing a contract on a desktop or tablet
@@ -32,9 +32,9 @@ A portfolio project about designing AI work that a non-lawyer can check and hand
 - **Inside a note:**
   - **Finding:** the state and what the contract says, in a sentence.
   - **Contract:** shown only when there's something to add, such as a quote that failed the check or other clauses it cites.
-  - **Rule** and **Impact:** what the playbook requires, and what this clause means for you.
+  - **Rule** and **Impact:** what the rule requires, and what this clause means for you.
   - **Depends on:** each missing document the answer depends on, and why.
-  - **Counter:** the playbook's standard fix.
+  - **Counter:** the rule's standard fix.
   - **Suggestion:** the suggested decision and the reason for it, with the three decision buttons. Dismiss asks for a reason: "Acceptable for this vendor", "AI misread the clause" or "Covered elsewhere in the contract".
 - **Decisions move you down the page.** Deciding a note opens the next one below that still needs a decision.
 - **The sidebar** switches between contracts on a desktop. On tablets, a menu in the header does.
