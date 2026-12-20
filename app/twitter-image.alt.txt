@@ -1,1 +1,1 @@
-The ClauseCheck review on desktop: the Northwind Master Subscription Agreement with the cited words in §3.2 Renewal underlined in orange, and beside it the open note for Auto-renewal term ≤ 12 months, flagged, with its finding, rule and impact.
+The ClauseCheck review on desktop: the Northwind Master Subscription Agreement with the cited words in §3.2 Renewal underlined in orange, the contracts list beside it, and the open note for Auto-renewal term ≤ 12 months, flagged, with its finding, rule and impact.
