@@ -1,0 +1,33 @@
+/* Dot Grid Ripple, from AI CSS Animations (aicssanimations.com, Directories › Loaders & Spinners; Adi's subscription;
+   references/loaders/dot-grid-ripple.css, copied Dec 20). Adi's pick for the loading screen (Dec 20, /proto/loading;
+   docs/decisions/2026-12-20-loading.md). The site's CSS as it is, but for two values: its blue is the brand orange,
+   through the `brand` role, and its size is the --loader-size role (48px). Its cycle, 1.8s (the dots' pulse; their
+   negative delays start them mid-cycle), is --motion-loading-cycle. Its own reduced-motion rule is kept as the site
+   wrote it. Before launch, check the site's license for shipping its code in a public repo (references/loaders/README.md). */
+.ldr-dot-grid-ripple {
+  --s: var(--ldr-size, var(--loader-size));
+  --c: var(--ldr-color, var(--color-brand));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  place-items: center;
+  width: calc(var(--s) * 1.1);
+  height: calc(var(--s) * 1.1);
+}
+.ldr-dot-grid-ripple span {
+  width: calc(var(--s) / 6.5);
+  height: calc(var(--s) / 6.5);
+  border-radius: 50%;
+  background: var(--c);
+  animation: ldr-dot-grid-ripple-pulse 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--d) * 0.24s - 1.8s);
+}
+@keyframes ldr-dot-grid-ripple-pulse {
+  0%, 40%, 100% { transform: scale(0.45); opacity: 0.3; }
+  14%           { transform: scale(1.1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr-dot-grid-ripple, .ldr-dot-grid-ripple *, .ldr-dot-grid-ripple::before, .ldr-dot-grid-ripple::after, .ldr-dot-grid-ripple *::before, .ldr-dot-grid-ripple *::after {
+    animation-duration: 3s;
+  }
+}

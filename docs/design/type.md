@@ -26,6 +26,8 @@ Is it the contract's words?
       │   (11px, 600, caps).
       ├── The handoff's subject ("Contract review: <contract>", in the dialog and the phone's sheet) →
       │   type-heading (Acumin 600, 16px). Any other bigger heading for the tool's own words: ask Adi.
+      ├── The loading screen's line ("Finding the clauses"…) → type-loading-line (Drummond 400 italic at 450, 18.5px, 1.45), in muted:
+      │   the one place the tool speaks in the contract's family (Adi's pick, Dec 20)
       ├── The handoff's info alert → type-alert (14px, 450, at --box-leading); "Copied" --tip-size 12.5px at 500
       ├── A decision button → type-button (the button sets its size)
       ├── A secondary line (the quote check outside a box row) → type-small (12px)
