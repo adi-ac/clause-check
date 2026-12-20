@@ -13,9 +13,9 @@ const KIT = "https://use.typekit.net/key4hws.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://adi-clausecheck.vercel.app"),
   title: "ClauseCheck",
-  // The favicon (app/icon.svg) and the Apple touch icon (app/apple-icon.png) are the mark, Crossed, in the brand
-  // orange (#ea630c, oklch(0.66 0.185 45)): the favicon at a stroke weight of 26 so it reads at 16px, the touch icon
-  // at the header's 14; Next serves them from the app folder.
+  // The favicon (app/icon.svg) is the mark, Crossed, in the brand orange (#ea630c, oklch(0.66 0.185 45)) at a stroke
+  // weight of 26 so it reads at 16px; the Apple touch icon (app/apple-icon.png) is Adi's drawing of the mark in white on
+  // an orange square (#fd5700). Next serves both from the app folder.
   description:
     "AI contract review that checks a SaaS agreement against ten common rules, quotes the exact clause behind every verdict, and turns each decision into a brief for counsel.",
   // The share image (app/opengraph-image.jpg, app/twitter-image.jpg, 2400 × 1260, with their alt text) is Adi's
