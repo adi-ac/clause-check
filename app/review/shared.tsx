@@ -17,6 +17,7 @@ export interface SampleProps {
   run: PipelineOutput;
   documents: ContractDocument[];
   ranLabel: string;
+  displayTitle?: string;
 }
 
 export interface Props {

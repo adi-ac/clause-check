@@ -30,6 +30,10 @@ export interface Sample {
   /** On the landing page, a card only from 768 to 1279, where the cards are 3 × 2 (Dec 20): desktop's row and the
    *  phone's column keep the first four. The review lists every sample at every width. */
   tabletOnly?: boolean;
+  /** The contract's title where the lists show a shorter one (Dec 20): Trelica's drops "(version 2.0.0)" on the landing
+   *  card and in the contract lists (the sidebar, the tablet header picker's menu, the phone bar's menu). The contract's
+   *  own title (the review, the sheet, the landing preview's page), the brief and /run keep the document's title. */
+  displayTitle?: string;
 }
 
 export const playbook = playbookJson as unknown as Playbook;
@@ -70,6 +74,7 @@ export const samples: Sample[] = [
     kind: "public",
     run: asRun(onePasswordRun),
     documents: [asDoc(onePasswordContract)],
+    displayTitle: "Master Subscription Agreement",
   },
   // Run 1 of each, from /run on the refine preview on Dec 19 (the session that added them couldn't reach the API);
   // keys approved Dec 20 (data/public/README.md). They took the tablet's two placeholder cards.
@@ -103,6 +108,11 @@ export interface Checkable {
 /** What /run can check (Dec 19): every sample's contract. A published agreement with no saved run yet goes after
  *  them until run 1 of it is saved and it becomes a sample (as Greenhouse and Traceable did on Dec 20). */
 export const checkable: Checkable[] = samples.map(({ id, vendor, documents }) => ({ id, vendor, documents }));
+
+/** A contract's second line in the lists and on its landing card: its display title, else its first document's title. */
+export function listTitle(s: { displayTitle?: string; documents: ContractDocument[] }): string {
+  return s.displayTitle ?? s.documents[0].title;
+}
 
 export function getSample(id: string | undefined): Sample {
   return samples.find((s) => s.id === id) ?? samples[0];
