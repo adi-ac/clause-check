@@ -23,3 +23,39 @@ Before, each note's top sat on the top of its clause (12px down), so a pill sat 
 - **Checked:** at 1440, 1280 and 768 on all four contracts, every open note's title is within 0.1px of its underline's first line, except where the note above pushes it down.
 - **To find a quote's line,** each paragraph of a clause is now its own block (`ClauseText` in `shared.tsx`), with where it starts in the text (`data-at`); the space between paragraphs is a role, `--para-gap` (28px, a line, as the blank line was), and `--para-indent` (0). The page looks as it did.
 - **What it costs:** a note no longer lines up with its clause's heading, but with the words it quotes, which can be many lines down a long clause; the heading is a scroll above it.
+
+## Notes on one line keep their order when one opens (Dec 20)
+
+**Asked by:** Adi, from a recording on Polytomic. **Where:** 768 and up. Phones are unchanged.
+
+### What was wrong
+
+Polytomic's two not-found notes sit on the parties line: "Data deleted within 30 days" (r5), then "Notice of new subprocessors" (r7). A decision on r5 opened r7, as it should.
+
+- **The problem:** the open r7 box took the line's top place and pushed the collapsed r5 pill below it, so r5 read as the second note.
+- **During the unfold:** r5 slid down through the growing box, overlapping it by up to 924px, and the two swapped places on 29 of 32 frames.
+- **Elsewhere:** Schematic's parties line (r4 and r7) and its §6.1 at 1440 (r1 and r2) did the same, overlapping by 1149–1353px. Clicking the second note's pill did it too.
+- **Cause:** Margin sorted the notes by the top each wanted before stacking them. An open box's title sits deeper in it than a pill's label, so the box wanted a top a few pixels higher than a pill on the same line and sorted ahead of it.
+
+### Picked
+
+The stacking follows the page's order, `noteOrder` (`app/review/note-order.ts`), for every group of notes that share a line, whichever one is open.
+
+- **Before the open note:** the notes before it stay above it as pills.
+- **After it:** the notes after it go below.
+- **The first on a line:** keeps its title on the line's middle, as before.
+- **A later one that's open:** sits directly under the notes above it, as close to its line as the stack allows.
+- **How:** Margin already draws its notes in `pageOrder` (`noteOrder`), so `place()` in `margin.tsx` now stacks them in drawn order instead of sorting them by wanted top. Across lines the page's order is the lines' order, so nothing else moves.
+- **Unchanged:** the unfold and fold, the one-movement scroll and `nextUndecided`. `note-motion.ts` takes each note's start from the final stacking, so the box grows in its place under the pill and nothing passes over it.
+
+### Checked
+
+In Playwright (Chromium, WebKit for the new build too, fallback fonts) at 1440 and 1024, before and after, I opened each note of the pair by its pill, then by a decision on the first, then closed the second by its header:
+
+- **Polytomic r5 and r7, Schematic r4 and r7 (the parties line), Schematic r1 and r2 (§6.1):**
+  - The first stays first with its title on the line's middle, at 150 for Polytomic and Schematic's parties line before and after the second opens.
+  - The open box sits 61px below that, directly under the pill.
+  - On every frame of the toggle, the first note's top stays still (moving only with the scroll after a decision), nothing overlaps the growing box, and the order never flips.
+  - At 1024, Schematic's r1 and r2 fall on different lines and were already right.
+- **Northwind r1 and r2 (§3.2):** these sit two lines apart (r2's quote starts two lines below r1's), not on one line, so they were already right and are unchanged.
+- **At rest:** the stacking of all six samples at 1440, 1024 and 768 is identical, every note's id and y. Margin and the phone view are pixel-identical at 1440, 1024, 768 and 390.
