@@ -464,7 +464,8 @@ export function HandoffSheet() {
  *  the contract sheet's role too, so both sheets' content starts in one place; Adi, Dec 17, /proto/handoff9); in it the
  *  overline "Counsel brief" (type-eyebrow in faint, like the Contracts overline) --handoff-overline-gap (6px) above
  *  the subject as the dialog shows it ("Contract review: <contract>", type-heading), the alert while notes are
- *  undecided, and the email's body. /system draws it in place. */
+ *  undecided, and the email's body. Its bottom edge is the contract sheet's fade (.sheet-fade, Dec 21), the scroller
+ *  ending with --sheet-fade more room. /system draws it in place. */
 export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff; close: () => void; closeRef: React.RefObject<HTMLButtonElement | null>; bodyRef: React.RefObject<HTMLDivElement | null> }) {
   const s = useContext(HandoffContext);
   const said = useRef<HTMLParagraphElement>(null);
@@ -476,7 +477,7 @@ export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff
         tabIndex={0}
         role="region"
         aria-label={HANDOFF_WORDS.email}
-        className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-14 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
+        className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-14 pb-[calc(1.25rem+var(--sheet-fade)+env(safe-area-inset-bottom,0px))] outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-scrollbar]:hidden"
       >
         <div className="space-y-4 pt-(--sheet-body-top)">
           <div>
@@ -506,6 +507,9 @@ export function HandoffSheetInside({ h, close, closeRef, bodyRef }: { h: Handoff
           </button>
         </div>
       </div>
+      {/* The bottom edge's fade, the contract sheet's (.sheet-fade, queue.tsx; Dec 21): solid over the home indicator,
+          fading over --sheet-fade above it; the scroller ends with that room, so the email's last line rests clear. */}
+      <div aria-hidden className="sheet-fade" />
       <p ref={said} aria-live="polite" className="sr-only" />
     </>
   );
