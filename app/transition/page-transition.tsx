@@ -11,7 +11,8 @@
 //   --motion-page-out, the page's ground between, and the review fades in over --motion-page-in. Focus goes to the
 //   screen while it shows and to the review's header after, with no ring.
 // - The way back, from the review's lockup (a link to /) or the browser's back: the review fades out, the landing page
-//   fades in, scrolled so the card that was clicked is where it was. The browser's back is caught before Next's router
+//   fades in, scrolled so the card that was clicked is where it was. Focus goes back to the card (with its ring) only
+//   if it was opened from the keyboard; after a mouse or a tap it goes to the landing's main, with no ring (Dec 20). The browser's back is caught before Next's router
 //   sees it (a capturing popstate listener on window), so the review can fade first; the router then catches up.
 // - A direct /review?run= link, a reload, the contract lists inside the review and /run's links open the review as
 //   before: only the landing's cards and the review's lockup are caught.
@@ -49,13 +50,14 @@ export function PageTransition() {
   path.current = pathname;
   const busy = useRef(false);
   // The card that was clicked, and where it was on screen, for the way back.
-  const card = useRef<{ href: string; y: number } | null>(null);
+  // `keyboard`: opened with Enter or Space (a click whose detail is 0), not a mouse or a tap.
+  const card = useRef<{ href: string; y: number; keyboard: boolean } | null>(null);
   const [screen, setScreen] = useState<Screen | null>(null);
   const screenEl = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // A landing card: landing → loading screen → review.
-    const open = async (a: HTMLAnchorElement) => {
+    const open = async (a: HTMLAnchorElement, keyboard: boolean) => {
       busy.current = true;
       const m = motionRoles();
       const reduce = reducedMotion();
@@ -63,7 +65,7 @@ export function PageTransition() {
       const inn = reduce ? m.pageFade : m.pageIn;
       const ease = reduce ? "ease" : m.easeFade;
       const href = a.getAttribute("href")!;
-      card.current = { href, y: (a.closest("li") ?? a).getBoundingClientRect().top };
+      card.current = { href, y: (a.closest("li") ?? a).getBoundingClientRect().top, keyboard };
       const page = root();
       if (page) page.inert = true;
       router.prefetch(href);
@@ -122,7 +124,18 @@ export function PageTransition() {
         page.style.opacity = "";
         page.inert = false;
       }
-      link?.focus({ preventScroll: true });
+      // Focus: back on the card, with its ring, only for a keyboard user (their place); after a mouse or a tap, on the
+      // landing's main with no ring (Safari draws a ring on a link focused from script), so nothing shows focused and
+      // the next Tab starts in the page.
+      if (was?.keyboard && link) link.focus({ preventScroll: true });
+      else {
+        const main = root()?.querySelector<HTMLElement>("main");
+        if (main) {
+          main.tabIndex = -1;
+          main.dataset.focusQuiet = "";
+          main.focus({ preventScroll: true });
+        } else (document.activeElement as HTMLElement | null)?.blur();
+      }
       busy.current = false;
     };
 
@@ -135,7 +148,7 @@ export function PageTransition() {
       if (!card && !lockup) return;
       e.preventDefault();
       if (busy.current) return;
-      if (card) open(a);
+      if (card) open(a, e.detail === 0);
       else home("push");
     };
     // Caught before Next's router (capturing, on window), so the review can leave first.
