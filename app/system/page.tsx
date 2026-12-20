@@ -130,7 +130,7 @@ export default function SystemPage() {
   const s = samples[0];
   const data = {
     sample: { ...s, ranLabel: runDate(s.run.ranAt) },
-    samples: samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title })),
+    samples: samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title, tabletOnly: x.tabletOnly })),
     playbook,
   };
   const vars = classifyVars(type.vars);

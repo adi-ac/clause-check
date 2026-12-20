@@ -16,7 +16,7 @@
 // no focus, closes on nothing, and its rows don't load a contract, so a /proto page can show the real menu as a preview.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { CONTRACTS_HEADING, Chevron, SHORT, type Props } from "./shared.tsx";
+import { CONTRACTS_HEADING, Chevron, SHORT, listedBeyondTablet, type Props } from "./shared.tsx";
 import { BAR_PATHS, MS_VIEWBOX, PICKER_PATHS } from "./icons.ts";
 import { motionRoles, reducedMotion } from "./motion.ts";
 
@@ -45,8 +45,11 @@ function go(id: string) {
   location.href = url.toString();
 }
 
-export function ContractPicker({ sample, samples, className = "", place = "header", preview = false }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar"; preview?: boolean }) {
+export function ContractPicker({ sample, samples: all, className = "", place = "header", preview = false }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar"; preview?: boolean }) {
   const bar = place === "bar";
+  // On a phone (the bar) the tablet-only samples aren't listed, but for the open one (Dec 20); on tablet (the header)
+  // every sample is. The keyboard's order and the pill's width (the longest company) follow what's listed.
+  const samples = bar ? listedBeyondTablet(all, sample.id) : all;
   const [open, setOpen] = useState(preview);
   // A check run from the app (/run) isn't in the list (Dec 18): no row is chosen, and the pill names the check itself.
   const chosen = samples.findIndex((s) => s.id === sample.id);

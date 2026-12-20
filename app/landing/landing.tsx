@@ -20,6 +20,9 @@ export const LANDING_WORDS = {
   playbook: "Contract Rules",
   /** A card's second line where it isn't the contract's own title (Dec 18): Trelica's drops "(version 2.0.0)". */
   cardTitles: { "1password": "Master Subscription Agreement" } as Record<string, string>,
+  /** A card's company where it isn't the sample's vendor (Dec 20): Northwind's reads "Northwind", not "Northwind Cloud".
+   *  The landing page only; the review, the brief and /run keep the vendor. */
+  cardNames: { northwind: "Northwind" } as Record<string, string>,
   /** The rule card's labels. The subject is "Clause" (Adi's pick, Dec 18, /proto/landing9; was "Subjects"; each rule has
    *  one), and the standard fix is "Counter", the review box's word for it (Adi, Dec 18). */
   rows: { rule: "Rule", subjects: "Clause", fix: "Counter" },
@@ -79,7 +82,7 @@ export function SampleCard({ s }: { s: SampleProps }) {
         <PageCurl />
       </div>
       <a href={`/review?run=${s.id}`} className="flex flex-col border-t border-card-edge p-(--sample-text-pad) outline-none after:absolute after:inset-0">
-        <span className="truncate font-sample-company text-ink">{s.vendor}</span>
+        <span className="truncate font-sample-company text-ink">{LANDING_WORDS.cardNames[s.id] ?? s.vendor}</span>
         <span className="mt-0.5 truncate text-muted">{title}</span>
       </a>
     </div>

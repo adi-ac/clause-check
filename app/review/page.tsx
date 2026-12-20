@@ -9,7 +9,7 @@ export const metadata = { title: "Review · ClauseCheck" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ run?: string }> }) {
   const id = (await searchParams).run;
-  const list = samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title }));
+  const list = samples.map((x) => ({ id: x.id, label: x.label, kind: x.kind, ranLabel: runDate(x.run.ranAt), title: x.documents[0].title, tabletOnly: x.tabletOnly }));
   if (isCheckId(id)) return <CheckReview key={id} id={id!} samples={list} vendors={Object.fromEntries(samples.map((x) => [x.id, x.vendor]))} playbook={playbook} />;
   const s = getSample(id);
   return <ReviewScreen key={s.id} sample={{ ...s, ranLabel: runDate(s.run.ranAt) }} samples={list} playbook={playbook} />;
