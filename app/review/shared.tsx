@@ -1,11 +1,13 @@
 "use client";
 // The review's state (useReview) and the pieces Margin and Queue both arrange: contract text, flag detail, decisions.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { isFlag, locate, nextUndecided, noteOrder, orderResults } from "./note-order.ts";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { ContractPicker } from "./contract-picker.tsx";
 import { HandoffPill } from "./handoff.tsx";
+import { pendingStore, switchContract } from "./contract-switch.ts";
 import { DEPENDS_DOT, DEPENDS_DOT_600, DEPENDS_RING, DEPENDS_RING_600, MS_VIEWBOX, STATE_PATHS, STATE_PATHS_600 } from "./icons.ts";
 import type { CheckedQuote, Clause, ContractDocument, PipelineOutput, Playbook, PlaybookRule, Route, RuleResult } from "../../lib/pipeline/types.ts";
 
@@ -383,19 +385,32 @@ export function listedBeyondTablet<T extends { id: string; tabletOnly?: boolean 
   return samples.filter((s) => !s.tabletOnly || s.id === openId);
 }
 
+/** Margin's sidebar from 1280. A plain click on a row (or Enter on it) switches contracts in place (contract-switch.ts;
+ *  Adi's pick, Dec 21): the selected card moves to the row at once (the pending row) and glides there while the
+ *  contract and notes fade through to the next contract; a modified click, a middle click or a new tab follow the link
+ *  as any link does. */
 export function ContractsNav({ sample, samples: all }: Pick<Props, "sample" | "samples">) {
   const samples = listedBeyondTablet(all, sample.id);
+  const router = useRouter();
+  const pending = useSyncExternalStore(pendingStore.subscribe, pendingStore.get, pendingStore.server);
+  const chosen = pending ?? sample.id;
   return (
-    <nav aria-label={CONTRACTS_HEADING} className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
+    <nav data-contracts-nav aria-label={CONTRACTS_HEADING} className={`sticky top-[calc(var(--header-h)+var(--header-pad-top))] flex-none self-start py-8 max-xl:hidden ${SIDE_CELL}`}>
       <div className="type-eyebrow text-faint">{CONTRACTS_HEADING}</div>
       <ul className="mt-2 space-y-(--side-item-gap)">
         {samples.map((x) => {
-          const here = x.id === sample.id;
+          const here = x.id === chosen;
           return (
             <li key={x.id}>
               <a
                 href={`?run=${x.id}`}
+                data-contract={x.id}
                 aria-current={here ? "page" : undefined}
+                onClick={(e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  switchContract(x.id, sample.id, (id) => router.push(`/review?run=${encodeURIComponent(id)}`, { scroll: false }));
+                }}
                 className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "my-(--side-selected-gap) mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}

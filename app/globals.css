@@ -851,6 +851,14 @@ body {
      up --sample-rise over --motion-sample-rise (250ms) on --ease-menu-in (the curve, cubic-bezier(0.23, 1, 0.32, 1)),
      and back on the same; hover only, nothing moves under Reduce motion. CSS only. */
   --motion-sample-rise: 250ms;
+  /* Switching contracts from Margin's sidebar, from 1280 (Adi's pick, Dec 21, /proto/sidebar: Content only + glide;
+     app/review/contract-switch.ts; docs/decisions/2026-12-21-contract-switch.md): the contract and notes columns fade
+     out over --motion-switch-out (150ms), the next contract comes in at the top while they're hidden, and they fade in
+     over --motion-switch-in (220ms), both on --ease-fade; the header and the sidebar stay still. With the fade-out the
+     selected card glides to the clicked row over --motion-glide (220ms) on --ease-theme, a copy of the rows in the
+     selected text style clipped to it. Reduce motion: the card jumps, the columns fade over --motion-switch-fade
+     (150ms) each way. */
+  --motion-switch-out: 150ms; --motion-switch-in: 220ms; --motion-glide: 220ms; --motion-switch-fade: 150ms;
   --motion-unfold: 260ms; --motion-fold: 208ms; --ease-unfold: cubic-bezier(0.25, 1, 0.5, 1);
   --unfold-label-out: 0.3; --unfold-title-from: 0.1; --unfold-title-to: 0.4;
   --fold-title-from: 0.45; --fold-title-to: 0.85; --fold-card-from: 0.6;
@@ -1365,6 +1373,33 @@ button,
 /* The header's pill (768 and up) shows once "Send to counsel" is chosen on a note ([data-shown]); until then it keeps its
    place in the header's right-aligned group, invisible and out of reach, so the picker and the switch never move. CSS
    transitions, so an undo mid-entrance turns around from where it is. */
+/* Switching contracts from Margin's sidebar (app/review/contract-switch.ts; Adi's pick, Dec 21). While the selected
+   card glides (data-contract-gliding on <html>), every real row is drawn unselected, so only the glide's two layers draw
+   the selected look; the rows keep their links, aria-current and focus. The card and the clipped copy are fixed over
+   the sidebar and never take a pointer. While the columns are hidden (data-contract-switch), the next contract's
+   columns mount at 0, so they never show before they fade in. */
+:root[data-contract-gliding] [data-contracts-nav] a[aria-current] {
+  margin: 0;
+  padding-inline: var(--side-item-x);
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: inherit;
+  color: var(--color-ink-2);
+}
+.contract-glide {
+  position: fixed;
+  z-index: 5;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.contract-glide-copy {
+  z-index: 6;
+}
+:root[data-contract-switch] [data-switch-fade] {
+  opacity: 0;
+}
+
 .handoff-pill {
   transform-origin: right center;
   transition:

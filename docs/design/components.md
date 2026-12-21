@@ -26,6 +26,10 @@ Changes contracts where there's no sidebar. Variants: `place="header"` (768 to 1
 <ContractPicker place="sidebar" … />
 ```
 
+## Contract sidebar (`ContractsNav` in `shared.tsx`)
+
+Margin's list of contracts from 1280 (`max-xl:hidden`), sticky under the header in the grid's left track (`SIDE_CELL`). The "Contracts" overline (`CONTRACTS_HEADING`, `type-eyebrow` in `faint`), then one row per contract `listedBeyondTablet` gives: the company (`SHORT`) and the contract's title (`listTitle`, `--side-title-size` in `muted`). An unselected row is `border-transparent text-ink-2`, and on hover only its text darkens (`hover:text-ink`; Adi kept Today on Dec 21, and Fill, Edge and Raised were set aside: docs/decisions/2026-12-21-contract-switch.md). The selected row is the raised card: `bg-surface border-card-edge shadow-card rounded-contract`, `font-medium text-ink`, 4px wider each side than the row (`--side-item-x-selected` against `--side-item-x`) so its text stays put, and `aria-current="page"`. Each row is a `?run=` link (`data-contract`). A plain click or Enter switches in place (`switchContract`, `contract-switch.ts`). The selected card moves to the row at once (`pendingStore`) and glides there while the contract and notes fade through (Motion roles; content-and-access.md). A modified or middle click still follows the link. One variant; never add a hover ground, edge or shadow, or animate the switch anywhere else.
+
 ## Note (`Note` in `margin.tsx`)
 
 One per rule in Margin's notes column. Collapsed: a pill (`h-(--pill-h) rounded-full border-card-edge`) with `StateIcon`, the title and `Chevron`. Open: the flag box in a raised card (`shadow-card`; corners `rounded-t-note-top` 18px and `rounded-b-note-bottom` 24px over the decision buttons, `rounded-b-note-top` 18px for a Passed note, which has none). One open at a time; none at first. Opening and closing unfold (`note-motion.ts`, installed by Margin on the notes' column; the Motion roles): don't animate a note anywhere else. On a phone the note is the whole screen (`FlagBox mode="card"` in `queue.tsx`), not a `Note`.
