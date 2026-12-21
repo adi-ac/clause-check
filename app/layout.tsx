@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://adi-clausecheck.vercel.app"),
   title: "ClauseCheck",
   // The favicon (app/icon.svg) is Adi's Stroke 3 of the mark, Crossed, filled in the brand orange (#ea630c,
-  // oklch(0.66 0.185 45)); the Apple touch icon (app/apple-icon.png) is Adi's drawing of the mark in white on
-  // a square of the brand orange (source docs/brand/app-icon.svg). Next serves both from the app folder.
+  // oklch(0.66 0.185 45)); the Apple touch icon (app/apple-icon.png) is Adi's rendered icon, the mark in white
+  // on an orange square (source docs/brand/app-icon.png). Next serves both from the app folder.
   description:
     "AI contract review that checks a SaaS agreement against ten common rules, quotes the exact clause behind every verdict, and turns each decision into a brief for counsel.",
   // The share image (app/opengraph-image.jpg, app/twitter-image.jpg, 2400 × 1260, with their alt text) is Adi's
