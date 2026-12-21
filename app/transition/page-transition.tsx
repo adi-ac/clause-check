@@ -10,11 +10,14 @@
 //   to leave as the loader is back where it began (and never before the review is there); it fades out over
 //   --motion-page-out, the page's ground between, and the review fades in over --motion-page-in. Focus goes to the
 //   screen while it shows and to the review's header after, with no ring.
-// - The way back, from the review's lockup (a link to /) or the browser's back: the review fades out, the landing page
-//   fades in, scrolled so the card that was clicked is where it was (from 768 in the landing's own scroller,
-//   [data-landing-scroll]; on phones the document). Focus goes back to the card (with its ring) only
-//   if it was opened from the keyboard; after a mouse or a tap it goes to the landing's main, with no ring (Dec 20). The browser's back is caught before Next's router
-//   sees it (a capturing popstate listener on window), so the review can fade first; the router then catches up.
+// - The way back, from the review's lockup (a link to /) or the browser's back: the review fades out and the landing
+//   page fades in (from 768 it scrolls in its own scroller, [data-landing-scroll]; on phones the document).
+//   - The lockup returns to the very top, the header and illustration in view, and focus goes to the landing's main,
+//     with no ring, never to a card (Adi, Dec 21).
+//   - The browser's back returns to the card: scrolled so the card that was clicked is where it was, focus back on the
+//     card (with its ring) only if it was opened from the keyboard, else on the landing's main with no ring (Dec 20).
+//   The browser's back is caught before Next's router sees it (a capturing popstate listener on window), so the review
+//   can fade first; the router then catches up.
 // - A direct /review?run= link, a reload, the contract lists inside the review and /run's links open the review as
 //   before: only the landing's cards and the review's lockup are caught.
 // - A second click while one runs does nothing (it doesn't navigate either).
@@ -112,7 +115,7 @@ export function PageTransition() {
       busy.current = false;
     };
 
-    // The way back: review → landing, the clicked card where it was.
+    // The way back: review → landing; the lockup to the top, the browser's back to the clicked card.
     const home = async (how: "push" | "pop") => {
       busy.current = true;
       const m = motionRoles();
@@ -126,10 +129,13 @@ export function PageTransition() {
       await until(() => location.pathname === "/" && !!root()?.querySelector("[data-opens-review]"));
       const was = card.current;
       const link = was ? [...document.querySelectorAll<HTMLAnchorElement>(`[data-page-root] a[data-opens-review][href="${was.href}"]`)].find((x) => x.offsetParent) : undefined;
-      // From 768 the landing page scrolls in its own area (data-landing-scroll, Dec 21); below, the document scrolls.
+      // The lockup (a push) goes to the very top, the header and illustration in view (Adi, Dec 21); the browser's back
+      // (a pop) puts the clicked card where it was, as back does everywhere. From 768 the landing page scrolls in its own
+      // area (data-landing-scroll, Dec 21); below, the document scrolls.
+      const toCard = how === "pop" && !!was && !!link;
       const pane = landingScroller();
       const scrollY = pane ? pane.scrollTop : window.scrollY;
-      const top = was && link ? scrollY + (link.closest("li") ?? link).getBoundingClientRect().top - was.y : 0;
+      const top = toCard ? scrollY + (link.closest("li") ?? link).getBoundingClientRect().top - was.y : 0;
       if (pane) pane.scrollTop = top;
       else window.scrollTo({ top, behavior: "instant" });
       await fade(page, 0, 1, reduce ? m.pageFade : m.pageIn, ease);
@@ -137,10 +143,11 @@ export function PageTransition() {
         page.style.opacity = "";
         page.inert = false;
       }
-      // Focus: back on the card, with its ring, only for a keyboard user (their place); after a mouse or a tap, on the
+      // Focus: after the browser's back, back on the card, with its ring, only for a keyboard user (their place); after a
+      // mouse or a tap, and always after the lockup (the page is at its top, so focus starts there too), on the
       // landing's main with no ring (Safari draws a ring on a link focused from script), so nothing shows focused and
       // the next Tab starts in the page.
-      if (was?.keyboard && link) link.focus({ preventScroll: true });
+      if (toCard && was?.keyboard && link) link.focus({ preventScroll: true });
       else {
         const main = root()?.querySelector<HTMLElement>("main");
         if (main) {
