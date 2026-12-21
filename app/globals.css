@@ -7,8 +7,8 @@
 
 @theme {
   /* The tablet breakpoint (md: and max-md:): 744px, not Tailwind's 768 (Adi, Dec 22; docs/decisions/2026-12-10-tablet.md).
-     An iPad mini is 744 wide in portrait (6th generation) or 756 (7th, A17 Pro), so it gets the tablet layout, as a
-     tablet should; 743 and under is the phone's. In rem, like Tailwind's other breakpoints, so they still sort in order.
+     An iPad mini is 744 wide in portrait (6th generation, A17 Pro) or 756 (2026, A20 Pro), so it gets the tablet
+     layout, as a tablet should; 743 and under is the phone's. In rem, like Tailwind's other breakpoints, so they still sort in order.
      The media queries below and WIDE in review-screen.tsx say the same width. */
   --breakpoint-md: 46.5rem;
 
