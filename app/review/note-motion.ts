@@ -1,5 +1,5 @@
 "use client";
-// Margin's notes opening and closing, 768 and up (Adi's pick, Dec 14, from /proto/motion2: C "Unfold"; the Motion
+// Margin's notes opening and closing, 744 and up (Adi's pick, Dec 14, from /proto/motion2: C "Unfold"; the Motion
 // roles --motion-unfold, --motion-fold, --ease-unfold and the cross-fade's fractions; docs/decisions/2026-12-12-motion.md).
 //
 // Margin swaps a note's pill and box in one commit and places every note in the same commit (margin.tsx's layout

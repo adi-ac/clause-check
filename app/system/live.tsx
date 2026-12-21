@@ -136,7 +136,7 @@ export function ChevronDemo() {
 }
 
 /** The handoff's pieces on the Northwind sample with no decisions (every flag left as suggested), drawn as if "Send to
- *  counsel" were chosen: the header's pill, the dialog's card (from 768) and the inside of the phone's sheet. */
+ *  counsel" were chosen: the header's pill, the dialog's card (from 744) and the inside of the phone's sheet. */
 export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook"> }) {
   const pill = useRef<HTMLButtonElement | null>(null);
   const sheetClose = useRef<HTMLButtonElement | null>(null);
@@ -149,9 +149,9 @@ export function HandoffDemo({ data }: { data: Pick<Props, "sample" | "playbook">
     <HandoffContext.Provider value={{ h, open: false, setOpen: () => {}, sent: true, pill }}>
       <div className="space-y-5">
         <HandoffPill />
-        {/* The dialog's card in place (from 768), its email scrolling under the glass header. */}
+        {/* The dialog's card in place (from 744), its email scrolling under the glass header. */}
         <HandoffDialogCard h={h} onClose={() => {}} className="h-[480px] w-[min(100%,calc(var(--handoff-measure)+var(--handoff-dialog-x)*2))]" />
-        {/* The inside of the phone's sheet (under 768), on the sheet's ground (excerpt), as production draws it. Positioned
+        {/* The inside of the phone's sheet (under 744), on the sheet's ground (excerpt), as production draws it. Positioned
             (relative), as the real sheet is (fixed): its glass header is absolute at its top, and without a positioned box
             here it escaped the overflow and drew at the top of /system, a dark band with the copy and Close circles beside
             the theme switch (Dec 18). */}
@@ -182,7 +182,7 @@ export function CopyTipDemo() {
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <div className="type-eyebrow text-faint">The dialog (768 and up)</div>
+        <div className="type-eyebrow text-faint">The dialog (744 and up)</div>
         <div className="grid grid-cols-2 gap-3">
           {states.map(([k, label]) => (
             <div key={k} className="space-y-1.5">
@@ -196,7 +196,7 @@ export function CopyTipDemo() {
         </div>
       </div>
       <div className="space-y-2">
-        <div className="type-eyebrow text-faint">The phone sheet (under 768)</div>
+        <div className="type-eyebrow text-faint">The phone sheet (under 744)</div>
         <div className="grid grid-cols-2 gap-3">
           {states.map(([k, label]) => (
             <div key={k} className="space-y-1.5">

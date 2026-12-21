@@ -1,11 +1,11 @@
 "use client";
-// The review screen: Margin from 768 wide up (the contract is the page, each rule a note beside the
+// The review screen: Margin from 744 wide up (the contract is the page, each rule a note beside the
 // clause it cites), Queue below that (one rule at a time, the full contract as a sheet). Picked Dec 7;
 // see docs/decisions/. Both views work on one review held here, so the selected rule, decisions, Explain
-// and a half-made dismissal carry over when the window crosses 768 (rotating a tablet, resizing a window).
-// Queue's open contract sheet doesn't: it only exists below 768.
-// The handoff to counsel (handoff.tsx) is held here too, built from the review's decisions: from 768 a dialog over the
-// review (Dec 16), the review inert behind it; under 768 Queue shows it as a sheet.
+// and a half-made dismissal carry over when the window crosses 744 (rotating a tablet, resizing a window).
+// Queue's open contract sheet doesn't: it only exists below 744.
+// The handoff to counsel (handoff.tsx) is held here too, built from the review's decisions: from 744 a dialog over the
+// review (Dec 16), the review inert behind it; under 744 Queue shows it as a sheet.
 
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { decisionsKey } from "../../lib/checks.ts";
@@ -15,7 +15,7 @@ import { Margin } from "./margin.tsx";
 import { Queue } from "./queue.tsx";
 import { useReview, type Props } from "./shared.tsx";
 
-const WIDE = "(min-width: 768px)";
+const WIDE = "(min-width: 744px)";
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia(WIDE);

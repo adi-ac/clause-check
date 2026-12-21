@@ -28,7 +28,7 @@ export const LANDING_WORDS = {
 };
 
 /** The page's width: the cards' row (4 × the card and 3 gaps from 1280) and the header over it. Its sides are 24px from
- *  768 up; on a phone they're Queue's page padding (queue.tsx's main and its header: 12px, or the safe area where it's
+ *  744 up; on a phone they're Queue's page padding (queue.tsx's main and its header: 12px, or the safe area where it's
  *  wider; Adi, Dec 18), so the landing page and the review line up. */
 export const LANDING_MAX = "mx-auto max-w-[1168px] md:px-6 max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:pr-[max(0.75rem,env(safe-area-inset-right))]";
 
@@ -49,10 +49,10 @@ export function Illustration() {
   return <div className="w-(--landing-illus-w) max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ILLUSTRATION_SVG }} />;
 }
 
-/** A sample as a card: the preview, its own height at every width (on a phone --sample-preview-phone, 200px; from 768
+/** A sample as a card: the preview, its own height at every width (on a phone --sample-preview-phone, 200px; from 744
  *  to 1279 --sample-preview-md, 222px, Dec 20; from 1280 --sample-preview-xl, 264px, Dec 19), over the text box. The
  *  preview box (sample-ground) holds the contract's first page as a page with Soft's shadow, drawn by ContractDocument
- *  at --sample-zoom (0.3 from 1280; from 768 to 1279 --sample-zoom-md, 0.32; on a phone --sample-zoom-phone,
+ *  at --sample-zoom (0.3 from 1280; from 744 to 1279 --sample-zoom-md, 0.32; on a phone --sample-zoom-phone,
  *  0.4, and the page's title --sample-title-phone on screen, 9.8px, set on its own; its headings
  *  --sample-head-weight-phone, 510, and § numbers --sample-ref-weight-phone, 460), so it's real text, cut off at the box's
  *  bottom, its top-right corner curled (PageCurl); then the company and the contract's title, one line each (a longer title ends in an
@@ -75,7 +75,7 @@ export function SampleCard({ s }: { s: SampleProps }) {
             moves, not the page, so the touch path's transform: scale on the page is untouched (Adi's pick, Dec 21,
             /proto/hover, Page rises; the card's edge no longer changes on hover). */}
         {/* The page's shadow is a filter on this wrapper, so it follows the cut corner. The page is drawn at
-            --sample-zoom with CSS zoom; on a touch screen from 768 up (an iPad, at every width) it's drawn at full
+            --sample-zoom with CSS zoom; on a touch screen from 744 up (an iPad, at every width) it's drawn at full
             size and scaled with a transform from its top left instead (Dec 20): iPad Safari drew the zoomed page at
             full size, its text unscaled, which Playwright's WebKit doesn't reproduce. The page's width and cut corner
             are the same either way; desktop (a fine pointer) and phones keep zoom. */}
@@ -124,7 +124,7 @@ export function SectionTitle({ id, children }: { id: string; children: ReactNode
 
 /** One playbook rule, read-only, as an open note looks: its title (Drummond 600) and tag, a divider, then Rule, Clause
  *  (its subject) and Counter (the standard fix) in the box's label-and-value rows, every value as plain text with no quotation marks
- *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so from 768 up, where the landing page's
+ *  (Adi, Dec 18). Nothing on it can be pressed. It fills its grid cell (h-full), so from 744 up, where the landing page's
  *  grid has rows of 1fr, every rule is as tall as the tallest; on a phone each hugs its content (Adi, Dec 18). */
 export function PlaybookRule({ r }: { r: Rule }) {
   const rows: [string, string][] = [

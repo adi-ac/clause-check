@@ -6,6 +6,12 @@
 }
 
 @theme {
+  /* The tablet breakpoint (md: and max-md:): 744px, not Tailwind's 768 (Adi, Dec 22; docs/decisions/2026-12-10-tablet.md).
+     An iPad mini is 744 wide in portrait (6th generation) or 756 (7th, A17 Pro), so it gets the tablet layout, as a
+     tablet should; 743 and under is the phone's. In rem, like Tailwind's other breakpoints, so they still sort in order.
+     The media queries below and WIDE in review-screen.tsx say the same width. */
+  --breakpoint-md: 46.5rem;
+
   /* ---------- Color roles ----------
      Every color on the review screen is one of these roles: set a role in markup (bg-surface, text-doc-text,
      border-line…), change its value here, never a one-off color. The values are Paper, picked and tuned by
@@ -43,14 +49,14 @@
   /* On a phone in dark the sample cards' preview is lighter (Adi's picks, Dec 19, /proto/landing13): the page
      oklch(0.22 0 0) (was doc-bg's black), the box behind it 0.075 (was sample-ground's 0.183), the hairlines between
      clauses 0.3 (was note-divider's 0.269; 1.27:1 on the page, decorative); the curl's flap unchanged. The samples'
-     section sets doc-bg, sample-ground and note-divider to these below 768. In light each is the role it stands in
+     section sets doc-bg, sample-ground and note-divider to these below 744. In light each is the role it stands in
      for (doc-bg, sample-ground, note-divider), so light is unchanged. */
   --color-sample-page-phone: oklch(1 0 0);
   --color-sample-ground-phone: oklch(0.99 0 0);
   --color-sample-divider-phone: oklch(0.935 0.001 80);
   /* On a phone the preview page's shadow and the curl's flap keep their values from before Dec 19 (/proto/landing20
-     changed them from 768 up): the samples' section sets --drop-sample-page to --drop-sample-page-phone (Soft at 6% and
-     8%, off in dark) and sample-flap to sample-flap-phone (white in light, 0.269 in dark) below 768. */
+     changed them from 744 up): the samples' section sets --drop-sample-page to --drop-sample-page-phone (Soft at 6% and
+     8%, off in dark) and sample-flap to sample-flap-phone (white in light, 0.269 in dark) below 744. */
   --color-page-shadow-phone: oklch(0 0 0 / 0.08);
   --color-page-shadow-near-phone: oklch(0 0 0 / 0.06);
   --color-sample-flap-phone: oklch(1 0 0);
@@ -112,7 +118,7 @@
   /* The phone's contract sheet's close button: surface's white in light; in dark 0.285, lighter than the sheet behind
      it (excerpt, 0.245; 1.13:1), where surface's 0.219 was darker (Adi's pick, Dec 11, /proto/phone11). */
   --color-sheet-close: oklch(1 0 0);
-  /* The brief dialog's copy and Close circles (CLOSE_ROUND, from 768): surface's white in light; in dark 0.285,
+  /* The brief dialog's copy and Close circles (CLOSE_ROUND, from 744): surface's white in light; in dark 0.285,
      sheet-close's gray, lighter than the dialog's own surface (0.219; 1.21:1), where they were the same ground
      (Adi's pick, Dec 17, /proto/brief-dark). Icon ink-2 10.00:1, ink on hover 12.15:1. */
   --color-dialog-btn: oklch(1 0 0);
@@ -177,13 +183,13 @@
   --color-card-shadow: oklch(0 0 0 / 0.05);
   --color-card-shadow-near: oklch(0 0 0 / 0.04);
   /* The landing page's sample cards: the contract's first page in the preview box, Soft (Adi's pick, Dec 18,
-     /proto/landing3, step 2 of 4), at 0.6 of its opacities from 768 (Adi's pick, Dec 19, /proto/landing20: 4.8% and
+     /proto/landing3, step 2 of 4), at 0.6 of its opacities from 744 (Adi's pick, Dec 19, /proto/landing20: 4.8% and
      3.6%; was 8% and 6%, which phones keep, page-shadow-phone). Off in dark, as every shadow (it did nothing there:
      black on the near-black ground). */
   --color-page-shadow: oklch(0 0 0 / 0.048);
   --color-page-shadow-near: oklch(0 0 0 / 0.036);
   /* The page curl on the sample cards' page (Adi's pick, Dec 18, /proto/curl): the flap, the page's back, white as the
-     page in light and a dim gray in dark (oklch 0.22 from 768, Adi's pick, Dec 19, /proto/landing20; was 0.269,
+     page in light and a dim gray in dark (oklch 0.22 from 744, Adi's pick, Dec 19, /proto/landing20; was 0.269,
      #262626, 0.16 of the way from the black page to the ink, which phones keep, sample-flap-phone), so it reads as the
      page's back without glaring; and the shadow it casts, black at 7.5% in both themes (in dark it shows only over the
      inset ground). Decorative. */
@@ -208,7 +214,7 @@
      at 0.1, the card edge's, so the circle keeps its size. */
   --color-seg-stroke: oklch(1 0 0 / 0);
   --color-seg-shadow: oklch(0 0 0 / 0.04);
-  /* On tablet (768 to 1279) the chosen segment in light (Adi's picks, Dec 10, /proto/tab, twice): a ring of black
+  /* On tablet (744 to 1279) the chosen segment in light (Adi's picks, Dec 10, /proto/tab, twice): a ring of black
      at 7.5% and no shadow, through shadow-seg-tab; no ring in dark, where the inward stroke does the work. Desktop
      and phones keep seg-edge and seg-shadow. */
   --color-seg-edge-tab: oklch(0 0 0 / 0.075);
@@ -229,7 +235,7 @@
   /* The sample cards' page: Soft as drop-shadows (a filter on a wrapper), so it follows the curl's cut corner; a
      box-shadow would be clipped away with the corner. */
   --drop-sample-page: drop-shadow(0 1px 2px var(--color-page-shadow-near)) drop-shadow(0 4px 14px var(--color-page-shadow));
-  /* On a phone, as before Dec 19 (the samples' section sets --drop-sample-page to it below 768). */
+  /* On a phone, as before Dec 19 (the samples' section sets --drop-sample-page to it below 744). */
   --drop-sample-page-phone: drop-shadow(0 1px 2px var(--color-page-shadow-near-phone)) drop-shadow(0 4px 14px var(--color-page-shadow-phone));
   --shadow-note: 0 8px 32px var(--color-note-shadow), 0 1px 2px var(--color-note-shadow-near);
   --shadow-sheet: 0 0 0 1px var(--color-sheet-edge), -16px 0 48px -12px var(--color-sheet-shadow);
@@ -535,7 +541,7 @@ body {
      gap), the company to the chevron 8px. */
   --picker-icon-gap: 6.5px; --picker-chevron-gap: 8px;
   /* Its padding, left and right (Adi's picks, Dec 12, /proto/refine; both were 10, px-2.5). The header picker is on
-     tablet only (768 to 1279); the phone's bar picker has its own (pl-4 pr-3). */
+     tablet only (744 to 1279); the phone's bar picker has its own (pl-4 pr-3). */
   --picker-pad-left: 11px; --picker-pad-right: 9.5px;
   /* The header picker's menu (tablet) 240px wide (Adi's pick, Dec 21, /proto/picker-menu; was fit content, w-max,
      204.91px on Northwind at 900 in the kit's fonts), at least the pill and at most the screen less 24px. The phone's bar
@@ -551,7 +557,7 @@ body {
      14.5px above the first reason; the reasons 10px apart (both were 6px, space-y-1.5). The last reason to Cancel 7px
      (Adi's pick, Dec 14, /proto/dismiss2; was --dismiss-gap's 10). */
   --dismiss-question-gap: 14.5px; --dismiss-gap: 10px; --dismiss-cancel-gap: 7px;
-  /* The handoff dialog from 768 (Adi's picks, Dec 16, /proto/handoff3): at most 72 characters of the tool's text wide
+  /* The handoff dialog from 744 (Adi's picks, Dec 16, /proto/handoff3): at most 72 characters of the tool's text wide
      plus its 24px sides (--handoff-measure, --handoff-dialog-x), at least 40px from the screen's top and bottom
      (--handoff-dialog-y) and 24 from its sides, and --handoff-dialog-h (80dvh) tall, centred (Adi's pick, Dec 16,
      /proto/handoff4); its header's buttons --handoff-btn tall (36px, 44 on touch, below) with --handoff-bar-pad (12px)
@@ -655,9 +661,9 @@ body {
      (--landing-section-rule-gap). */
   --landing-illus-w: 320px; --landing-top: 32px; --landing-illus-gap: 24px; --landing-lede-gap: 16px;
   --landing-samples-gap: 80px; --landing-title-gap: 100px; --landing-rules-gap: 60px; --landing-section-rule-gap: 16px;
-  /* On a phone (below 768) the same gaps have roles of their own (Adi's picks, Dec 19, /proto/landing18; they were the
+  /* On a phone (below 744) the same gaps have roles of their own (Adi's picks, Dec 19, /proto/landing18; they were the
      values above): 16 from the header to the illustration, 10 to the heading, 24 to the line, 60 to the samples and 60
-     from the samples to the "Contract Rules" title. app/page.tsx sets them with max-md:; from 768 the roles above. */
+     from the samples to the "Contract Rules" title. app/page.tsx sets them with max-md:; from 744 the roles above. */
   --landing-top-phone: 16px; --landing-illus-gap-phone: 10px; --landing-lede-gap-phone: 24px;
   --landing-samples-gap-phone: 60px; --landing-title-gap-phone: 60px;
   /* The "Contract Rules" title (Adi's pick, Dec 18, /proto/landing5): Drummond, as the heading, at 500 and 24px, centred
@@ -670,18 +676,18 @@ body {
   /* On hover the preview's page and its curl rise this far inside the box (Adi's pick, Dec 21, /proto/hover, Page
      rises; over --motion-sample-rise on --ease-menu-in). The card's edge doesn't change on hover. */
   --sample-rise: 6px;
-  /* On a phone (below 768) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
+  /* On a phone (below 744) the card isn't 3:4: its preview is this tall at every width, the text box under it as it is
      (Adi's pick, Dec 19, /proto/landing10; was the 3:4 card's rest, 410px at 390). */
   --sample-preview-phone: 200px;
   /* From 1280 the preview is 264px tall (Adi's pick, Dec 19, /proto/landing20; was the 3:4 card less the text box,
      271.73px in the fallback fonts at 1280 and 1440): the text box under it unchanged, the card no longer 3:4. */
   --sample-preview-xl: 264px;
-  /* From 768 to 1279 the preview is 222px tall and the page in it is drawn at 0.32× (Adi's picks, Dec 20,
+  /* From 744 to 1279 the preview is 222px tall and the page in it is drawn at 0.32× (Adi's picks, Dec 20,
      /proto/samples; were the 3:4 card less the text box, 394.41px at 1158 and 221.1 at 768, and 0.3×): its body text
      5.6px and its title 10.88px on screen. The preview sets --sample-zoom to --sample-zoom-md there, as a phone's sets
      it to --sample-zoom-phone; the inset, the curl and the page's shadow are unchanged, in px. */
   --sample-preview-md: 222px; --sample-zoom-md: 0.32;
-  /* On a phone the page in the preview is drawn at 0.4× (--sample-zoom-phone; 0.3× from 768): its body text 7px and its
+  /* On a phone the page in the preview is drawn at 0.4× (--sample-zoom-phone; 0.3× from 744): its body text 7px and its
      parties line 5.6px on screen. Its title is 9.8px on screen on its own (--sample-title-phone; the page sets
      --title-size to it divided by the scale, 24.5px at 0.4×, where the scale alone would make it 13.6px), at today's
      400. The inset, the anchor, the curl and the page's shadow are unchanged, in px (Adi's picks, Dec 19,
@@ -726,7 +732,7 @@ body {
      do inside them. 34.3px with a mouse, the pill as it was (20.3px of text, 6px above and below, a 1px edge); 44px on
      a touch screen (below). --pill-h-fine stays 34.3 for the picker on phones, which reaches 44 through ::before. */
   --pill-h-fine: 34.3px; --pill-h: var(--pill-h-fine);
-  /* On a phone (under 768, Dec 11, branch mobile): the height of the bottom bar's buttons and contract picker and of
+  /* On a phone (under 744, Dec 11, branch mobile): the height of the bottom bar's buttons and contract picker and of
      the theme switch, 44px with a mouse or on touch. */
   --bar-h: 44px;
   /* The contract sheet's close button: 40px (Adi's pick, Dec 11, /proto/phone7), its tap area --bar-h's 44. */
@@ -801,7 +807,7 @@ body {
      100ms out. */
   --motion-handoff-in: 240ms; --motion-handoff-out: 160ms; --motion-handoff-scale: 0.97; --motion-handoff-rise: 8px;
   --motion-handoff-fade-in: 150ms; --motion-handoff-fade-out: 100ms;
-  /* The header's pill, 768 and up (Adi's pick A, Dec 17, /proto/handoff7): it appears once "Send to counsel" is chosen
+  /* The header's pill, 744 and up (Adi's pick A, Dec 17, /proto/handoff7): it appears once "Send to counsel" is chosen
      on a note, fading in from --motion-pill-scale (0.95) at its right edge over --motion-pill-in (200ms) on
      --ease-menu-in, and leaves over --motion-pill-out (140ms) ease-out when the last is undone; Reduce motion, a fade,
      150ms in and 100ms out. It keeps its place while hidden, so nothing beside it moves (.handoff-pill). */
@@ -825,7 +831,7 @@ body {
      one pill shows). A change by keyboard doesn't move. Reduce motion: a --motion-theme-fade (150ms) cross-fade, the
      pill and the clip jump. */
   --motion-theme: 220ms; --ease-theme: cubic-bezier(0.645, 0.045, 0.355, 1); --motion-theme-fade: 150ms;
-  /* Margin's note opening and closing, 768 and up (Adi's pick, Dec 14, /proto/motion2, C "Unfold"): on the click, the
+  /* Margin's note opening and closing, 744 and up (Adi's pick, Dec 14, /proto/motion2, C "Unfold"): on the click, the
      card grows out of the pill to the box over --motion-unfold (260ms) on --ease-unfold, its edge and shadow there from
      the first frame, the box's content revealed as it grows; the pill's label goes by --unfold-label-out (30%) of
      the way as the box's title comes in from --unfold-title-from to --unfold-title-to (10% to 40%), on one line; the
@@ -888,7 +894,7 @@ body {
      --loading-gap under it, in type-loading-line: the contract's family (--font-read), italic, 450, 18.5px at 1.45
      (26.83px), muted. The kit serves Drummond upright and italic at 300–700 (read in Adi's browser). */
   --loader-size: 48px; --loading-gap: 24px;
-  /* Below 768 (Adi's picks, Dec 20, /proto/loading-phone, deleted; code in 963477c; the loader 49px since
+  /* Below 744 (Adi's picks, Dec 20, /proto/loading-phone, deleted; code in 963477c; the loader 49px since
      /proto/loader-phone, deleted, code in ca808cd and b267ddc): the loader 49px and the line 20px
      (its leading following, 29px); the loading screen sets them as --loader-size and --loading-line-size with max-md:. */
   --loader-size-phone: 49px; --loading-line-size-phone: 20px;
@@ -930,9 +936,9 @@ body {
 /* Below 1280 the header also holds the contract picker, a note pill 34.3px tall (20.3px of text, 6px above and below,
    a 1px edge), so the theme switch grows to match (Adi, Dec 10): every size × 1.1313, so its segments stay circles
    (29.1px) and it's 94.76 × 34.3px. From 1280, with no picker beside it, it stays 83.76 × 30.32, and on phones (under
-   768) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. Its icons are
+   744) too: there the lockup, the picker and a grown switch would be 27px wider than a 390 screen. Its icons are
    13.5px since Dec 11 (Adi's pick, /proto/sizes; 14.96 before). */
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 744px) and (max-width: 1279px) {
   :root {
     --switch-icon: 13.5px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
     /* Since Dec 11 the switch is the pill's height exactly (its group is set to --pill-h): each segment is that less
@@ -941,7 +947,7 @@ body {
   }
 }
 
-/* On a touch screen (a coarse pointer) the pill is 44px tall (--pill-h): the collapsed notes, and on tablet (768 to
+/* On a touch screen (a coarse pointer) the pill is 44px tall (--pill-h): the collapsed notes, and on tablet (744 to
    1279) the contract picker and the theme switch beside it, all fully rounded, the switch's segments 38.8px circles.
    From 1280 (no picker) and on phones each segment is a 28px circle, the width the touch targets had; on phones the
    picker keeps its 34.3px pill (--pill-h-fine) and reaches 44px through ::before, since a 44px switch would leave the
@@ -951,11 +957,11 @@ body {
   :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); --handoff-btn: 44px; }
 }
 
-/* On a phone (under 768) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
+/* On a phone (under 744) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
    bar's 44 before), mouse or touch, its track and gaps scaled from the desktop's at 44 (a 2.09px track, 0.91px gaps;
    its icons 15px since /proto/phone2, were 12.02): each segment the height less the track above and below, a 35.82px circle, 113.45px
    wide in all. Each segment's tap area reaches 10px above and below (::before): 55.82px tall, 35.82 wide. */
-@media (max-width: 767px) {
+@media (max-width: 743px) {
   :root {
     --switch-icon: 15px; --switch-track: 2.09px; --switch-gap: 0.91px;
     --switch-seg: calc(var(--switch-h-phone) - 2 * var(--switch-track));
@@ -1370,7 +1376,7 @@ button,
 
 /* ---------- The handoff's pill, phone bar button, tooltip and alert (Dec 17, /proto/handoff7) ---------- */
 
-/* The header's pill (768 and up) shows once "Send to counsel" is chosen on a note ([data-shown]); until then it keeps its
+/* The header's pill (744 and up) shows once "Send to counsel" is chosen on a note ([data-shown]); until then it keeps its
    place in the header's right-aligned group, invisible and out of reach, so the picker and the switch never move. CSS
    transitions, so an undo mid-entrance turns around from where it is. */
 /* Switching contracts from Margin's sidebar (app/review/contract-switch.ts; Adi's pick, Dec 21). While the selected

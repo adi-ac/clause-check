@@ -2,12 +2,12 @@
 // The handoff to counsel (BRIEF.md, "The handoff to counsel"; Adi's picks Dec 15–17, /proto/handoff to /proto/handoff7;
 // docs/decisions/2026-12-15-handoff.md). What the reviewer pastes into the email to counsel, built from the review's decisions by
 // lib/handoff.ts (buildHandoff, structured fields only): a memo, a brief rather than an email (Adi's pick, Dec 17).
-//   The entry appears once she chooses "Send to counsel" on a note (Dec 17). From 768 it's a pill in the header (HandoffPill;
-//   AppHeader places it, from 1280 left of the theme switch, from 768 to 1279 left of the contract picker): ballot (filled,
+//   The entry appears once she chooses "Send to counsel" on a note (Dec 17). From 744 it's a pill in the header (HandoffPill;
+//   AppHeader places it, from 1280 left of the theme switch, from 744 to 1279 left of the contract picker): ballot (filled,
 //   600) and "Counsel Brief", the number of items for counsel spoken; it fades in from 0.95 and keeps its place while
 //   hidden, so nothing beside it moves. On a phone the bottom bar's contract button's container widens to hold a ballot
 //   button (queue.tsx, BarContract).
-//   From 768 it opens a dialog over the review (HandoffDialog; Dec 16): a glass header with the subject on the left and
+//   From 744 it opens a dialog over the review (HandoffDialog; Dec 16): a glass header with the subject on the left and
 //   the copy button and Close on the right, each in its own circle; a copy shows "Copied" under the button (CopyTip). Then
 //   the info alert while notes are undecided, then the email. It opens and closes on CSS transitions (globals.css,
 //   .handoff-dialog); focus moves to the email and stays in the dialog; Escape and a click on the overlay close it; the
@@ -98,7 +98,7 @@ export function entryName(s: HandoffState) {
   return `${s.words?.pill ?? HANDOFF_WORDS.pill}${s.words?.count ? s.words.count(n) : `, ${n} ${n === 1 ? "item" : "items"}`}`;
 }
 
-/** The header's pill, 768 and up (Adi's picks, Dec 17, /proto/handoff7): the tablet contract picker's look
+/** The header's pill, 744 and up (Adi's picks, Dec 17, /proto/handoff7): the tablet contract picker's look
  *  (contract-picker.tsx), a collapsed note's pill with the picker's padding; Material Symbols Rounded mail (filled, 600,
  *  like the note box's state icons, at --state-icon-box) in picker-icon, then "Counsel Brief"; the number of items for
  *  counsel only spoken. It shows once "Send to counsel" is chosen on a note (.handoff-pill[data-shown] in globals.css:
@@ -127,7 +127,7 @@ export function HandoffPill() {
   );
 }
 
-// ---------- From 768: the dialog ----------
+// ---------- From 744: the dialog ----------
 
 /** The dialog's two buttons, copy and Close, each in its own circle --handoff-btn across (36px, 44 on touch), on their
  *  own ground (dialog-btn: white in light; in dark 0.285, lighter than the dialog's 0.219; Adi's pick, Dec 17) and the
@@ -175,7 +175,7 @@ export function CopyTip({ copy, className = CLOSE_ROUND, preview }: { copy: () =
   );
 }
 
-/** The info alert above the email (Adi's picks, Dec 17, /proto/handoff7), after MUI's standard info Alert: from 768 in
+/** The info alert above the email (Adi's picks, Dec 17, /proto/handoff7), after MUI's standard info Alert: from 744 in
  *  the dialog and on a phone in the sheet, only while some notes have no decision made in review. It says the email gathers
  *  every note sent to counsel and how many are undecided. A light blue ground (alert-bg), no border, --radius-alert
  *  corners; info (outlined, --alert-icon) in alert-icon on the left, --alert-icon-gap from the words; the words in
@@ -274,7 +274,7 @@ export function HandoffDialogCard({ h, onClose, body, ref, className = "", ...re
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 const isShown = (el: Element | null) => !!el && (el as HTMLElement).offsetParent !== null;
-/** Keeps Tab inside a modal (the dialog from 768, the sheet below): past the last stop to the first, before the first to
+/** Keeps Tab inside a modal (the dialog from 744, the sheet below): past the last stop to the first, before the first to
  *  the last, and from anywhere outside to the nearer end. */
 function trapTab(e: KeyboardEvent, box: HTMLElement | null) {
   if (e.key !== "Tab" || !box) return;
@@ -290,7 +290,7 @@ function trapTab(e: KeyboardEvent, box: HTMLElement | null) {
   }
 }
 
-/** From 768: the dialog over the review. Mounted closed, shown on the next frame (so the transition has a start); on
+/** From 744: the dialog over the review. Mounted closed, shown on the next frame (so the transition has a start); on
  *  close [data-open] goes at once (the overlay and the dialog stop taking clicks) and it unmounts when the dialog's
  *  opacity transition ends, with a timer as the floor. An open while it closes cancels that and turns it around. */
 export function HandoffDialog() {
@@ -381,7 +381,7 @@ export function HandoffDialog() {
   );
 }
 
-// ---------- Under 768: the sheet ----------
+// ---------- Under 744: the sheet ----------
 
 /** The phone's step: a sheet like the contract's (queue.tsx), on the same motion (sheet-motion.ts), its top the note's,
  *  the page dimmed by its own shadow. Focus moves to Close when it opens and back to the bar's mail button when it
