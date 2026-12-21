@@ -233,8 +233,8 @@ export function ContractPicker({ sample, samples: all, className = "", place = "
             {listbox(`${id}-heading`)}
           </div>
         ) : (
-          // On tablet (744 to 1279), under the pill, right-aligned, 240px wide (--picker-menu-w, Adi's pick, Dec 21; was
-          // w-max, fit content) and at least the pill, styled as an open note (rounded-note, the card edge,
+          // On tablet (744 to 1279), under the pill, right-aligned, 238px wide (--picker-menu-w, Adi's pick, Dec 21; was
+          // 240, and w-max, fit content, before) and at least the pill, styled as an open note (rounded-note, the card edge,
           // shadow-card), its rows 6px inside its edge. Over the rows, since Dec 13, the same overline as the phone's:
           // "Contracts" (type-eyebrow in faint) in line with the rows' text (px-2.5 inside the menu's padding, as a row's
           // text), 8px under the menu's padding (a row's own top padding) and 8px above the first row, naming the listbox.
