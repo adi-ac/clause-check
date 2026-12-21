@@ -6,7 +6,7 @@ AI contract review that checks a SaaS agreement against ten common rules, quotes
 
 A portfolio project about designing AI work that a non-lawyer can check and hand off. ClauseCheck reads a SaaS vendor contract against ten common rules, the kind a company's outside counsel sets for vendor contracts. It doesn't summarize the contract or chat about it. Every rule gets a verdict, every verdict quotes the contract word for word, and every flag comes with a suggested next step that you accept or override. What you decide turns into a short brief, so counsel only reads what needs a lawyer.
 
-![The ClauseCheck review on desktop: the Contracts sidebar with Northwind selected, the Northwind Master Subscription Agreement with the cited words in §3.2 Renewal underlined in orange, and beside it the open note for Auto-renewal term ≤ 12 months, Flagged, with its Finding, Rule and Impact.](docs/images/clausecheck-review.jpg)
+![The ClauseCheck review on desktop: the Contracts sidebar with Northwind selected, the Northwind Master Subscription Agreement with the cited words in §1.1 Term and Renewal underlined in orange, and beside it the open note for Auto-renewal term ≤ 12 months, Flagged, with its Finding, Rule and Impact.](docs/images/clausecheck-review.jpg)
 
 ## The essentials
 
