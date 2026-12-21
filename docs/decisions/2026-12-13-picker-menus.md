@@ -55,3 +55,13 @@ Both were `ink` (0.25 in light). Weights unchanged (570 chosen, 500 others); the
 - **Contrast** (the color report, 71/71 pass in both themes): light, both 13.64:1, Lc 100.2 on the menu and 12.14:1, Lc 92.2 on the highlighted row; dark, the chosen 14.69:1, Lc 94.1 and 12.15:1, Lc 91.6, the others 12.09:1, Lc 81.1 and 10.00:1, Lc 78.7.
 - **Cost:** in light the chosen company is told apart by its weight alone (570 against 500); in dark also by its lighter color.
 - **How the round showed it:** the real menus held open above the review (`ContractPicker`'s `preview` prop, for /proto pages only), since from 1280 there's no picker and on a phone the card covered the menu.
+
+## The tablet menu's width (Dec 21, /proto/picker-menu)
+
+Adi's pick from `/proto/picker-menu` (branch `refine`; the prototype is in commit 2514915, now deleted), tablet only (the header's `ContractPicker`, `place="header"`, 768 to 1279).
+
+- **Picked: 240px.** The menu (`[data-picker-menu="header"]`) is `w-(--picker-menu-w)`, the role `--picker-menu-w: 240px` in `app/globals.css`, still right-aligned to the pill, at least as wide as it (`min-w-full`) and at most the screen less 24px (`max-w-[calc(100vw-24px)]`).
+- **Set aside: fit content** (`w-max`), as wide as the longest row: 204.91px on Northwind at 900 in the kit's fonts (Adi's measurement), 217.63px in the fallback fonts here. The slider ran from 160 to 420px; below fit content the rows' titles wrapped onto a second line (rows 58px to 78px tall), as the real menu would.
+- **Checked** in the fallback fonts (the kit doesn't load in the cloud session), Chromium and WebKit, light and dark, at 768, 900 and 1279, with each of the six contracts chosen: the menu is 240px and right-aligned to the pill, and every row's company and title is on one line, nothing truncated, at least 22.4px to spare. In the kit's fonts the rows are narrower (fit content 204.91px on Northwind, so its longest row has about 35px to spare at 240); the chosen company's 570 against 500 changes a row by a pixel or so. Not checked in the kit's fonts in a browser from here.
+- **Unchanged:** the phone's bar menu (as wide as the note: 366px at 390), the rows' padding, the overline, the corners.
+- **Cost:** the menu no longer follows its content. A longer company or title would wrap at 240 instead of widening the menu.

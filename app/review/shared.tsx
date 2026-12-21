@@ -467,8 +467,13 @@ export function Lockup() {
  *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
  *  the switch's right edge on the notes'. In Queue it's on Queue's page padding. It's a glass bar (.app-bar in
  *  globals.css): what scrolls under it blends into a blur. */
+/** For /proto pages only (Dec 21, /proto/picker-menu): true holds the header's contract picker's menu open as a preview
+ *  (ContractPicker's `preview`). Production never provides it, so it's false there. */
+export const PickerPreview = createContext(false);
+
 export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "samples"> & { layout: "margin" | "queue" }) {
   const bar = "app-bar sticky top-0 z-30";
+  const pickerPreview = useContext(PickerPreview);
   if (layout === "queue") {
     // On a phone (Dec 11, branch mobile): the lockup and the theme switch only, on the page's own ground (no glass, no
     // fade, no edge: nothing scrolls under it). The contract picker is in the bottom bar (queue.tsx).
@@ -498,7 +503,7 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
         <div className={`flex items-center justify-end gap-2 ${NOTES_CELL} max-xl:w-max max-xl:justify-self-end`}>
           {/* The handoff's pill (handoff.tsx): left of the picker from 768 to 1279, left of the switch from 1280. */}
           <HandoffPill />
-          <ContractPicker sample={sample} samples={samples} className="xl:hidden" />
+          <ContractPicker sample={sample} samples={samples} className="xl:hidden" preview={pickerPreview} />
           <ThemeSwitch />
         </div>
       </div>

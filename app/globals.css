@@ -537,6 +537,10 @@ body {
   /* Its padding, left and right (Adi's picks, Dec 12, /proto/refine; both were 10, px-2.5). The header picker is on
      tablet only (768 to 1279); the phone's bar picker has its own (pl-4 pr-3). */
   --picker-pad-left: 11px; --picker-pad-right: 9.5px;
+  /* The header picker's menu (tablet) 240px wide (Adi's pick, Dec 21, /proto/picker-menu; was fit content, w-max,
+     204.91px on Northwind at 900 in the kit's fonts), at least the pill and at most the screen less 24px. The phone's bar
+     menu is as wide as the note. */
+  --picker-menu-w: 240px;
   /* The phone's bar picker: the company to its unfold icon 6px (Adi's pick, Dec 12, /proto/refine2; was 8, the
      tablet picker's --picker-chevron-gap, which stays). */
   --picker-bar-icon-gap: 6px;

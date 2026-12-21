@@ -3,7 +3,9 @@
 // header, left of the theme switch. Collapsed it's a note pill (white, the card edge, the pill's corners, padding and
 // height) with a leading description icon, sized like a note's state icon and in its own blue (picker-icon), and a
 // trailing chevron, and shows the
-// company alone, as wide as the longest company so it doesn't jump between contracts. Open, a listbox styled like an
+// company alone, hugging it (Adi, Dec 21: the pill is its own company's width, so it changes width with the contract;
+// the header's right group ends on the switch, so only the pill's left edge moves; it was as wide as the longest
+// company until then, which the phone's bar keeps). Open, a listbox styled like an
 // open note (its corners, 1px edge and shadow), under the "Contracts" overline (Dec 13, as on phones): each contract's
 // company with its title under it at the menu's padding, the chosen one's company in 570 (font-menu-chosen since Dec 13; 600 from Dec 10; a check marked it before). A button with aria-haspopup="listbox" and aria-expanded; in
 // the list, the arrow keys, Home and End move, Enter or Space chooses, Escape, Tab or a click outside close it, and
@@ -48,7 +50,7 @@ function go(id: string) {
 export function ContractPicker({ sample, samples: all, className = "", place = "header", preview = false }: Pick<Props, "sample" | "samples"> & { className?: string; place?: "header" | "bar"; preview?: boolean }) {
   const bar = place === "bar";
   // On a phone (the bar) the tablet-only samples aren't listed, but for the open one (Dec 20); on tablet (the header)
-  // every sample is. The keyboard's order and the pill's width (the longest company) follow what's listed.
+  // every sample is. The keyboard's order, and on a phone the pill's width (the longest company), follow what's listed.
   const samples = bar ? listedBeyondTablet(all, sample.id) : all;
   const [open, setOpen] = useState(preview);
   // A check run from the app (/run) isn't in the list (Dec 18): no row is chosen, and the pill names the check itself.
@@ -190,11 +192,12 @@ export function ContractPicker({ sample, samples: all, className = "", place = "
           </svg>
         )}
         <span className="sr-only">Contract: </span>
-        {/* As wide as the longest company: every name in one grid cell, all but the chosen one invisible. */}
+        {/* On tablet (the header) the chosen company alone, so the pill hugs it (Adi, Dec 21). In the phone's bar, as wide
+            as the longest company: every name in one grid cell, all but the chosen one invisible. */}
         {/* On a narrow phone (under about 382 wide) the name gives way, with an ellipsis, before the header overflows. */}
         <span className="grid min-w-0 font-medium text-ink">
-          {named.map((s, i) => (
-            <span key={s.id} aria-hidden={i !== shownAt || undefined} className={`col-start-1 row-start-1 truncate ${i === shownAt ? "" : "invisible"}`}>
+          {(bar ? named : [named[shownAt]]).map((s) => (
+            <span key={s.id} aria-hidden={s !== named[shownAt] || undefined} className={`col-start-1 row-start-1 truncate ${s === named[shownAt] ? "" : "invisible"}`}>
               {name(s)}
             </span>
           ))}
@@ -230,7 +233,8 @@ export function ContractPicker({ sample, samples: all, className = "", place = "
             {listbox(`${id}-heading`)}
           </div>
         ) : (
-          // On tablet (768 to 1279), under the pill, right-aligned, styled as an open note (rounded-note, the card edge,
+          // On tablet (768 to 1279), under the pill, right-aligned, 240px wide (--picker-menu-w, Adi's pick, Dec 21; was
+          // w-max, fit content) and at least the pill, styled as an open note (rounded-note, the card edge,
           // shadow-card), its rows 6px inside its edge. Over the rows, since Dec 13, the same overline as the phone's:
           // "Contracts" (type-eyebrow in faint) in line with the rows' text (px-2.5 inside the menu's padding, as a row's
           // text), 8px under the menu's padding (a row's own top padding) and 8px above the first row, naming the listbox.
@@ -239,7 +243,7 @@ export function ContractPicker({ sample, samples: all, className = "", place = "
               menu.current = el;
             }}
             data-picker-menu="header"
-            className={`absolute right-0 top-[calc(100%+6px)] z-40 w-max min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card ${open ? "" : "pointer-events-none"}`}
+            className={`absolute right-0 top-[calc(100%+6px)] z-40 w-(--picker-menu-w) min-w-full max-w-[calc(100vw-24px)] rounded-note border border-card-edge bg-surface p-1.5 shadow-card ${open ? "" : "pointer-events-none"}`}
           >
             <div id={`${id}-heading`} className="px-2.5 pt-2 type-eyebrow text-faint">
               {CONTRACTS_HEADING}
