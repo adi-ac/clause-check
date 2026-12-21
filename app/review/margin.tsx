@@ -1,7 +1,7 @@
 "use client";
-// Margin, the review screen from 768 wide up (review-screen.tsx picks it). Contract first: the contract is
+// Margin, the review screen from 744 wide up (review-screen.tsx picks it). Contract first: the contract is
 // the page, and each rule is a note in the margin beside the clause it cites, opening in place as the flag box
-// (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 768 the screen is Queue instead.
+// (flag-box.tsx). From 1280 wide the left sidebar lists the contracts. Below 744 the screen is Queue instead.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RuleResult } from "../../lib/pipeline/types.ts";
@@ -109,7 +109,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   const notesCol = useRef<HTMLDivElement>(null);
   const placeNotes = useRef<() => void>(() => {});
   // The open rule's cited words go 140px below the pane's top when Margin scrolls to them: with the note's unfold,
-  // on its clock (note-motion.ts), and at once when Margin mounts with a rule open (crossing 768 from Queue).
+  // on its clock (note-motion.ts), and at once when Margin mounts with a rule open (crossing 744 from Queue).
   const rule = useRef(r);
   rule.current = r;
   const scrollTarget = () => (page.current && rule.current ? clauseScrollTarget(page.current, rule.current, 140) : null);

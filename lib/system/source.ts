@@ -197,9 +197,9 @@ export function rootVars(css = read(CSS_PATH)) {
 
 export function overrides(css = read(CSS_PATH)) {
   return [
-    { when: "768 to 1279 wide (tablet)", query: "@media (min-width: 768px) and (max-width: 1279px)" },
+    { when: "744 to 1279 wide (tablet)", query: "@media (min-width: 744px) and (max-width: 1279px)" },
     { when: "A touch screen (coarse pointer)", query: "@media (pointer: coarse)" },
-    { when: "Under 768 wide (phone)", query: "@media (max-width: 767px)" },
+    { when: "Under 744 wide (phone)", query: "@media (max-width: 743px)" },
   ].map((o) => ({ ...o, decls: declarations(blockAfter(blockAfter(css, o.query), ":root {")) }));
 }
 

@@ -27,7 +27,7 @@ export interface Sample {
   run: PipelineOutput;
   /** The uploaded documents, in the order the run lists them. */
   documents: ContractDocument[];
-  /** On the landing page, a card only from 768 to 1279, where the cards are 3 × 2 (Dec 20): desktop's row and the
+  /** On the landing page, a card only from 744 to 1279, where the cards are 3 × 2 (Dec 20): desktop's row and the
    *  phone's column keep the first four. The review lists every sample at every width. */
   tabletOnly?: boolean;
   /** The contract's title where the lists show a shorter one (Dec 20): Trelica's drops "(version 2.0.0)" on the landing

@@ -183,7 +183,7 @@ export function ContractPicker({ sample, samples: all, className = "", place = "
             : "h-(--pill-h) max-md:h-(--pill-h-fine) border-card-edge pl-(--picker-pad-left) pr-(--picker-pad-right) hover:border-line-2 relative max-md:pointer-coarse:before:absolute max-md:pointer-coarse:before:inset-x-0 max-md:pointer-coarse:before:-inset-y-[5px]"
         }`}
       >
-        {/* In its own blue (picker-icon, Dec 10). Not on phones (under 768): with the lockup and the switch the header
+        {/* In its own blue (picker-icon, Dec 10). Not on phones (under 744): with the lockup and the switch the header
             would be 27px wider than a 390 screen. Never in the phone's bottom bar, where a button of its own opens the
             full contract with it. */}
         {!bar && (
@@ -233,7 +233,7 @@ export function ContractPicker({ sample, samples: all, className = "", place = "
             {listbox(`${id}-heading`)}
           </div>
         ) : (
-          // On tablet (768 to 1279), under the pill, right-aligned, 240px wide (--picker-menu-w, Adi's pick, Dec 21; was
+          // On tablet (744 to 1279), under the pill, right-aligned, 240px wide (--picker-menu-w, Adi's pick, Dec 21; was
           // w-max, fit content) and at least the pill, styled as an open note (rounded-note, the card edge,
           // shadow-card), its rows 6px inside its edge. Over the rows, since Dec 13, the same overline as the phone's:
           // "Contracts" (type-eyebrow in faint) in line with the rows' text (px-2.5 inside the menu's padding, as a row's

@@ -11,7 +11,7 @@
 //   --motion-page-out, the page's ground between, and the review fades in over --motion-page-in. Focus goes to the
 //   screen while it shows and to the review's header after, with no ring.
 // - The way back, from the review's lockup (a link to /) or the browser's back: the review fades out and the landing
-//   page fades in (from 768 it scrolls in its own scroller, [data-landing-scroll]; on phones the document).
+//   page fades in (from 744 it scrolls in its own scroller, [data-landing-scroll]; on phones the document).
 //   - The lockup returns to the very top, the header and illustration in view, and focus goes to the landing's main,
 //     with no ring, never to a card (Adi, Dec 21).
 //   - The browser's back returns to the card: scrolled so the card that was clicked is where it was, focus back on the
@@ -45,7 +45,7 @@ async function fade(el: HTMLElement | null, from: number, to: number, duration: 
   a.cancel();
 }
 
-/** The landing page's scroller from 768 (app/page.tsx, Dec 21), or null where the document scrolls (phones). */
+/** The landing page's scroller from 744 (app/page.tsx, Dec 21), or null where the document scrolls (phones). */
 function landingScroller() {
   const el = root()?.querySelector<HTMLElement>("[data-landing-scroll]");
   if (!el) return null;
@@ -130,7 +130,7 @@ export function PageTransition() {
       const was = card.current;
       const link = was ? [...document.querySelectorAll<HTMLAnchorElement>(`[data-page-root] a[data-opens-review][href="${was.href}"]`)].find((x) => x.offsetParent) : undefined;
       // The lockup (a push) goes to the very top, the header and illustration in view (Adi, Dec 21); the browser's back
-      // (a pop) puts the clicked card where it was, as back does everywhere. From 768 the landing page scrolls in its own
+      // (a pop) puts the clicked card where it was, as back does everywhere. From 744 the landing page scrolls in its own
       // area (data-landing-scroll, Dec 21); below, the document scrolls.
       const toCard = how === "pop" && !!was && !!link;
       const pane = landingScroller();

@@ -1,12 +1,12 @@
 "use client";
-// Queue, the review screen below 768 wide (review-screen.tsx picks it). Adi's redesign (Dec 11, branch mobile;
+// Queue, the review screen below 744 wide (review-screen.tsx picks it). Adi's redesign (Dec 11, branch mobile;
 // docs/decisions/2026-12-11-mobile.md): three parts filling the visible height, and the page itself never scrolls:
 // 1. the header (the lockup and the theme switch, on the page's ground);
 // 2. one note, always open, filling the height between them: every rule in turn, in the review's order, starting
 //    with the first on load and on a contract change; its heading and decision bar stay put and only what's between
 //    them scrolls; a swipe left or right moves to the next or previous note;
 // 3. the bottom bar: the full contract (a sheet from the bottom, as before), the contract picker, previous and next.
-// From 768 up the screen is Margin instead.
+// From 744 up the screen is Margin instead.
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {

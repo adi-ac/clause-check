@@ -2,7 +2,7 @@
 // /system's Color section (Adi's pick, Dec 12, "Two columns"), drawn from the generated data (lib/system/source.ts:
 // every role in both themes, where it's set, its job, and the color report's pairs). Roles are grouped by job; each is
 // a row with a light column and a dark column, each on its own theme's ground with that theme's pairs, Adi's choices
-// marked. Where the two columns don't fit side by side (under 768), they stack: light first, then dark.
+// marked. Where the two columns don't fit side by side (under 744), they stack: light first, then dark.
 
 import type { ColorRole, PairRow } from "../../lib/system/source.ts";
 

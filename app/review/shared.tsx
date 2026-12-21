@@ -476,7 +476,7 @@ export function Lockup() {
 }
 
 /** The app header (Dec 10): the lockup and the theme switch, nothing else, except that where there's no sidebar
- *  (768 to 1279; on a phone it's in the bottom bar since Dec 11) the contract picker (contract-picker.tsx) sits left of the switch, since it's the only way to change
+ *  (744 to 1279; on a phone it's in the bottom bar since Dec 11) the contract picker (contract-picker.tsx) sits left of the switch, since it's the only way to change
  *  contracts there (a native select after the lockup until Dec 10). It sits at
  *  the top of the view's scroll area (sticky), so it shares the page's width, scrollbar or not. In Margin it's laid
  *  out on Margin's grid: the lockup's left edge on the "Contracts" heading's from 1280 and on the contract's below,
@@ -512,11 +512,11 @@ export function AppHeader({ sample, samples, layout }: Pick<Props, "sample" | "s
           <Lockup />
         </div>
         <div className="max-xl:hidden" />
-        {/* Below 1280 (no sidebar) the contract picker sits left of the switch, at the notes' right edge. From 768 to 1279
+        {/* Below 1280 (no sidebar) the contract picker sits left of the switch, at the notes' right edge. From 744 to 1279
             the group is as wide as what it holds (the handoff's pill, the picker, the switch), reaching left past the notes'
             340px into the contract's empty header, so the picker keeps its width (Dec 15). */}
         <div className={`flex items-center justify-end gap-2 ${NOTES_CELL} max-xl:w-max max-xl:justify-self-end`}>
-          {/* The handoff's pill (handoff.tsx): left of the picker from 768 to 1279, left of the switch from 1280. */}
+          {/* The handoff's pill (handoff.tsx): left of the picker from 744 to 1279, left of the switch from 1280. */}
           <HandoffPill />
           <ContractPicker sample={sample} samples={samples} className="xl:hidden" preview={pickerPreview} />
           <ThemeSwitch />
