@@ -189,7 +189,7 @@ export function typeSystem() {
 }
 
 /** The variables of the `:root` block that holds the type roles and the layout's sizes, and the media blocks that
- *  override some of them (tablet, touch, phone). */
+ *  override some of them (tablet, phone; touch changes none since Dec 21). */
 export function rootVars(css = read(CSS_PATH)) {
   const at = css.indexOf("---------- Type roles");
   return declarations(blockAfter(css, ":root {", at));
@@ -198,7 +198,6 @@ export function rootVars(css = read(CSS_PATH)) {
 export function overrides(css = read(CSS_PATH)) {
   return [
     { when: "744 to 1279 wide (tablet)", query: "@media (min-width: 744px) and (max-width: 1279px)" },
-    { when: "A touch screen (coarse pointer)", query: "@media (pointer: coarse)" },
     { when: "Under 744 wide (phone)", query: "@media (max-width: 743px)" },
   ].map((o) => ({ ...o, decls: declarations(blockAfter(blockAfter(css, o.query), ":root {")) }));
 }

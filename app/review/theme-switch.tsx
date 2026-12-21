@@ -135,9 +135,9 @@ export function ThemeSwitch() {
   // height, with 4px around them (--switch-pad) in each segment, on a 2px faint track (--switch-track), 24px in all. No stroke on the track: the inset ground, like the front box. The
   // chosen segment is raised like the open note (seg-on, the card's faint edge, a soft shadow; in dark a lighter
   // gray, no edge or shadow). On tablet the switch is exactly the pill's height
-  // (--pill-h, the picker's and the notes'; 34.3px with a mouse, 44 on touch) and each segment is that less the track
-  // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way, mouse or touch;
-  // from 1280 on touch each segment is 28px; each hit area also reaches 10px above and below (::before).
+  // (--pill-h, the picker's and the notes'; 34.3px) and each segment is that less the track
+  // (--switch-seg), a circle; on a phone (Dec 11) it's 40px (--switch-h-phone) the same way. The sizes are
+  // the same with a mouse or on touch; each segment's hit area reaches 10px above and below (::before).
   return (
     <div ref={group} role="radiogroup" aria-label="Theme" onKeyDown={onKeyDown} className="relative isolate flex flex-none items-center gap-(--switch-gap) rounded-full bg-inset p-(--switch-track) md:max-xl:h-(--pill-h) max-md:h-(--switch-h-phone)">
       {/* The chosen pill: raised like the open note (seg-on, the card's faint edge, a soft shadow; on tablet its own ring,
