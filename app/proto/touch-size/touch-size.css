@@ -1,0 +1,231 @@
+/* Prototype only (/proto/touch-size, Dec 21): "Desktop sizes", the tap areas and their tint, and this page's own panel.
+   Never merged to main: delete app/proto/touch-size before the next merge of refine. */
+
+/* ---------- Desktop sizes: on a touch screen, 744 and up, what a mouse gets ----------
+   Every pointer: coarse rule and pointer-coarse: class of the review, undone:
+   - globals.css, @media (pointer: coarse): --pill-h (the closed notes, the picker, the brief's pill and, on tablet, the
+     theme switch), --switch-pad, --handoff-btn (the brief dialog's circles);
+   - flag-box.tsx: the decision buttons, the dismissal reasons (h-11 over h-9) and Cancel (h-11 over h-8);
+   - shared.tsx: the lockup's and the sidebar rows' 44px minimums.
+   (contract-picker.tsx's are the phone's, under 744; landing.tsx's is the preview's transform, not a size.) */
+@media (pointer: coarse) and (min-width: 744px) {
+  :root[data-touch-size="desktop"] {
+    --pill-h: var(--pill-h-fine);
+    --handoff-btn: 36px;
+    --switch-pad: 6.39px;
+  }
+  [data-touch-size="desktop"] [data-note-bar] button {
+    height: 36px;
+  }
+  [data-touch-size="desktop"] [data-note-bar] > div > button:not([aria-pressed]) {
+    height: 32px; /* Cancel: the only button straight inside the dismissal, the reasons being in a list of their own */
+  }
+  [data-touch-size="desktop"] header a[aria-label="ClauseCheck home"],
+  [data-touch-size="desktop"] [data-contracts-nav] a[data-contract] {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Their tap areas: an invisible ::before 44px tall, centred on the control and as wide as it (the -1px is the
+     control's own edge; percentages are of the box inside it). Absolute, so the layout never moves. The theme switch's
+     segments already have theirs, 10px above and below, with a mouse too; the sidebar's rows are taller than 44. */
+  [data-touch-size="desktop"] [data-note] > button:not([data-unfold-copy]),
+  [data-touch-size="desktop"] [data-note-bar] button,
+  [data-touch-size="desktop"] header a[aria-label="ClauseCheck home"],
+  [data-touch-size="desktop"] .size-\(--handoff-btn\) {
+    position: relative;
+  }
+  [data-touch-size="desktop"] [data-note] > button:not([data-unfold-copy])::before,
+  [data-touch-size="desktop"] header button[aria-haspopup="listbox"]::before,
+  [data-touch-size="desktop"] [data-handoff-pill]::before,
+  [data-touch-size="desktop"] [data-note-bar] button::before,
+  [data-touch-size="desktop"] header a[aria-label="ClauseCheck home"]::before,
+  [data-touch-size="desktop"] .size-\(--handoff-btn\)::before {
+    content: "";
+    position: absolute;
+    place-self: stretch;
+    inset: calc((100% - 44px) / 2) -1px;
+  }
+  /* The dialog's circles are 8px apart: 44px across too, the two areas meeting between them. */
+  [data-touch-size="desktop"] .size-\(--handoff-btn\)::before {
+    inset: calc((100% - 44px) / 2);
+  }
+  /* Cancel is 7px under the last reason, whose area takes 4: 1px up and 11 down (32 + 12 = 44), 2px between them, so
+     neither takes the other's edge when a browser rounds them to whole pixels. */
+  [data-touch-size="desktop"] [data-note-bar] > div > button:not([aria-pressed])::before {
+    inset: -1px 0 -11px;
+  }
+  /* A decision button shrinks to 0.97 while it's pressed, and its area with it: scaled back up, so a tap on the area's
+     edge still ends where it began. */
+  [data-touch-size="desktop"] [data-note-bar] button[aria-pressed]:active::before {
+    scale: calc(1 / 0.97);
+  }
+  /* The decision buttons on two rows (a narrow note and wide letters: Dismiss drops under the others, 6px below, marked
+     data-decisions-wrap on <html> by touch-size.tsx): the rows grow away from each other, 3px each between them. */
+  [data-touch-size="desktop"][data-decisions-wrap] [data-note-bar] button[aria-pressed]::before {
+    inset: -6px -1px -4px;
+  }
+  [data-touch-size="desktop"][data-decisions-wrap] [data-note-bar] button[aria-pressed]:last-child::before {
+    inset: -4px -1px -6px;
+  }
+}
+/* The switch's own padding with a mouse is 7.07px on tablet (its segments there come from the pill's height). */
+@media (pointer: coarse) and (min-width: 744px) and (max-width: 1279px) {
+  :root[data-touch-size="desktop"] {
+    --switch-pad: 7.07px;
+  }
+}
+
+/* ---------- Show tap areas ----------
+   The tint is drawn on the areas themselves. In "Today" a control is its own area (but the theme switch's segments, which
+   have theirs), so it gets a ::before exactly its size, only while the tint shows. */
+@media (min-width: 744px) {
+  [data-tap-areas] :is([data-note] > button:not([data-unfold-copy]), [data-note-bar] button, header a[aria-label="ClauseCheck home"], [data-contracts-nav] a[data-contract], .size-\(--handoff-btn\)) {
+    position: relative;
+  }
+  :where([data-tap-areas]) :where([data-note] > button:not([data-unfold-copy]), header button[aria-haspopup="listbox"], [data-handoff-pill], [data-note-bar] button, [data-contracts-nav] a[data-contract], .size-\(--handoff-btn\))::before {
+    content: "";
+    position: absolute;
+    place-self: stretch;
+    inset: -1px;
+  }
+  :where([data-tap-areas]) :where(header a[aria-label="ClauseCheck home"], [data-note-bar] > div > button:not([aria-pressed]))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  [data-tap-areas] :is([data-note] > button:not([data-unfold-copy]), header button[aria-haspopup="listbox"], [data-handoff-pill], [data-note-bar] button, header a[aria-label="ClauseCheck home"], [data-contracts-nav] a[data-contract], .size-\(--handoff-btn\), header [role="radio"])::before {
+    background: rgb(0 120 255 / 0.2);
+    box-shadow: inset 0 0 0 1px rgb(0 120 255 / 0.7);
+  }
+}
+
+/* ---------- The panel ----------
+   Literal colors, a neutral dark chrome, not the app's roles; 44px targets. At the bottom left, at most 340px wide: it
+   ends at 352, and the notes column never starts before 380 (at 744). */
+.ts-outside {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+.ts-panel,
+.ts-show {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  box-sizing: border-box;
+  border: 1px solid #333;
+  background: #161616;
+  color: #d6d6d6;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.ts-panel {
+  display: grid;
+  gap: 8px;
+  width: 340px;
+  padding: 0 12px 12px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+}
+.ts-show {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: #f2f2f2;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ts-panel :is(button, select):focus-visible,
+.ts-show:focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 2px;
+}
+.ts-panel button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #b4b4b4;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0 -12px;
+  padding: 0 4px 0 14px;
+  border-bottom: 1px solid #2a2a2a;
+  color: #fff;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ts-panel .ts-hide {
+  min-width: 56px;
+}
+.ts-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #2f2f2f;
+  border-radius: 12px;
+  background: #0d0d0d;
+}
+.ts-seg button {
+  padding: 0 8px;
+  border-radius: 9px;
+}
+.ts-panel .ts-seg button[aria-checked="true"] {
+  background: #303030;
+  color: #fff;
+}
+.ts-note {
+  margin: 0;
+  color: #a0a0a0;
+}
+.ts-panel .ts-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  color: #d6d6d6;
+}
+.ts-knob {
+  width: 40px;
+  height: 24px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: radial-gradient(circle at 12px 50%, #fff 9px, transparent 9.5px) #444;
+}
+[aria-checked="true"] > .ts-knob {
+  background: radial-gradient(circle at 28px 50%, #fff 9px, transparent 9.5px) #0a78ff;
+}
+.ts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.ts-row select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 24px 0 10px;
+  border: 1px solid #333;
+  border-radius: 12px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #0d0d0d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23b4b4b4' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") right 10px center / 10px no-repeat;
+  color: #f0f0f0;
+  font: 16px/1.2 system-ui, -apple-system, sans-serif; /* 16: no zoom on focus in Safari on iPad */
+}
