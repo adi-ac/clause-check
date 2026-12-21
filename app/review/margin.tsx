@@ -90,7 +90,7 @@ export function Note({ r, review, playbook, sample }: { r: RuleResult; review: R
     );
   }
   return (
-    // Its sides pad --note-pad-x (16px) and its top --note-pad-top (16px, for Adi's review, Dec 21; was 14, py-3.5); its bottom --note-pad-end-bar (16px) under the
+    // Its sides pad --note-pad-x (16px) and its top --note-pad-top (16px, Adi's pick, Dec 21; was 14, py-3.5); its bottom --note-pad-end-bar (16px) under the
     // decision buttons, --note-pad-end (22px) under a Passed note's last row (Adi's picks, Dec 21, /proto/note-pad; were
     // 14 all round, p-3.5, and 23 for a Passed note). Its corners (Dec 13): 18px at the top, 24px at the bottom over the decision buttons; a Passed note has no buttons
     // and takes the top's 18px at the bottom too. Its dividers are note-divider (Dec 13: note-rule's value in light, as
