@@ -289,7 +289,17 @@ function ShareMargin({ sample, samples, playbook, review, notFound, layout }: Pr
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <AppHeader sample={sample} samples={samples} layout="margin" />
         <div ref={content} className={`relative ${MARGIN_GRID}`}>
-          <ContractsNav sample={sample} samples={samples} />
+          {/* A click on a contract does nothing here: the sidebar's switch would take the frame to the real review. */}
+          <div
+            className="contents"
+            onClickCapture={(e) => {
+              if (!(e.target as Element).closest("a")) return;
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <ContractsNav sample={sample} samples={samples} />
+          </div>
           <div className="min-w-0 [--color-hairline:var(--color-note-divider)]">
             <ContractDocument sample={sample} current={r} />
             <div className="h-[40vh]" />
