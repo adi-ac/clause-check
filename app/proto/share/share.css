@@ -1,0 +1,342 @@
+/* Prototype only (/proto/share, Dec 20; brought back on Dec 21): the page around the share image's frame and its Tune
+   card. Literal colors, not the app's roles: a neutral gray behind the frame so its edges show in either theme. Never
+   merged to main: delete app/proto/share before the next merge of refine. */
+.share-backdrop {
+  min-height: 100dvh;
+  background: #8c8c8c;
+  font: 13px/1.4 system-ui, -apple-system, sans-serif;
+  color: #111;
+}
+/* Centred when it fits, scrolling from the top left when it doesn't (margin: auto never pushes it off the page). */
+.share-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100dvh;
+  min-width: fit-content;
+  padding: 32px;
+  box-sizing: border-box;
+  align-content: center;
+}
+.share-stage[data-hidden] {
+  padding: 0;
+}
+.share-frame {
+  display: block;
+  flex: none;
+  border: 0;
+  background: #fff;
+}
+.share-beside {
+  width: 200px;
+  flex: none;
+}
+.share-beside p {
+  margin: 0 0 6px;
+}
+.share-beside-size {
+  font-weight: 600;
+}
+.share-beside-fit,
+.share-readout {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.share-beside-fit[data-inside="true"] {
+  background: #c9f0d2;
+  color: #0b4a1c;
+}
+.share-beside-fit[data-inside="false"] {
+  background: #ffd6cc;
+  color: #6b1a07;
+}
+.share-tune .share-readout {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.share-tune .share-readout[data-inside="true"] {
+  background: rgba(80, 200, 120, 0.22);
+}
+.share-tune .share-readout[data-inside="false"] {
+  background: rgba(255, 120, 100, 0.22);
+}
+/* The page scale: the clip is the frame (the image), the iframe inside it laid out at size × scale and shrunk back. */
+.share-clip {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #fff;
+}
+.share-clip[data-window] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+}
+.share-clip .share-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+/* The probe: laid out like the frame at each scale in turn, never seen and never in the way. */
+.share-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 630px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.share-beside-scale {
+  color: #222;
+}
+.share-smallest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.share-tune .share-use {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The Tune card: a small dark panel over the page, centred and draggable by its head from 768 wide (pinned to the
+   bottom below that), closed with × and reopened with the Tune button. Its own styles, written for this page. */
+.share-tune-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483646;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: #1c1c1c;
+  color: #f2f2f2;
+  font: 600 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+.share-tune-toggle[data-active] {
+  background: #f2f2f2;
+  color: #111;
+}
+.share-tune {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 312px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 10px 14px 14px;
+  border: 1px solid #333;
+  border-radius: 12px;
+  background: #161616;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color: #d6d6d6;
+  font: 12px/1.4 system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 150ms ease;
+}
+.share-tune[data-dim] {
+  opacity: 0.35;
+}
+.share-tune[data-dim]:hover {
+  opacity: 0.9;
+}
+@media (max-width: 767px) {
+  .share-tune {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 56px;
+    width: auto;
+    max-height: 60dvh;
+  }
+}
+.share-tune-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -14px 4px;
+  padding: 0 10px 8px 14px;
+  border-bottom: 1px solid #2a2a2a;
+  color: #9a9a9a;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.share-tune-head:active {
+  cursor: grabbing;
+}
+.share-tune-head b {
+  color: #fff;
+  font-weight: 600;
+}
+.share-tune-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.share-tune button {
+  font: inherit;
+  cursor: pointer;
+}
+.share-tune button:focus-visible,
+.share-tune select:focus-visible,
+.share-tune input:focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 1px;
+}
+.share-tune-tools button:not(.share-tune-close) {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: transparent;
+  color: #cfcfcf;
+}
+.share-tune-tools button:not(.share-tune-close):hover {
+  background: #242424;
+  color: #fff;
+}
+.share-tune-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9a9a9a;
+  font-size: 18px !important;
+  line-height: 1;
+}
+.share-tune-close:hover {
+  background: #242424;
+  color: #fff;
+}
+.share-tune-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #2a2a2a;
+}
+.share-tune-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 0;
+  color: #fff;
+  font-weight: 600;
+}
+.share-tune-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #9a9a9a;
+}
+.share-tune-label output {
+  color: #fff;
+}
+.share-tune select {
+  width: 100%;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #0f0f0f;
+  color: #f2f2f2;
+  font: inherit;
+}
+.share-tune input[type="range"] {
+  width: 100%;
+  margin: 2px 0;
+  accent-color: #f2f2f2;
+}
+.share-tune-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d6d6d6;
+}
+.share-tune-check input {
+  margin: 0;
+  accent-color: #f2f2f2;
+}
+.share-tune-check:has(input:disabled) {
+  color: #6b6b6b;
+}
+.share-tune-note {
+  margin: 0;
+  color: #8a8a8a;
+}
+.share-tune-seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #0f0f0f;
+}
+.share-tune-seg button {
+  flex: 1;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a8a8a8;
+  white-space: nowrap;
+}
+.share-tune-seg button:hover {
+  color: #fff;
+}
+.share-tune-seg button[data-active] {
+  background: #2e2e2e;
+  color: #fff;
+}
+.share-tune-readout {
+  margin: 0;
+}
+.share-tune-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 0 8px;
+}
+.share-tune-actions button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #222;
+  color: #f2f2f2;
+}
+.share-tune-actions button:hover:not(:disabled) {
+  background: #2c2c2c;
+}
+.share-tune-actions button:disabled {
+  color: #5e5e5e;
+  cursor: default;
+}
