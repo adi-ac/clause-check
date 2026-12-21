@@ -1,9 +1,13 @@
 // Prototype only (/proto/share, Dec 20): what the Tune card sets and the frame draws, shared by both. Never merged to
 // main: delete app/proto/share before the next merge of refine (its code stays in its commit).
 
+import type { Layout } from "./rework.ts";
+
 export type FrameTheme = "light" | "dark";
 export interface ShareConfig {
-  /** The open rule: a flagged or passed rule; its clause comes first after the parties line. */
+  /** How Northwind's top is reworked (rework.ts): the term first, as one clause or two. */
+  layout: Layout;
+  /** The open rule: a flagged or passed rule. */
   rule: string;
   /** Show the not-found notes beside the parties line (hidden at first, so nothing stacks above the open note). */
   notFound: boolean;
@@ -12,12 +16,13 @@ export interface ShareConfig {
   theme: FrameTheme;
 }
 
-export const START: ShareConfig = { rule: "r1", notFound: false, chosen: false, theme: "light" };
+export const START: ShareConfig = { layout: "merged", rule: "r1", notFound: false, chosen: false, theme: "light" };
 
 export function readConfig(raw: string | null): ShareConfig {
   try {
     const o = raw ? JSON.parse(raw) : {};
     return {
+      layout: o.layout === "split" ? "split" : "merged",
       rule: typeof o.rule === "string" ? o.rule : START.rule,
       notFound: typeof o.notFound === "boolean" ? o.notFound : START.notFound,
       chosen: typeof o.chosen === "boolean" ? o.chosen : START.chosen,

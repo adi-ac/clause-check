@@ -1,11 +1,14 @@
 "use client";
-// Prototype only (/proto/share, Dec 20): the page inside /proto/share's frame, Margin (margin.tsx) on Northwind reworked
-// for a social share image, so a whole open note shows above the fold at 1440 × 900 and 1200 × 630. Only what the page
-// draws changes; data/northwind-msa.json, the key and the saved run are as they are:
-// - the open rule's clause comes first after the parties line, the rest in their order;
+// Prototype only (/proto/share, Dec 20; reworked Dec 21): the page inside /proto/share's frame, Margin (margin.tsx) on
+// Northwind reworked for a social share image, so a whole open note shows above the fold at 1440 × 900 and 1200 × 630.
+// Only what the page draws changes; data/northwind-msa.json, the key and the saved run are as they are:
+// - Northwind's top reads as a real contract would: the term first under natural numbering (rework.ts), as one clause,
+//   §1.1 Term and Renewal, or two, §1.1 Initial Term and §1.2 Renewal; then §2.1 Definitions, §3.1 Access to the
+//   Services and the rest. (Until Dec 21 the open rule's clause was moved to the front, so §3.2 sat above §1.1.)
 // - the not-found notes beside the parties line are hidden unless the Tune card shows them;
-// - the open rule (a flagged or passed rule; Auto-renewal term ≤ 12 months, §3.2, at first) is open on load with its
-//   quote underlined, and nothing else is open; the page loads at the top and doesn't scroll to the clause;
+// - the open rule (a flagged or passed rule; Auto-renewal term ≤ 12 months, in §1.1, at first) is open on load with its
+//   quote underlined, and nothing else is open; the page loads at its top for a rule cited in §1, else scrolled to the
+//   rule's cited words as the review does (140px below the top);
 // - its suggested decision can show as chosen; the theme is Light or Dark, set on this frame's <html> only (never
 //   kept, so the app's own choice is untouched).
 // It takes its settings from ?c= on load and then from the page around it (postMessage), and reports the open note's
@@ -15,29 +18,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { buildHandoff } from "../../../lib/handoff.ts";
 import type { RuleResult } from "../../../lib/pipeline/types.ts";
+import { rework } from "./rework.ts";
 import { ContractDocument } from "../../review/contract-document.tsx";
 import { HandoffContext, HandoffDialog, type HandoffState } from "../../review/handoff.tsx";
 import { Note } from "../../review/margin.tsx";
-import { AppHeader, ContractsNav, MARGIN_GRID, NOTES_CELL, SHELL, locate, useReview, type Props, type Review } from "../../review/shared.tsx";
+import { AppHeader, ContractsNav, MARGIN_GRID, NOTES_CELL, SHELL, clauseScrollTarget, firstCited, locate, useReview, type Props, type Review } from "../../review/shared.tsx";
 import { readConfig, START, type FrameMessage, type PageMessage, type ShareConfig, type ShareMeasure } from "./share-config.ts";
 
 const post = (m: FrameMessage) => {
   if (window.parent !== window) window.parent.postMessage(m, location.origin);
 };
-
-/** The sample with the open rule's cited clause moved to the front of its document, the others in their order. */
-function moveUp(sample: Props["sample"], r: RuleResult | undefined): Props["sample"] {
-  const q = r?.quotes.find((x) => x.role === "primary") ?? r?.quotes[0];
-  if (!q) return sample;
-  return {
-    ...sample,
-    documents: sample.documents.map((d) => {
-      if (d.file !== q.file) return d;
-      const c = d.clauses.find((x) => x.id === q.clauseId);
-      return c ? { ...d, clauses: [c, ...d.clauses.filter((x) => x !== c)] } : d;
-    }),
-  };
-}
 
 export function ShareFrame(props: Props) {
   const [cfg, setCfg] = useState<ShareConfig>(START);
@@ -64,8 +54,9 @@ export function ShareFrame(props: Props) {
     document.documentElement.dataset.theme = cfg.theme;
   }, [cfg.theme]);
 
-  const byId = useMemo(() => new Map(props.sample.run.results.map((r) => [r.ruleId, r])), [props.sample]);
-  const sample = useMemo(() => moveUp(props.sample, byId.get(cfg.rule)), [props.sample, byId, cfg.rule]);
+  // Northwind reworked in memory (rework.ts): the clauses, their numbers and every reference to them in the run.
+  const sample = useMemo(() => rework(props.sample, cfg.layout).sample, [props.sample, cfg.layout]);
+  const byId = useMemo(() => new Map(sample.run.results.map((r) => [r.ruleId, r])), [sample]);
   const review = useReview(sample);
   const { items, current } = review;
 
@@ -120,8 +111,8 @@ export function ShareFrame(props: Props) {
   // The handoff, as review-screen.tsx holds it, so the header's pill shows once "Send to counsel" is chosen.
   const [prepared] = useState(() => new Date());
   const h = useMemo(
-    () => buildHandoff({ run: props.sample.run, documents: props.sample.documents, playbook: props.playbook, vendor: props.sample.vendor, decisions: review.decisions, prepared }),
-    [props.sample, props.playbook, review.decisions, prepared],
+    () => buildHandoff({ run: sample.run, documents: sample.documents, playbook: props.playbook, vendor: sample.vendor, decisions: review.decisions, prepared }),
+    [sample, props.playbook, review.decisions, prepared],
   );
   const [open, setOpen] = useState(false);
   const pill = useRef<HTMLButtonElement | null>(null);
@@ -153,7 +144,7 @@ export function ShareFrame(props: Props) {
   return (
     <HandoffContext.Provider value={handoff}>
       <div className="contents" inert={open || undefined}>
-        <ShareMargin {...props} sample={sample} review={noteReview} notFound={cfg.notFound} rule={cfg.rule} />
+        <ShareMargin {...props} sample={sample} review={noteReview} notFound={cfg.notFound} layout={cfg.layout} />
       </div>
       <HandoffDialog />
     </HandoffContext.Provider>
@@ -214,16 +205,21 @@ function targetLine(box: HTMLElement, x: RuleResult | undefined) {
   return lineCenter(para, at[0] - Number(para.dataset.at));
 }
 
-function ShareMargin({ sample, samples, playbook, review, notFound, rule }: Props & { review: Review; notFound: boolean; rule: string }) {
+function ShareMargin({ sample, samples, playbook, review, notFound, layout }: Props & { review: Review; notFound: boolean; layout: string }) {
   const { items, current: r } = review;
   const page = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   // Hidden: a rule no clause addresses (its note sits beside the parties line, above the open note).
   const notes = review.pageOrder.filter((x) => notFound || x.state !== "not_found");
-  // A new open rule starts at the page's top.
+  // A rule cited in §1 (the term, at the top) shows the page from its top; any other, its cited words 140px below the
+  // top, as the review scrolls to them. After the notes are placed (the layout effect below runs first).
   useEffect(() => {
-    if (page.current) page.current.scrollTop = 0;
-  }, [rule]);
+    const pane = page.current;
+    if (!pane) return;
+    const q = firstCited(r);
+    const to = !r || !q || q.clauseId.startsWith("1.") ? 0 : clauseScrollTarget(pane, r, 140);
+    pane.scrollTop = to ?? 0;
+  }, [r?.ruleId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const id = requestAnimationFrame(() => setReady(true));

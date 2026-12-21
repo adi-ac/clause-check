@@ -1,8 +1,8 @@
 "use client";
 // Prototype only (/proto/share, Dec 20): the page around the frame. The frame is an iframe of /proto/share/frame at
 // exactly the chosen size (1440 × 900, 1200 × 630 or the window), so its media queries and fonts are the page's own and a
-// screenshot of the frame is the image. The Tune card sets the open rule, the suggested decision, the not-found notes
-// and the theme (sent to the frame by postMessage), and the frame reports the open note's edges, shown beside the frame
+// screenshot of the frame is the image. The Tune card sets how Northwind's top reads (rework.ts), the open rule, the
+// suggested decision, the not-found notes and the theme (sent to the frame by postMessage), and the frame reports the open note's edges, shown beside the frame
 // and in the card. "Hide controls" leaves only the frame; Escape (on the page or in the frame) brings them back.
 // The page scale (1.0–2.0) lays the page out at the frame's size times the scale and shrinks it back to the frame's
 // size (the iframe at size × scale, scaled by 1 / scale inside a clip of the frame's size), so more fits in the image.
@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { writeClipboard } from "../../review/handoff.tsx";
+import { LAYOUTS, type Layout } from "./rework.ts";
 import { readConfig, START, type FrameMessage, type PageMessage, type ShareConfig, type ShareMeasure } from "./share-config.ts";
 import "./share.css";
 
@@ -35,7 +36,7 @@ const START_SCALE = 1;
 const SCALES = Array.from({ length: Math.round((SCALE[1] - SCALE[0]) / SCALE[2]) + 1 }, (_, i) => Math.round((SCALE[0] + i * SCALE[2]) * 100) / 100);
 const fmt = (n: number) => n.toFixed(2);
 /** What the smallest scale depends on (not the theme). */
-const searchKey = (c: ShareConfig, w: number, h: number) => JSON.stringify([c.rule, c.chosen, c.notFound, w, h]);
+const searchKey = (c: ShareConfig, w: number, h: number) => JSON.stringify([c.layout, c.rule, c.chosen, c.notFound, w, h]);
 const ROUTE: Record<"counsel" | "handle", string> = { counsel: "Send to counsel", handle: "I’ll handle it" };
 
 /** Whether the open note's bottom edge is inside the frame, in words, in the image's pixels (the frame reports its own,
@@ -52,8 +53,10 @@ function fit(m: ShareMeasure | null) {
     : { inside: false, text: `Outside: the open note's bottom edge is at ${b}px, ${Math.max(1, b - h)}px below the frame's ${h}` };
 }
 
-export function ShareProto({ rules }: { rules: RuleOption[] }) {
+export function ShareProto({ rules: byLayout, failures }: { rules: Record<Layout, RuleOption[]>; failures: Record<Layout, string[]> }) {
   const [cfg, setCfg] = useState<ShareConfig>(START);
+  // The rule picker in the chosen layout's numbers (page.tsx, rework.ts).
+  const rules = byLayout[cfg.layout];
   const [size, setSize] = useState<Size>(START_SIZE);
   const [scale, setScale] = useState(START_SCALE);
   const scaleRef = useRef(scale);
@@ -192,7 +195,7 @@ export function ShareProto({ rules }: { rules: RuleOption[] }) {
   useEffect(() => {
     if (probeReady) search(cfg, probeW, probeH);
     // The theme doesn't move the note, so it doesn't start a search.
-  }, [probeReady, cfg.rule, cfg.chosen, cfg.notFound, probeW, probeH, search]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [probeReady, cfg.layout, cfg.rule, cfg.chosen, cfg.notFound, probeW, probeH, search]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sz = sizeNow;
   const smallest = found && found.key === searchKey(cfg, probeW, probeH) ? { state: "done" as const, at: found.at } : null;
@@ -254,6 +257,7 @@ export function ShareProto({ rules }: { rules: RuleOption[] }) {
       {!hidden && (
         <Tune
           rules={rules}
+          failures={failures[cfg.layout]}
           cfg={cfg}
           setCfg={setCfg}
           size={size}
@@ -270,7 +274,8 @@ export function ShareProto({ rules }: { rules: RuleOption[] }) {
             [
               "From /proto/share (Margin on Northwind for the share image; the contract, the key and the saved run unchanged)",
               `  Frame: ${sz.label}${sz.w ? "" : ` (${m?.w ?? "?"} × ${m?.h ?? "?"})`}`,
-              `  Open rule: ${rule?.id} ${rule?.title} (${rule?.state}, ${rule?.clause}), its clause first after the parties line`,
+              `  Contract top: ${LAYOUTS.find((l) => l.id === cfg.layout)?.label} (rework.ts; the contract's words, the key and the saved run unchanged)`,
+              `  Open rule: ${rule?.id} ${rule?.title} (${rule?.state}, ${rule?.clause})`,
               `  Suggested decision: ${rule?.suggested ? `${ROUTE[rule.suggested]}, ${cfg.chosen ? "shown as chosen" : "not chosen"}` : "none (a passed rule)"}`,
               `  Not-found notes: ${cfg.notFound ? "shown" : "hidden"}`,
               `  Theme: ${cfg.theme === "light" ? "Light" : "Dark"}`,
@@ -288,9 +293,10 @@ export function ShareProto({ rules }: { rules: RuleOption[] }) {
 // ---------- The Tune card ----------
 
 function Tune({
-  rules, cfg, setCfg, size, setSize, scale, setScale, smallestText, smallestAt, layoutAt, fitText, inside, onHide, copyText,
+  rules, failures, cfg, setCfg, size, setSize, scale, setScale, smallestText, smallestAt, layoutAt, fitText, inside, onHide, copyText,
 }: {
   rules: RuleOption[];
+  failures: string[];
   cfg: ShareConfig;
   setCfg: (f: (c: ShareConfig) => ShareConfig) => void;
   size: Size;
@@ -389,6 +395,23 @@ function Tune({
           </div>
 
           <fieldset className="share-tune-group">
+            <legend>Contract top</legend>
+            <div className="share-tune-seg" role="radiogroup" aria-label="Contract top">
+              {LAYOUTS.map((l) => (
+                <button key={l.id} type="button" role="radio" aria-checked={cfg.layout === l.id} data-active={cfg.layout === l.id ? "" : undefined} onClick={() => setCfg((c) => ({ ...c, layout: l.id }))}>
+                  {l.label}
+                </button>
+              ))}
+            </div>
+            <p className="share-tune-note">
+              {cfg.layout === "merged" ? "§1.1 Term and Renewal: Initial Term and Renewal as one clause, two paragraphs." : "§1.1 Initial Term, §1.2 Renewal."} Then §2.1 Definitions, §3.1 Access to the Services; §4 on as they are.
+            </p>
+            <p className="share-tune-note">
+              {failures.length ? `Quotes that fail the check against the reworked text: ${failures.join("; ")}` : "Every quote passes the check word for word against the reworked text."}
+            </p>
+          </fieldset>
+
+          <fieldset className="share-tune-group">
             <legend>Open note</legend>
             <label className="share-tune-label" htmlFor="sh-rule">Rule</label>
             <select id="sh-rule" value={cfg.rule} onChange={(e) => setCfg((c) => ({ ...c, rule: e.target.value }))}>
@@ -407,7 +430,7 @@ function Tune({
               <input type="checkbox" checked={cfg.notFound} onChange={(e) => setCfg((c) => ({ ...c, notFound: e.target.checked }))} />
               Show the not-found notes
             </label>
-            <p className="share-tune-note">Its clause comes first after the parties line, the rest in their order.</p>
+            <p className="share-tune-note">A rule cited in §1 shows the page from its top; any other scrolls to its words, as the review does.</p>
           </fieldset>
 
           <fieldset className="share-tune-group">
