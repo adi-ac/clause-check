@@ -98,10 +98,13 @@ The tablet picker's menu is 240px (Dec 21, Adi's pick from `/proto/picker-menu`,
 
 ## History
 
-- Commit IDs named in this file and in `docs/decisions/` (for prototypes set aside, and the like) come from the private build repo, before its history was cleaned for publishing, so most of them don't resolve here.
+- Commit IDs named in this file and in `docs/decisions/` (for prototypes set aside, and the like) come from earlier histories: the private build repo, and this repo's own before Dec 21, when the prototype pages (`app/proto/`) were taken out of every commit. Most of them don't resolve here.
 
 ## Git
 
 - Commit as Adi so commits count on his GitHub profile. Before the first commit in a session, run `git config user.name "Adi Chakravarty"` and `git config user.email "36022551+adi-ac@users.noreply.github.com"`.
 - Keep the `Co-Authored-By: Claude …` trailer on every commit, so Claude's part is credited.
 - Licensed fonts and private reference files stay out of the repo.
+- This repo is public. Nothing written by someone else for private use goes in it, in any commit: no file, code, CSS or text copied from an agent skill, a course or its reference files, and no mention of one by name in code, comments, docs, commit messages or PR bodies. Prototype pages (`/proto`) build their own picker and panel from scratch, even when a skill offers one to copy.
+- Merge `refine` into main with a squash merge, so a round's prototype commits stay off main.
+- Before the first push in a session, check that the branch is based on this repo's `main` (`git merge-base --is-ancestor origin/main HEAD`), never on a clone of an older history of ClauseCheck.
