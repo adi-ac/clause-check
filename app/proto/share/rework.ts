@@ -1,7 +1,9 @@
 // Prototype only (/proto/share, Dec 21): Northwind reworked so its top reads as a real contract would, the term first
 // under natural numbering, in memory only (data/northwind-msa.json, the key and the saved run are unchanged). Two
 // layouts:
-// - "merged": §1.1 Term and Renewal is §3.1 Initial Term and §3.2 Renewal as one clause, two paragraphs, word for word;
+// - "merged": §1.1 Term and Renewal, one paragraph in place of §3.1 Initial Term and §3.2 Renewal (MERGED_TERM, Adi's
+//   wording, Dec 21; reworded in the frame only, so Auto-renewal's underline starts on the clause's second line, not
+//   on its third after a paragraph break; both quotes in it stay word for word, and the defined terms stay);
 // - "split": §1.1 Initial Term and §1.2 Renewal.
 // Then Definitions §2.1 and Access to the Services §3.1; §4 on keep their numbers (sections 1–3 only change places, so
 // no number is skipped or repeated that wasn't before). The contract's own words are untouched (none of its clauses
@@ -28,6 +30,13 @@ export function clauseMap(layout: Layout): Record<string, string> {
 /** Old section number → new (a bare "§3" or a section heading's number). */
 const SECTIONS: Record<string, string> = { "3": "1", "1": "2", "2": "3" };
 
+/** The merged §1.1, one paragraph (Adi's wording, Dec 21). It holds r1's quote ("automatically renew for successive
+ *  twenty-four (24) month periods") and r2's ("at least ninety (90) days before the end of the then-current term") word
+ *  for word, and the defined terms §2.1 Definitions uses ("Initial Term", "Renewal Term"). To move the underline to
+ *  another line, change only the words before "automatically". */
+export const MERGED_TERM =
+  "This Agreement begins on the Effective Date and continues for twelve (12) months (the “Initial Term”), and thereafter shall automatically renew for successive twenty-four (24) month periods (each a “Renewal Term”) unless either party gives written notice of non-renewal at least ninety (90) days before the end of the then-current term.";
+
 /** "§3.2" → "§1.2" (or "§1.1"), "§1.1" → "§2.1", …, all in one replace: each match is mapped once from the old text. */
 function renumberText(s: string, map: Record<string, string>) {
   return s.replace(/§\s?(\d+(?:\.\d+)*)/g, (whole, n: string) => {
@@ -42,7 +51,7 @@ function reworkClauses(doc: ContractDocument, layout: Layout): ContractDocument 
   const renewal = at("3.2");
   const term: Clause[] =
     layout === "merged"
-      ? [{ ...initial, id: "1.1", heading: "Term and Renewal", text: `${initial.text}\n\n${renewal.text}` }]
+      ? [{ ...initial, id: "1.1", heading: "Term and Renewal", text: MERGED_TERM }]
       : [{ ...initial, id: "1.1" }, { ...renewal, id: "1.2" }];
   const rest = doc.clauses
     .filter((c) => c !== initial && c !== renewal)

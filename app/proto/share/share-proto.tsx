@@ -41,6 +41,13 @@ const ROUTE: Record<"counsel" | "handle", string> = { counsel: "Send to counsel"
 
 /** Whether the open note's bottom edge is inside the frame, in words, in the image's pixels (the frame reports its own,
  *  the page's at size × scale). */
+/** The open rule's underline, by line of its clause, and the note's title against it, in words. */
+function lineText(m: ShareMeasure | null) {
+  if (!m?.quoteLine) return "Underline: no quote on the page";
+  const nth = ["", "first", "second", "third", "fourth", "fifth"][m.quoteLine] ?? `${m.quoteLine}th`;
+  return `Underline starts on the clause's ${nth} line; the note's title ${m.titleOnLine ? "sits on it" : "doesn't sit on it"} (${m.drummond ? "in Drummond" : "in the fallback font: the kit didn't load"})`;
+}
+
 function fit(m: ShareMeasure | null) {
   if (!m) return { inside: null, text: "Waiting for the frame" };
   if (m.bottom === null) return { inside: null, text: "No note is open" };
@@ -251,6 +258,7 @@ export function ShareProto({ rules: byLayout, failures }: { rules: Record<Layout
               {scale !== 1 && sz.w ? ` (laid out at ${Math.round(sz.w * scale)} × ${Math.round(sz.h! * scale)})` : ""}
             </p>
             <p className="share-beside-scale">{smallestText}</p>
+            <p className="share-beside-scale">{lineText(m)}</p>
           </aside>
         )}
       </div>
@@ -282,6 +290,7 @@ export function ShareProto({ rules: byLayout, failures }: { rules: Record<Layout
               `  Page scale: ${fmt(scale)}${sz.w ? ` (laid out at ${Math.round(sz.w * scale)} × ${Math.round(sz.h! * scale)}, shrunk to ${sz.label})` : ""}`,
               `  ${f.text}`,
               `  ${smallestText}`,
+              `  ${lineText(m)}`,
             ].join("\n")
           }
         />
@@ -404,7 +413,7 @@ function Tune({
               ))}
             </div>
             <p className="share-tune-note">
-              {cfg.layout === "merged" ? "§1.1 Term and Renewal: Initial Term and Renewal as one clause, two paragraphs." : "§1.1 Initial Term, §1.2 Renewal."} Then §2.1 Definitions, §3.1 Access to the Services; §4 on as they are.
+              {cfg.layout === "merged" ? "§1.1 Term and Renewal: one paragraph, reworded from Initial Term and Renewal, both quotes word for word." : "§1.1 Initial Term, §1.2 Renewal."} Then §2.1 Definitions, §3.1 Access to the Services; §4 on as they are.
             </p>
             <p className="share-tune-note">
               {failures.length ? `Quotes that fail the check against the reworked text: ${failures.join("; ")}` : "Every quote passes the check word for word against the reworked text."}

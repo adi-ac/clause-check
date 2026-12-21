@@ -129,7 +129,7 @@ export function ShareFrame(props: Props) {
       const id = openId.current;
       const el = id ? document.querySelector<HTMLElement>(`[data-note="${CSS.escape(id)}"] > *`) : null;
       const r = el?.getBoundingClientRect();
-      const m: ShareMeasure = { w: window.innerWidth, h: window.innerHeight, open: id, top: r ? r.top : null, bottom: r ? r.bottom : null };
+      const m: ShareMeasure = { w: window.innerWidth, h: window.innerHeight, open: id, top: r ? r.top : null, bottom: r ? r.bottom : null, ...quoteLine(el) };
       const k = JSON.stringify(m);
       if (k !== last) {
         last = k;
@@ -149,6 +149,36 @@ export function ShareFrame(props: Props) {
       <HandoffDialog />
     </HandoffContext.Provider>
   );
+}
+
+/** Which line of its clause's text the open rule's underline starts on, and whether the open note's title sits on it. */
+function quoteLine(note: HTMLElement | null | undefined) {
+  const drummond = [...document.fonts].some((f) => f.family.replace(/["']/g, "") === "drummond-variable" && f.status === "loaded");
+  const mark = document.querySelector<HTMLElement>("mark[data-primary]");
+  const text = mark?.closest<HTMLElement>("[data-clause-text]");
+  const first = text?.querySelector<HTMLElement>("[data-at]");
+  if (!mark || !text || !first) return { quoteLine: null, titleOnLine: null, drummond };
+  const charBox = (el: HTMLElement) => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement?.closest("[data-lead]") || !n.textContent?.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const t = walk.nextNode() as Text | null;
+    if (!t) return null;
+    const i = t.data.search(/\S/);
+    const range = document.createRange();
+    range.setStart(t, i);
+    range.setEnd(t, i + 1);
+    return range.getClientRects()[0] ?? null;
+  };
+  const start = charBox(first);
+  const at = charBox(mark);
+  const lh = parseFloat(getComputedStyle(first).lineHeight);
+  if (!start || !at || !lh) return { quoteLine: null, titleOnLine: null, drummond };
+  const line = Math.round((at.top - start.top) / lh) + 1;
+  const title = note?.querySelector<HTMLElement>("[data-note-line]");
+  const tb = title ? charBox(title) : null;
+  const titleOnLine = tb ? Math.abs(tb.top + tb.height / 2 - (at.top + at.height / 2)) <= 1 : null;
+  return { quoteLine: line, titleOnLine, drummond };
 }
 
 // ---------- Margin, as margin.tsx draws it, without its motion and its scroll to the clause ----------
