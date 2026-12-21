@@ -178,7 +178,7 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
   }, []);
 
   return (
-    <div className={SHELL} data-ready={ready || undefined}>
+    <div className={SHELL} data-ready={ready || undefined} data-review-run={sample.id}>
       <main ref={page} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <AppHeader sample={sample} samples={samples} layout="margin" />
         {/* Margin's row (MARGIN_GRID in shared.tsx): the header above is laid out on the same grid. */}
@@ -188,13 +188,15 @@ export function Margin({ sample, samples, playbook, review }: Props & { review: 
 
             {/* The contract's hairlines in note-divider, the open note's dividers' color (Adi's pick, Dec 13,
                 /proto/rule4): 0.935 in light, hairline's 0.269 in dark. The phone's sheet sets note-rule. */}
-            <div className="min-w-0 [--color-hairline:var(--color-note-divider)]">
+            {/* The contract and notes columns fade through a switch from the sidebar ([data-switch-fade];
+                contract-switch.ts); the header and the sidebar stay still. */}
+            <div data-switch-fade className="min-w-0 [--color-hairline:var(--color-note-divider)]">
               {/* The contract (contract-document.tsx), shared with the phone's contract sheet. */}
               <ContractDocument sample={sample} current={r} />
               <div className="h-[40vh]" />
             </div>
 
-            <div ref={notesCol} className={`relative ${NOTES_CELL}`}>
+            <div ref={notesCol} data-switch-fade className={`relative ${NOTES_CELL}`}>
               {/* Drawn in the page's order (note-order.ts), so notes on one line stack as it lists them. */}
               {review.pageOrder.map((x) => (
                 <div key={x.ruleId} data-note={x.ruleId} className="absolute inset-x-0 top-0 pt-3">

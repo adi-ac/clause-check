@@ -2,8 +2,9 @@
 // The app's motion (Adi's picks, Dec 13 from /proto/motion and Dec 14 from /proto/motion2;
 // docs/decisions/2026-12-12-motion.md): the phone's contract sheet (sheet-motion.ts), the contract menus on phones and
 // tablet (contract-picker.tsx), moving between notes on a phone (carousel.tsx), switching themes (theme-switch.tsx)
-// and Margin's notes opening and closing (note-motion.ts); and the page transition from a landing card to the review
-// and back, through the loading screen (app/transition/page-transition.tsx, Dec 20).
+// and Margin's notes opening and closing (note-motion.ts); the page transition from a landing card to the review
+// and back, through the loading screen (app/transition/page-transition.tsx, Dec 20); and switching contracts from
+// Margin's sidebar (contract-switch.ts, Dec 21).
 // Their timings, springs and curve are roles in app/globals.css (the Motion roles); motionRoles() reads them once.
 // Here: the reader, the spring sampler and the drag helpers they share.
 
@@ -18,6 +19,7 @@ export type MotionRoles = {
   handoffOut: number;
   tipHold: number;
   pageOut: number; pageIn: number; easeFade: string; pageFade: number; loadingHold: number; loadingCycle: number;
+  switchOut: number; switchIn: number; switchFade: number; glide: number;
 };
 
 let roles: MotionRoles | null = null;
@@ -47,6 +49,7 @@ export function motionRoles(): MotionRoles {
     tipHold: ms("--tip-hold"),
     pageOut: ms("--motion-page-out"), pageIn: ms("--motion-page-in"), easeFade: raw("--ease-fade"), pageFade: ms("--motion-page-fade"),
     loadingHold: ms("--motion-loading-hold"), loadingCycle: ms("--motion-loading-cycle"),
+    switchOut: ms("--motion-switch-out"), switchIn: ms("--motion-switch-in"), switchFade: ms("--motion-switch-fade"), glide: ms("--motion-glide"),
   };
   return roles;
 }
