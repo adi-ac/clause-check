@@ -8,7 +8,13 @@ import { Illustration, LANDING_MAX, LANDING_WORDS, LandingHeader, PlaybookRule, 
 
 export default function Home() {
   return (
-    <div className="min-h-dvh bg-page type-ui text-ink">
+    // From 768 the page scrolls in its own area, as the review does (SHELL and Margin's main): a viewport-tall column
+    // whose only scroller holds the header, sticky at its top, and the page under it, so the document never scrolls and
+    // nothing passes under Safari 26's translucent toolbar (Dec 21, Adi's iPad). Below 768 the document scrolls as
+    // before. The scroller is a div marked data-landing-scroll (the page transition reads it), so the header stays the
+    // banner and main the main landmark.
+    <div className="min-h-dvh bg-page type-ui text-ink md:flex md:h-dvh md:min-h-[420px] md:flex-col">
+      <div data-landing-scroll="" className="md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain">
       <LandingHeader />
       <main className={`${LANDING_MAX} pb-32`}>
         {/* The gaps down to "Contract Rules" are --landing-* from 768 and their --landing-*-phone roles below it (Adi's
@@ -50,6 +56,7 @@ export default function Home() {
           </ul>
         </section>
       </main>
+      </div>
     </div>
   );
 }

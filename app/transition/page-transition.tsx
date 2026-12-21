@@ -11,7 +11,8 @@
 //   --motion-page-out, the page's ground between, and the review fades in over --motion-page-in. Focus goes to the
 //   screen while it shows and to the review's header after, with no ring.
 // - The way back, from the review's lockup (a link to /) or the browser's back: the review fades out, the landing page
-//   fades in, scrolled so the card that was clicked is where it was. Focus goes back to the card (with its ring) only
+//   fades in, scrolled so the card that was clicked is where it was (from 768 in the landing's own scroller,
+//   [data-landing-scroll]; on phones the document). Focus goes back to the card (with its ring) only
 //   if it was opened from the keyboard; after a mouse or a tap it goes to the landing's main, with no ring (Dec 20). The browser's back is caught before Next's router
 //   sees it (a capturing popstate listener on window), so the review can fade first; the router then catches up.
 // - A direct /review?run= link, a reload, the contract lists inside the review and /run's links open the review as
@@ -39,6 +40,14 @@ async function fade(el: HTMLElement | null, from: number, to: number, duration: 
   await a.finished.catch(() => undefined);
   el.style.opacity = String(to);
   a.cancel();
+}
+
+/** The landing page's scroller from 768 (app/page.tsx, Dec 21), or null where the document scrolls (phones). */
+function landingScroller() {
+  const el = root()?.querySelector<HTMLElement>("[data-landing-scroll]");
+  if (!el) return null;
+  const o = getComputedStyle(el).overflowY;
+  return o === "auto" || o === "scroll" ? el : null;
 }
 
 type Screen = { company: string; start: number; shown: number };
@@ -117,8 +126,12 @@ export function PageTransition() {
       await until(() => location.pathname === "/" && !!root()?.querySelector("[data-opens-review]"));
       const was = card.current;
       const link = was ? [...document.querySelectorAll<HTMLAnchorElement>(`[data-page-root] a[data-opens-review][href="${was.href}"]`)].find((x) => x.offsetParent) : undefined;
-      if (was && link) window.scrollTo({ top: window.scrollY + (link.closest("li") ?? link).getBoundingClientRect().top - was.y, behavior: "instant" });
-      else window.scrollTo({ top: 0, behavior: "instant" });
+      // From 768 the landing page scrolls in its own area (data-landing-scroll, Dec 21); below, the document scrolls.
+      const pane = landingScroller();
+      const scrollY = pane ? pane.scrollTop : window.scrollY;
+      const top = was && link ? scrollY + (link.closest("li") ?? link).getBoundingClientRect().top - was.y : 0;
+      if (pane) pane.scrollTop = top;
+      else window.scrollTo({ top, behavior: "instant" });
       await fade(page, 0, 1, reduce ? m.pageFade : m.pageIn, ease);
       if (page) {
         page.style.opacity = "";
