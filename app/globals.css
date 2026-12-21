@@ -894,6 +894,9 @@ body {
   /* A box with no button bar (a passed rule) ends with more room (Adi's pick, Dec 8, /proto/pad): 23px under the last
      row in Margin's note (was the note's own 14), 13px more under it in Queue's card (was 4), above the bottom bar. */
   --note-pad-end: 23px; --card-pad-end: 13px;
+  /* Margin's open note pads its sides 16px (Adi's pick, Dec 21, /proto/note-pad, from 8 to 32; was 14, p-3.5); its top
+     and bottom keep 14px (a passed note's bottom --note-pad-end). The phone's card and the pills are unchanged. */
+  --note-pad-x: 16px;
   --box-value-at-note: 104px; --box-value-at-card: 100px;
   --lede-size: 16px; --lede-leading: 1.5;
   /* /system's own body text (Adi's picks, Dec 12, from the Tune card on /system; the review screen reads none of them):
