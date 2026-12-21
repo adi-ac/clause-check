@@ -40,6 +40,12 @@ export interface ShareMeasure {
   open: string | null;
   top: number | null;
   bottom: number | null;
+  /** The open rule's underline: which line of its clause's text it starts on (1 is the first), whether the open
+   *  note's title sits on that line (its first line's middle within 1px of the underlined line's), and whether the
+   *  contract is in the kit's Drummond (else the fallback, and the line breaks differ). */
+  quoteLine?: number | null;
+  titleOnLine?: boolean | null;
+  drummond?: boolean;
   /** Set by the page around the frame: the page scale the frame was laid out at. */
   scale?: number;
 }
