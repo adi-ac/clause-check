@@ -80,7 +80,7 @@ export function BoxDemo({ data, state }: { data: Pick<Props, "sample" | "playboo
     if (state === "dismissing") setTimeout(() => review.setDismissing(true));
   });
   return (
-    <div className={`relative max-w-[352px] rounded-t-note-top border border-card-edge bg-surface px-(--note-pad-x) py-3.5 shadow-card [--color-line:var(--color-note-divider)] ${r.state === "passed" ? "rounded-b-note-top pb-(--note-pad-end)" : "rounded-b-note-bottom pb-(--note-pad-end-bar)"}`}>
+    <div className={`relative max-w-[352px] rounded-t-note-top border border-card-edge bg-surface px-(--note-pad-x) pt-(--note-pad-top) shadow-card [--color-line:var(--color-note-divider)] ${r.state === "passed" ? "rounded-b-note-top pb-(--note-pad-end)" : "rounded-b-note-bottom pb-(--note-pad-end-bar)"}`}>
       <FlagBox r={r} review={review} playbook={data.playbook} sample={data.sample} mode="note" />
     </div>
   );
