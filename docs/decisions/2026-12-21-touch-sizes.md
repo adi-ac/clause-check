@@ -32,6 +32,7 @@ From 744, a touch screen draws every control at the size a mouse gets. Its tap a
 - **Decision buttons on two rows.** When they don't fit one row, Dismiss drops 6px under the others. Its area then moves down 4px (`--tap-wrap-shift`), to its own edge above and 8 below; the others keep 4 and 4, and 2px stay between them (with 1px, WebKit gave Dismiss a tap 4px under the others). It's CSS alone (`tap-area-wraps`): the row is a container, and a button as wide as its row is alone in it.
 - **A pressed decision button** shrinks to 0.97, and its area would shrink with it, so a tap on the area's edge began on the button and ended off it: no click. `--tap-press` scales the area back up while it's pressed.
 - **While things move:** the copies a note unfolds with take no taps, the open box and the picker's menu are above the notes' areas, and nothing is painted in a theme's cross-fade.
+- **A closing note (fixed Dec 22, from Adi's iPad).** `tap-area` positions the pill, so on touch the real pill painted over the shrinking card from the first frame, with both titles, the state icon and two chevrons on top of each other for about 100ms. The card's frame is now `z-index: 1`, over the pill (`cardFrame` in `note-motion.ts`; in the motion record).
 
 ## Set aside
 
