@@ -79,10 +79,12 @@ export const BTN_OTHER = `${BTN} border-btn-border-note bg-btn-bg text-ink hover
 /** What a decision moves on along (Dec 20): Margin's note the page's order (the notes column's, note-order.ts), Queue's
  *  card the rules' order, as its carousel and chevrons. */
 const ALONG: Record<Mode, "page" | "items"> = { note: "page", card: "items" };
-const H: Record<Mode, string> = { note: "h-9 px-3 pointer-coarse:h-11", card: "h-11 px-3 text-[14px]" };
+/** A note's buttons are 36px, with a mouse or on touch, where a finger has 44 (tap-area; --tap-press undoes BTN's shrink
+ *  while pressed); a phone's card draws them at 44. */
+const H: Record<Mode, string> = { note: "h-9 px-3 tap-area [--tap-press:calc(1/0.97)]", card: "h-11 px-3 text-[14px]" };
 
 /** One decision button, in the review's three looks: suggested (outlined on a tint), chosen (filled), other. */
-function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review; k: DecisionKind; size: Mode }) {
+function DecisionButton({ r, review, k, size, last }: { r: RuleResult; review: Review; k: DecisionKind; size: Mode; last: boolean }) {
   const d = review.decisions[r.ruleId];
   const suggested = r.suggestedRoute === k && !d;
   const chosen = d?.kind === k;
@@ -93,7 +95,7 @@ function DecisionButton({ r, review, k, size }: { r: RuleResult; review: Review;
       // The chosen button, clicked again, clears the decision (Dec 17): with the decided line gone, it's how Dana undoes
       // one, at every width; aria-pressed says which is chosen.
       onClick={() => (chosen ? review.decide(r.ruleId, null) : k === "dismiss" ? review.setDismissing(true) : review.decideAndAdvance(r.ruleId, { kind: k }, ALONG[size]))}
-      className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : BTN_OTHER} ${H[size]} flex-auto !px-2`}
+      className={`${chosen ? BTN_CHOSEN : suggested ? BTN_SUGGESTED : BTN_OTHER} ${H[size]} ${last && size === "note" ? "tap-area-wraps" : ""} flex-auto !px-2`}
     >
       {DECISION_LABEL[k]}
     </button>
@@ -114,13 +116,13 @@ function DismissReasons({ r, review, size }: { r: RuleResult; review: Review; si
           key={reason}
           type="button"
           onClick={() => review.decideAndAdvance(r.ruleId, { kind: "dismiss", reason }, ALONG[size])}
-          className={`flex w-full items-center justify-center gap-2 rounded-full border border-btn-border-note bg-btn-bg px-3 text-center hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 pointer-coarse:h-11"}`}
+          className={`flex w-full items-center justify-center gap-2 rounded-full border border-btn-border-note bg-btn-bg px-3 text-center hover:border-btn-border-hover active:bg-sunken ${size === "card" ? "h-11" : "h-9 tap-area"}`}
         >
           {reason}
         </button>
       ))}
       </div>
-      <button type="button" onClick={() => review.setDismissing(false)} className="mt-(--dismiss-cancel-gap) block h-8 w-full px-1 text-center text-muted hover:text-ink pointer-coarse:h-11">
+      <button type="button" onClick={() => review.setDismissing(false)} className={`mt-(--dismiss-cancel-gap) block h-8 w-full px-1 text-center text-muted hover:text-ink ${size === "card" ? "pointer-coarse:h-11" : "tap-area [--tap-x:0px] [--tap-shift:var(--tap-cancel-shift)]"}`}>
         {BOX_WORDS.cancel}
       </button>
     </div>
@@ -133,10 +135,11 @@ function Buttons({ r, review, playbook, size }: Pick<BoxProps, "r" | "review" | 
   if (f.dismissing) return <DismissReasons r={r} review={review} size={size} />;
   return (
     // No line recording the decision above the buttons (Dec 17): the chosen button's filled look shows it, and clicking
-    // it again clears it.
-    <div className="flex flex-wrap gap-1.5">
-      {KINDS.map((k) => (
-        <DecisionButton key={k} r={r} review={review} k={k} size={size} />
+    // it again clears it. In a note the row is a container, so the last button's tap area can tell when it has dropped to
+    // a row of its own (tap-area-wraps).
+    <div className={`flex flex-wrap gap-1.5 ${size === "note" ? "@container" : ""}`}>
+      {KINDS.map((k, i) => (
+        <DecisionButton key={k} r={r} review={review} k={k} size={size} last={i === KINDS.length - 1} />
       ))}
     </div>
   );

@@ -411,7 +411,7 @@ export function ContractsNav({ sample, samples: all }: Pick<Props, "sample" | "s
                   e.preventDefault();
                   switchContract(x.id, sample.id, (id) => router.push(`/review?run=${encodeURIComponent(id)}`, { scroll: false }));
                 }}
-                className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug pointer-coarse:min-h-11 ${here ? "my-(--side-selected-gap) mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
+                className={`block rounded-contract border pt-(--side-item-pad) pb-(--side-item-bottom) leading-snug ${here ? "my-(--side-selected-gap) mx-[calc(var(--side-item-x)-var(--side-item-x-selected))] px-(--side-item-x-selected) border-card-edge bg-surface font-medium text-ink shadow-card" : "px-(--side-item-x) border-transparent text-ink-2 hover:text-ink"}`}
               >
                 {SHORT[x.id] ?? x.label}
                 <span className="mt-(--side-title-gap) block text-(length:--side-title-size) leading-(--side-title-leading) font-normal text-muted">{x.title}</span>
@@ -466,9 +466,10 @@ export const SIDE_CELL = "xl:mr-(--col-gap-side) xl:w-(--col-side) xl:justify-se
  *  where the track has room, else the track less its gap (336 at its narrowest, Dec 10). */
 export const NOTES_CELL = "xl:ml-(--col-gap-notes) xl:w-[min(var(--col-notes),calc(100%-var(--col-gap-notes)))] xl:justify-self-start";
 
+/** The lockup, a link home: 44px tall on a phone's touch screen; from 744 it's its own height, tapped at 44 (tap-area). */
 export function Lockup() {
   return (
-    <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+    <a href="/" aria-label="ClauseCheck home" className="flex flex-none items-center gap-(--logo-gap) text-ink tap-area [--tap-x:0px] max-md:pointer-coarse:min-h-11 max-md:pointer-coarse:min-w-11">
       <BrandMark className="text-brand" />
       <span className="type-wordmark">ClauseCheck</span>
     </a>

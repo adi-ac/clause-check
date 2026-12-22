@@ -65,3 +65,13 @@ Adi's pick from `/proto/picker-menu` (branch `refine`; the prototype is in commi
 - **Checked** in the fallback fonts (the kit doesn't load in the cloud session), Chromium and WebKit, light and dark, at 768, 900 and 1279, with each of the six contracts chosen: the menu is 240px and right-aligned to the pill, and every row's company and title is on one line, nothing truncated, at least 22.4px to spare. In the kit's fonts the rows are narrower (fit content 204.91px on Northwind, so its longest row has about 35px to spare at 240); the chosen company's 570 against 500 changes a row by a pixel or so. Not checked in the kit's fonts in a browser from here.
 - **Unchanged:** the phone's bar menu (as wide as the note: 366px at 390), the rows' padding, the overline, the corners.
 - **Cost:** the menu no longer follows its content. A longer company or title would wrap at 240 instead of widening the menu.
+
+## The tablet menu's width again (later on Dec 21, /proto/picker-width)
+
+Adi's pick from `/proto/picker-width` (branch `refine`; the prototype is in commit fb1fe1e, now deleted), tablet only (744 to 1279 since the breakpoint moved).
+
+- **Picked: 238px,** `--picker-menu-w: 238px` in `app/globals.css` (was 240). Everything else about the menu is unchanged: right-aligned to the pill, at least as wide as it, at most the screen less 24px.
+- **The slider** ran from 180 to 360px on the real menu, held open in the real review, with the menu's width, the narrowest that fits and the gap after the longest row's text measured live.
+- **The narrowest that keeps every title on one line is 205px** (Adi's reading on the page, in the kit's fonts; 217.7px in the fallback fonts here), so at 238 the longest row has about 33px to spare. Below it the titles wrap.
+- **Neither limit takes over in that range:** the widest pill (Greenhouse's, about 151px) is under 180, and the screen less 24px is at least 720.
+- **Cost:** as before, the menu doesn't follow its content, so a title longer than today's by more than about 33px would wrap.

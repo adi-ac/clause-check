@@ -543,10 +543,10 @@ body {
   /* Its padding, left and right (Adi's picks, Dec 12, /proto/refine; both were 10, px-2.5). The header picker is on
      tablet only (744 to 1279); the phone's bar picker has its own (pl-4 pr-3). */
   --picker-pad-left: 11px; --picker-pad-right: 9.5px;
-  /* The header picker's menu (tablet) 240px wide (Adi's pick, Dec 21, /proto/picker-menu; was fit content, w-max,
-     204.91px on Northwind at 900 in the kit's fonts), at least the pill and at most the screen less 24px. The phone's bar
-     menu is as wide as the note. */
-  --picker-menu-w: 240px;
+  /* The header picker's menu (tablet) 238px wide (Adi's pick, Dec 21, /proto/picker-width; 240 earlier that day, from
+     /proto/picker-menu; fit content, w-max, before), at least the pill and at most the screen less 24px. 205px is the
+     narrowest that keeps every title on one line. The phone's bar menu is as wide as the note. */
+  --picker-menu-w: 238px;
   /* The phone's bar picker: the company to its unfold icon 6px (Adi's pick, Dec 12, /proto/refine2; was 8, the
      tablet picker's --picker-chevron-gap, which stays). */
   --picker-bar-icon-gap: 6px;
@@ -560,7 +560,7 @@ body {
   /* The handoff dialog from 744 (Adi's picks, Dec 16, /proto/handoff3): at most 72 characters of the tool's text wide
      plus its 24px sides (--handoff-measure, --handoff-dialog-x), at least 40px from the screen's top and bottom
      (--handoff-dialog-y) and 24 from its sides, and --handoff-dialog-h (80dvh) tall, centred (Adi's pick, Dec 16,
-     /proto/handoff4); its header's buttons --handoff-btn tall (36px, 44 on touch, below) with --handoff-bar-pad (12px)
+     /proto/handoff4); its header's buttons --handoff-btn tall (36px, tapped at 44: tap-area) with --handoff-bar-pad (12px)
      on every side, so Close is as far from the top as from the right; the subject at the header's left,
      --handoff-subject-x (22px) from the dialog's edge, in type-heading (/proto/handoff4). The overlay: the page's ground
      at --handoff-veil (60%) over a --handoff-blur (8px) backdrop blur. */
@@ -729,9 +729,15 @@ body {
   --switch-seg: calc(var(--switch-icon) + 2 * var(--switch-pad));
   /* The pill's height (Dec 11, branch ipad): the collapsed notes and the header's contract picker are set to exactly
      this, and on tablet so is the theme switch, so they can't drift apart whatever the font, the icons or the browser
-     do inside them. 34.3px with a mouse, the pill as it was (20.3px of text, 6px above and below, a 1px edge); 44px on
-     a touch screen (below). --pill-h-fine stays 34.3 for the picker on phones, which reaches 44 through ::before. */
-  --pill-h-fine: 34.3px; --pill-h: var(--pill-h-fine);
+     do inside them. 34.3px (20.3px of text, 6px above and below, a 1px edge), with a mouse or on touch (44 on touch
+     until Dec 21; docs/decisions/2026-12-21-touch-sizes.md). */
+  --pill-h: 34.3px;
+  /* On a touch screen from 744 wide, the height a finger can hit of every control drawn smaller (tap-area below). Cancel
+     is 7px under the last dismissal reason, whose area takes 4 of them: its own moves down by --tap-cancel-shift, to 1px
+     above and 11 below. Dismiss, when it wraps under the other decisions (6px, of which theirs take 4), moves down by
+     --tap-wrap-shift, to its own edge above and 8px below. Each keeps 2px from its neighbor's area, so a browser that
+     rounds to whole pixels gives neither the other's edge. */
+  --tap-h: 44px; --tap-cancel-shift: 5px; --tap-wrap-shift: 4px;
   /* On a phone (under 744, Dec 11, branch mobile): the height of the bottom bar's buttons and contract picker and of
      the theme switch, 44px with a mouse or on touch. */
   --bar-h: 44px;
@@ -942,19 +948,9 @@ body {
   :root {
     --switch-icon: 13.5px; --switch-pad: 7.07px; --switch-track: 2.6px; --switch-gap: 1.13px;
     /* Since Dec 11 the switch is the pill's height exactly (its group is set to --pill-h): each segment is that less
-       the track above and below, so the chosen one stays a circle (29.1px with a mouse, 38.8 on touch). */
+       the track above and below, so the chosen one stays a circle (29.1px). */
     --switch-seg: calc(var(--pill-h) - 2 * var(--switch-track));
   }
-}
-
-/* On a touch screen (a coarse pointer) the pill is 44px tall (--pill-h): the collapsed notes, and on tablet (744 to
-   1279) the contract picker and the theme switch beside it, all fully rounded, the switch's segments 38.8px circles.
-   From 1280 (no picker) and on phones each segment is a 28px circle, the width the touch targets had; on phones the
-   picker keeps its 34.3px pill (--pill-h-fine) and reaches 44px through ::before, since a 44px switch would leave the
-   company's name 84px. Fixed Dec 11 (branch ipad): on Adi's iPad the pills were rounded rectangles, the switch
-   shorter than the picker and its chosen segment an oval (28px wide, 29.1 tall). */
-@media (pointer: coarse) {
-  :root { --pill-h: 44px; --switch-pad: calc((28px - var(--switch-icon)) / 2); --handoff-btn: 44px; }
 }
 
 /* On a phone (under 744) the theme switch is 40px tall (--switch-h-phone; Adi's pick, Dec 11, /proto/phone; the bottom
@@ -1180,6 +1176,36 @@ body {
   font-weight: var(--box-title-weight);
   letter-spacing: var(--box-title-lg-tracking);
 }
+/* A control's tap area (Adi, Dec 21; docs/decisions/2026-12-21-touch-sizes.md). From 744 wide a touch screen draws every
+   control at its mouse size, and this keeps the area a finger can hit --tap-h (44px) tall: an invisible ::before,
+   centred on the control and as wide as it. It's absolute, so it moves nothing, and never there with a mouse or on a
+   phone, whose controls are drawn at 44. Set beside it, where a control needs it:
+   - --tap-x: its left and right insets, from inside the control's edge (-1px, the edge itself, unless set);
+   - --tap-shift: how far the area moves down, away from a neighbor above (Cancel, --tap-cancel-shift);
+   - --tap-press: what undoes the control's own shrink while it's pressed, so a tap on the area's edge ends where it began.
+   The theme switch's segments have an area of their own, 10px above and below, with a mouse too. */
+@utility tap-area {
+  @media (pointer: coarse) and (min-width: 744px) {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      place-self: stretch;
+      inset: calc((100% - var(--tap-h)) / 2) var(--tap-x, -1px);
+      margin-block: var(--tap-shift, 0px) calc(-1 * var(--tap-shift, 0px));
+    }
+    &:active::before {
+      scale: var(--tap-press, 1);
+    }
+  }
+}
+/* The last of the decision buttons, which drops to a row of its own, 6px under the others, when they don't fit one: its
+   area then moves down by --tap-wrap-shift so it never overlaps theirs. Alone in its row it's as wide as the row (100cqw;
+   the row is a container), which a margin's percentage can tell: the clamp is 0 while it shares the row. */
+@utility tap-area-wraps {
+  --tap-shift: clamp(0px, (100% - 100cqw + 10px) * 10, var(--tap-wrap-shift));
+}
+
 /* A flag-box row's divider from the value column to the right edge, in the line role, instead of across the label
    column: the row's own top border goes transparent (keeping its 1px) and a 1px line is drawn from --value-at. The
    first row is left alone: in Margin's note its full-width border is the divider under the title. */

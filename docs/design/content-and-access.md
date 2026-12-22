@@ -30,7 +30,12 @@ Text |Lc| 75 and 4.5:1 on its ground; icons, rings and bars 3:1, checked by `npm
 
 ## Tap targets
 
-44px on touch, always: the phone's bar and picker (`--bar-h`), the pills on a coarse pointer (`--pill-h`), the decision buttons (`h-11`), the switch's segments through a `::before` that reaches 10px above and below. A control that looks smaller reaches 44 through `::before` (the sheet's 40px close: `before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)]`). Never ship a touch target under 44px.
+A control's tap area is 44px tall on touch, always. How big it's drawn depends on the width (`docs/decisions/2026-12-21-touch-sizes.md`):
+
+- **Under 744** the controls are drawn at it: the bar and its picker (`--bar-h`), the decision buttons (`h-11`). One that looks smaller reaches 44 through `::before` (the sheet's 40px close: `before:inset-[calc((var(--sheet-close)-var(--bar-h))/2)]`; the 40px switch).
+- **From 744** a touch screen draws every control at its mouse size, and `tap-area` (globals.css, touch only) gives it an invisible `::before` `--tap-h` (44px) tall. It's on the closed notes, the header's picker, the Counsel Brief pill, the decision buttons, the dismissal reasons, Cancel, the lockup and the brief dialog's circles. Put it on any new control drawn under 44. Never add a `pointer-coarse:` size there.
+- **Two areas never overlap.** Where a neighbor is closer than 8px, move the area away with `--tap-shift` (Cancel's `--tap-cancel-shift`, and `tap-area-wraps` for a Dismiss on a row of its own). A control that shrinks while pressed sets `--tap-press` to undo it, or a tap on the area's edge is lost.
+- The theme switch's segments have their own `::before`, 10px above and below at every width. They touch, so they're 26 to 36px wide.
 
 ## Focus and keyboard
 

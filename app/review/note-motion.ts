@@ -174,13 +174,16 @@ export function installNoteMotion(column: HTMLElement, place: () => void, pane: 
     return g;
   };
 
-  /** The card's frame: the box's own classes, absolute in the note, behind the content. */
+  /** The card's frame: the box's own classes, absolute in the note, behind the content and over the real pill. It's
+   *  z-index 1, not 0: closing, the pill is in the note from the first frame and later in the DOM, and it paints on the
+   *  frame's level at 0 (on touch the whole pill, positioned by its tap-area; with a mouse its chevron, whose turn gives
+   *  it a layer). The content over the frame is 1 too and comes later, so it stays on top. */
   const cardFrame = (tl: Timeline, note: HTMLElement, like: HTMLElement) => {
     const f = document.createElement("div");
     f.className = like.className;
     f.setAttribute("aria-hidden", "true");
     f.dataset.unfoldCopy = "";
-    Object.assign(f.style, { position: "absolute", left: "0", right: "0", padding: "0", zIndex: "0", pointerEvents: "none" });
+    Object.assign(f.style, { position: "absolute", left: "0", right: "0", padding: "0", zIndex: "1", pointerEvents: "none" });
     note.prepend(f);
     tl.frames.set(note, f);
     return f;

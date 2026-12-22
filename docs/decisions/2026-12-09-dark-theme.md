@@ -33,7 +33,7 @@
 - **The chosen segment in light:** raised like the open note. It's white (`seg-on`) with the card's faint 1px edge (`seg-edge`, black 8%) and a soft shadow (`seg-shadow`, together `shadow-seg`).
 - **The chosen segment in dark:** a lighter gray than the track, #2a2a2a, with no edge or shadow.
 - **Icons:** the unchosen icons are `muted`, the chosen one `ink`.
-- **Touch:** each segment's hit area grows to 44px tall (a `::before`), and the segments widen to 28px.
+- **Touch:** each segment's hit area grows to 44px tall (a `::before`), and the segments widen to 28px. (Since Dec 21 they don't widen: from 744 they're drawn as with a mouse, `docs/decisions/2026-12-21-touch-sizes.md`.)
 - **Icon set:** the icons come through a `SwitchIcons` context, so `/proto/nav` can swap in Material Symbols.
 
 ## The state icons (Dec 10)
