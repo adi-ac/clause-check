@@ -1,0 +1,290 @@
+/* Prototype only (/proto/note-hover, Dec 23): the closed notes' hover stroke, and this page's own panel. Never merged to
+   main: delete app/proto/note-hover before the next merge of refine. */
+
+/* ---------- The stroke ----------
+   --nh-light and --nh-dark are set on <html> by note-hover.tsx; the theme picks one as globals.css does. */
+:root {
+  --nh-stroke: var(--nh-light, var(--color-line-2));
+}
+:root[data-theme="dark"] {
+  --nh-stroke: var(--nh-dark, var(--color-line-2));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --nh-stroke: var(--nh-dark, var(--color-line-2));
+  }
+}
+/* A closed note is a button straight inside its [data-note] (an open one is a div; the unfold's copies are marked). Only
+   where production's own hover: applies. The color alone, so the note's 150ms transition is its own. "Hold hover" is a
+   style element beside the review, with the same declaration. */
+@media (hover: hover) {
+  [data-note] > button:not([data-unfold-copy]):hover {
+    border-color: var(--nh-stroke);
+  }
+}
+
+/* ---------- The panel ----------
+   Literal colors, a neutral dark chrome, not the app's roles. At the bottom left, 336px wide: it ends at 348, and the
+   notes column never starts before 380 (at 744). --nh-tap: 32px with a mouse, 44 on touch. */
+.nh-outside {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+.nh-panel,
+.nh-show {
+  --nh-tap: 32px;
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  box-sizing: border-box;
+  border: 1px solid #3a3a3a;
+  background: #191919;
+  color: #ededed;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (pointer: coarse) {
+  .nh-panel,
+  .nh-show {
+    --nh-tap: 44px;
+  }
+}
+.nh-show {
+  min-height: var(--nh-tap);
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nh-panel {
+  display: flex;
+  flex-direction: column;
+  width: 336px;
+  max-height: calc(100dvh - 24px);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color-scheme: dark;
+}
+.nh-panel :is(button, select, input, textarea):focus-visible,
+.nh-show:focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 2px;
+}
+.nh-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid #2c2c2c;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.nh-head:active {
+  cursor: grabbing;
+}
+.nh-head button {
+  min-width: 52px;
+  min-height: var(--nh-tap);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #b8b8b8;
+  font: inherit;
+  cursor: pointer;
+}
+.nh-body {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nh-lightness {
+  padding-bottom: 6px;
+}
+.nh-lightness > :is(label, dl),
+.nh-lightness .nh-slide {
+  opacity: 0.6;
+}
+.nh-lightness[data-active] > :is(label, dl),
+.nh-lightness[data-active] .nh-slide {
+  opacity: 1;
+}
+.nh-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.nh-line output {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.nh-slide {
+  position: relative;
+  height: var(--nh-tap);
+}
+/* The track, and a tick at today's value; both inset by half the thumb, where the thumb's middle runs. */
+.nh-slide::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 2px) 0;
+  border-radius: 2px;
+  background: #4a4a4a;
+}
+.nh-today {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: calc(10px + var(--at) * (100% - 20px) - 1px);
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: #9a9a9a;
+}
+.nh-slide input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.nh-slide input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.nh-slide input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.nh-lightness dl {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: #b8b8b8;
+  font-size: 12px;
+}
+.nh-lightness dl div {
+  display: flex;
+  gap: 6px;
+}
+.nh-lightness dd {
+  margin: 0;
+  color: #ededed;
+  font-variant-numeric: tabular-nums;
+}
+
+.nh-field {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  color: #b8b8b8;
+}
+.nh-choice {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 9px;
+  background: #0f0f0f;
+}
+.nh-choice button {
+  min-height: var(--nh-tap);
+  padding: 0 4px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #b8b8b8;
+  font: inherit;
+  cursor: pointer;
+}
+.nh-choice button[aria-checked="true"] {
+  background: #3a3a3a;
+  color: #fff;
+}
+.nh-field select {
+  min-width: 0;
+  min-height: var(--nh-tap);
+  padding: 0 28px 0 10px;
+  border: 0;
+  border-radius: 9px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #0f0f0f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23b8b8b8' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") right 10px center / 10px no-repeat;
+  color: #ededed;
+  font: inherit;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .nh-field select,
+  .nh-hand textarea {
+    font-size: 16px; /* no zoom on focus in Safari on iPad */
+  }
+}
+.nh-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.nh-actions button {
+  min-height: var(--nh-tap);
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: none;
+  color: #ededed;
+  font: inherit;
+  cursor: pointer;
+}
+.nh-hand {
+  display: grid;
+  gap: 6px;
+  color: #b8b8b8;
+}
+.nh-hand textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: #0f0f0f;
+  color: #ededed;
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.nh-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
