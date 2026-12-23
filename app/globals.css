@@ -1377,6 +1377,11 @@ button,
   pointer-events: auto;
 }
 .handoff-overlay[data-open] {
+  /* For Safari, and only while open: WebKit re-reads a still pointer's cursor only when some element's computed cursor
+     changes (WebKit bug 53340), not when one covers it, goes inert or starts taking the pointer. So auto → default on
+     opening and back on closing makes it look again; without it the pill's hand stays over the open dialog, and Close's
+     over the review. */
+  cursor: default;
   transition: opacity var(--motion-handoff-in) var(--ease-menu-in);
 }
 .handoff-dialog[data-open] {
@@ -1384,6 +1389,12 @@ button,
   transition:
     opacity var(--motion-handoff-in) var(--ease-menu-in),
     transform var(--motion-handoff-in) var(--ease-menu-in);
+}
+/* The header's buttons turn the pointer on for themselves (the bar over the email takes none), so a closing dialog turns
+   it off for everything in it: else they take clicks while it fades, and Safari's look for a cursor (above) finds Close
+   and keeps its hand. */
+.handoff-dialog:not([data-open]) * {
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .handoff-dialog,
