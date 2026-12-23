@@ -114,9 +114,6 @@
      note-divider and the phone's sheet to note-rule, so in the app it draws only /system's section lines), decision buttons at rest and on hover. */
   --color-line: oklch(0.9 0.001 80);
   --color-line-2: oklch(0.8 0.001 80);
-  /* The stroke of three pills on hover, from 744: a closed note, the header's contract picker and Counsel Brief (Adi's
-     picks, Dec 23, /proto/note-hover; were line-2, which in dark hardly differed from the stroke at rest, card-edge). */
-  --color-pill-hover: oklch(0.85 0.001 80);
   --color-hairline: oklch(0.922 0 0);
   /* The phone's contract sheet's close button: surface's white in light; in dark 0.285, lighter than the sheet behind
      it (excerpt, 0.245; 1.13:1), where surface's 0.219 was darker (Adi's pick, Dec 11, /proto/phone11). */
@@ -331,7 +328,6 @@
   /* Dividers #262626, card edges white at 10%. */
   --color-line: oklch(0.269 0 0);
   --color-line-2: oklch(0.321 0 0);
-  --color-pill-hover: oklch(0.4 0 0);
   --color-hairline: oklch(0.269 0 0);
   --color-sheet-close: oklch(0.285 0 0);
   --color-dialog-btn: oklch(0.285 0 0);
@@ -434,7 +430,6 @@
     /* Dividers #262626, card edges white at 10%. */
     --color-line: oklch(0.269 0 0);
     --color-line-2: oklch(0.321 0 0);
-    --color-pill-hover: oklch(0.4 0 0);
     --color-hairline: oklch(0.269 0 0);
     --color-sheet-close: oklch(0.285 0 0);
     --color-dialog-btn: oklch(0.285 0 0);
