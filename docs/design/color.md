@@ -44,7 +44,8 @@ Is it the contract's words?
 - Between the contract's clauses: `border-hairline`. In Margin it's `note-divider`, the open note's dividers' color (Margin's contract column sets `--color-hairline` to it; dark unchanged); in the phone's sheet it's `note-rule`, the phone note's dividers' color (the sheet sets `--color-hairline` to it).
 - Inside the flag box: `border-line`, between rows `divider-from-value`. Inside the phone note the note sets `--color-line` to `note-rule`; its contract box's edges are `excerpt-rule`. Margin's open note sets `--color-line` to `note-divider` (note-rule's value in light, line's in dark).
 - A card's edge: `border-card-edge` (black 8% light, white 10% dark).
-- A control's border: `border-btn-border-note`, on hover `border-btn-border-hover`; a pill's hover `border-line-2`. The decision buttons that aren't recommended (Margin's open note and the phone's note) and, since Dec 14, the dismissal reasons take it; `btn-border` is gone.
+- A control's border: `border-btn-border-note`, on hover `border-btn-border-hover`. The decision buttons that aren't recommended (Margin's open note and the phone's note) and, since Dec 14, the dismissal reasons take it; `btn-border` is gone.
+- A pill's stroke on hover: `hover:border-pill-hover`, easing over 150ms from `border-card-edge` at rest. Three pills take it, from 744: a closed note, the header's contract picker and Counsel Brief (Dec 23; not `line-2`, which the sheets' handles, the disabled icons and /run's rows keep).
 
 ## States
 

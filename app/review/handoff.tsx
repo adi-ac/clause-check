@@ -105,7 +105,7 @@ export function entryName(s: HandoffState) {
  *  in from 0.95 over 200ms, out over 140ms, a fade under Reduce motion); until then it keeps its place, invisible. Phones
  *  have no pill: the bottom bar's mail button stands in for it (queue.tsx). */
 const PILL =
-  "handoff-pill tap-area relative flex h-(--pill-h) shrink-0 cursor-pointer items-center rounded-full border border-card-edge bg-surface pl-(--picker-pad-left) pr-(--handoff-pill-pad-right) whitespace-nowrap text-ink hover:border-line-2 active:bg-sunken max-md:hidden";
+  "handoff-pill tap-area relative flex h-(--pill-h) shrink-0 cursor-pointer items-center rounded-full border border-card-edge bg-surface pl-(--picker-pad-left) pr-(--handoff-pill-pad-right) whitespace-nowrap text-ink hover:border-pill-hover active:bg-sunken max-md:hidden";
 
 export function HandoffPill() {
   const s = useContext(HandoffContext);

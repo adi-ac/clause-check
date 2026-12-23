@@ -179,6 +179,8 @@ export function reportDividers(r: Roles) {
     { fg: "sample-flap" as Paint, bg: "doc-bg" as Paint, what: "The landing preview's curl flap against its page, from 744" },
     { fg: "sample-flap-phone" as Paint, bg: "sample-page-phone" as Paint, what: "The landing preview's curl flap against its page, on a phone" },
     { fg: { top: "card-edge", under: "page" } as Paint, bg: "page" as Paint, what: "Card edge over the page" },
+    { fg: "pill-hover" as Paint, bg: "surface" as Paint, what: "A pill's stroke on hover (closed note, header's picker, Counsel Brief), on the pill" },
+    { fg: "pill-hover" as Paint, bg: { top: "card-edge", under: "surface" } as Paint, what: "A pill's stroke on hover, against its stroke at rest (card-edge)" },
     { fg: "inset" as Paint, bg: "page" as Paint, what: "Inset ground against the page" },
     { fg: "excerpt" as Paint, bg: "surface" as Paint, what: "Phone note's contract box against the card" },
     { fg: "excerpt-rule" as Paint, bg: "surface" as Paint, what: "Lines above and below the phone note's contract box, on the card" },
